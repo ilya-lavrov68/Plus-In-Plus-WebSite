@@ -1,39 +1,39 @@
-import Link from "next/link";
-import { ArrowRight } from "lucide-react";
-
-import { ProcessSteps, type ProcessStep } from "@/components/site/process-steps";
-import { Button } from "@/components/ui/button";
+import { ProcessBand, type ProcessBandStep } from "@/components/site/process-band";
+import { processRigArt } from "@/components/figures/process-rig/art";
 import { getRequestTranslations } from "@/lib/server-i18n";
 
 /**
- * Блок «Как мы работаем» для главной. Источник текстов — словарь `studio`,
- * чтобы описание процесса не расходилось со страницей студии.
+ * Блок «Как мы работаем» для главной.
+ *
+ * Источник текстов — словарь `studio`, чтобы описание процесса не расходилось
+ * со страницей студии. Полоса устроена как разворот: этапы слева, станок
+ * справа; станок показывает выбранный этап, а не украшает полосу.
  */
 export async function ProcessSection() {
   const t = await getRequestTranslations("studio");
-  const steps = t.raw("process") as ProcessStep[];
+  const steps = t.raw("process") as ProcessBandStep[];
 
   return (
     <section className="section-y">
       <div className="container">
-        <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
-          <div className="max-w-xl">
+        <div className="grid gap-8 md:grid-cols-[minmax(0,1fr)_minmax(0,22rem)] md:items-end md:gap-16">
+          <div>
             <h2 className="text-3xl font-semibold tracking-tight md:text-4xl">
               {t("processTitle")}
             </h2>
-            <p className="mt-4 text-base leading-[1.75] text-muted-foreground">
+            <p className="mt-4 max-w-xl text-base leading-[1.75] text-muted-foreground">
               {t("processLead")}
             </p>
           </div>
-          <Button asChild variant="neutral">
-            <Link href="/studio" className="gap-2">
-              {t("processAll")}
-              <ArrowRight aria-hidden="true" className="size-4" />
-            </Link>
-          </Button>
         </div>
 
-        <ProcessSteps steps={steps} className="mt-12" />
+        <ProcessBand
+          steps={steps}
+          art={processRigArt(t("processFigure"))}
+          allLabel={t("processAll")}
+          href="/studio"
+          hint={t("processHint")}
+        />
       </div>
     </section>
   );

@@ -3,8 +3,9 @@ import nextCoreWebVitals from "eslint-config-next/core-web-vitals";
 import nextTypescript from "eslint-config-next/typescript";
 
 export default defineConfig([
-  // Сторонние агентские навыки не подчиняются правилам проекта.
-  globalIgnores(["lib/generated/**", "vendor/**", ".agents/**"]),
+  // Сторонние агентские навыки и вендоренный kit изометрии не подчиняются
+  // правилам проекта: их код не наш, правится только через обновление навыка.
+  globalIgnores(["lib/generated/**", "vendor/**", ".agents/**", "components/iso/**"]),
   {
     extends: [...nextCoreWebVitals, ...nextTypescript],
     rules: {

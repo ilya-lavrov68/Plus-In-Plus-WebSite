@@ -1799,7 +1799,9 @@
     "productTitle": "Line Launcher",
     "productBody": "Our own Minecraft launcher: the player opens the app and presses Play, with no manual server or Java setup.",
     "productAction": "Product page",
-    "processAll": "About the studio"
+    "processAll": "About the studio",
+    "processFigure": "A checking rig: the carriage on the rail stops at each stage block and the dial shows its number.",
+    "processHint": "Point at a stage"
   },
   "productPage": {
     "contactCta": "Start a project",
