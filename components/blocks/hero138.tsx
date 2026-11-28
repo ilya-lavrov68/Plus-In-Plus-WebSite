@@ -37,8 +37,11 @@ export interface Hero138Props {
  *
  * Владелец выбрал направление B: центрированная типографика на цветном поле,
  * одно действие и тихая ссылка вместо второй кнопки, под ними — полоса фактов.
- * Фон владельца лежит цветным полем во всю секцию, а текст стоит на нём
- * тёмным `#110F10`, поэтому заголовок не теряется на чёрном.
+ * Цветное поле владельца лежит широкой полосой ровно под текстом и кнопками:
+ * тёмная `#110F10` типографика стоит на светлом градиенте, а не на чёрном, и
+ * при этом вся страница остаётся тёмной. Полосу растворяет линейная маска —
+ * контейнера, рамки и карточки у неё нет. Ниже, уже на фоне секции, идёт
+ * полоса из трёх фактов.
  */
 const Hero138 = ({
   headingMuted = "Дизайн-студия",
@@ -58,23 +61,31 @@ const Hero138 = ({
   return (
     <section
       className={cn(
-        "motion-section relative isolate flex flex-col justify-center overflow-hidden bg-[#efe9e1] pt-20 pb-28 md:min-h-[92svh] md:pt-32 md:pb-8",
+        "motion-section relative isolate flex min-h-[82svh] flex-col justify-center overflow-hidden bg-background pt-20 pb-12 md:min-h-[92svh] md:pt-32 md:pb-10",
         className,
       )}
     >
-      {/* Поле владельца: краски и клетка из ссылки, форма и ход — из HERO_FIELD. */}
-      <SectionGlow
-        variant="dither"
-        preset="hero"
-        field={HERO_FIELD}
-        cell={HAZEGLOW_CELL.hero}
-        mask={false}
-        canvasFromPreset
-        intensity={1}
-      />
-
       <div className="container relative z-10 flex flex-1 flex-col justify-center">
-        <div className="mx-auto flex w-full max-w-3xl flex-col items-center text-center">
+        <div className="relative mx-auto flex w-full max-w-3xl flex-col items-center text-center">
+          {/*
+            Поле владельца — только под текстом: краски, палитра и клетка из
+            присланного градиента, форма и тихий ход — из HERO_FIELD. Края
+            растворяются в фоне секции, чтобы страница оставалась тёмной.
+          */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -top-24 -bottom-20 left-1/2 -z-10 w-screen -translate-x-1/2 [mask-image:linear-gradient(to_bottom,transparent_0%,rgba(0,0,0,0.28)_14%,#000_36%,#000_66%,rgba(0,0,0,0.3)_88%,transparent_100%)]"
+          >
+            <SectionGlow
+              variant="dither"
+              preset="hero"
+              field={HERO_FIELD}
+              cell={HAZEGLOW_CELL.hero}
+              mask={false}
+              canvasFromPreset
+              intensity={1}
+            />
+          </div>
           <h1 className="text-[clamp(2.5rem,6.6vw,4.25rem)] leading-[1] font-medium tracking-[-0.025em] text-balance">
             <DecryptText
               text={headingMuted}
@@ -127,15 +138,15 @@ const Hero138 = ({
       </div>
 
       {facts.length ? (
-        <div className="container relative z-10 mt-8 md:mt-14">
+        <div className="container relative z-10 mt-8 md:mt-16">
           <dl className="grid grid-cols-1 gap-x-10 sm:grid-cols-3">
             {facts.map((fact) => (
               <div key={fact.label} className="flex flex-col gap-1 pb-1 md:gap-1.5 md:pb-3">
-                <span aria-hidden="true" className="mb-2 block h-px w-full bg-[#110f10]/30 md:mb-3" />
-                <dt className="font-mono text-[0.6875rem] font-medium tracking-[0.1em] text-[#110f10]/80 uppercase">
+                <span aria-hidden="true" className="mb-2 block h-px w-full bg-foreground/15 md:mb-3" />
+                <dt className="font-mono text-[0.6875rem] font-medium tracking-[0.1em] text-foreground/55 uppercase">
                   {fact.label}
                 </dt>
-                <dd className="text-[0.875rem] leading-[1.4] font-medium text-[#110f10] md:text-[0.9375rem]">
+                <dd className="text-[0.875rem] leading-[1.4] font-medium text-foreground/85 md:text-[0.9375rem]">
                   {fact.value}
                 </dd>
               </div>
