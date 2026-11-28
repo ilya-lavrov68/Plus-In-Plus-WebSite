@@ -215,6 +215,7 @@ const { DecryptText } = require("../components/site/motion/decrypt-text.tsx");
 const { ScrollExperience } = require("../components/site/motion/scroll-experience.tsx");
 const { BrandDirections } = require("../components/site/brand-directions.tsx");
 const { ServicesBand } = require("../components/site/services-band.tsx");
+const { WorkBand } = require("../components/site/work-band.tsx");
 
 beforeEach(() => {
   sessionStatus = "unauthenticated";
@@ -360,6 +361,37 @@ test("ServicesBand: три практики строками и одна ссы�
   assert.equal(view.root.findAllByType("img").length, 0, "обложек и иконок нет");
   assert.match(text, /Branding/);
   assert.doesNotMatch(text, /₽|от \d/, "цен и обещаний в полосе нет");
+  act(() => view.unmount());
+});
+
+test("WorkBand: работы строками, кадр целиком и ничего не обрезано", async () => {
+  const element = await WorkBand({ limit: 3, allHref: "/work" });
+  let view;
+  act(() => {
+    view = create(element);
+  });
+  const links = view.root.findAllByType("a").map((link) => link.props.href);
+  assert.deepEqual(
+    links,
+    ["/work", "/work/line-launcher", "/work/plus-in-plus-brand", "/work/studio-website"],
+    "три кейса и тихая ссылка в раздел",
+  );
+
+  const images = view.root.findAllByType("img");
+  assert.equal(images.length, 3, "у каждой работы свой кадр");
+  for (const image of images) {
+    assert.doesNotMatch(image.props.className, /object-cover/, "кадр не обрезается по краям");
+    assert.match(image.props.className, /h-auto w-full/, "кадр держит собственные пропорции");
+  }
+  assert.equal(view.root.findAllByType("h3").length, 3, "три названия работ");
+  assert.equal(view.root.findAllByType("h2").length, 1, "одно утверждение на полосу");
+
+  const source = fs.readFileSync(
+    path.resolve(__dirname, "../components/site/work-band.tsx"),
+    "utf8",
+  );
+  assert.doesNotMatch(source, /line-clamp|truncate/, "описания кейсов не обрезаются");
+  assert.doesNotMatch(source, /rounded/, "контейнеров со скруглением нет");
   act(() => view.unmount());
 });
 

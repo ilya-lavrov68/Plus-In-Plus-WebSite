@@ -198,7 +198,7 @@ test("landing order and native protected Story global are explicit", () => {
     "<Hero />",
     "<ServicesBand />",
     "<HomeProduct />",
-    "<WorkIndex",
+    "<WorkBand",
     "<ProcessSection />",
     "<BlogSection",
     "<CtaSection />",

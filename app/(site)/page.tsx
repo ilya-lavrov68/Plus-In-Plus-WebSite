@@ -4,7 +4,7 @@ import { Hero } from "@/components/site/hero";
 import { HomeProduct } from "@/components/site/home-product";
 import { ProcessSection } from "@/components/site/process-section";
 import { ServicesBand } from "@/components/site/services-band";
-import { WorkIndex } from "@/components/site/work-index";
+import { WorkBand } from "@/components/site/work-band";
 import { localizeBlogPosts } from "@/lib/blog-localization";
 import { getPublishedPosts } from "@/lib/data";
 import { getRequestLocale } from "@/lib/request-locale";
@@ -32,13 +32,11 @@ export default async function HomePage() {
       {/* Продукт студии — как на продуктовой странице: имя, одна строка,
           действия. Дальше доказательства и процесс. */}
       <HomeProduct />
-      <WorkIndex
-        compact
+      <WorkBand
         limit={3}
         allHref="/work"
         heading={tHome("workTitle")}
         lead={tHome("workLead")}
-        className="section-y-tight"
       />
       <ProcessSection />
       <BlogSection
