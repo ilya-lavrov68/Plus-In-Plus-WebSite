@@ -6,6 +6,14 @@ import {
   type GithubTag,
 } from "@/scripts/lib/changelog-parse.mjs";
 import type { ChangelogData } from "@/lib/changelog-format";
+import {
+  buildsFromReleases,
+  sourceArchives,
+  sourceRef,
+  type StudioBuild,
+} from "@/lib/studio-builds";
+
+export type { StudioBuild };
 
 /**
  * Подтягивание истории версий продукта из его репозитория на GitHub.
@@ -23,6 +31,8 @@ import type { ChangelogData } from "@/lib/changelog-format";
 export interface StudioChangelogResult {
   data: ChangelogData;
   entriesCount: number;
+  /** Сборки последнего релиза: платформа, формат и ссылка на файл. */
+  downloads: StudioBuild[];
 }
 
 export class StudioSyncError extends Error {}
@@ -131,5 +141,14 @@ export async function fetchStudioChangelog(options: {
     entries: enriched,
   };
 
-  return { data, entriesCount: enriched.length };
+  // Архив кода GitHub отдаёт для любого тега или ветки, поэтому он есть даже
+  // без релиза — это и есть штатный способ поставить продукт «в разобранном виде».
+  const ref = sourceRef(data.latestVersion, repo.default_branch);
+  const releases_ = buildsFromReleases(releases, data.latestVersion);
+
+  return {
+    data,
+    entriesCount: enriched.length,
+    downloads: [...releases_, ...(ref ? sourceArchives(repo.full_name, ref) : [])],
+  };
 }

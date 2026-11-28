@@ -115,16 +115,69 @@ export function StudioProductForm({ t, action, product }: StudioProductFormProps
           />
         </label>
 
-        <div className="grid gap-5 sm:grid-cols-2">
+        <label className={adminLabelClass}>
+          {copy.changelogPath}
+          <input name="changelogPath" maxLength={120} defaultValue={product?.changelogPath ?? "CHANGELOG.md"} className={adminInputClass} />
+        </label>
+
+        <div className="flex flex-col gap-5">
+          <p className="text-sm font-medium text-on-surface">{copy.downloads}</p>
+          <p className={adminLabelHintClass}>{copy.downloadsHint}</p>
+
           <label className={adminLabelClass}>
-            {copy.changelogPath}
-            <input name="changelogPath" maxLength={120} defaultValue={product?.changelogPath ?? "CHANGELOG.md"} className={adminInputClass} />
+            {copy.downloadsSource}
+            <textarea
+              name="downloadsSource"
+              rows={2}
+              className={adminTextareaClass}
+              defaultValue={(product?.downloads ?? [])
+                .filter((row) => row.kind === "source")
+                .map((row) => `${row.format} | ${row.url}`)
+                .join("\n")}
+              placeholder={".zip | https://github.com/…/archive/refs/heads/main.zip"}
+            />
           </label>
+
           <label className={adminLabelClass}>
-            {copy.downloadUrl}
-            <input name="downloadUrl" maxLength={300} defaultValue={product?.downloadUrl ?? ""} className={adminInputClass} />
+            {copy.downloadsFiles}
+            <textarea
+              name="downloadsFiles"
+              rows={2}
+              className={adminTextareaClass}
+              defaultValue={(product?.downloads ?? [])
+                .filter((row) => row.kind === "file")
+                .map((row) => `${row.format} | ${row.url}`)
+                .join("\n")}
+              placeholder={".jar | https://github.com/…/plugin.jar"}
+            />
+          </label>
+
+          <label className={adminLabelClass}>
+            {copy.downloadsInstallers}
+            <textarea
+              name="downloadsInstallers"
+              rows={4}
+              className={adminTextareaClass}
+              defaultValue={(product?.downloads ?? [])
+                .filter((row) => row.kind === "installer")
+                .map((row) => `${row.platform} | ${row.format} | ${row.url}`)
+                .join("\n")}
+              placeholder={"Windows | .msi | https://github.com/…/app.msi\nLinux | .AppImage | https://github.com/…/app.AppImage"}
+            />
           </label>
         </div>
+
+        <label className={adminLabelClass}>
+          {copy.backgroundUrl}
+          <input
+            name="backgroundUrl"
+            maxLength={4000}
+            defaultValue={product?.backgroundUrl ?? ""}
+            placeholder="https://hazeglow.dev/generator#c=…"
+            className={adminInputClass}
+          />
+          <span className={adminLabelHintClass}>{copy.backgroundUrlHint}</span>
+        </label>
 
         <label className={adminLabelClass}>
           {copy.pagePath}

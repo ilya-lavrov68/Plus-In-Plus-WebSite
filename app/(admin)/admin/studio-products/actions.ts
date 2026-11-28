@@ -11,10 +11,12 @@ import {
   getStudioProductById,
   normalizeSlug,
   saveStudioProductChangelog,
+  saveStudioProductDownloads,
   setStudioProductPublished,
   updateStudioProduct,
   type StudioProductInput,
 } from "@/lib/studio-products";
+import { linkConfig } from "@/lib/hazeglow-presets";
 import { fetchStudioChangelog, StudioSyncError } from "@/lib/studio-product-sync";
 
 function field(formData: FormData, name: string): string {
@@ -23,6 +25,31 @@ function field(formData: FormData, name: string): string {
 
 function checkbox(formData: FormData, name: string): boolean {
   return formData.get(name) === "on" || formData.get(name) === "true";
+}
+
+/**
+ * Строки сборок из текстового поля.
+ *
+ * Два формата, потому что у видов разная природа:
+ * `формат | ссылка` для архива кода и файлов, `платформа | формат | ссылка`
+ * для установщиков. Лишние пробелы и пустые строки просто отбрасываются.
+ */
+function parseDownloads(
+  value: string,
+  kind: "source" | "file" | "installer",
+): StudioProductInput["downloads"] {
+  return value
+    .split("\n")
+    .map((line) => line.split("|").map((part) => part.trim()))
+    .map((parts) => {
+      if (kind === "installer") {
+        const [platform, format, url] = parts;
+        return platform && format && url ? { kind, platform, format, url } : null;
+      }
+      const [format, url] = parts;
+      return format && url ? { kind, platform: "", format, url } : null;
+    })
+    .filter((row): row is NonNullable<typeof row> => row !== null);
 }
 
 function inputFrom(formData: FormData): StudioProductInput {
@@ -37,8 +64,16 @@ function inputFrom(formData: FormData): StudioProductInput {
     statusLabel: field(formData, "statusLabel"),
     repoUrl: field(formData, "repoUrl"),
     changelogPath: field(formData, "changelogPath") || "CHANGELOG.md",
-    downloadUrl: field(formData, "downloadUrl"),
+    downloadUrl: "",
+    // Три вида загрузки живут в трёх полях, чтобы их нельзя было перепутать.
+    // Архивы кода и файлы: «формат | ссылка». Установщики: «платформа | формат | ссылка».
+    downloads: [
+      ...parseDownloads(field(formData, "downloadsSource"), "source"),
+      ...parseDownloads(field(formData, "downloadsFiles"), "file"),
+      ...parseDownloads(field(formData, "downloadsInstallers"), "installer"),
+    ],
     pagePath: field(formData, "pagePath"),
+    backgroundUrl: field(formData, "backgroundUrl"),
     facts: field(formData, "facts")
       .split("\n")
       .map((line) => line.trim())
@@ -63,6 +98,12 @@ export async function createStudioProductAction(formData: FormData): Promise<voi
   if (!admin) return;
 
   const input = inputFrom(formData);
+  if (input.backgroundUrl && !linkConfig(input.backgroundUrl)) {
+    fail(
+      "/admin/studio-products/new",
+      "Ссылка на фон не разобралась: скопируйте адрес из редактора hazeglow целиком.",
+    );
+  }
   if (input.name.length < 2) fail("/admin/studio-products/new", "Название: минимум 2 символа.");
   if (!input.slug) fail("/admin/studio-products/new", "Slug: латиница, цифры и дефис.");
 
@@ -90,6 +131,9 @@ export async function saveStudioProductAction(formData: FormData): Promise<void>
 
   const path = `/admin/studio-products/${id}`;
   const input = inputFrom(formData);
+  if (input.backgroundUrl && !linkConfig(input.backgroundUrl)) {
+    fail(path, "Ссылка на фон не разобралась: скопируйте адрес из редактора hazeglow целиком.");
+  }
   if (input.name.length < 2) fail(path, "Название: минимум 2 символа.");
   if (!input.slug) fail(path, "Slug: латиница, цифры и дефис.");
 
@@ -174,11 +218,12 @@ export async function syncStudioProductChangelogAction(formData: FormData): Prom
   }
 
   try {
-    const { data, entriesCount } = await fetchStudioChangelog({
+    const { data, entriesCount, downloads } = await fetchStudioChangelog({
       repoUrl: product.repoUrl,
       changelogPath: product.changelogPath,
     });
     await saveStudioProductChangelog(id, data);
+    await saveStudioProductDownloads(id, downloads);
     await logAdminAction({
       action: "studioProduct.changelogSynced",
       entityType: "studioProduct",

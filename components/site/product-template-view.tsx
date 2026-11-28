@@ -1,7 +1,8 @@
 import Link from "next/link";
-import { ArrowUpRight, Download, ExternalLink } from "lucide-react";
+import { ArrowUpRight, ExternalLink } from "lucide-react";
 
 import { PageGlow } from "@/components/site/page-glow";
+import { ProductDownloads } from "@/components/site/product-downloads";
 import { Button } from "@/components/ui/button";
 import { formatChangelogDate, type ChangelogData } from "@/lib/changelog-format";
 import { HAZEGLOW_CELL } from "@/lib/hazeglow-scale";
@@ -30,7 +31,12 @@ export async function ProductTemplateView({ product }: { product: StudioProduct 
 
   return (
     <div className="relative isolate bg-background">
-      <PageGlow preset="software" variant="ascii" cell={HAZEGLOW_CELL.ascii} />
+      <PageGlow
+        preset="software"
+        link={product.backgroundUrl}
+        variant="ascii"
+        cell={HAZEGLOW_CELL.ascii}
+      />
 
       <section className="relative pt-16 pb-16 md:pt-24 md:pb-20">
         <div className="container relative z-10">
@@ -59,14 +65,6 @@ export async function ProductTemplateView({ product }: { product: StudioProduct 
                 </Button>
               ) : null}
 
-              {product.downloadUrl ? (
-                <Button asChild size="lg" variant="neutral">
-                  <a href={product.downloadUrl}>
-                    <Download aria-hidden="true" />
-                    {t("downloadCta")}
-                  </a>
-                </Button>
-              ) : null}
             </div>
 
             {product.statusLabel || product.version || product.facts.length > 0 ? (
@@ -89,6 +87,19 @@ export async function ProductTemplateView({ product }: { product: StudioProduct 
           </div>
         </div>
       </section>
+
+      {product.downloads.length > 0 ? (
+        <section className="relative pb-16 md:pb-20">
+          <div className="container relative z-10">
+            <ProductDownloads
+              downloads={product.downloads}
+              title={t("downloadCta")}
+              version={product.version}
+              locale={locale}
+            />
+          </div>
+        </section>
+      ) : null}
 
       {recent.length > 0 ? (
         <section className="relative pb-16 md:pb-20">

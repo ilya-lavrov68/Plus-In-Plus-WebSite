@@ -1,7 +1,10 @@
 import { randomUUID } from "node:crypto";
 
 import { row, rows, run } from "@/lib/db";
-import { ensureStudioProductsSchema } from "@/lib/studio-products-schema";
+import {
+  ensureStudioProductsSchema,
+} from "@/lib/studio-products-schema";
+import type { StudioDownloadKind } from "@/lib/studio-builds";
 
 /**
  * Продукты студии (Line Launcher и всё, что появится после него).
@@ -16,6 +19,21 @@ export interface StudioProductFact {
   value: string;
 }
 
+/**
+ * Одна сборка продукта.
+ *
+ * У продукта не один файл, а матрица «платформа × формат»: на Windows это
+ * `.msi` и `.exe`, на Linux — `.AppImage` и `.deb`. Поэтому вместо одной ссылки
+ * хранится список сборок, и страница показывает панель загрузки по платформам.
+ */
+export interface StudioProductDownload {
+  /** Архив кода, одиночный файл или установщик под платформу. */
+  kind: StudioDownloadKind;
+  platform: string;
+  format: string;
+  url: string;
+}
+
 export interface StudioProduct {
   id: string;
   slug: string;
@@ -28,7 +46,11 @@ export interface StudioProduct {
   statusLabel: string;
   repoUrl: string;
   changelogPath: string;
+  /** Старое одиночное поле: остаётся для совместимости, в вёрстке не используется. */
   downloadUrl: string;
+  downloads: StudioProductDownload[];
+  /** Ссылка на фон из редактора hazeglow; пусто — фирменный фон софта. */
+  backgroundUrl: string;
   /** Свой адрес страницы; пусто — шаблон `/products/[slug]`. */
   pagePath: string;
   facts: StudioProductFact[];
@@ -51,14 +73,17 @@ export interface StudioProductInput {
   repoUrl: string;
   changelogPath: string;
   downloadUrl: string;
+  downloads: StudioProductDownload[];
   pagePath: string;
+  backgroundUrl: string;
   facts: string[];
   published: boolean;
   sortOrder: number;
 }
 
 const SELECT_COLUMNS = `id, slug, name, tagline_ru, tagline_en, summary_ru, summary_en,
-  version, status_label, repo_url, changelog_path, download_url, page_path, facts,
+  version, status_label, repo_url, changelog_path, download_url, downloads, page_path,
+  background_url, facts,
   is_published, sort_order, changelog_json, changelog_synced_at`;
 
 function text(value: unknown): string {
@@ -79,6 +104,35 @@ function parseFacts(value: unknown): StudioProductFact[] {
   }
 }
 
+function parseDownloads(value: unknown): StudioProductDownload[] {
+  if (typeof value !== "string" || !value.trim()) return [];
+  try {
+    const parsed: unknown = JSON.parse(value);
+    if (!Array.isArray(parsed)) return [];
+    return parsed
+      .map((item) => item as Partial<StudioProductDownload>)
+      .filter(
+        (item): item is StudioProductDownload =>
+          typeof item?.format === "string" &&
+          typeof item?.url === "string" &&
+          item.url.trim().length > 0,
+      )
+      .map((item) => ({
+        // Старые строки без вида считаем установщиками: так они выглядели раньше.
+        kind: normalizeKind(item.kind),
+        platform: typeof item.platform === "string" ? item.platform.trim() : "",
+        format: item.format.trim(),
+        url: item.url.trim(),
+      }));
+  } catch {
+    return [];
+  }
+}
+
+function normalizeKind(value: unknown): StudioDownloadKind {
+  return value === "source" || value === "file" ? value : "installer";
+}
+
 function mapProduct(record: Record<string, unknown>): StudioProduct {
   return {
     id: text(record.id),
@@ -93,7 +147,9 @@ function mapProduct(record: Record<string, unknown>): StudioProduct {
     repoUrl: text(record.repo_url),
     changelogPath: text(record.changelog_path) || "CHANGELOG.md",
     downloadUrl: text(record.download_url),
+    downloads: parseDownloads(record.downloads),
     pagePath: text(record.page_path),
+    backgroundUrl: text(record.background_url),
     facts: parseFacts(record.facts),
     published: Number(record.is_published) === 1,
     sortOrder: Number(record.sort_order) || 0,
@@ -169,7 +225,9 @@ export function studioProductValues(input: StudioProductInput) {
     input.repoUrl.trim(),
     input.changelogPath.trim() || "CHANGELOG.md",
     input.downloadUrl.trim(),
+    JSON.stringify(input.downloads.filter((row) => row.url && row.platform && row.format)),
     input.pagePath.trim(),
+    input.backgroundUrl.trim(),
     JSON.stringify(input.facts.filter(Boolean).map((value) => ({ value }))),
     input.published ? 1 : 0,
     Number.isFinite(input.sortOrder) ? Math.trunc(input.sortOrder) : 0,
@@ -182,8 +240,9 @@ export async function createStudioProduct(input: StudioProductInput): Promise<st
   await run(
     `insert into studio_products
       (id, slug, name, tagline_ru, tagline_en, summary_ru, summary_en, version,
-       status_label, repo_url, changelog_path, download_url, page_path, facts, is_published, sort_order)
-     values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+       status_label, repo_url, changelog_path, download_url, downloads, page_path,
+       background_url, facts, is_published, sort_order)
+     values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     [id, ...studioProductValues(input)],
   );
   return id;
@@ -195,7 +254,7 @@ export async function updateStudioProduct(id: string, input: StudioProductInput)
     `update studio_products set
       slug = ?, name = ?, tagline_ru = ?, tagline_en = ?, summary_ru = ?, summary_en = ?,
       version = ?, status_label = ?, repo_url = ?, changelog_path = ?, download_url = ?,
-      page_path = ?, facts = ?, is_published = ?, sort_order = ?,
+      downloads = ?, page_path = ?, background_url = ?, facts = ?, is_published = ?, sort_order = ?,
       updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now')
      where id = ?`,
     [...studioProductValues(input), id],
@@ -226,11 +285,60 @@ export async function saveStudioProductChangelog(
   );
 }
 
+/**
+ * Сборки по видам, а внутри установщиков — по платформам.
+ *
+ * Порядок видов фиксирован: архив кода → файлы → установщики. Пустые виды
+ * просто не попадают в результат, поэтому страница не показывает пустых блоков.
+ */
+export function groupDownloads(downloads: StudioProductDownload[]): Array<{
+  kind: StudioDownloadKind;
+  items: StudioProductDownload[];
+  platforms: Array<{ platform: string; items: StudioProductDownload[] }>;
+}> {
+  const order: StudioDownloadKind[] = ["source", "file", "installer"];
+  return order
+    .map((kind) => {
+      const items = downloads.filter((row) => row.kind === kind);
+      const platforms = new Map<string, StudioProductDownload[]>();
+      for (const row of items) {
+        const key = row.platform || "Все платформы";
+        platforms.set(key, [...(platforms.get(key) ?? []), row]);
+      }
+      return {
+        kind,
+        items,
+        platforms: [...platforms.entries()].map(([platform, rows]) => ({ platform, items: rows })),
+      };
+    })
+    .filter((group) => group.items.length > 0);
+}
+
 /** Адрес страницы продукта: свой, если задан, иначе шаблон. */
 export function studioProductPath(product: StudioProduct): string {
   const custom = product.pagePath.trim();
   if (!custom) return `/products/${product.slug}`;
   return custom.startsWith("/") ? custom : `/${custom}`;
+}
+
+/**
+ * Обновляет сборки после синхронизации.
+ *
+ * Перезаписываем только когда из релиза действительно пришли файлы: иначе
+ * ручная таблица, заполненная для сборок вне GitHub, осталась бы целой.
+ */
+export async function saveStudioProductDownloads(
+  id: string,
+  downloads: StudioProductDownload[],
+): Promise<void> {
+  if (downloads.length === 0) return;
+  await ensureStudioProductsSchema();
+  await run(
+    `update studio_products
+       set downloads = ?, updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now')
+     where id = ?`,
+    [JSON.stringify(downloads), id],
+  );
 }
 
 export async function deleteStudioProduct(id: string): Promise<void> {
