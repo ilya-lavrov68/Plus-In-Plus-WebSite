@@ -266,7 +266,8 @@
       "title": "Have a project?",
       "description": "Tell us about it — we will suggest where to start and what to do first.",
       "action": "Discuss a project"
-    }
+    },
+    "allPosts": "All posts"
   },
   "gallery": {
     "title": "Gallery",

@@ -216,6 +216,7 @@ const { ScrollExperience } = require("../components/site/motion/scroll-experienc
 const { BrandDirections } = require("../components/site/brand-directions.tsx");
 const { ServicesBand } = require("../components/site/services-band.tsx");
 const { WorkBand } = require("../components/site/work-band.tsx");
+const { JournalBand } = require("../components/site/journal-band.tsx");
 
 beforeEach(() => {
   sessionStatus = "unauthenticated";
@@ -392,6 +393,83 @@ test("WorkBand: работы строками, кадр целиком и нич
   );
   assert.doesNotMatch(source, /line-clamp|truncate/, "описания кейсов не обрезаются");
   assert.doesNotMatch(source, /rounded/, "контейнеров со скруглением нет");
+  act(() => view.unmount());
+});
+
+test("JournalBand: журнал таблицей и поле Hazeglow из рандомайзера", async () => {
+  const { JOURNAL_FIELD, journalField } = require("../lib/journal-field.ts");
+  // Рандомайзер повторяем: тот же seed — тот же кадр, иначе сервер и браузер
+  // нарисовали бы разное.
+  assert.deepEqual(journalField(), journalField(), "поле собирается детерминированно");
+  assert.deepEqual(
+    Object.keys(JOURNAL_FIELD).sort(),
+    [
+      "center",
+      "hover",
+      "motion",
+      "rotation",
+      "roundness",
+      "shape",
+      "size",
+      "softness",
+      "speed",
+      "warp",
+    ],
+    "случайность касается только геометрии и движения, не цветов",
+  );
+  assert.equal("palette" in JOURNAL_FIELD, false, "палитра остаётся пресетом студии");
+  assert.equal("background" in JOURNAL_FIELD, false, "база холста остаётся пресетом");
+  const source = fs.readFileSync(
+    path.resolve(__dirname, "../lib/journal-field.ts"),
+    "utf8",
+  );
+  assert.match(source, /mulberry32/, "генератор — детерминированный ГПСЧ");
+
+  const posts = [
+    {
+      id: "p1",
+      slug: "first",
+      title: "Первый материал",
+      dateLabel: "12 марта",
+      category: "Design",
+      image: "/x.webp",
+      excerpt: "Коротко о чём материал.",
+      readTime: 4,
+    },
+    {
+      id: "p2",
+      slug: "second",
+      title: "Второй материал",
+      dateLabel: "20 марта",
+      category: "Studio",
+      image: "/y.webp",
+      excerpt: "Ещё один анонс.",
+      readTime: 6,
+    },
+  ];
+  const element = React.createElement(JournalBand, {
+    heading: "Журнал",
+    lead: "Новости студии",
+    posts,
+    categoryLabels: { Design: "Дизайн", Studio: "Студия" },
+    readTimeTemplate: "{count} мин чтения",
+    readLabel: "Читать",
+    allLabel: "Все материалы",
+  });
+  let view;
+  act(() => {
+    view = create(element);
+  });
+  assert.deepEqual(
+    view.root.findAllByType("a").map((link) => link.props.href),
+    ["/blog", "/blog/first", "/blog/second"],
+    "тихая ссылка в раздел и по строке на материал",
+  );
+  assert.equal(view.root.findAllByType("h3").length, 2, "каждый материал — строка");
+  assert.equal(view.root.findAllByType("img").length, 0, "обложек в полосе нет");
+  const text = textOf(view.root);
+  assert.match(text, /4 мин чтения/, "время чтения из шаблона словаря");
+  assert.match(text, /Дизайн/, "категория переведена");
   act(() => view.unmount());
 });
 

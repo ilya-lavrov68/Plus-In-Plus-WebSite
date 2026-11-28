@@ -200,7 +200,7 @@ test("landing order and native protected Story global are explicit", () => {
     "<HomeProduct />",
     "<WorkBand",
     "<ProcessSection />",
-    "<BlogSection",
+    "<JournalBand",
     "<CtaSection />",
   ];
   let cursor = -1;

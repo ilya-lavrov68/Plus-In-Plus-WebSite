@@ -1,7 +1,7 @@
-import { BlogSection } from "@/components/site/blog-section";
 import { CtaSection } from "@/components/site/cta-section";
 import { Hero } from "@/components/site/hero";
 import { HomeProduct } from "@/components/site/home-product";
+import { JournalBand } from "@/components/site/journal-band";
 import { ProcessSection } from "@/components/site/process-section";
 import { ServicesBand } from "@/components/site/services-band";
 import { WorkBand } from "@/components/site/work-band";
@@ -9,7 +9,7 @@ import { localizeBlogPosts } from "@/lib/blog-localization";
 import { getPublishedPosts } from "@/lib/data";
 import { getRequestLocale } from "@/lib/request-locale";
 import { getRequestTranslations } from "@/lib/server-i18n";
-import { mergeCatalogPosts } from "@/lib/studio-catalog";
+import { mergeCatalogPosts, STUDIO_BLOG_POSTS } from "@/lib/studio-catalog";
 
 export const dynamic = "force-dynamic";
 
@@ -21,7 +21,10 @@ export default async function HomePage() {
   const tHome = await getRequestTranslations("home");
   const tBlog = await getRequestTranslations("blog");
   const [dbPosts, locale] = await Promise.all([getPublishedPosts(3), getRequestLocale()]);
-  const posts = localizeBlogPosts(mergeCatalogPosts(dbPosts), tBlog, locale).slice(0, 3);
+  // Материалы из базы; пока таблицы нет или она пуста — реестр студии, чтобы
+  // журнал на главной не оставался пустым (как и продукт из реестра).
+  const localized = localizeBlogPosts(mergeCatalogPosts(dbPosts), tBlog, locale);
+  const posts = (localized.length ? localized : localizeBlogPosts(STUDIO_BLOG_POSTS, tBlog, locale)).slice(0, 3);
 
   return (
     <>
@@ -39,29 +42,20 @@ export default async function HomePage() {
         lead={tHome("workLead")}
       />
       <ProcessSection />
-      <BlogSection
-        id="news"
+      <JournalBand
         heading={t("title")}
-        description={t("description")}
+        lead={t("description")}
         posts={posts}
-        allCategoryLabel={tBlog("allCategory")}
         categoryLabels={{
           Design: tBlog("categoryDesign"),
           Studio: tBlog("categoryStudio"),
           Outdoor: tBlog("categoryOutdoor"),
         }}
+        readTimeTemplate={String(tBlog.raw("readTime"))}
+        readLabel={tBlog("read")}
+        allLabel={tBlog("allPosts")}
         emptyTitle={tBlog("empty.title")}
         emptyDescription={tBlog("empty.description")}
-        labels={{
-          eyebrow: tBlog("eyebrow"),
-          emptyEyebrow: tBlog("empty.eyebrow"),
-          featuredLabel: tBlog("featured"),
-          readTimeTemplate: String(tBlog.raw("readTime")),
-          readLabel: tBlog("read"),
-          ctaTitle: tBlog("cta.title"),
-          ctaDescription: tBlog("cta.description"),
-          ctaAction: tBlog("cta.action"),
-        }}
       />
       <CtaSection />
     </>
