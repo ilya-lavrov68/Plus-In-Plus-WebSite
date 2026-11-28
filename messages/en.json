@@ -266,7 +266,8 @@
       "title": "Have a project?",
       "description": "Tell us about it — we will suggest where to start and what to do first.",
       "action": "Discuss a project"
-    }
+    },
+    "allPosts": "All posts"
   },
   "gallery": {
     "title": "Gallery",
@@ -1367,7 +1368,46 @@
     "tsConnectDescription": "Regional IT engineering and digital infrastructure partner in Tambov.",
     "workTitle": "Selected work",
     "workLead": "Three projects that show how we think and what we can make by hand.",
-    "heroLine": "We design identities and websites for brands that need to speak clearly."
+    "heroLine": "We design identities and websites for brands that need to speak clearly.",
+    "heroFacts": [
+      {
+        "label": "Services",
+        "value": "Identity, websites and print — from layout to press"
+      },
+      {
+        "label": "Product",
+        "value": "Line Launcher — a Minecraft launcher with its own interface"
+      },
+      {
+        "label": "Process",
+        "value": "Four steps: brief, concept, artwork, handover"
+      }
+    ]
+  },
+  "servicesBand": {
+    "heading": "From meaning to form",
+    "lead": "Identity, digital layouts, signage and outdoor advertising. Meaning and structure first, form second.",
+    "allServices": "All services",
+    "items": [
+      {
+        "index": "01",
+        "title": "Identity",
+        "description": "Mark, logo and a brand's visual system — from the idea to production-ready layouts.",
+        "meta": "Branding"
+      },
+      {
+        "index": "02",
+        "title": "Websites",
+        "description": "Pages and interfaces for brands that need to speak clearly.",
+        "meta": "Web"
+      },
+      {
+        "index": "03",
+        "title": "Signage",
+        "description": "Signs, outdoor advertising and print — the things seen from the street.",
+        "meta": "Outdoor advertising"
+      }
+    ]
   },
   "navigation": {
     "orderDesign": "Order a design",
@@ -1799,7 +1839,9 @@
     "productTitle": "Line Launcher",
     "productBody": "Our own Minecraft launcher: the player opens the app and presses Play, with no manual server or Java setup.",
     "productAction": "Product page",
-    "processAll": "About the studio"
+    "processAll": "About the studio",
+    "processFigure": "A checking rig: the carriage on the rail stops at each stage block and the dial shows its number.",
+    "processHint": "Point at a stage"
   },
   "productPage": {
     "contactCta": "Start a project",

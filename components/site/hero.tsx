@@ -1,15 +1,16 @@
-import { Hero138 } from "@/components/blocks/hero138";
+import { Hero138, type HeroFact } from "@/components/blocks/hero138";
 import { getRequestTranslations } from "@/lib/server-i18n";
 
 /**
- * Первый экран студии — имя и действия.
+ * Первый экран студии — имя, одна фраза, одно действие и три факта.
  *
- * Описание студии живёт в следующей секции: на первом экране только заголовок
- * и две кнопки, как на сайтах Google и JetBrains.
+ * Факты — только то, что студия действительно делает: услуги из каталога,
+ * собственный продукт и собственный процесс. Ни цифр, ни клиентов.
  */
 export async function Hero() {
   const t = await getRequestTranslations("home");
   const hero = await getRequestTranslations("hero");
+  const facts = t.raw("heroFacts") as HeroFact[];
   return (
     <Hero138
       headingMuted={t("heroMuted")}
@@ -17,6 +18,7 @@ export async function Hero() {
       lead={t("heroLine")}
       primaryCta={{ label: hero("startProject"), href: "/contact" }}
       secondaryCta={{ label: hero("viewWork"), href: "/work" }}
+      facts={facts}
     />
   );
 }

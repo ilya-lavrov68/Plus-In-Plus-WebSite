@@ -41,6 +41,7 @@ function buildConfig(
   effectSize: number,
   preset: HazeglowPreset,
   canvasFromPreset: boolean,
+  field?: Partial<GradientConfig>,
 ): GradientConfig {
   const ascii = variant === "ascii";
   // Краски берутся из присланного градиента, правила проекта — поверх него.
@@ -72,13 +73,15 @@ function buildConfig(
     effectSize,
     effectAmount: ascii ? 0.9 : 1,
   };
-  if (!colors) return builtIn;
+  if (!colors) return field ? { ...builtIn, ...field } : builtIn;
   // Присланный градиент применяется ровно так, как собран в редакторе: эффект,
   // размер клетки, число ступеней, зерно, движение и база холста — всё из
   // ссылки. Проект не пересчитывает масштаб, иначе рисунок перестаёт совпадать
   // с тем, что владелец видел в редакторе: клетка становится крупнее и растр
   // читается как сетка пикселей.
-  return colors;
+  // Геометрия и поведение секции — поверх присланных красок, если секция их
+  // задаёт (первый экран: цветное поле под текстом).
+  return field ? { ...colors, ...field } : colors;
 }
 
 interface SectionGlowProps {
@@ -97,6 +100,8 @@ interface SectionGlowProps {
   cell?: number;
   /** Прозрачность слоя: чем плотнее текст над ним, тем тише фон. */
   intensity?: number;
+  /** Форма и поведение поверх красок секции: только то, что задала секция. */
+  field?: Partial<GradientConfig>;
 }
 
 export function SectionGlow({
@@ -107,6 +112,7 @@ export function SectionGlow({
   canvasFromPreset = false,
   cell = HAZEGLOW_CELL.section,
   intensity = 0.55,
+  field,
 }: SectionGlowProps) {
   const hostRef = useRef<HTMLDivElement>(null);
   const [effectSize, setEffectSize] = useState(() => effectSizeFor(720, cell));
@@ -154,7 +160,7 @@ export function SectionGlow({
         }
       >
         <Hazeglow
-          config={buildConfig(variant, effectSize, preset, canvasFromPreset)}
+          config={buildConfig(variant, effectSize, preset, canvasFromPreset, field)}
           className="size-full"
         />
       </div>

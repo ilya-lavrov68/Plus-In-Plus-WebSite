@@ -72,3 +72,8 @@ next-env.d.ts
 # Payload Media runtime files
 /public/uploads/media/*
 !/public/uploads/media/.gitkeep
+
+# anatomy: собранные примеры навыка (html/pdf/снимки) — артефакты, не исходники
+/.agents/skills/anatomy/examples/**/*.html
+/.agents/skills/anatomy/examples/**/*.pdf
+/.agents/skills/anatomy/examples/**/shots/

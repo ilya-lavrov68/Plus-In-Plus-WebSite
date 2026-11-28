@@ -196,11 +196,12 @@ test("landing order and native protected Story global are explicit", () => {
   // с главной убраны: один партнёр не тянет отдельную секцию.
   const order = [
     "<Hero />",
+    "<ServicesBand />",
     "<HomeProduct />",
-    "<WorkIndex",
+    "<WorkBand",
     "<ProcessSection />",
-    "<BlogSection",
-    "<CtaSection />",
+    "<JournalBand",
+    "<ClosingBand />",
   ];
   let cursor = -1;
   for (const marker of order) {

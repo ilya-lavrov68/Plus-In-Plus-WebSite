@@ -1,0 +1,235 @@
+/*
+ * Изометрическая фигура на страницах студии.
+ *
+ * Основа — стили kit'а навыка `anatomy` (wheresryan22/anatomy, MIT), но с
+ * палитрой проекта: тёмная основа #110F10, поверхности #2B292A, текст
+ * #EEEEEE, единственный акцент #FF5F01. Карточные правила навыка
+ * (рамка, подъём, скругления) не переносятся: на сайте фигура живёт прямо
+ * на полосе, без подложки и без тени.
+ */
+.iso-figure {
+  --anatomy-paper: #1d1819;
+  --anatomy-face: #262021;
+  --anatomy-top: #2c2526;
+  --anatomy-shade-0: #1b1718;
+  --anatomy-shade-1: #201b1c;
+  --anatomy-shade-2: #241f20;
+  --anatomy-shade-3: #2a2425;
+  --anatomy-lit-top: #2f2624;
+  --anatomy-lit-shade: #28201e;
+  --anatomy-hi: #e6dedb;
+  --anatomy-mid: #8a807c;
+  --anatomy-lo: #5a5250;
+  --anatomy-faint: #322c2b;
+  --anatomy-lit: var(--pip-accent-signal, #ff5f01);
+  --anatomy-halo: #000000;
+  --anatomy-halo-opacity: 0.8;
+  --anatomy-dot: #d8d0cc;
+  --anatomy-weight: 0.6px;
+  --anatomy-mono: var(--font-geist-mono, ui-monospace, "SF Mono", Menlo, Consolas, monospace);
+  position: relative;
+  width: 100%;
+}
+
+.iso-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.iso-svg path,
+.iso-svg circle {
+  vector-effect: non-scaling-stroke;
+}
+
+.iso-fill {
+  fill: var(--anatomy-paper);
+  stroke: none;
+}
+
+.iso-solid[data-lit] > .iso-fill {
+  fill: var(--anatomy-face);
+}
+
+.iso-shade,
+.iso-top {
+  stroke: none;
+}
+
+.iso-shade[data-shade="0"] {
+  fill: var(--anatomy-shade-0);
+}
+
+.iso-shade[data-shade="1"] {
+  fill: var(--anatomy-shade-1);
+}
+
+.iso-shade[data-shade="2"] {
+  fill: var(--anatomy-shade-2);
+}
+
+.iso-shade[data-shade="3"] {
+  fill: var(--anatomy-shade-3);
+}
+
+.iso-top {
+  fill: var(--anatomy-top);
+}
+
+.iso-solid[data-lit] > .iso-top {
+  fill: var(--anatomy-lit-top);
+}
+
+.iso-solid[data-lit] > .iso-shade {
+  fill: var(--anatomy-lit-shade);
+}
+
+.iso-solid[data-seamless] > .iso-shade,
+.iso-solid[data-seamless] > .iso-top {
+  stroke-width: 0.4;
+  stroke-linejoin: round;
+}
+
+.iso-solid[data-seamless] > .iso-shade[data-shade="0"] {
+  stroke: var(--anatomy-shade-0);
+}
+
+.iso-solid[data-seamless] > .iso-shade[data-shade="1"] {
+  stroke: var(--anatomy-shade-1);
+}
+
+.iso-solid[data-seamless] > .iso-shade[data-shade="2"] {
+  stroke: var(--anatomy-shade-2);
+}
+
+.iso-solid[data-seamless] > .iso-shade[data-shade="3"] {
+  stroke: var(--anatomy-shade-3);
+}
+
+.iso-solid[data-seamless] > .iso-top {
+  stroke: var(--anatomy-top);
+}
+
+.iso-solid[data-seamless][data-lit] > .iso-top {
+  stroke: var(--anatomy-lit-top);
+}
+
+.iso-solid[data-seamless][data-lit] > .iso-shade {
+  stroke: var(--anatomy-lit-shade);
+}
+
+.iso-solid[data-lit] > .iso-edge {
+  stroke: var(--anatomy-lit);
+}
+
+.iso-halo {
+  fill: var(--anatomy-halo);
+  stroke: none;
+  filter: blur(9px);
+  opacity: var(--anatomy-halo-opacity);
+  transform: translateY(3px);
+}
+
+.iso-line {
+  fill: none;
+  stroke: var(--anatomy-lo);
+  stroke-width: var(--anatomy-weight);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.iso-line[data-tone="hi"] {
+  stroke: var(--anatomy-hi);
+}
+
+.iso-line[data-tone="mid"] {
+  stroke: var(--anatomy-mid);
+}
+
+.iso-line[data-tone="lo"] {
+  stroke: var(--anatomy-lo);
+}
+
+.iso-line[data-tone="faint"] {
+  stroke: var(--anatomy-faint);
+}
+
+.iso-line[data-tone="lit"] {
+  stroke: var(--anatomy-lit);
+}
+
+.iso-line[data-dotted] {
+  stroke-dasharray: 0.01 3.5;
+  stroke-width: 1;
+}
+
+.iso-line[data-dashed] {
+  stroke-dasharray: 3 3;
+}
+
+.iso-wire-end {
+  fill: var(--anatomy-paper);
+  stroke: var(--anatomy-lo);
+  stroke-width: var(--anatomy-weight);
+}
+
+.iso-wire[data-tone="mid"] .iso-wire-end {
+  stroke: var(--anatomy-mid);
+}
+
+.iso-wire[data-tone="faint"] .iso-wire-end {
+  stroke: var(--anatomy-faint);
+}
+
+.iso-needle {
+  fill: var(--anatomy-lit);
+  stroke: none;
+}
+
+.iso-dots circle {
+  fill: var(--anatomy-dot);
+  stroke: none;
+  opacity: 0.32;
+}
+
+.iso-dots[data-tone="hi"] circle {
+  opacity: 0.85;
+}
+
+.iso-dots[data-tone="mid"] circle {
+  opacity: 0.45;
+}
+
+.iso-dots[data-tone="lo"] circle {
+  opacity: 0.22;
+}
+
+.iso-dots[data-tone="faint"] circle {
+  opacity: 0.12;
+}
+
+.iso-face-text {
+  fill: var(--anatomy-mid);
+  font-family: var(--anatomy-mono);
+  letter-spacing: 0.04em;
+}
+
+.iso-face-text[data-tone="hi"] {
+  fill: var(--anatomy-hi);
+}
+
+.iso-face-text[data-tone="lo"] {
+  fill: var(--anatomy-lo);
+}
+
+.iso-face-text[data-tone="faint"] {
+  fill: var(--anatomy-faint);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .iso-line[data-flow],
+  .iso-dots circle[data-pulse] {
+    animation: none;
+  }
+}

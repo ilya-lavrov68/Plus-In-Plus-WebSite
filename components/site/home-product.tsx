@@ -2,7 +2,6 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowUpRight, ExternalLink } from "lucide-react";
 
-import { HoverGlow } from "@/components/site/hover-glow";
 import { Button } from "@/components/ui/button";
 import { PRODUCTS, productTagline } from "@/lib/products";
 import { getRequestLocale } from "@/lib/request-locale";
@@ -16,10 +15,13 @@ import {
 /**
  * Продукт студии на главной.
  *
- * Блок устроен как первый экран продуктовой страницы: имя, одна строка о
- * назначении, версия и действия. Источник — админка: опубликовали продукт,
- * он вышел на главную. Пока в базе пусто, показывается Line Launcher из
- * статического реестра — главная не остаётся без продукта.
+ * Полоса устроена как остальные секции: один продукт строкой, без плашки и
+ * подсветки поверхности. Слева — имя, одна фраза о назначении, состояние и
+ * действия; справа — кадр интерфейса в собственных пропорциях, без обрезки.
+ *
+ * Источник — админка: опубликовали продукт, он вышел на главную. Пока в базе
+ * пусто, показывается Line Launcher из статического реестра — главная не
+ * остаётся без продукта.
  */
 
 interface ProductTeaser {
@@ -80,77 +82,72 @@ export async function HomeProduct() {
   }
 
   return (
-    // Верхний отступ даёт воздух после первого экрана, нижний не дублирует
-    // шаг следующей секции.
-    <section className="pt-[clamp(3.5rem,2.5rem+4vw,6rem)]">
+    <section id="product" className="section-y">
       <div className="container">
-        <div className="relative overflow-hidden bg-card">
-          <HoverGlow pattern={`product:${teaser.href}`} intensity={0.32} />
-
-          <div className="relative z-10 grid items-center gap-8 p-6 md:grid-cols-[1.05fr_0.95fr] md:gap-12 md:p-10">
-            <div>
-              <h2 className="text-3xl font-medium tracking-tight md:text-4xl">
-                <Link href={teaser.href} className="transition-colors hover:text-primary">
-                  {teaser.name}
-                </Link>
-              </h2>
-
-              <p className="measure mt-4 text-base leading-[1.7] text-muted-foreground md:text-lg">
-                {teaser.tagline}
+        <div className="grid gap-8 md:grid-cols-12 md:items-center md:gap-10">
+          <div data-reveal="" className="md:col-span-5">
+            {teaser.status || teaser.badge ? (
+              <p className="flex flex-wrap items-center gap-x-4 font-mono text-[0.6875rem] tracking-[0.1em] text-muted-foreground uppercase">
+                {teaser.status ? <span>{teaser.status}</span> : null}
+                {teaser.badge ? <span className="tracking-normal normal-case">{teaser.badge}</span> : null}
               </p>
+            ) : null}
 
-              {teaser.status || teaser.badge ? (
-                <p className="mt-5 flex flex-wrap items-center gap-x-3 gap-y-2 text-sm">
-                  {teaser.status ? (
-                    <span className="rounded-full bg-secondary px-3 py-1 font-medium text-secondary-foreground">
-                      {teaser.status}
-                    </span>
-                  ) : null}
-                  {teaser.badge ? (
-                    <span className="font-medium tabular-nums text-muted-foreground">{teaser.badge}</span>
-                  ) : null}
-                </p>
-              ) : null}
-
-              <div className="mt-7 flex flex-wrap items-center gap-3">
-                <Button asChild size="lg" variant="primary">
-                  <Link href={teaser.href} className="group">
-                    {t("openProduct")}
-                    <ArrowUpRight
-                      aria-hidden="true"
-                      className="ml-1 size-4 transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
-                    />
-                  </Link>
-                </Button>
-
-                {teaser.repoUrl ? (
-                  <Button asChild size="lg" variant="neutral">
-                    <a href={teaser.repoUrl} target="_blank" rel="noreferrer noopener">
-                      <ExternalLink aria-hidden="true" />
-                      {t("repoCta")}
-                    </a>
-                  </Button>
-                ) : null}
-              </div>
-            </div>
-
-            {teaser.screenshot ? (
+            <h2 className="mt-4 text-3xl font-medium tracking-tight text-balance sm:text-4xl md:text-5xl">
               <Link
                 href={teaser.href}
-                aria-label={teaser.name}
-                className="block overflow-hidden bg-white/[0.04]"
+                className="underline-offset-[6px] transition-colors hover:text-signal hover:underline focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
               >
+                {teaser.name}
+              </Link>
+            </h2>
+
+            <p className="measure mt-4 text-base leading-[1.75] text-muted-foreground md:text-lg">
+              {teaser.tagline}
+            </p>
+
+            <div className="mt-7 flex flex-wrap items-center gap-x-7 gap-y-4">
+              <Button asChild size="lg" variant="primary">
+                <Link href={teaser.href} className="group">
+                  {t("openProduct")}
+                  <ArrowUpRight
+                    aria-hidden="true"
+                    className="ml-1 size-4 transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+                  />
+                </Link>
+              </Button>
+
+              {teaser.repoUrl ? (
+                <a
+                  href={teaser.repoUrl}
+                  target="_blank"
+                  rel="noreferrer noopener"
+                  className="group inline-flex items-center gap-2 text-sm font-medium text-foreground underline-offset-[6px] transition-colors hover:text-signal hover:underline focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
+                >
+                  {t("repoCta")}
+                  <ExternalLink
+                    aria-hidden="true"
+                    className="size-4 text-muted-foreground transition-colors group-hover:text-foreground"
+                  />
+                </a>
+              ) : null}
+            </div>
+          </div>
+
+          {teaser.screenshot ? (
+            <div data-reveal="" data-reveal-delay={80} className="md:col-span-7 md:order-2">
+              <Link href={teaser.href} aria-label={teaser.name} className="block">
                 <Image
                   src={teaser.screenshot.src}
                   alt={teaser.screenshot.alt}
                   width={1600}
                   height={900}
-                  sizes="(min-width: 768px) 40vw, 100vw"
-                  className="h-auto w-full object-cover"
+                  sizes="(min-width: 768px) 58vw, 100vw"
+                  className="h-auto w-full"
                 />
               </Link>
-            ) : null}
-          </div>
+            </div>
+          ) : null}
         </div>
       </div>
     </section>

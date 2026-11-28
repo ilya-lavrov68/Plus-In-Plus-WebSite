@@ -214,6 +214,9 @@ const { COVER_IMAGE_GUIDES } = require("../lib/upload-policy.ts");
 const { DecryptText } = require("../components/site/motion/decrypt-text.tsx");
 const { ScrollExperience } = require("../components/site/motion/scroll-experience.tsx");
 const { BrandDirections } = require("../components/site/brand-directions.tsx");
+const { ServicesBand } = require("../components/site/services-band.tsx");
+const { WorkBand } = require("../components/site/work-band.tsx");
+const { JournalBand } = require("../components/site/journal-band.tsx");
 
 beforeEach(() => {
   sessionStatus = "unauthenticated";
@@ -247,16 +250,34 @@ const textOf = (node) =>
     .map((child) => (typeof child === "string" ? child : textOf(child)))
     .join("");
 
-test("Hero138: имя студии и два действия, без описания и подписи", () => {
+test("Hero138: имя студии, лид, одно действие и полоса фактов", () => {
   let view;
   act(() => {
-    view = create(React.createElement(Hero138));
+    view = create(
+      React.createElement(Hero138, {
+        lead: "Проектируем айдентику и сайты для брендов, которым нужно говорить ясно.",
+        facts: [
+          { label: "Услуги", value: "Айдентика и сайты" },
+          { label: "Продукт", value: "Line Launcher" },
+          { label: "Процесс", value: "Четыре шага" },
+        ],
+      }),
+    );
   });
   const text = textOf(view.root);
   // DecryptText рисует скрэмбл-слой, поэтому заголовок проверяем по структуре.
   assert.equal(view.root.findAllByType("h1").length, 1);
-  assert.equal(view.root.findAllByType("p").length, 0, "в hero нет абзацев и подписей");
+  // Направление B: под заголовком ровно один лид и ни одной подписи-заголовка.
+  const paragraphs = view.root.findAllByType("p");
+  assert.equal(paragraphs.length, 1, "в hero один абзац — лид");
+  assert.match(textOf(paragraphs[0]), /Проектируем айдентику/);
   assert.equal(text.includes("Design Studio"), false, "подписи под кнопками нет");
+  const facts = view.root.findAllByType("dt");
+  assert.equal(facts.length, 3, "под действиями полоса из трёх фактов");
+  assert.deepEqual(
+    facts.map((node) => textOf(node)),
+    ["Услуги", "Продукт", "Процесс"],
+  );
   const links = view.root.findAllByType("a").map((a) => ({
     href: a.props.href,
     text: textOf(a),
@@ -320,6 +341,177 @@ test("BrandDirections presents the design practice and the Line Launcher product
   assert.match(text, /0\.15\.4/, "статус продукта берётся из репозитория");
   assert.doesNotMatch(text, /ИИ|\bAI\b/, "закрытое направление ИИ не возвращается");
   act(() => view.unmount());
+});
+
+test("ServicesBand: три практики строками и одна ссылка в каталог", async () => {
+  const element = await ServicesBand();
+  let view;
+  act(() => {
+    view = create(element);
+  });
+  const text = textOf(view.root);
+  assert.equal(view.root.findAllByType("h2").length, 1, "у полосы одно утверждение");
+  assert.deepEqual(
+    view.root.findAllByType("h3").map((node) => textOf(node)),
+    ["Identity", "Websites", "Signage"],
+    "три практики студии, без выдуманных направлений",
+  );
+  const links = view.root.findAllByType("a").map((link) => link.props.href);
+  assert.deepEqual(links, ["/services"], "единственное действие — каталог услуг");
+  assert.equal(view.root.findAllByType("article").length, 0, "карточек в полосе нет");
+  assert.equal(view.root.findAllByType("img").length, 0, "обложек и иконок нет");
+  assert.match(text, /Branding/);
+  assert.doesNotMatch(text, /₽|от \d/, "цен и обещаний в полосе нет");
+  act(() => view.unmount());
+});
+
+test("WorkBand: работы строками, кадр целиком и ничего не обрезано", async () => {
+  const element = await WorkBand({ limit: 3, allHref: "/work" });
+  let view;
+  act(() => {
+    view = create(element);
+  });
+  const links = view.root.findAllByType("a").map((link) => link.props.href);
+  assert.deepEqual(
+    links,
+    ["/work", "/work/line-launcher", "/work/plus-in-plus-brand", "/work/studio-website"],
+    "три кейса и тихая ссылка в раздел",
+  );
+
+  const images = view.root.findAllByType("img");
+  assert.equal(images.length, 3, "у каждой работы свой кадр");
+  for (const image of images) {
+    assert.doesNotMatch(image.props.className, /object-cover/, "кадр не обрезается по краям");
+    assert.match(image.props.className, /h-auto w-full/, "кадр держит собственные пропорции");
+  }
+  assert.equal(view.root.findAllByType("h3").length, 3, "три названия работ");
+  assert.equal(view.root.findAllByType("h2").length, 1, "одно утверждение на полосу");
+
+  const source = fs.readFileSync(
+    path.resolve(__dirname, "../components/site/work-band.tsx"),
+    "utf8",
+  );
+  assert.doesNotMatch(source, /line-clamp|truncate/, "описания кейсов не обрезаются");
+  assert.doesNotMatch(source, /rounded/, "контейнеров со скруглением нет");
+  act(() => view.unmount());
+});
+
+test("JournalBand: журнал таблицей и поле Hazeglow из рандомайзера", async () => {
+  const { JOURNAL_FIELD, journalField } = require("../lib/field-random.ts");
+  // Рандомайзер повторяем: тот же seed — тот же кадр, иначе сервер и браузер
+  // нарисовали бы разное.
+  assert.deepEqual(journalField(), journalField(), "поле собирается детерминированно");
+  assert.deepEqual(
+    Object.keys(JOURNAL_FIELD).sort(),
+    [
+      "center",
+      "hover",
+      "motion",
+      "rotation",
+      "roundness",
+      "shape",
+      "size",
+      "softness",
+      "speed",
+      "warp",
+    ],
+    "случайность касается только геометрии и движения, не цветов",
+  );
+  assert.equal("palette" in JOURNAL_FIELD, false, "палитра остаётся пресетом студии");
+  assert.equal("background" in JOURNAL_FIELD, false, "база холста остаётся пресетом");
+  const source = fs.readFileSync(
+    path.resolve(__dirname, "../lib/field-random.ts"),
+    "utf8",
+  );
+  assert.match(source, /mulberry32/, "генератор — детерминированный ГПСЧ");
+
+  const posts = [
+    {
+      id: "p1",
+      slug: "first",
+      title: "Первый материал",
+      dateLabel: "12 марта",
+      category: "Design",
+      image: "/x.webp",
+      excerpt: "Коротко о чём материал.",
+      readTime: 4,
+    },
+    {
+      id: "p2",
+      slug: "second",
+      title: "Второй материал",
+      dateLabel: "20 марта",
+      category: "Studio",
+      image: "/y.webp",
+      excerpt: "Ещё один анонс.",
+      readTime: 6,
+    },
+  ];
+  const element = React.createElement(JournalBand, {
+    heading: "Журнал",
+    lead: "Новости студии",
+    posts,
+    categoryLabels: { Design: "Дизайн", Studio: "Студия" },
+    readTimeTemplate: "{count} мин чтения",
+    readLabel: "Читать",
+    allLabel: "Все материалы",
+  });
+  let view;
+  act(() => {
+    view = create(element);
+  });
+  assert.deepEqual(
+    view.root.findAllByType("a").map((link) => link.props.href),
+    ["/blog", "/blog/first", "/blog/second"],
+    "тихая ссылка в раздел и по строке на материал",
+  );
+  assert.equal(view.root.findAllByType("h3").length, 2, "каждый материал — строка");
+  assert.equal(view.root.findAllByType("img").length, 0, "обложек в полосе нет");
+  const text = textOf(view.root);
+  assert.match(text, /4 мин чтения/, "время чтения из шаблона словаря");
+  assert.match(text, /Дизайн/, "категория переведена");
+  act(() => view.unmount());
+});
+
+test("полосы главной идут одним вертикальным шагом", () => {
+  const bands = [
+    "../components/site/services-band.tsx",
+    "../components/site/home-product.tsx",
+    "../components/site/work-band.tsx",
+    "../components/site/process-section.tsx",
+    "../components/site/journal-band.tsx",
+    "../components/site/closing-band.tsx",
+  ];
+  for (const band of bands) {
+    const source = fs.readFileSync(path.resolve(__dirname, band), "utf8");
+    assert.match(source, /section-y\b/, `${band}: общий шаг секций`);
+    assert.doesNotMatch(source, /section-y-tight/, `${band}: без своего шага`);
+  }
+});
+
+test("ClosingBand: финал без отдельной плашки, один акцент и тихая ссылка", async () => {
+  const source = fs.readFileSync(
+    path.resolve(__dirname, "../components/site/closing-band.tsx"),
+    "utf8",
+  );
+  assert.match(source, /id="contact"/);
+  assert.match(source, /section-y relative/);
+  assert.match(source, /preset="cta"/, "свет берётся из пресета студии");
+  assert.match(source, /CLOSING_FIELD/, "геометрию выбирает рандомайзер");
+  assert.match(source, /maskImage/, "свет растворяется по краям");
+  assert.match(source, /hero\("startProject"\)/, "одна акцентная кнопка — бриф");
+  assert.match(source, /hero\("exploreProduct"\)/, "продукт остаётся тихой ссылкой");
+  assert.equal(
+    (source.match(/<Button/g) ?? []).length,
+    1,
+    "на финальном экране одно действие-кнопка",
+  );
+  assert.doesNotMatch(source, /DecryptText/, "заголовок читается без скрэмбла");
+  assert.doesNotMatch(source, /shadow|object-cover|line-clamp|truncate/);
+
+  const { CLOSING_FIELD, closingField } = require("../lib/field-random.ts");
+  assert.deepEqual(closingField(), closingField(), "поле финала детерминировано");
+  assert.equal("palette" in CLOSING_FIELD, false, "краски остаются пресетом");
 });
 
 test("Navbar10 and Footer7 render all required navigation items and footer columns", () => {
