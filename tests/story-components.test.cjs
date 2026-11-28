@@ -196,6 +196,7 @@ test("landing order and native protected Story global are explicit", () => {
   // с главной убраны: один партнёр не тянет отдельную секцию.
   const order = [
     "<Hero />",
+    "<ServicesBand />",
     "<HomeProduct />",
     "<WorkIndex",
     "<ProcessSection />",

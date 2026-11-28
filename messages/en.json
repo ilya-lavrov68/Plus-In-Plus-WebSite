@@ -1383,6 +1383,31 @@
       }
     ]
   },
+  "servicesBand": {
+    "heading": "From meaning to form",
+    "lead": "Identity, digital layouts, signage and outdoor advertising. Meaning and structure first, form second.",
+    "allServices": "All services",
+    "items": [
+      {
+        "index": "01",
+        "title": "Identity",
+        "description": "Mark, logo and a brand's visual system — from the idea to production-ready layouts.",
+        "meta": "Branding"
+      },
+      {
+        "index": "02",
+        "title": "Websites",
+        "description": "Pages and interfaces for brands that need to speak clearly.",
+        "meta": "Web"
+      },
+      {
+        "index": "03",
+        "title": "Signage",
+        "description": "Signs, outdoor advertising and print — the things seen from the street.",
+        "meta": "Outdoor advertising"
+      }
+    ]
+  },
   "navigation": {
     "orderDesign": "Order a design",
     "orderDesignDescription": "Get a tailored design crafted around your brand idea",

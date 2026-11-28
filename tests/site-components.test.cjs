@@ -214,6 +214,7 @@ const { COVER_IMAGE_GUIDES } = require("../lib/upload-policy.ts");
 const { DecryptText } = require("../components/site/motion/decrypt-text.tsx");
 const { ScrollExperience } = require("../components/site/motion/scroll-experience.tsx");
 const { BrandDirections } = require("../components/site/brand-directions.tsx");
+const { ServicesBand } = require("../components/site/services-band.tsx");
 
 beforeEach(() => {
   sessionStatus = "unauthenticated";
@@ -337,6 +338,28 @@ test("BrandDirections presents the design practice and the Line Launcher product
   assert.match(text, /Line Launcher/);
   assert.match(text, /0\.15\.4/, "статус продукта берётся из репозитория");
   assert.doesNotMatch(text, /ИИ|\bAI\b/, "закрытое направление ИИ не возвращается");
+  act(() => view.unmount());
+});
+
+test("ServicesBand: три практики строками и одна ссылка в каталог", async () => {
+  const element = await ServicesBand();
+  let view;
+  act(() => {
+    view = create(element);
+  });
+  const text = textOf(view.root);
+  assert.equal(view.root.findAllByType("h2").length, 1, "у полосы одно утверждение");
+  assert.deepEqual(
+    view.root.findAllByType("h3").map((node) => textOf(node)),
+    ["Identity", "Websites", "Signage"],
+    "три практики студии, без выдуманных направлений",
+  );
+  const links = view.root.findAllByType("a").map((link) => link.props.href);
+  assert.deepEqual(links, ["/services"], "единственное действие — каталог услуг");
+  assert.equal(view.root.findAllByType("article").length, 0, "карточек в полосе нет");
+  assert.equal(view.root.findAllByType("img").length, 0, "обложек и иконок нет");
+  assert.match(text, /Branding/);
+  assert.doesNotMatch(text, /₽|от \d/, "цен и обещаний в полосе нет");
   act(() => view.unmount());
 });
 
