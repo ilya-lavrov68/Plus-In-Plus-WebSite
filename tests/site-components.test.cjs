@@ -247,16 +247,34 @@ const textOf = (node) =>
     .map((child) => (typeof child === "string" ? child : textOf(child)))
     .join("");
 
-test("Hero138: имя студии и два действия, без описания и подписи", () => {
+test("Hero138: имя студии, лид, одно действие и полоса фактов", () => {
   let view;
   act(() => {
-    view = create(React.createElement(Hero138));
+    view = create(
+      React.createElement(Hero138, {
+        lead: "Проектируем айдентику и сайты для брендов, которым нужно говорить ясно.",
+        facts: [
+          { label: "Услуги", value: "Айдентика и сайты" },
+          { label: "Продукт", value: "Line Launcher" },
+          { label: "Процесс", value: "Четыре шага" },
+        ],
+      }),
+    );
   });
   const text = textOf(view.root);
   // DecryptText рисует скрэмбл-слой, поэтому заголовок проверяем по структуре.
   assert.equal(view.root.findAllByType("h1").length, 1);
-  assert.equal(view.root.findAllByType("p").length, 0, "в hero нет абзацев и подписей");
+  // Направление B: под заголовком ровно один лид и ни одной подписи-заголовка.
+  const paragraphs = view.root.findAllByType("p");
+  assert.equal(paragraphs.length, 1, "в hero один абзац — лид");
+  assert.match(textOf(paragraphs[0]), /Проектируем айдентику/);
   assert.equal(text.includes("Design Studio"), false, "подписи под кнопками нет");
+  const facts = view.root.findAllByType("dt");
+  assert.equal(facts.length, 3, "под действиями полоса из трёх фактов");
+  assert.deepEqual(
+    facts.map((node) => textOf(node)),
+    ["Услуги", "Продукт", "Процесс"],
+  );
   const links = view.root.findAllByType("a").map((a) => ({
     href: a.props.href,
     text: textOf(a),

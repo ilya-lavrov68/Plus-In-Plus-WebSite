@@ -168,10 +168,16 @@ test("вторичное действие — светлая плашка #EEEEE
   );
 
   const hero = read("components/blocks/hero138.tsx");
+  // Направление B: главное действие — одна кнопка, вторичное — тихая ссылка.
+  assert.equal(
+    (hero.match(/<Button\b/g) ?? []).length,
+    1,
+    "на первом экране ровно одна кнопка",
+  );
   assert.match(
     hero,
-    /variant="neutral"/,
-    "вторичный CTA героя — светлая плашка",
+    /text-\[#110f10\][\s\S]{0,200}underline-offset-\[6px\]/,
+    "вторичное действие героя — тихая текстовая ссылка, а не вторая плашка",
   );
 
   const globals = read("styles/globals.css");
@@ -608,8 +614,13 @@ test("Hazeglow: крупная ячейка, dither и ascii по типу ст�
   // клетки, ступеней и зерна.
   assert.match(
     section,
-    /if \(!colors\) return builtIn;[\s\S]{0,400}return colors;/,
-    "пресет владельца применяется целиком, без проектных поправок",
+    /if \(!colors\) return field \? \{ \.\.\.builtIn, \.\.\.field \} : builtIn;/,
+    "без присланного градиента секция может задать форму поверх правил проекта",
+  );
+  assert.match(
+    section,
+    /return field \? \{ \.\.\.colors, \.\.\.field \} : colors;/,
+    "пресет владельца применяется целиком; секция меняет только своё поле",
   );
   assert.match(section, /palette: PALETTE/, "палитра вынесена в константу");
   assert.match(

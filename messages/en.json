@@ -1367,7 +1367,21 @@
     "tsConnectDescription": "Regional IT engineering and digital infrastructure partner in Tambov.",
     "workTitle": "Selected work",
     "workLead": "Three projects that show how we think and what we can make by hand.",
-    "heroLine": "We design identities and websites for brands that need to speak clearly."
+    "heroLine": "We design identities and websites for brands that need to speak clearly.",
+    "heroFacts": [
+      {
+        "label": "Services",
+        "value": "Identity, websites and print — from layout to press"
+      },
+      {
+        "label": "Product",
+        "value": "Line Launcher — a Minecraft launcher with its own interface"
+      },
+      {
+        "label": "Process",
+        "value": "Four steps: brief, concept, artwork, handover"
+      }
+    ]
   },
   "navigation": {
     "orderDesign": "Order a design",
