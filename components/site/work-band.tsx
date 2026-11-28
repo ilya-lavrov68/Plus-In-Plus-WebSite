@@ -17,16 +17,13 @@ interface WorkBandProps {
 }
 
 /**
- * Полоса «Работы» на главной — редакционный разворот, а не сетка карточек.
+ * Полоса «Работы» на главной — асимметричная сетка карточек M3.
  *
- * Каждый проект идёт отдельной строкой во всю ширину: кадр и текстовый блок
- * меняются сторонами, поэтому страница читается сверху вниз и листается
- * дольше. Кадр показывается целиком, в собственных пропорциях — ничего не
- * обрезается (правило владельца: как у JetBrains), у него нет ни рамки, ни
- * подложки, ни скруглений.
- *
- * Наведение двигает только стрелку и подчёркивает название: кадр остаётся
- * неподвижным, масштабирования нет.
+ * Первая работа занимает две колонки из трёх, остальные по одной: размер
+ * карточки говорит о её весе, а не одинаковый прямоугольник три раза. Кадр
+ * показывается целиком, в собственных пропорциях (правило владельца: ничего не
+ * обрезать). Карточка — `surface-container-high`, радиус 16, на наведении
+ * светлеет до `surface-container-highest`: слой состояния вместо тени.
  */
 export async function WorkBand({
   limit,
@@ -47,7 +44,7 @@ export async function WorkBand({
       <div className="container">
         <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between md:gap-16">
           <div data-reveal="" className="max-w-xl">
-            <h2 className="text-3xl font-medium tracking-tight text-balance sm:text-4xl md:text-5xl">
+            <h2 className="type-headline text-balance">
               {heading ?? t("title")}
             </h2>
           </div>
@@ -69,59 +66,52 @@ export async function WorkBand({
           </div>
         </div>
 
-        <ol className="mt-12 divide-y divide-white/[0.08] md:mt-16">
-          {items.map((item, index) => {
-            const flipped = index % 2 === 1;
+        <div className="mt-12 grid gap-4 md:mt-16 lg:grid-cols-3">
+          {items.map((item, index) => (
+            <Link
+              key={item.slug}
+              href={`/work/${item.slug}`}
+              data-reveal=""
+              data-reveal-delay={40 + index * 70}
+              className={cn(
+                "group flex flex-col overflow-hidden rounded-2xl bg-[var(--md-sys-color-surface-container-high)] transition-colors duration-[var(--md-sys-motion-duration-medium)] ease-[var(--md-sys-motion-easing-standard)] hover:bg-[var(--md-sys-color-surface-container-highest)] focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring",
+                index === 0 && "lg:col-span-2",
+              )}
+            >
+              {/* Кадр — как есть: собственные пропорции, без обрезки. */}
+              <img
+                src={item.cover}
+                alt={item.coverAlt}
+                loading="lazy"
+                decoding="async"
+                className="h-auto w-full"
+              />
 
-            return (
-              <li key={item.slug} data-reveal="" data-reveal-delay={40 + index * 60}>
-                <Link
-                  href={`/work/${item.slug}`}
-                  className="group grid gap-6 py-10 focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring md:grid-cols-12 md:items-center md:gap-10 md:py-14"
-                >
-                  {/* Кадр — как есть: собственные пропорции, без обрезки и рамки. */}
-                  <div className={cn("md:col-span-7", flipped && "md:order-2")}>
-                    <img
-                      src={item.cover}
-                      alt={item.coverAlt}
-                      loading="lazy"
-                      decoding="async"
-                      className="h-auto w-full"
-                    />
-                  </div>
+              <div className="flex flex-1 flex-col p-5 md:p-6">
+                <p className="type-label flex flex-wrap items-center gap-x-3 text-foreground/45">
+                  <span>{item.discipline}</span>
+                  <span className="normal-case tracking-normal">{item.year}</span>
+                </p>
 
-                  <div
-                    className={cn(
-                      "flex flex-col md:col-span-5 md:pb-1",
-                      flipped && "md:order-1 md:col-start-1",
-                    )}
-                  >
-                    <p className="flex flex-wrap items-center gap-x-3 font-mono text-[0.6875rem] tracking-[0.1em] text-muted-foreground uppercase">
-                      <span>{item.discipline}</span>
-                      <span className="tracking-normal normal-case">{item.year}</span>
-                    </p>
+                <h3 className="type-title mt-3 text-balance underline-offset-4 group-hover:underline">
+                  {item.title}
+                </h3>
 
-                    <h3 className="mt-4 text-2xl font-medium tracking-tight text-balance underline-offset-[6px] group-hover:underline md:text-3xl">
-                      {item.title}
-                    </h3>
+                <p className="type-body mt-2 text-sm text-muted-foreground md:text-[0.9375rem]">
+                  {item.summary}
+                </p>
 
-                    <p className="mt-3 text-sm leading-[1.7] text-muted-foreground md:text-base">
-                      {item.summary}
-                    </p>
-
-                    <span className="mt-6 inline-flex items-center gap-2 text-sm font-medium text-foreground">
-                      {t("open")}
-                      <ArrowUpRight
-                        aria-hidden="true"
-                        className="size-4 text-muted-foreground transition-transform duration-200 ease-out group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-foreground"
-                      />
-                    </span>
-                  </div>
-                </Link>
-              </li>
-            );
-          })}
-        </ol>
+                <span className="mt-auto inline-flex items-center gap-2 pt-5 text-sm font-medium text-foreground">
+                  {t("open")}
+                  <ArrowUpRight
+                    aria-hidden="true"
+                    className="size-4 text-muted-foreground transition-transform duration-200 ease-out group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-foreground"
+                  />
+                </span>
+              </div>
+            </Link>
+          ))}
+        </div>
       </div>
     </section>
   );

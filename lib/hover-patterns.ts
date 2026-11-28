@@ -17,7 +17,7 @@ import { payloadOf } from "@/lib/hazeglow-presets";
 export const HOVER_PATTERN_LINKS: string[] = [];
 
 /** Оттенок, к которому сводится паттерн. Брендовый оранжевый — акцент. */
-const ACCENT = "#ff5f01";
+const ACCENT = "#ffff01";
 
 function hexToHsl(hex: string): [number, number, number] {
   const value = hex.replace("#", "");

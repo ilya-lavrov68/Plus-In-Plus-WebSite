@@ -84,3 +84,32 @@ test("навык anatomy: лицензия, kit и правила внедрен
     "docs/iso-figures.md: правила внедрения фигур отсутствуют",
   );
 });
+
+test("главный дизайн-скилл: material-design-3-ui с референсами и лицензией", () => {
+  const entry = lock.skills["material-design-3-ui"];
+  assert.ok(entry, "material-design-3-ui отсутствует в skills-lock.json");
+  assert.equal(entry.source, "skydashnet/material-design-3-ui-skill");
+  assert.equal(entry.license, "MIT");
+  assert.match(entry.sourceCommit, /^[0-9a-f]{40}$/, "навык зафиксирован по коммиту");
+
+  const dir = path.join(root, ".agents", "skills", "material-design-3-ui");
+  for (const file of [
+    "SKILL.md",
+    "LICENSE",
+    "references/color-system.md",
+    "references/typography.md",
+    "references/shape-and-elevation.md",
+    "references/spacing-and-layout.md",
+    "references/motion.md",
+    "references/m3-expressive.md",
+    "references/accessibility.md",
+    "references/anti-patterns.md",
+  ]) {
+    assert.ok(fs.existsSync(path.join(dir, file)), `нет ${file}`);
+  }
+
+  const skill = fs.readFileSync(path.join(dir, "SKILL.md"), "utf8");
+  assert.match(skill, /name: material-design-3-ui/);
+  assert.match(skill, /semantic design tokens/);
+  assert.match(skill, /accessibility/i);
+});

@@ -1,50 +1,8 @@
 {
-  "generatedAt": "2026-11-28T22:05:41.606Z",
+  "generatedAt": "2026-11-28T23:38:28.391Z",
   "baseUrl": "http://127.0.0.1:3000",
   "mode": "production",
   "shots": [
-    {
-      "route": "/ru/line-launcher",
-      "viewport": "desktop",
-      "width": 1440,
-      "title": "Line Launcher — Minecraft-лаунчер для игровых проектов",
-      "file": "docs/redesign/screens/line-launcher-ru-desktop.webp"
-    },
-    {
-      "route": "/ru/line-launcher",
-      "viewport": "mobile",
-      "width": 390,
-      "title": "Line Launcher — Minecraft-лаунчер для игровых проектов",
-      "file": "docs/redesign/screens/line-launcher-ru-mobile.webp"
-    },
-    {
-      "route": "/line-launcher",
-      "viewport": "desktop",
-      "width": 1440,
-      "title": "Line Launcher — Minecraft-лаунчер для игровых проектов",
-      "file": "docs/redesign/screens/line-launcher-en-desktop.webp"
-    },
-    {
-      "route": "/line-launcher",
-      "viewport": "mobile",
-      "width": 390,
-      "title": "Line Launcher — Minecraft-лаунчер для игровых проектов",
-      "file": "docs/redesign/screens/line-launcher-en-mobile.webp"
-    },
-    {
-      "route": "/ru/line-launcher/changelog",
-      "viewport": "desktop",
-      "width": 1440,
-      "title": "Line Launcher — история версий",
-      "file": "docs/redesign/screens/line-launcher-changelog-ru-desktop.webp"
-    },
-    {
-      "route": "/ru/line-launcher/changelog",
-      "viewport": "mobile",
-      "width": 390,
-      "title": "Line Launcher — история версий",
-      "file": "docs/redesign/screens/line-launcher-changelog-ru-mobile.webp"
-    },
     {
       "route": "/ru/work",
       "viewport": "desktop",
@@ -177,6 +135,48 @@
       "width": 390,
       "title": "Plus In Plus — дизайн-студия",
       "file": "docs/redesign/screens/home-en-mobile.webp"
+    },
+    {
+      "route": "/ru/line-launcher",
+      "viewport": "desktop",
+      "width": 1440,
+      "title": "Line Launcher — Minecraft-лаунчер для игровых проектов",
+      "file": "docs/redesign/screens/line-launcher-ru-desktop.webp"
+    },
+    {
+      "route": "/ru/line-launcher",
+      "viewport": "mobile",
+      "width": 390,
+      "title": "Line Launcher — Minecraft-лаунчер для игровых проектов",
+      "file": "docs/redesign/screens/line-launcher-ru-mobile.webp"
+    },
+    {
+      "route": "/line-launcher",
+      "viewport": "desktop",
+      "width": 1440,
+      "title": "Line Launcher — Minecraft-лаунчер для игровых проектов",
+      "file": "docs/redesign/screens/line-launcher-en-desktop.webp"
+    },
+    {
+      "route": "/line-launcher",
+      "viewport": "mobile",
+      "width": 390,
+      "title": "Line Launcher — Minecraft-лаунчер для игровых проектов",
+      "file": "docs/redesign/screens/line-launcher-en-mobile.webp"
+    },
+    {
+      "route": "/ru/line-launcher/changelog",
+      "viewport": "desktop",
+      "width": 1440,
+      "title": "Line Launcher — история версий",
+      "file": "docs/redesign/screens/line-launcher-changelog-ru-desktop.webp"
+    },
+    {
+      "route": "/ru/line-launcher/changelog",
+      "viewport": "mobile",
+      "width": 390,
+      "title": "Line Launcher — история версий",
+      "file": "docs/redesign/screens/line-launcher-changelog-ru-mobile.webp"
     }
   ]
 }

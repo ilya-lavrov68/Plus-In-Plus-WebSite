@@ -47,21 +47,24 @@ export async function WorkCaseView({ slug }: { slug: string }) {
           </p>
         </header>
 
-        <div className="mt-10 overflow-hidden bg-white/[0.055] p-1.5 sm:p-2">
+        <div className="mt-10 overflow-hidden rounded-2xl bg-[var(--md-sys-color-surface-container-high)] p-2 sm:p-2.5">
           <img
             src={view.cover}
             alt={view.coverAlt}
-            className="aspect-[16/9] w-full object-cover object-top"
+            className="h-auto w-full rounded-xl"
           />
         </div>
 
-        <dl className="mt-12 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+        <dl className="mt-12 grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-4">
           {view.facts.map((fact) => (
-            <div key={fact.label} className="rounded-xl bg-white/[0.045] p-5">
-              <dt className="text-xs font-medium tracking-[0.14em] text-muted-foreground uppercase">
-                {fact.label}
-              </dt>
-              <dd className="mt-2 text-sm leading-relaxed text-foreground">{fact.value}</dd>
+            <div
+              key={fact.label}
+              className="rounded-2xl bg-[var(--md-sys-color-surface-container-high)] p-5 transition-colors duration-[var(--md-sys-motion-duration-medium)] ease-[var(--md-sys-motion-easing-standard)] hover:bg-[var(--md-sys-color-surface-container-highest)] md:p-6"
+            >
+              <dt className="type-label text-foreground/45">{fact.label}</dt>
+              <dd className="mt-2.5 text-[0.9375rem] leading-[1.45] text-foreground/90">
+                {fact.value}
+              </dd>
             </div>
           ))}
         </dl>

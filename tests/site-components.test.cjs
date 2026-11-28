@@ -343,7 +343,7 @@ test("BrandDirections presents the design practice and the Line Launcher product
   act(() => view.unmount());
 });
 
-test("ServicesBand: три практики строками и одна ссылка в каталог", async () => {
+test("ServicesBand: три практики карточками M3 и одна ссылка в каталог", async () => {
   const element = await ServicesBand();
   let view;
   act(() => {
@@ -358,14 +358,24 @@ test("ServicesBand: три практики строками и одна ссы�
   );
   const links = view.root.findAllByType("a").map((link) => link.props.href);
   assert.deepEqual(links, ["/services"], "единственное действие — каталог услуг");
-  assert.equal(view.root.findAllByType("article").length, 0, "карточек в полосе нет");
+  const cards = view.root.findAllByType("article");
+  assert.equal(cards.length, 3, "каждая практика — карточка M3");
+  for (const card of cards) {
+    assert.match(
+      card.props.className,
+      /surface-container-high/,
+      "тон карточки — семантическая роль поверхности",
+    );
+    assert.match(card.props.className, /rounded-2xl/, "форма — из шкалы M3");
+    assert.doesNotMatch(card.props.className, /shadow|border/, "без теней и обводок");
+  }
   assert.equal(view.root.findAllByType("img").length, 0, "обложек и иконок нет");
   assert.match(text, /Branding/);
   assert.doesNotMatch(text, /₽|от \d/, "цен и обещаний в полосе нет");
   act(() => view.unmount());
 });
 
-test("WorkBand: работы строками, кадр целиком и ничего не обрезано", async () => {
+test("WorkBand: работы карточками, кадр целиком и ничего не обрезано", async () => {
   const element = await WorkBand({ limit: 3, allHref: "/work" });
   let view;
   act(() => {
@@ -392,38 +402,20 @@ test("WorkBand: работы строками, кадр целиком и нич
     "utf8",
   );
   assert.doesNotMatch(source, /line-clamp|truncate/, "описания кейсов не обрезаются");
-  assert.doesNotMatch(source, /rounded/, "контейнеров со скруглением нет");
+  assert.match(source, /surface-container-high/, "карточка держит роль поверхности M3");
+  assert.match(source, /lg:col-span-2/, "первая работа шире остальных: вес, а не три равных");
+  assert.doesNotMatch(source, /shadow/, "теней нет");
   act(() => view.unmount());
 });
 
-test("JournalBand: журнал таблицей и поле Hazeglow из рандомайзера", async () => {
-  const { JOURNAL_FIELD, journalField } = require("../lib/field-random.ts");
-  // Рандомайзер повторяем: тот же seed — тот же кадр, иначе сервер и браузер
-  // нарисовали бы разное.
-  assert.deepEqual(journalField(), journalField(), "поле собирается детерминированно");
-  assert.deepEqual(
-    Object.keys(JOURNAL_FIELD).sort(),
-    [
-      "center",
-      "hover",
-      "motion",
-      "rotation",
-      "roundness",
-      "shape",
-      "size",
-      "softness",
-      "speed",
-      "warp",
-    ],
-    "случайность касается только геометрии и движения, не цветов",
-  );
-  assert.equal("palette" in JOURNAL_FIELD, false, "палитра остаётся пресетом студии");
-  assert.equal("background" in JOURNAL_FIELD, false, "база холста остаётся пресетом");
+test("JournalBand: журнал карточками M3, обложка целиком", async () => {
   const source = fs.readFileSync(
-    path.resolve(__dirname, "../lib/field-random.ts"),
+    path.resolve(__dirname, "../components/site/journal-band.tsx"),
     "utf8",
   );
-  assert.match(source, /mulberry32/, "генератор — детерминированный ГПСЧ");
+  assert.match(source, /preset="journal"/, "фон — из пресета владельца");
+  assert.doesNotMatch(source, /field=/, "секция не подменяет геометрию фона");
+  assert.match(source, /surface-container-high/, "карточка держит роль поверхности M3");
 
   const posts = [
     {
@@ -465,8 +457,13 @@ test("JournalBand: журнал таблицей и поле Hazeglow из ра�
     ["/blog", "/blog/first", "/blog/second"],
     "тихая ссылка в раздел и по строке на материал",
   );
-  assert.equal(view.root.findAllByType("h3").length, 2, "каждый материал — строка");
-  assert.equal(view.root.findAllByType("img").length, 0, "обложек в полосе нет");
+  assert.equal(view.root.findAllByType("h3").length, 2, "каждый материал — карточка");
+  const covers = view.root.findAllByType("img");
+  assert.equal(covers.length, 2, "у каждого материала своя обложка");
+  for (const cover of covers) {
+    assert.match(cover.props.className, /h-auto w-full/, "обложка не обрезается");
+    assert.doesNotMatch(cover.props.className, /object-cover/, "обрезки нет");
+  }
   const text = textOf(view.root);
   assert.match(text, /4 мин чтения/, "время чтения из шаблона словаря");
   assert.match(text, /Дизайн/, "категория переведена");
@@ -497,8 +494,8 @@ test("ClosingBand: финал без отдельной плашки, один �
   assert.match(source, /id="contact"/);
   assert.match(source, /section-y relative/);
   assert.match(source, /preset="cta"/, "свет берётся из пресета студии");
-  assert.match(source, /CLOSING_FIELD/, "геометрию выбирает рандомайзер");
-  assert.match(source, /maskImage/, "свет растворяется по краям");
+  assert.doesNotMatch(source, /field=|maskImage/, "секция не подменяет фон владельца");
+  assert.match(source, /type-headline/, "заголовок — ролью типографики M3");
   assert.match(source, /hero\("startProject"\)/, "одна акцентная кнопка — бриф");
   assert.match(source, /hero\("exploreProduct"\)/, "продукт остаётся тихой ссылкой");
   assert.equal(
@@ -509,9 +506,6 @@ test("ClosingBand: финал без отдельной плашки, один �
   assert.doesNotMatch(source, /DecryptText/, "заголовок читается без скрэмбла");
   assert.doesNotMatch(source, /shadow|object-cover|line-clamp|truncate/);
 
-  const { CLOSING_FIELD, closingField } = require("../lib/field-random.ts");
-  assert.deepEqual(closingField(), closingField(), "поле финала детерминировано");
-  assert.equal("palette" in CLOSING_FIELD, false, "краски остаются пресетом");
 });
 
 test("Navbar10 and Footer7 render all required navigation items and footer columns", () => {

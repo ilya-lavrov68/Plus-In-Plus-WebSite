@@ -4,14 +4,7 @@ import { ArrowRight } from "lucide-react";
 import { SectionGlow } from "@/components/site/section-glow";
 import { Button } from "@/components/ui/button";
 import { HAZEGLOW_CELL } from "@/lib/hazeglow-scale";
-import { CLOSING_FIELD } from "@/lib/field-random";
 import { getRequestTranslations } from "@/lib/server-i18n";
-
-/**
- * Маска слоя: свет гаснет к краям секции, поэтому у полосы нет прямоугольной
- * границы и шва с соседними блоками.
- */
-const GLOW_MASK = "linear-gradient(to bottom, transparent 0%, #000 14%, #000 72%, transparent 100%)";
 
 /**
  * Финальная полоса главной.
@@ -33,25 +26,18 @@ export async function ClosingBand() {
 
   return (
     <section id="contact" className="section-y relative isolate overflow-hidden">
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0"
-        style={{ maskImage: GLOW_MASK, WebkitMaskImage: GLOW_MASK }}
-      >
-        <SectionGlow
-          variant="dither"
-          preset="cta"
-          field={CLOSING_FIELD}
-          cell={HAZEGLOW_CELL.section}
-          canvasFromPreset
-          intensity={0.24}
-        />
-      </div>
+      <SectionGlow
+        variant="dither"
+        preset="cta"
+        cell={HAZEGLOW_CELL.section}
+        canvasFromPreset
+        intensity={0.24}
+      />
 
       <div className="container relative z-10">
         <div className="grid gap-8 md:grid-cols-12 md:items-end md:gap-16">
           <div data-reveal="" className="md:col-span-7">
-            <h2 className="max-w-2xl text-4xl font-medium tracking-tight text-balance sm:text-5xl md:text-6xl">
+            <h2 className="type-headline max-w-2xl text-balance">
               {t("ctaTitle")}
             </h2>
           </div>
@@ -61,7 +47,7 @@ export async function ClosingBand() {
             data-reveal-delay={80}
             className="flex flex-col gap-7 md:col-span-5"
           >
-            <p className="max-w-md text-base leading-[1.75] text-muted-foreground md:text-lg">
+            <p className="max-w-md type-body text-muted-foreground md:text-lg">
               {t("ctaDescription")}
             </p>
             <div className="flex flex-wrap items-center gap-x-7 gap-y-4">

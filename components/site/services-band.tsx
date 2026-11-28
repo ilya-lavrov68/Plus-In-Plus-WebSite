@@ -14,9 +14,9 @@ interface ServiceDirection {
  * Полоса «Услуги» на главной.
  *
  * Одно утверждение на секцию: слева — что студия делает и куда идти за
- * каталогом, справа — три практики строками с волосяными разделителями.
- * Карточек, иконок и обложек нет: типографика держит иерархию, а страница
- * листается дольше за счёт воздуха между строками.
+ * каталогом, справа — три практики. Каждая практика — карточка M3: тон
+ * `surface-container-high`, радиус 16, слой состояния на наведении. Теней нет:
+ * иерархия держится на тональной поверхности и воздухе.
  *
  * Тексты — только то, что студия действительно делает (айдентика, цифровые
  * макеты, вывески и наружная реклама); ни цифр, ни клиентов, ни обещаний.
@@ -30,11 +30,11 @@ export async function ServicesBand() {
       <div className="container">
         <div className="grid gap-10 lg:grid-cols-[0.85fr_1.15fr] lg:items-start lg:gap-20">
           <div data-reveal="" className="lg:flex lg:h-full lg:flex-col">
-            <h2 className="text-3xl font-medium tracking-tight text-balance sm:text-4xl md:text-5xl">
+            <h2 className="type-headline text-balance">
               {t("heading")}
             </h2>
 
-            <p className="measure mt-5 text-base leading-[1.75] text-muted-foreground md:text-lg">
+            <p className="measure type-body mt-5 text-muted-foreground md:text-lg">
               {t("lead")}
             </p>
 
@@ -50,22 +50,23 @@ export async function ServicesBand() {
             </Link>
           </div>
 
-          <div data-reveal="" data-reveal-delay={80} className="divide-y divide-white/[0.08]">
-            {items.map((item) => (
-              <div key={item.index} className="flex gap-5 py-7 first:pt-0 md:gap-8 md:py-9 md:first:pt-0">
-                <span className="w-8 shrink-0 pt-1 font-mono text-xs text-muted-foreground tabular-nums">
+          <div className="grid gap-3 md:grid-cols-3 md:gap-4">
+            {items.map((item, index) => (
+              <article
+                key={item.index}
+                data-reveal=""
+                data-reveal-delay={80 + index * 70}
+                className="group flex flex-col rounded-2xl bg-[var(--md-sys-color-surface-container-high)] p-6 transition-colors duration-[var(--md-sys-motion-duration-medium)] ease-[var(--md-sys-motion-easing-standard)] hover:bg-[var(--md-sys-color-surface-container-highest)] md:p-7"
+              >
+                <span className="type-label text-foreground/40 tabular-nums">
                   {item.index}
                 </span>
-                <div className="min-w-0">
-                  <h3 className="text-xl font-medium tracking-tight md:text-2xl">{item.title}</h3>
-                  <p className="measure mt-2 text-sm leading-[1.7] text-muted-foreground md:text-base">
-                    {item.description}
-                  </p>
-                  <p className="mt-3 font-mono text-[0.6875rem] tracking-[0.1em] text-foreground/45 uppercase">
-                    {item.meta}
-                  </p>
-                </div>
-              </div>
+                <h3 className="type-title mt-5 text-balance">{item.title}</h3>
+                <p className="type-body mt-2.5 text-sm text-muted-foreground md:text-[0.9375rem]">
+                  {item.description}
+                </p>
+                <p className="type-label mt-auto pt-6 text-foreground/45">{item.meta}</p>
+              </article>
             ))}
           </div>
         </div>

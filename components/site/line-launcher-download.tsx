@@ -80,7 +80,7 @@ export function LineLauncherDownload({ copy }: { copy: DownloadCopy }) {
                 onClick={() => choosePlatform(item)}
                 className={
                   platform === item
-                    ? "py-1.5 text-base text-foreground [background-image:linear-gradient(to_right,#ff5f01,#ff5f01)] [background-position:bottom] [background-repeat:no-repeat] [background-size:100%_1px]"
+                    ? "py-1.5 text-base text-foreground [background-image:linear-gradient(to_right,var(--pip-accent-signal),var(--pip-accent-signal))] [background-position:bottom] [background-repeat:no-repeat] [background-size:100%_1px]"
                     : "py-1.5 text-base text-muted-foreground transition-colors hover:text-foreground"
                 }
               >

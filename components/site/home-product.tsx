@@ -87,13 +87,13 @@ export async function HomeProduct() {
         <div className="grid gap-8 md:grid-cols-12 md:items-center md:gap-10">
           <div data-reveal="" className="md:col-span-5">
             {teaser.status || teaser.badge ? (
-              <p className="flex flex-wrap items-center gap-x-4 font-mono text-[0.6875rem] tracking-[0.1em] text-muted-foreground uppercase">
+              <p className="type-label flex flex-wrap items-center gap-x-4 text-muted-foreground">
                 {teaser.status ? <span>{teaser.status}</span> : null}
                 {teaser.badge ? <span className="tracking-normal normal-case">{teaser.badge}</span> : null}
               </p>
             ) : null}
 
-            <h2 className="mt-4 text-3xl font-medium tracking-tight text-balance sm:text-4xl md:text-5xl">
+            <h2 className="type-headline mt-4 text-balance">
               <Link
                 href={teaser.href}
                 className="underline-offset-[6px] transition-colors hover:text-signal hover:underline focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
@@ -102,7 +102,7 @@ export async function HomeProduct() {
               </Link>
             </h2>
 
-            <p className="measure mt-4 text-base leading-[1.75] text-muted-foreground md:text-lg">
+            <p className="measure type-body mt-4 text-muted-foreground md:text-lg">
               {teaser.tagline}
             </p>
 
@@ -136,14 +136,18 @@ export async function HomeProduct() {
 
           {teaser.screenshot ? (
             <div data-reveal="" data-reveal-delay={80} className="md:col-span-7 md:order-2">
-              <Link href={teaser.href} aria-label={teaser.name} className="block">
+              <Link
+                href={teaser.href}
+                aria-label={teaser.name}
+                className="block overflow-hidden rounded-2xl bg-[var(--md-sys-color-surface-container-high)] p-2 transition-colors duration-[var(--md-sys-motion-duration-medium)] ease-[var(--md-sys-motion-easing-standard)] hover:bg-[var(--md-sys-color-surface-container-highest)] focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
+              >
                 <Image
                   src={teaser.screenshot.src}
                   alt={teaser.screenshot.alt}
                   width={1600}
                   height={900}
                   sizes="(min-width: 768px) 58vw, 100vw"
-                  className="h-auto w-full"
+                  className="h-auto w-full rounded-xl"
                 />
               </Link>
             </div>
