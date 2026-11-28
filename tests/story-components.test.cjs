@@ -201,7 +201,7 @@ test("landing order and native protected Story global are explicit", () => {
     "<WorkBand",
     "<ProcessSection />",
     "<JournalBand",
-    "<CtaSection />",
+    "<ClosingBand />",
   ];
   let cursor = -1;
   for (const marker of order) {

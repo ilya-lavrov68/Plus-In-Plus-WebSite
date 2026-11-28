@@ -82,7 +82,7 @@ export async function HomeProduct() {
   }
 
   return (
-    <section id="product" className="section-y-tight">
+    <section id="product" className="section-y">
       <div className="container">
         <div className="grid gap-8 md:grid-cols-12 md:items-center md:gap-10">
           <div data-reveal="" className="md:col-span-5">

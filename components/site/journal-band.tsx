@@ -3,8 +3,14 @@ import { ArrowRight, ArrowUpRight } from "lucide-react";
 
 import { SectionGlow } from "@/components/site/section-glow";
 import { HAZEGLOW_CELL } from "@/lib/hazeglow-scale";
-import { JOURNAL_FIELD } from "@/lib/journal-field";
+import { JOURNAL_FIELD } from "@/lib/field-random";
 import type { CatalogBlogPost } from "@/lib/studio-catalog";
+
+/**
+ * Маска слоя: свет гаснет к верхней и нижней границе секции, поэтому у полосы
+ * нет прямоугольного обреза и шва с соседними блоками.
+ */
+const GLOW_MASK = "linear-gradient(to bottom, transparent 0%, #000 14%, #000 72%, transparent 100%)";
 
 export interface JournalBandProps {
   heading: string;
@@ -57,14 +63,20 @@ export function JournalBand({
         .filter(Boolean)
         .join(" ")}
     >
-      <SectionGlow
-        variant="dither"
-        preset="journal"
-        field={JOURNAL_FIELD}
-        cell={HAZEGLOW_CELL.section}
-        canvasFromPreset
-        intensity={0.26}
-      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0"
+        style={{ maskImage: GLOW_MASK, WebkitMaskImage: GLOW_MASK }}
+      >
+        <SectionGlow
+          variant="dither"
+          preset="journal"
+          field={JOURNAL_FIELD}
+          cell={HAZEGLOW_CELL.section}
+          canvasFromPreset
+          intensity={0.26}
+        />
+      </div>
 
       <div className="container relative z-10">
         <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between md:gap-16">

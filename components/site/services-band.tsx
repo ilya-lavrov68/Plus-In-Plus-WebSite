@@ -26,7 +26,7 @@ export async function ServicesBand() {
   const items = t.raw("items") as ServiceDirection[];
 
   return (
-    <section id="services" className="section-y-tight">
+    <section id="services" className="section-y">
       <div className="container">
         <div className="grid gap-10 lg:grid-cols-[0.85fr_1.15fr] lg:items-start lg:gap-20">
           <div data-reveal="" className="lg:flex lg:h-full lg:flex-col">

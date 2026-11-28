@@ -1,4 +1,4 @@
-import { CtaSection } from "@/components/site/cta-section";
+import { ClosingBand } from "@/components/site/closing-band";
 import { Hero } from "@/components/site/hero";
 import { HomeProduct } from "@/components/site/home-product";
 import { JournalBand } from "@/components/site/journal-band";
@@ -57,7 +57,7 @@ export default async function HomePage() {
         emptyTitle={tBlog("empty.title")}
         emptyDescription={tBlog("empty.description")}
       />
-      <CtaSection />
+      <ClosingBand />
     </>
   );
 }

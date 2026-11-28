@@ -397,7 +397,7 @@ test("WorkBand: работы строками, кадр целиком и нич
 });
 
 test("JournalBand: журнал таблицей и поле Hazeglow из рандомайзера", async () => {
-  const { JOURNAL_FIELD, journalField } = require("../lib/journal-field.ts");
+  const { JOURNAL_FIELD, journalField } = require("../lib/field-random.ts");
   // Рандомайзер повторяем: тот же seed — тот же кадр, иначе сервер и браузер
   // нарисовали бы разное.
   assert.deepEqual(journalField(), journalField(), "поле собирается детерминированно");
@@ -420,7 +420,7 @@ test("JournalBand: журнал таблицей и поле Hazeglow из ра�
   assert.equal("palette" in JOURNAL_FIELD, false, "палитра остаётся пресетом студии");
   assert.equal("background" in JOURNAL_FIELD, false, "база холста остаётся пресетом");
   const source = fs.readFileSync(
-    path.resolve(__dirname, "../lib/journal-field.ts"),
+    path.resolve(__dirname, "../lib/field-random.ts"),
     "utf8",
   );
   assert.match(source, /mulberry32/, "генератор — детерминированный ГПСЧ");
@@ -471,6 +471,47 @@ test("JournalBand: журнал таблицей и поле Hazeglow из ра�
   assert.match(text, /4 мин чтения/, "время чтения из шаблона словаря");
   assert.match(text, /Дизайн/, "категория переведена");
   act(() => view.unmount());
+});
+
+test("полосы главной идут одним вертикальным шагом", () => {
+  const bands = [
+    "../components/site/services-band.tsx",
+    "../components/site/home-product.tsx",
+    "../components/site/work-band.tsx",
+    "../components/site/process-section.tsx",
+    "../components/site/journal-band.tsx",
+    "../components/site/closing-band.tsx",
+  ];
+  for (const band of bands) {
+    const source = fs.readFileSync(path.resolve(__dirname, band), "utf8");
+    assert.match(source, /section-y\b/, `${band}: общий шаг секций`);
+    assert.doesNotMatch(source, /section-y-tight/, `${band}: без своего шага`);
+  }
+});
+
+test("ClosingBand: финал без отдельной плашки, один акцент и тихая ссылка", async () => {
+  const source = fs.readFileSync(
+    path.resolve(__dirname, "../components/site/closing-band.tsx"),
+    "utf8",
+  );
+  assert.match(source, /id="contact"/);
+  assert.match(source, /section-y relative/);
+  assert.match(source, /preset="cta"/, "свет берётся из пресета студии");
+  assert.match(source, /CLOSING_FIELD/, "геометрию выбирает рандомайзер");
+  assert.match(source, /maskImage/, "свет растворяется по краям");
+  assert.match(source, /hero\("startProject"\)/, "одна акцентная кнопка — бриф");
+  assert.match(source, /hero\("exploreProduct"\)/, "продукт остаётся тихой ссылкой");
+  assert.equal(
+    (source.match(/<Button/g) ?? []).length,
+    1,
+    "на финальном экране одно действие-кнопка",
+  );
+  assert.doesNotMatch(source, /DecryptText/, "заголовок читается без скрэмбла");
+  assert.doesNotMatch(source, /shadow|object-cover|line-clamp|truncate/);
+
+  const { CLOSING_FIELD, closingField } = require("../lib/field-random.ts");
+  assert.deepEqual(closingField(), closingField(), "поле финала детерминировано");
+  assert.equal("palette" in CLOSING_FIELD, false, "краски остаются пресетом");
 });
 
 test("Navbar10 and Footer7 render all required navigation items and footer columns", () => {

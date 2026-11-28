@@ -1,7 +1,7 @@
 import type { GradientConfig } from "hazeglow";
 
 /**
- * Поле полосы «Журнал» — собрано рандомайзером, но не цветами.
+ * Поля полос главной — собраны рандомайзером, но не цветами.
  *
  * Владелец разрешил не ждать ссылку из редактора и собрать поле самому, но
  * потребовал: случайность не трогает цвета. Поэтому генератор выбирает только
@@ -53,5 +53,38 @@ export function journalField(seed: number = SEED): Partial<GradientConfig> {
   };
 }
 
-/** Поле полосы: считается один раз и применяется к секции. */
+/**
+ * Поле финальной полосы.
+ *
+ * Тот же рандомайзер, другой характер: свет шире и ниже, потому что под ним
+ * стоит крупный заголовок и две ссылки, а не таблица. Движение медленнее —
+ * последний экран не должен спорить с кнопкой.
+ */
+export function closingField(seed: number = SEED + 7): Partial<GradientConfig> {
+  const random = mulberry32(seed);
+  const between = (min: number, max: number) =>
+    Number((min + random() * (max - min)).toFixed(3));
+  const oneOf = <Value,>(values: readonly Value[]): Value =>
+    values[Math.min(values.length - 1, Math.floor(random() * values.length))];
+
+  return {
+    // Широкая низкая полоса по центру: свет ложится под заголовком и не
+    // уезжает диагональю под кнопки.
+    shape: oneOf(["pill", "band"] as const),
+    center: [between(0.42, 0.58), between(0.6, 0.74)],
+    size: [between(0.86, 1.12), between(0.26, 0.38)],
+    roundness: between(0.55, 0.9),
+    softness: between(0.78, 0.95),
+    rotation: Math.round(between(0, 14)),
+    warp: between(0.04, 0.12),
+    motion: oneOf(["flow", "drift"] as const),
+    speed: between(0.05, 0.1),
+    hover: 0,
+  };
+}
+
+/** Поле полосы «Журнал»: считается один раз и применяется к секции. */
 export const JOURNAL_FIELD = journalField();
+
+/** Поле финальной полосы. */
+export const CLOSING_FIELD = closingField();
