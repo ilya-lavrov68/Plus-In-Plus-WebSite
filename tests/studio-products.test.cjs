@@ -153,6 +153,10 @@ test("главная: первый экран с одной фразой и бл
   assert.match(product, /listPublishedStudioProducts/, "продукт берётся из админки");
   assert.match(product, /catch \{/, "падение базы не роняет главную");
   assert.match(product, /PRODUCTS\[0\]/, "на пустой базе работает реестр");
+  // Полоса продукта — строка, а не карточка: ни плашки, ни подсветки поверхности.
+  assert.doesNotMatch(product, /bg-card|HoverGlow/, "продукт больше не плашка с подсветкой");
+  assert.doesNotMatch(product, /object-cover/, "кадр продукта не обрезается");
+  assert.match(product, /h-auto w-full/, "кадр держит собственные пропорции");
 
   const hero = read("components/blocks/hero138.tsx");
   assert.match(hero, /lead\?: string/, "первый экран принимает одну фразу о студии");
