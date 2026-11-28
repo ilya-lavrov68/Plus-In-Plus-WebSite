@@ -9,8 +9,6 @@
  * посетитель не вмешался, станок один раз спокойно проходит все этапы.
  */
 import * as React from "react";
-import Link from "next/link";
-import { ArrowRight } from "lucide-react";
 
 import { ProcessRigFigure, type RigArt } from "@/components/figures/process-rig/figure";
 import { labelOf, readoutOf, shownCount } from "@/components/figures/process-rig/model";
@@ -24,8 +22,6 @@ export interface ProcessBandStep {
 interface Props {
   steps: ProcessBandStep[];
   art: RigArt;
-  allLabel: string;
-  href: string;
   hint: string;
 }
 
@@ -33,7 +29,7 @@ const TOUR_START = 1400;
 const TOUR_DWELL = 1700;
 const TOUR_STEP = 900;
 
-export function ProcessBand({ steps, art, allLabel, href, hint }: Props) {
+export function ProcessBand({ steps, art, hint }: Props) {
   const count = shownCount(Math.min(steps.length, art.travel.length));
   const [active, setActive] = React.useState(0);
   const [touched, setTouched] = React.useState(false);
@@ -98,20 +94,22 @@ export function ProcessBand({ steps, art, allLabel, href, hint }: Props) {
                 }}
                 onClick={() => pick(index)}
                 className={cn(
-                  "-mx-3 grid grid-cols-[2.5rem_minmax(0,1fr)] gap-x-4 gap-y-2 px-3 py-5 transition-colors duration-200",
-                  selected ? "bg-white/[0.035] text-foreground" : "text-muted-foreground",
+                  // Подсветка этапа — только цвет текста и номер: заливки и
+                  // рамки превратили бы строку в карточку.
+                  "-mx-3 grid grid-cols-[2.75rem_minmax(0,1fr)] gap-x-4 gap-y-2 px-3 py-6 transition-colors duration-200 md:py-7",
+                  selected ? "text-foreground" : "text-muted-foreground",
                 )}
               >
                 <span
                   className={cn(
                     "row-span-2 mt-1 font-mono text-xs tabular-nums transition-colors duration-200",
-                    selected ? "text-foreground" : "text-muted-foreground/70",
+                    selected ? "text-signal" : "text-muted-foreground/70",
                   )}
                 >
                   {labelOf(index)}
                 </span>
-                <h3 className="text-lg font-medium tracking-tight">{step.title}</h3>
-                <p className="max-w-sm text-sm leading-[1.7]">{step.body}</p>
+                <h3 className="text-xl font-medium tracking-tight md:text-2xl">{step.title}</h3>
+                <p className="max-w-md text-sm leading-[1.7] md:text-base">{step.body}</p>
               </div>
             </li>
           );
@@ -128,15 +126,6 @@ export function ProcessBand({ steps, art, allLabel, href, hint }: Props) {
             {current ? readoutOf(active, current.title) : ""}
           </span>
           <span className="hidden md:inline">{hint}</span>
-        </div>
-        <div className="mt-8 flex">
-          <Link
-            href={href}
-            className="inline-flex items-center gap-2 text-sm text-foreground/80 underline-offset-4 transition-colors hover:text-foreground hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
-          >
-            {allLabel}
-            <ArrowRight aria-hidden="true" className="size-4" />
-          </Link>
         </div>
       </div>
     </div>
