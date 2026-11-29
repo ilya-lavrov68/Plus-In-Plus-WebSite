@@ -1,13 +1,10 @@
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
-import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { NextIntlClientProvider } from "next-intl";
 
-import { AdminHeader, type AdminHeaderSection } from "@/components/admin/admin-header";
-import { AdminSidebar } from "@/components/admin/admin-sidebar";
-import type { AdminNavGroup } from "@/components/admin/admin-nav";
-import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
+import { AdminRail, type RailGroup } from "@/components/admin/shell/admin-rail";
+import { getOrderStatusCounts } from "@/lib/admin-queries";
 import { adminLabels } from "@/components/admin/labels";
 import { ChunkRecovery } from "@/components/site/chunk-recovery";
 import { Providers } from "@/app/providers";
@@ -46,7 +43,7 @@ export default async function AdminLayout({ children }: { children: ReactNode })
   const t = adminLabels(locale);
 
   // Разделы сгруппированы: десять ссылок подряд читаются как список, а не как панель.
-  const groups: AdminNavGroup[] = [
+  const groups: RailGroup[] = [
     {
       label: t.shell.groups.main,
       items: [
@@ -80,12 +77,18 @@ export default async function AdminLayout({ children }: { children: ReactNode })
     },
   ].filter((group) => group.items.length > 0);
 
-  // Состояние панели приходит из cookie: серверный рендер не «прыгает» при гидрации.
-  const cookieStore = await cookies();
-  const sidebarOpen = cookieStore.get("sidebar_state")?.value !== "false";
-
-  // Заголовок шапки берётся из того же списка разделов, что и навигация.
-  const sections: AdminHeaderSection[] = groups.flatMap((group) => group.items);
+  // Счётчик очереди в рельсе: те же статусы, что считает обзор.
+  const queueStatuses = new Set(["pending", "quote_requested", "negotiating"]);
+  const statusCounts = await getOrderStatusCounts();
+  const queue = statusCounts
+    .filter((item) => queueStatuses.has(item.status))
+    .reduce((sum, item) => sum + item.count, 0);
+  const withCounts = groups.map((group) => ({
+    ...group,
+    items: group.items.map((item) =>
+      item.href === "/admin/orders" && queue > 0 ? { ...item, count: queue } : item,
+    ),
+  }));
 
   return (
     <html lang={locale} data-locale={locale} className="dark" data-scroll-behavior="smooth">
@@ -99,46 +102,32 @@ export default async function AdminLayout({ children }: { children: ReactNode })
           crossOrigin="anonymous"
         />
       </head>
-      <body className="admin-md min-h-screen bg-surface-dim text-on-surface antialiased">
+      <body className="admin-md min-h-screen bg-surface text-on-surface antialiased">
         <NextIntlClientProvider locale={locale} messages={getClientMessages(locale, "admin")}>
           <Providers>
             <ChunkRecovery />
-            {/* Световые пятна под стеклом панелей: блюру нужно что размывать. */}
-            <div className="admin-atmosphere" aria-hidden="true" />
             <a
               href="#admin-main"
-              className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-full focus:bg-on-surface focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-surface"
+              className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-full focus:bg-white focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-black"
             >
               {t.shell.skip}
             </a>
-            <SidebarProvider defaultOpen={sidebarOpen}>
-              <AdminSidebar
-                groups={groups}
-                quickCreateItems={[
-                  { href: "/admin/services/new", label: t.shell.newService },
-                  { href: "/admin/products/new", label: t.shell.newProduct },
-                  { href: "/admin/posts/new", label: t.shell.newPost },
-                ]}
-                labels={{
-                  title: t.shell.title,
-                  navLabel: t.shell.nav,
-                  quickCreate: t.shell.quickCreate,
-                  quickCreateHint: t.shell.quickCreateHint,
-                  account: t.shell.account,
-                  viewSite: t.shell.viewSite,
-                  settings: t.nav.settings,
-                  toggle: t.shell.toggle,
-                }}
+            <div className="admin-shell flex-col lg:flex-row">
+              <AdminRail
+                groups={withCounts}
                 user={{ email: staff.email, roleLabel: t.roles[staff.role] ?? staff.role }}
-                settingsHref={staff.isFounder ? "/admin/settings" : undefined}
+                viewSite={t.shell.viewSite}
+                navLabel={t.shell.title}
+                quickCreateHint={t.shell.quickCreate}
+                toggleLabel={t.shell.toggle}
               />
-              <SidebarInset id="admin-main" className="relative z-10 bg-transparent">
-                <AdminHeader sections={sections} viewSite={t.shell.viewSite} toggleLabel={t.shell.toggle} />
-                <div className="@container/main flex flex-1 flex-col gap-4 px-3 py-4 sm:px-5 sm:py-5 lg:px-6">
-                  {children}
-                </div>
-              </SidebarInset>
-            </SidebarProvider>
+              <main
+                id="admin-main"
+                className="admin-workspace min-h-[calc(100svh-1.25rem)] flex-1"
+              >
+                {children}
+              </main>
+            </div>
           </Providers>
         </NextIntlClientProvider>
       </body>

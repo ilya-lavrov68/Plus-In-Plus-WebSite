@@ -164,7 +164,7 @@ export default async function AdminSettingsPage({
   };
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="admin-page">
       <AdminPageHeader
         eyebrow={t.brand}
         title={settingsLabels.title}

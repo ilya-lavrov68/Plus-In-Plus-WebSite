@@ -51,7 +51,7 @@ export default async function EditStudioProductPage({
   const ok = typeof query.ok === "string" ? query.ok : null;
 
   return (
-    <div className="flex max-w-3xl flex-col gap-6">
+    <div className="admin-page max-w-3xl">
       <AdminPageHeader
         back={{ href: "/admin/studio-products", label: t.studioProducts.title }}
         title={product.name}

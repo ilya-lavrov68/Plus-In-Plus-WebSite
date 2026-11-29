@@ -9,7 +9,7 @@ import { cn } from "@/lib/utils";
  */
 function Table({ className, ...props }: React.ComponentProps<"table">) {
   return (
-    <div className="admin-glass admin-hairline relative w-full overflow-x-auto rounded-2xl">
+    <div className="admin-card relative w-full overflow-x-auto">
       <table className={cn("w-full caption-bottom text-sm text-on-surface", className)} {...props} />
     </div>
   );

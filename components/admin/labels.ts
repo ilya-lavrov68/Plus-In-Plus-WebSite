@@ -243,6 +243,9 @@ export function adminLabels(locale: RequestLocale) {
       topPagesTitle: ru ? "Популярные страницы" : "Top pages",
       recentOrdersTitle: ru ? "Последние заказы" : "Recent orders",
       statusTitle: ru ? "Заказы по статусам" : "Orders by status",
+      inboxTitle: ru ? "Входящие" : "Inbox",
+      refresh: ru ? "Обновить" : "Refresh",
+      emptyCustomer: ru ? "Без имени" : "Unnamed",
       statusHint: ru
         ? "Сколько заявок и заказов находится в каждом статусе"
         : "How many requests and orders sit in each status",
@@ -290,6 +293,8 @@ export function adminLabels(locale: RequestLocale) {
       updated: ru ? "Статус обновлён" : "Status updated",
       updateFailed: ru ? "Не удалось обновить статус" : "Could not update the status",
       statusOf: ru ? "Статус заказа" : "Order status",
+      nextStep: ru ? "Что дальше" : "Next step",
+      finalStatus: ru ? "Заказ закрыт" : "Order closed",
     },
     services: { title: ru ? "Услуги" : "Services", subtitle: ru ? "Каталог услуг и цены." : "Service catalog and pricing." },
     service: {

@@ -15,7 +15,7 @@ export default async function AdminPostsPage() {
   const date = new Intl.DateTimeFormat(locale === "ru" ? "ru-RU" : "en-GB", { dateStyle: "medium" });
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="admin-page">
       <AdminPageHeader
         title={t.posts.title}
         description={t.posts.subtitle}

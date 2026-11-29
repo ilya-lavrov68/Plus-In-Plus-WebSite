@@ -18,7 +18,7 @@ export default async function AdminAccountsPage() {
   const date = new Intl.DateTimeFormat(locale === "ru" ? "ru-RU" : "en-GB", { dateStyle: "medium" });
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="admin-page">
       <AdminPageHeader title={t.accounts.title} description={t.accounts.subtitle} />
       <Table>
         <TableHeader>

@@ -22,7 +22,7 @@ export function StatCard({
   return (
     <div
       className={cn(
-        "admin-glass admin-hairline flex flex-col gap-3 rounded-2xl p-5",
+        "admin-card flex flex-col gap-3 p-5",
         accent ? "text-on-surface" : "text-on-surface",
       )}
     >
@@ -41,7 +41,7 @@ export function StatCard({
           </span>
         ) : null}
       </div>
-      <p className="text-[2rem] leading-none font-medium tracking-[-0.02em] tabular-nums">{value}</p>
+      <p className="text-[1.75rem] leading-none font-medium tracking-[-0.02em] tabular-nums text-white">{value}</p>
       {hint ? (
         <p
           className={cn("text-xs leading-snug", accent ? "text-on-surface" : "text-on-surface-variant")}
@@ -67,7 +67,7 @@ export function SectionCard({
   className?: string;
 }) {
   return (
-    <section className={cn("admin-glass admin-hairline rounded-2xl p-5 sm:p-6", className)}>
+    <section className={cn("admin-card p-5 sm:p-6", className)}>
       <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
           <h2 className="font-mono text-[11px] font-medium tracking-[0.16em] text-on-surface-variant uppercase">{title}</h2>

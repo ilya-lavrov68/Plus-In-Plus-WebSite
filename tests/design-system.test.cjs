@@ -327,10 +327,12 @@ test("интерактивные элементы показывают, что �
     "меню закрывается с задержкой после ухода указателя",
   );
 
-  const adminSidebar = read("components/admin/admin-sidebar.tsx");
+  const adminRail = read("components/admin/shell/admin-rail.tsx");
+  assert.ok(adminRail.includes("cursor-pointer"), "пункт рельса выглядит кликабельным");
+  assert.ok(adminRail.includes("aria-current"), "активный раздел помечен для скринридера");
   assert.ok(
-    adminSidebar.includes("useHoverMenu"),
-    "меню админки использует общее поведение наведения",
+    adminRail.includes("admin-tile-active"),
+    "активный раздел залит акцентом, а не только текстом",
   );
 
   const serviceCard = read("components/site/service-card.tsx");
@@ -350,18 +352,20 @@ test("плавающие панели остаются стеклянными", 
 
   const layout = read("app/(admin)/admin/layout.tsx");
   assert.ok(
-    layout.includes("SidebarProvider"),
-    "раскладка админки собрана на сайдбаре",
+    layout.includes("AdminRail") && layout.includes("admin-workspace"),
+    "раскладка админки собрана на рельсе и рабочей области",
   );
 
-  const header = read("components/admin/admin-header.tsx");
-  assert.match(header, /admin-glass/, "шапка админки — стеклянная панель");
   assert.match(
     globals,
-    /\.admin-md \.admin-glass-strong \{[\s\S]{0,200}backdrop-filter: blur\(28px\)/,
-    "вещество стекла описано в теме, а не в разметке",
+    /\.admin-md \.admin-rail \{[\s\S]{0,240}outline: 1px solid var\(--admin-hairline\)/,
+    "рельс отделяется волосяной кромкой, а не тенью",
   );
-  assert.ok(header.includes("sticky"), "панель не уезжает при прокрутке");
+  assert.match(
+    globals,
+    /\.admin-md \.admin-card-hot \{[\s\S]{0,160}linear-gradient/,
+    "выбранная карточка залита градиентом референса",
+  );
 
   const navbar = read("components/blocks/navbar10.tsx");
   assert.match(

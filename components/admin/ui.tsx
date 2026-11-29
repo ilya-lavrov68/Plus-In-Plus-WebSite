@@ -40,7 +40,7 @@ export const adminLabelHintClass = "text-xs font-normal leading-relaxed text-on-
 export const adminHintClass = "text-xs leading-relaxed text-on-surface-variant";
 
 export const adminFieldsetClass =
-  "admin-glass admin-hairline flex flex-col gap-5 rounded-2xl p-5 sm:p-6";
+  "admin-card flex flex-col gap-5 p-5 sm:p-6";
 
 /** Вложенный блок внутри формы: группа полей на чуть более тёмной подложке. */
 export const adminInsetPanelClass =
@@ -94,7 +94,7 @@ export function AdminPageHeader({
   back?: { href: string; label: string };
 }) {
   return (
-    <header className="admin-glass admin-hairline flex flex-col gap-4 rounded-2xl p-5 sm:flex-row sm:items-end sm:justify-between sm:p-6">
+    <header className="flex flex-col gap-3 px-1 pt-1 sm:flex-row sm:items-end sm:justify-between">
       <div className="flex min-w-0 flex-col gap-1.5">
         {back ? (
           <Link
@@ -110,7 +110,7 @@ export function AdminPageHeader({
             {eyebrow}
           </p>
         ) : null}
-        <h1 className="text-[1.75rem] leading-[1.05] font-medium tracking-[-0.02em] text-on-surface sm:text-[2.25rem]">
+        <h1 className="text-[1.75rem] leading-[1.05] font-medium tracking-[-0.03em] text-white sm:text-[2.5rem]">
           {title}
         </h1>
         {description ? (
@@ -139,7 +139,7 @@ export function AdminPanel({
 }) {
   const Tag = as;
   return (
-    <Tag className={cn("admin-glass admin-hairline rounded-2xl p-5 sm:p-6", className)}>
+    <Tag className={cn("admin-card p-5 sm:p-6", className)}>
       {title || description || actions ? (
         <div className="mb-5 flex flex-wrap items-start justify-between gap-3">
           <div className="min-w-0">

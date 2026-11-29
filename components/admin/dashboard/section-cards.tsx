@@ -56,13 +56,13 @@ function SparkBars({ values }: { values: number[] }) {
  */
 export function SectionCards({ cards }: { cards: SectionCardMetric[] }) {
   return (
-    <div className="grid grid-cols-1 gap-3 @xl/main:grid-cols-2 @7xl/main:grid-cols-4">
+    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 2xl:grid-cols-4">
       {cards.map((card) => {
         const Icon = TREND_ICONS[card.direction];
         return (
           <article
             key={card.label}
-            className="admin-glass admin-hairline flex flex-col gap-4 rounded-2xl p-5"
+            className="admin-card flex flex-col gap-4 p-5"
           >
             <div className="flex items-start justify-between gap-3">
               <p className="font-mono text-[10px] leading-tight font-medium tracking-[0.14em] whitespace-nowrap text-on-surface-variant uppercase">
