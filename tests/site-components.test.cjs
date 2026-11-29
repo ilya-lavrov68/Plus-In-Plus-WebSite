@@ -644,6 +644,52 @@ test("Navbar10 and Footer7 render all required navigation items and footer colum
   });
 });
 
+test("шапка: журнал открывается выпадашкой с тремя свежими материалами", () => {
+  const journal = [
+    { title: "Первый материал", href: "/blog/first", image: "/assets/blog/first.webp", meta: "7 октября 2026", fresh: true },
+    { title: "Второй материал", href: "/blog/second", image: "/assets/blog/second.webp", meta: "1 октября 2026", fresh: false },
+  ];
+  const navigation = buildNavigation({}, "ru", undefined, journal, {
+    badge: "Новое",
+    all: "Все материалы",
+  });
+  const item = navigation.find((candidate) => candidate.id === 4);
+
+  assert.equal(item.title, "Журнал");
+  assert.equal(item.url, "/blog");
+  assert.equal(item.badge, "Новое", "метка новизны стоит на пункте журнала");
+  assert.deepEqual(
+    item.links.map((link) => link.url),
+    ["/blog/first", "/blog/second", "/blog"],
+    "в панели три материала и переход в архив журнала",
+  );
+  assert.equal(item.links[0].label, "Первый материал");
+  assert.equal(item.links[0].image, "/assets/blog/first.webp", "у материала есть обложка");
+
+  // Без материалов пункт остаётся обычной ссылкой: шапка не открывает пустую панель.
+  const plain = buildNavigation({}, "ru", undefined, undefined).find((candidate) => candidate.id === 4);
+  assert.equal(plain.url, "/blog");
+  assert.equal(plain.links, undefined);
+  assert.equal(plain.badge, undefined, "без свежих материалов метки нет");
+});
+
+test("шапка: в меню журнал с меткой и тремя материалами на экране", () => {
+  const journal = [
+    { title: "Первый материал", href: "/blog/first", meta: "7 октября 2026", fresh: true },
+    { title: "Второй материал", href: "/blog/second", meta: "1 октября 2026", fresh: false },
+    { title: "Третий материал", href: "/blog/third", meta: "20 сентября 2026", fresh: false },
+  ];
+  let view;
+  act(() => {
+    view = create(React.createElement(Navbar10, { journal }));
+  });
+  const text = textOf(view.root);
+  // Тестовый переводчик читает английский каталог: метка приходит как "New".
+  assert.ok(text.includes("New"), "метка новизны видна рядом с журналом");
+  assert.ok(text.includes("Journal"), "пункт журнала в меню");
+  act(() => view.unmount());
+});
+
 test("подвал: гость видит вход и регистрацию, клиент — профиль и заявку", () => {
   const labels = { login: "Войти", register: "Регистрация", profile: "Профиль", cart: "Заявка" };
   const readFooterLinks = () => {

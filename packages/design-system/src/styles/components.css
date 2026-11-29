@@ -186,6 +186,20 @@
   color: var(--md-sys-color-on-surface);
 }
 
+/* Метка у пункта шапки: компактнее обычного бейджа — она живёт в строке меню. */
+.pip-header__badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px var(--md-sys-spacing-2);
+  border-radius: var(--md-sys-shape-corner-full);
+  background-color: var(--md-sys-color-primary);
+  color: var(--md-sys-color-on-primary);
+  font-size: 11px;
+  line-height: 1;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+}
+
 /* ── Карточка ──────────────────────────────────────────────────────────────── */
 
 .pip-card {

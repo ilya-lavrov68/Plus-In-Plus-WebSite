@@ -140,6 +140,8 @@ test("шапка — матовое стекло с рейкой и без св�
   const source = readDs("src/components/site-header.tsx");
   assert.match(source, /pip-glass-rail/, "материал шапки — рейка системы");
   assert.doesNotMatch(source, /HeaderStatus|pip-header__status/, "чипов статуса в шапке нет");
+  assert.match(source, /badge\?: string/, "метка «Новое» у пункта меню — часть эталона");
+  assert.match(source, /pip-header__badge/, "метка выводится компактным чипом шапки");
   assert.match(source, /aria-current/, "текущий раздел помечен для скринридера");
   assert.match(source, /<details/, "меню раскрывается без JavaScript");
   assert.doesNotMatch(source, /box-shadow|drop-shadow/, "никакого свечения");

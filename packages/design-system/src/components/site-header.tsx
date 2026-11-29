@@ -12,6 +12,12 @@ export interface HeaderMenuItem {
 export interface HeaderNavItem {
   label: string;
   href: string;
+  /**
+   * Метка рядом с названием: «Новое» у журнала, версия у продукта.
+   * Это факт о содержимом, а не украшение: метка снимается, когда перестаёт
+   * быть правдой.
+   */
+  badge?: string;
   /** Раскрывающийся список под пунктом. */
   items?: HeaderMenuItem[];
 }
@@ -38,8 +44,9 @@ export interface SiteHeaderProps {
  * точкой или чипом.
  *
  * Композиция: знак → крупное меню → действия. На узких экранах меню уступает
- * место `mobileNav`, который передаёт проект. Чипов и статусов в шапке нет:
- * шапка — навигация, а не витрина.
+ * место `mobileNav`, который передаёт проект. Статусов продукта в шапке нет —
+ * это шум. Допустима одна метка у пункта (`badge`), и только как факт:
+ * «Новое» у журнала, пока материал действительно свежий.
  *
  * Компонент не знает про роутер и авторизацию: ссылки — обычные `<a href>`,
  * действия приходят узлом. Поэтому шапку можно перенести в любой React-проект,
@@ -70,7 +77,10 @@ export function SiteHeader({
                   <li key={item.label}>
                     {item.items?.length ? (
                       <details className="pip-header__group">
-                        <summary className="pip-header__link">{item.label}</summary>
+                        <summary className="pip-header__link">
+                          {item.label}
+                          {item.badge ? <span className="pip-header__badge">{item.badge}</span> : null}
+                        </summary>
                         <div className="pip-header__panel pip-glass-strong">
                           <ul className="pip-header__panel-list">
                             {item.items.map((child) => (
@@ -100,6 +110,7 @@ export function SiteHeader({
                         aria-current={current ? "page" : undefined}
                       >
                         {item.label}
+                        {item.badge ? <span className="pip-header__badge">{item.badge}</span> : null}
                       </a>
                     )}
                   </li>
