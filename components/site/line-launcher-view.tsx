@@ -15,10 +15,43 @@ import { getChangelog } from "@/lib/changelog";
 import { getRequestLocale } from "@/lib/request-locale";
 import { getRequestTranslations } from "@/lib/server-i18n";
 import { HAZEGLOW_CELL } from "@/lib/hazeglow-scale";
+import { MediaPlaceholder } from "@/components/site/media-placeholder";
+import { hasPublicAsset } from "@/lib/asset-exists";
 import { getStudioProductBySlug } from "@/lib/studio-products";
+import { cn } from "@/lib/utils";
 
 const REPOSITORY_URL = "https://github.com/ilya-lavrov68/Line-Launcher";
 const SCREENSHOT_DIR = "/assets/line-launcher";
+
+/**
+ * Кадр продукта. Владелец загружает настоящие экраны сам; пока файла нет,
+ * на его месте стоит нейтральная заглушка вместо битой картинки.
+ */
+function Shot({
+  src,
+  alt,
+  sizes,
+  className,
+}: {
+  src: string;
+  alt: string;
+  sizes: string;
+  className?: string;
+}) {
+  if (!hasPublicAsset(src)) {
+    return <MediaPlaceholder className={cn("aspect-[16/9]", className)} />;
+  }
+  return (
+    <Image
+      src={src}
+      alt={alt}
+      width={1600}
+      height={900}
+      sizes={sizes}
+      className={className}
+    />
+  );
+}
 
 interface Fact {
   label: string;
@@ -128,11 +161,9 @@ export async function LineLauncherView() {
               {/* Первый экран показывает настоящий интерфейс, а не фоновую
                   графику: скриншот честнее и спокойнее любого паттерна. */}
               <div className="relative overflow-hidden rounded-lg bg-card p-2">
-                <Image
+                <Shot
                   src={`${SCREENSHOT_DIR}/line-server.webp`}
                   alt={gallery[2]?.alt ?? ""}
-                  width={1600}
-                  height={900}
                   sizes="(min-width: 1280px) 600px, 100vw"
                   className="h-auto w-full"
                 />
@@ -232,11 +263,9 @@ export async function LineLauncherView() {
         <div className="container mt-12">
           <div className="overflow-hidden bg-card">
             <div className="p-2">
-              <Image
+              <Shot
                 src={`${SCREENSHOT_DIR}/line-servers.webp`}
                 alt={gallery[1]?.alt ?? ""}
-                width={1600}
-                height={900}
                 sizes="(min-width: 1280px) 1200px, 100vw"
                 className="h-auto w-full"
               />
@@ -291,14 +320,11 @@ export async function LineLauncherView() {
                   {shot.caption}
                 </figcaption>
                 <div className="overflow-hidden bg-card">
-                  <Image
+                  <Shot
                     src={`${SCREENSHOT_DIR}/${shot.src}.webp`}
                     alt={shot.alt}
-                    width={1600}
-                    height={900}
                     sizes="(min-width: 1024px) 900px, 100vw"
                     className="h-auto w-full"
-                    loading="lazy"
                   />
                 </div>
               </figure>

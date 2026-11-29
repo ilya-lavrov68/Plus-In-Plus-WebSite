@@ -2,8 +2,10 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 
+import { MediaPlaceholder } from "@/components/site/media-placeholder";
 import { CtaSection } from "@/components/site/cta-section";
 import { Button } from "@/components/ui/button";
+import { hasPublicAsset } from "@/lib/asset-exists";
 import { getRequestLocale } from "@/lib/request-locale";
 import { getRequestTranslations } from "@/lib/server-i18n";
 import { getWorkCase, localizeWorkCase } from "@/lib/work-cases";
@@ -48,11 +50,15 @@ export async function WorkCaseView({ slug }: { slug: string }) {
         </header>
 
         <div className="mt-10 overflow-hidden rounded-lg bg-[var(--md-sys-color-surface-container-high)] p-2 sm:p-2.5">
-          <img
-            src={view.cover}
-            alt={view.coverAlt}
-            className="h-auto w-full rounded-xl"
-          />
+          {hasPublicAsset(view.cover) ? (
+            <img
+              src={view.cover}
+              alt={view.coverAlt ?? ""}
+              className="h-auto w-full rounded-xl"
+            />
+          ) : (
+            <MediaPlaceholder className="aspect-[16/9] rounded-md" />
+          )}
         </div>
 
         <dl className="mt-12 grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-4">

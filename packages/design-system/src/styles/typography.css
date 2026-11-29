@@ -1,0 +1,155 @@
+/*
+ * ─────────────────────────────────────────────────────────────────────────────
+ * @pip/design-system · типографика
+ *
+ * Пятнадцать ролей M3 в виде классов. Компонент берёт роль, а не набор
+ * размеров: иерархия остаётся одинаковой на всех страницах, а значения живут
+ * в токенах.
+ *
+ * Начертание: Geist для заголовков, Inter для текста — обе с полной кириллицей.
+ * Стекло и режимы шрифтов настраиваются переменными `--pip-font-*`, поэтому
+ * перенесённый проект может подставить своей шрифт, не переписывая классы.
+ * ─────────────────────────────────────────────────────────────────────────────
+ */
+
+:root {
+  --pip-font-heading: "Geist", "Inter", ui-sans-serif, system-ui, sans-serif;
+  --pip-font-body: "Inter", ui-sans-serif, system-ui, sans-serif;
+}
+
+.pip-type-display {
+  font-family: var(--pip-font-heading);
+  font-size: var(--md-sys-typescale-display-large-size);
+  line-height: var(--md-sys-typescale-display-large-line-height);
+  letter-spacing: var(--md-sys-typescale-display-large-tracking);
+  font-weight: var(--md-sys-typescale-display-large-weight);
+}
+
+.pip-type-display-medium {
+  font-family: var(--pip-font-heading);
+  font-size: var(--md-sys-typescale-display-medium-size);
+  line-height: var(--md-sys-typescale-display-medium-line-height);
+  letter-spacing: var(--md-sys-typescale-display-medium-tracking);
+  font-weight: var(--md-sys-typescale-display-medium-weight);
+}
+
+.pip-type-display-small {
+  font-family: var(--pip-font-heading);
+  font-size: var(--md-sys-typescale-display-small-size);
+  line-height: var(--md-sys-typescale-display-small-line-height);
+  letter-spacing: var(--md-sys-typescale-display-small-tracking);
+  font-weight: var(--md-sys-typescale-display-small-weight);
+}
+
+.pip-type-headline {
+  font-family: var(--pip-font-heading);
+  font-size: var(--md-sys-typescale-headline-large-size);
+  line-height: var(--md-sys-typescale-headline-large-line-height);
+  letter-spacing: var(--md-sys-typescale-headline-large-tracking);
+  font-weight: var(--md-sys-typescale-headline-large-weight);
+}
+
+.pip-type-headline-medium {
+  font-family: var(--pip-font-heading);
+  font-size: var(--md-sys-typescale-headline-medium-size);
+  line-height: var(--md-sys-typescale-headline-medium-line-height);
+  letter-spacing: var(--md-sys-typescale-headline-medium-tracking);
+  font-weight: var(--md-sys-typescale-headline-medium-weight);
+}
+
+.pip-type-headline-small {
+  font-family: var(--pip-font-heading);
+  font-size: var(--md-sys-typescale-headline-small-size);
+  line-height: var(--md-sys-typescale-headline-small-line-height);
+  letter-spacing: var(--md-sys-typescale-headline-small-tracking);
+  font-weight: var(--md-sys-typescale-headline-small-weight);
+}
+
+.pip-type-title {
+  font-family: var(--pip-font-heading);
+  font-size: var(--md-sys-typescale-title-large-size);
+  line-height: var(--md-sys-typescale-title-large-line-height);
+  letter-spacing: var(--md-sys-typescale-title-large-tracking);
+  font-weight: var(--md-sys-typescale-title-large-weight);
+}
+
+.pip-type-title-medium {
+  font-family: var(--pip-font-heading);
+  font-size: var(--md-sys-typescale-title-medium-size);
+  line-height: var(--md-sys-typescale-title-medium-line-height);
+  letter-spacing: var(--md-sys-typescale-title-medium-tracking);
+  font-weight: var(--md-sys-typescale-title-medium-weight);
+}
+
+.pip-type-title-small {
+  font-family: var(--pip-font-heading);
+  font-size: var(--md-sys-typescale-title-small-size);
+  line-height: var(--md-sys-typescale-title-small-line-height);
+  letter-spacing: var(--md-sys-typescale-title-small-tracking);
+  font-weight: var(--md-sys-typescale-title-small-weight);
+}
+
+.pip-type-body {
+  font-family: var(--pip-font-body);
+  font-size: var(--md-sys-typescale-body-large-size);
+  line-height: var(--md-sys-typescale-body-large-line-height);
+  letter-spacing: var(--md-sys-typescale-body-large-tracking);
+  font-weight: var(--md-sys-typescale-body-large-weight);
+}
+
+.pip-type-body-medium {
+  font-family: var(--pip-font-body);
+  font-size: var(--md-sys-typescale-body-medium-size);
+  line-height: var(--md-sys-typescale-body-medium-line-height);
+  letter-spacing: var(--md-sys-typescale-body-medium-tracking);
+  font-weight: var(--md-sys-typescale-body-medium-weight);
+}
+
+.pip-type-body-small {
+  font-family: var(--pip-font-body);
+  font-size: var(--md-sys-typescale-body-small-size);
+  line-height: var(--md-sys-typescale-body-small-line-height);
+  letter-spacing: var(--md-sys-typescale-body-small-tracking);
+  font-weight: var(--md-sys-typescale-body-small-weight);
+}
+
+.pip-type-label {
+  font-family: var(--pip-font-body);
+  font-size: var(--md-sys-typescale-label-large-size);
+  line-height: var(--md-sys-typescale-label-large-line-height);
+  letter-spacing: var(--md-sys-typescale-label-large-tracking);
+  font-weight: var(--md-sys-typescale-label-large-weight);
+}
+
+.pip-type-label-medium {
+  font-family: var(--pip-font-body);
+  font-size: var(--md-sys-typescale-label-medium-size);
+  line-height: var(--md-sys-typescale-label-medium-line-height);
+  letter-spacing: var(--md-sys-typescale-label-medium-tracking);
+  font-weight: var(--md-sys-typescale-label-medium-weight);
+}
+
+.pip-type-label-small {
+  font-family: var(--pip-font-body);
+  font-size: var(--md-sys-typescale-label-small-size);
+  line-height: var(--md-sys-typescale-label-small-line-height);
+  letter-spacing: var(--md-sys-typescale-label-small-tracking);
+  font-weight: var(--md-sys-typescale-label-small-weight);
+  text-transform: uppercase;
+}
+
+/* Комфортная длина строки: ~68 символов. */
+.pip-measure {
+  max-width: 68ch;
+}
+
+/* Служебная подпись: разрядка, верхний регистр, приглушённый тон. */
+.pip-eyebrow {
+  font-family: var(--pip-font-body);
+  font-size: var(--md-sys-typescale-label-medium-size);
+  line-height: var(--md-sys-typescale-label-medium-line-height);
+  letter-spacing: 0.1em;
+  font-weight: 500;
+  text-transform: uppercase;
+  color: var(--md-sys-color-on-surface-variant);
+}

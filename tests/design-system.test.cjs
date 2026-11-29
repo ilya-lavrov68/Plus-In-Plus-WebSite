@@ -6,6 +6,18 @@ const path = require("node:path");
 const root = path.join(__dirname, "..");
 const read = (relative) => fs.readFileSync(path.join(root, relative), "utf8");
 
+/*
+ * Токены системы живут в пакете `@pip/design-system`, прикладные переменные
+ * сайта — в `styles/globals.css`. Проверки читают оба файла вместе: так они
+ * ловят и рассинхрон, и потерю токена при переносе.
+ */
+const styles = () =>
+  [
+    read("packages/design-system/src/styles/tokens.css"),
+    read("packages/design-system/src/styles/glass.css"),
+    read("styles/globals.css"),
+  ].join("\n");
+
 function filesUnder(dir) {
   const full = path.join(root, dir);
   if (!fs.existsSync(full)) return [];
@@ -95,7 +107,7 @@ test("главное действие — жёлтая кнопка с тёмн�
     );
   }
 
-  const globals = read("styles/globals.css");
+  const globals = styles();
   assert.match(
     globals,
     /--primary: var\(--pip-action\)/,
@@ -180,7 +192,7 @@ test("вторичное действие — светлая плашка #EEEEE
     "вторичное действие героя — тихая текстовая ссылка, а не вторая плашка",
   );
 
-  const globals = read("styles/globals.css");
+  const globals = styles();
   assert.match(
     globals,
     /--pip-accent-neutral: #eeeeee/,
@@ -241,13 +253,13 @@ test("состояние читается подложкой, а не рамко
 test("меню шапки — нейтральный текст без чипов и рамок", () => {
   const navbar = read("components/blocks/navbar10.tsx");
   assert.ok(
-    navbar.includes("bg-background [background-image:linear-gradient"),
-    "шапка сайта — плотная панель с линией снизу, без стекла",
+    navbar.includes("pip-glass-rail"),
+    "шапка сайта — матовое стекло из дизайн-системы с волосяной линией",
   );
   assert.equal(
     navbar.includes("site-header-glass"),
     false,
-    "стекло из шапки сайта убрано: на светлом фоне оно мылит текст",
+    "у шапки нет второго, локального рецепта стекла",
   );
   assert.ok(
     navbar.includes("text-foreground/75 hover:text-foreground"),
@@ -275,7 +287,7 @@ test("меню шапки — нейтральный текст без чипо�
 });
 
 test("интерактивные элементы показывают, что они интерактивны", () => {
-  const globals = read("styles/globals.css");
+  const globals = styles();
   assert.match(
     globals,
     /button:not\(:disabled\)[^{]*\{[^}]*cursor: pointer/,
@@ -329,7 +341,7 @@ test("интерактивные элементы показывают, что �
 });
 
 test("плавающие панели остаются стеклянными", () => {
-  const globals = read("styles/globals.css");
+  const globals = styles();
   const settings = read("app/(admin)/admin/settings/page.tsx");
   assert.ok(
     settings.includes("backdrop-blur"),
@@ -364,7 +376,7 @@ test("плавающие панели остаются стеклянными", 
 });
 
 test("палитра проходит контраст на всех парах текст/поверхность", () => {
-  const globals = read("styles/globals.css");
+  const globals = styles();
 
   const primitive = (name) => {
     const match = globals.match(new RegExp(`--${name}:\\s*(#[0-9a-fA-F]{6})`));
@@ -425,7 +437,7 @@ test("палитра проходит контраст на всех парах 
 });
 
 test("радиусы заданы иерархией, а вложенный угол считается по формуле", () => {
-  const globals = read("styles/globals.css");
+  const globals = styles();
 
   // Шкала: строго возрастает и покрывает все ступени, которыми пользуется UI.
   const scale = ["xs", "sm", "md", "lg", "xl", "2xl", "3xl"].map((step) => {
@@ -480,7 +492,7 @@ test("радиусы заданы иерархией, а вложенный уг
 });
 
 test("тема админки доходит до элементов: цветовые роли объявлены inline", () => {
-  const globals = read("styles/globals.css");
+  const globals = styles();
 
   // Обычный @theme фиксирует var(--md-*) на :root, где палитры .admin-md ещё нет:
   // в панели управления все поверхности и поля становились прозрачными.
@@ -610,8 +622,8 @@ test("Hazeglow: крупная ячейка, dither и ascii по типу ст�
     /effect: ascii \? "ascii" : "dither"/,
     "dither на сайте, ascii на софте — для фона без присланного градиента",
   );
-  // Присланный градиент идёт на сайт ровно как в редакторе: без пересчёта
-  // клетки, ступеней и зерна.
+  // Присланный градиент идёт на сайт как в редакторе — краски, ступени и зерно.
+  // Исключение — размер клетки: dither должен быть одинаковым везде.
   assert.match(
     section,
     /if \(!colors\) return field \? \{ \.\.\.builtIn, \.\.\.field \} : builtIn;/,
@@ -619,8 +631,8 @@ test("Hazeglow: крупная ячейка, dither и ascii по типу ст�
   );
   assert.match(
     section,
-    /return field \? \{ \.\.\.colors, \.\.\.field \} : colors;/,
-    "пресет владельца применяется целиком; секция меняет только своё поле",
+    /return \{ \.\.\.colors, \.\.\.\(field \?\? \{\}\), effectSize \};/,
+    "пресет владельца применяется целиком, но клетка считается от размера блока",
   );
   assert.match(section, /palette: PALETTE/, "палитра вынесена в константу");
   assert.match(
@@ -643,8 +655,13 @@ test("Hazeglow: крупная ячейка, dither и ascii по типу ст�
   assert.match(pageGlow, /link \? linkConfig\(link\)/, "ссылка из админки важнее пресета");
   assert.match(
     pageGlow,
-    /const config: GradientConfig = colors \?\? fallback \?\? \{/,
-    "общий фон тоже берёт присланный конфиг как есть",
+    /const base: GradientConfig = colors \?\? fallback \?\? \{/,
+    "общий фон берёт присланные краски",
+  );
+  assert.match(
+    pageGlow,
+    /const config: GradientConfig = \{ \.\.\.base, effectSize \};/,
+    "клетка общего фона тоже считается от размера окна — dither один на весь сайт",
   );
   assert.match(section, /#ffff01/, "фирменный жёлтый участвует как акцент");
   assert.match(section, /maskImage/, "маска по краям объявлена");
@@ -730,7 +747,7 @@ test("Hazeglow: крупная ячейка, dither и ascii по типу ст�
       `${retired} не должен возвращаться`,
     );
   }
-  const globals = read("styles/globals.css");
+  const globals = styles();
   assert.doesNotMatch(
     globals,
     /pixel-direction|pixel-sprite/,
@@ -783,7 +800,7 @@ test("обложки-заглушки нарисованы в растровом
 });
 
 test("M3: семантические токены формы, движения и типографики", () => {
-  const globals = read("styles/globals.css");
+  const globals = styles();
 
   // Шкала форм M3: канонические имена навыка material-3 плюс expressive-шаг.
   for (const token of [
@@ -883,7 +900,8 @@ test("M3: семантические токены формы, движения �
   assert.match(hero, /preset="hero"/, "фон первого экрана — из пресета владельца");
   assert.doesNotMatch(hero, /HERO_FIELD|field=/, "секция не подменяет фон владельца");
   assert.match(hero, /<dl/, "факты — указатель из строк");
-  assert.doesNotMatch(hero, /rounded-lg/, "факты больше не карточки-близнецы");
+  assert.doesNotMatch(hero, /surface-container-high/, "факты больше не карточки-близнецы");
+  assert.match(hero, /pip-glass/, "текст на dither стоит на подложке из дизайн-системы");
   assert.match(hero, /<Ticker/, "внизу первого экрана — лента направлений");
 
   // Карточки — на семантической роли поверхности, без теней.

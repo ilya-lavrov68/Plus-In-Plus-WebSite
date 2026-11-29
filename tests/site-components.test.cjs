@@ -396,12 +396,13 @@ test("WorkBand: работы карточками, кадр целиком и н
     "три кейса и тихая ссылка в раздел",
   );
 
+  // Мок-кадры удалены: владелец загрузит свои. Пока файла нет — заглушка,
+  // а как только файл появится по тому же пути, вернётся настоящий кадр.
   const images = view.root.findAllByType("img");
-  assert.equal(images.length, 3, "у каждой работы свой кадр");
-  for (const image of images) {
-    assert.doesNotMatch(image.props.className, /object-cover/, "кадр не обрезается по краям");
-    assert.match(image.props.className, /h-auto w-full/, "кадр держит собственные пропорции");
-  }
+  const mockFrames = images.filter((image) =>
+    /\/assets\/(line-launcher|work)\//.test(String(image.props.src)),
+  );
+  assert.deepEqual(mockFrames, [], "кадров-моков в полосе нет: владелец загрузит свои");
   assert.equal(view.root.findAllByType("h3").length, 3, "три названия работ");
   assert.equal(view.root.findAllByType("h2").length, 1, "одно утверждение на полосу");
 
@@ -423,7 +424,8 @@ test("JournalBand: журнал карточками M3, обложка цели
     path.resolve(__dirname, "../components/site/journal-band.tsx"),
     "utf8",
   );
-  assert.match(source, /preset="journal"/, "фон — из пресета владельца");
+  // Dither — подпись бренда, но только на первом экране и в финале.
+  assert.doesNotMatch(source, /SectionGlow|preset="journal"/, "журнал без dither-фона");
   assert.doesNotMatch(source, /field=/, "секция не подменяет геометрию фона");
   assert.match(source, /surface-container-high/, "карточка держит роль поверхности M3");
 
@@ -631,13 +633,135 @@ test("Navbar10 and Footer7 render all required navigation items and footer colum
     "подвал не должен дважды вести в журнал",
   );
   const footerText = textOf(footerView.root);
-  for (const col of ["Services", "About", "Resources", "Legal", "Company", "© 2026 Plus In Plus"]) {
+  // Четыре колонки, как в референсе подвала: услуги, студия, ресурсы, право.
+  // «Компания» убрана: в ней оставалась одна ссылка, дублирующая «Связаться».
+  for (const col of ["Services", "About", "Resources", "Legal", "© 2026 Plus In Plus"]) {
     assert.ok(footerText.includes(col), `Missing footer item: ${col}`);
   }
   act(() => {
     navView.unmount();
     footerView.unmount();
   });
+});
+
+test("шапка: журнал открывается выпадашкой с тремя свежими материалами", () => {
+  const journal = [
+    { title: "Первый материал", href: "/blog/first", image: "/assets/blog/first.webp", meta: "7 октября 2026", fresh: true },
+    { title: "Второй материал", href: "/blog/second", image: "/assets/blog/second.webp", meta: "1 октября 2026", fresh: false },
+  ];
+  const navigation = buildNavigation({}, "ru", undefined, journal, {
+    badge: "Новое",
+    all: "Все материалы",
+  });
+  const item = navigation.find((candidate) => candidate.id === 4);
+
+  assert.equal(item.title, "Журнал");
+  assert.equal(item.url, "/blog");
+  assert.equal(item.badge, "Новое", "метка новизны стоит на пункте журнала");
+  assert.deepEqual(
+    item.links.map((link) => link.url),
+    ["/blog/first", "/blog/second", "/blog"],
+    "в панели три материала и переход в архив журнала",
+  );
+  assert.equal(item.links[0].label, "Первый материал");
+  assert.equal(item.links[0].image, "/assets/blog/first.webp", "у материала есть обложка");
+
+  // Без материалов пункт остаётся обычной ссылкой: шапка не открывает пустую панель.
+  const plain = buildNavigation({}, "ru", undefined, undefined).find((candidate) => candidate.id === 4);
+  assert.equal(plain.url, "/blog");
+  assert.equal(plain.links, undefined);
+  assert.equal(plain.badge, undefined, "без свежих материалов метки нет");
+});
+
+test("шапка: в меню журнал с меткой и тремя материалами на экране", () => {
+  const journal = [
+    { title: "Первый материал", href: "/blog/first", meta: "7 октября 2026", fresh: true },
+    { title: "Второй материал", href: "/blog/second", meta: "1 октября 2026", fresh: false },
+    { title: "Третий материал", href: "/blog/third", meta: "20 сентября 2026", fresh: false },
+  ];
+  let view;
+  act(() => {
+    view = create(React.createElement(Navbar10, { journal }));
+  });
+  const text = textOf(view.root);
+  // Тестовый переводчик читает английский каталог: метка приходит как "New".
+  assert.ok(text.includes("New"), "метка новизны видна рядом с журналом");
+  assert.ok(text.includes("Journal"), "пункт журнала в меню");
+  act(() => view.unmount());
+});
+
+test("подвал: гость видит вход и регистрацию, клиент — профиль и заявку", () => {
+  const labels = { login: "Войти", register: "Регистрация", profile: "Профиль", cart: "Заявка" };
+  const readFooterLinks = () => {
+    let view;
+    act(() => {
+      view = create(React.createElement(Footer7, { account: labels }));
+    });
+    const text = textOf(view.root);
+    const hrefs = [];
+    const walk = (node) => {
+      if (node.props && typeof node.props.href === "string") hrefs.push(node.props.href);
+      for (const child of node.children ?? []) walk(child);
+    };
+    walk(view.root);
+    act(() => view.unmount());
+    return { text, hrefs };
+  };
+
+  sessionStatus = "unauthenticated";
+  const guest = readFooterLinks();
+  assert.ok(guest.text.includes("Войти"), "гость видит вход");
+  assert.ok(guest.text.includes("Регистрация"), "гость видит регистрацию");
+  assert.ok(guest.hrefs.includes("/login") && guest.hrefs.includes("/signup"), "ссылки ведут на вход и регистрацию");
+
+  sessionStatus = "authenticated";
+  const member = readFooterLinks();
+  assert.equal(member.text.includes("Регистрация"), false, "вошедшему не предлагают регистрацию снова");
+  assert.equal(member.hrefs.includes("/signup"), false, "ссылки на регистрацию у клиента нет");
+  assert.ok(member.hrefs.includes("/profile"), "клиент попадает в профиль");
+  assert.ok(member.hrefs.includes("/cart"), "клиент попадает в свою заявку");
+
+  // «Аккаунт» больше не дублируется в двух колонках и не ведёт в /login дважды.
+  const loginLinks = member.hrefs.filter((href) => href === "/login").length;
+  assert.equal(loginLinks, 0, "у вошедшего нет ссылки на вход в подвале");
+});
+
+test("подвал: дизер-рисунок статичный, без анимации и картинок", () => {
+  const dither = fs
+    .readFileSync(path.resolve(__dirname, "../components/site/footer-dither.tsx"), "utf8")
+    .replace(/\/\*[\s\S]*?\*\//g, "")
+    .replace(/\/\/.*$/gm, "");
+  assert.match(dither, /<svg/, "рисунок — вектор, а не фото");
+  assert.match(dither, /pattern/, "фактура — дизер-паттерн");
+  assert.match(dither, /linearGradient/, "волна цветная, а не серая");
+  assert.ok(
+    (dither.match(/<stop /g) || []).length >= 4,
+    "в градиенте несколько цветовых остановок: жёлтый, оранжевый, магента, фиолетовый",
+  );
+  // Неровность силуэта: три полосы с разными фазой, размахом и плотностью растра.
+  assert.ok(
+    (dither.match(/seed:/g) || []).length >= 3,
+    "волна из трёх несовпадающих полос, а не из одинаковых лент",
+  );
+  assert.match(dither, /Math\.sin/, "силуэт строится суммой синусов — рисунок не повторяется");
+  assert.doesNotMatch(dither, /<animate|@keyframes|requestAnimationFrame|motion\./, "рисунок не анимируется");
+  assert.doesNotMatch(dither, /<image|useEffect|canvas/, "нет растровых подложек и канваса");
+
+  const footer = fs.readFileSync(
+    path.resolve(__dirname, "../components/blocks/footer7.tsx"),
+    "utf8",
+  );
+  assert.match(footer, /FooterDither/, "полоса растра стоит в подвале");
+});
+
+test("hero: скользящей линии-разделителя нет", () => {
+  const hero = fs.readFileSync(
+    path.resolve(__dirname, "../components/blocks/hero138.tsx"),
+    "utf8",
+  );
+  assert.doesNotMatch(hero, /hero-rule/, "линия убрана по решению владельца");
+  const styles = fs.readFileSync(path.resolve(__dirname, "../styles/globals.css"), "utf8");
+  assert.doesNotMatch(styles, /hero-rule/, "анимация линии удалена из стилей");
 });
 
 test("Footer7 renders public contact and social settings with icon controls", () => {

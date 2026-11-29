@@ -1,0 +1,94 @@
+/*
+ * ─────────────────────────────────────────────────────────────────────────────
+ * @pip/design-system · стекло
+ *
+ * Эталон эффекта. Если в проекте появляется «стеклянная» панель, она берётся
+ * отсюда, а не собирается заново: рецепт один, иначе интерфейс начинает жить
+ * в двух разных материалах.
+ *
+ * Рецепт: полупрозрачный тёмный тон + backdrop-blur + лёгкая насыщенность.
+ * Чего в рецепте нет и не должно быть:
+ *   • свечения и внешних подсветок (владелец: «без светлячков»);
+ *   • рамок — границу держит только тон;
+ *   • теней — elevation в системе выражается тональными поверхностями M3;
+ *   • градиентов и бликов на кромке.
+ *
+ * Если браузер не умеет backdrop-filter, панель становится почти непрозрачной:
+ * читаемость важнее эффекта.
+ * ─────────────────────────────────────────────────────────────────────────────
+ */
+
+.pip-glass,
+.pip-glass-strong,
+.pip-glass-quiet {
+  background-color: rgb(var(--pip-glass-tint) / var(--pip-glass-alpha));
+  -webkit-backdrop-filter: blur(var(--pip-glass-blur)) saturate(var(--pip-glass-saturate));
+  backdrop-filter: blur(var(--pip-glass-blur)) saturate(var(--pip-glass-saturate));
+  border-radius: var(--md-sys-shape-corner-large);
+}
+
+/* Шапка, шторки, выпадающие меню: тон плотнее, потому что под ними контент. */
+.pip-glass-strong {
+  background-color: rgb(var(--pip-glass-tint) / var(--pip-glass-alpha-strong));
+}
+
+/* Крупные декоративные полотна: тона меньше, поле просвечивает сильнее. */
+.pip-glass-quiet {
+  background-color: rgb(var(--pip-glass-tint) / var(--pip-glass-alpha-quiet));
+}
+
+/*
+ * Панель-рейка: та же материя, но прижатая к краю экрана и с волосяной линией
+ * по нижней кромке. Линия — фон, а не border: рамки в системе запрещены.
+ */
+.pip-glass-rail {
+  background-color: rgb(var(--pip-glass-tint) / var(--pip-glass-alpha-strong));
+  -webkit-backdrop-filter: blur(var(--pip-glass-blur)) saturate(var(--pip-glass-saturate));
+  backdrop-filter: blur(var(--pip-glass-blur)) saturate(var(--pip-glass-saturate));
+  background-image: linear-gradient(
+    to right,
+    var(--pip-glass-hairline),
+    var(--pip-glass-hairline)
+  );
+  background-position: bottom;
+  background-repeat: no-repeat;
+  background-size: 100% 1px;
+}
+
+/* Компактный чип на стекле: подписи поверх поля, кнопки-переключатели. */
+.pip-glass-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--md-sys-spacing-2);
+  border-radius: var(--md-sys-shape-corner-medium);
+  padding: var(--md-sys-spacing-2) var(--md-sys-spacing-3);
+  background-color: rgb(var(--pip-glass-tint) / var(--pip-glass-alpha));
+  -webkit-backdrop-filter: blur(var(--pip-glass-blur)) saturate(var(--pip-glass-saturate));
+  backdrop-filter: blur(var(--pip-glass-blur)) saturate(var(--pip-glass-saturate));
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .pip-glass,
+  .pip-glass-strong,
+  .pip-glass-quiet,
+  .pip-glass-chip {
+    background-color: rgb(var(--pip-glass-tint) / var(--pip-glass-fallback-alpha));
+  }
+
+  .pip-glass-rail {
+    background-color: rgb(var(--pip-glass-tint) / 0.97);
+  }
+}
+
+/* Пользователь просил меньше прозрачности в системе — уважаем настройку. */
+@media (prefers-reduced-transparency: reduce) {
+  .pip-glass,
+  .pip-glass-strong,
+  .pip-glass-quiet,
+  .pip-glass-chip,
+  .pip-glass-rail {
+    background-color: rgb(var(--pip-glass-tint) / 0.96);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}

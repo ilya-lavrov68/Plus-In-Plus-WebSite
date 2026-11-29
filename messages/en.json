@@ -108,7 +108,9 @@
     "studio": "Studio",
     "journal": "Journal",
     "startProject": "Start a project",
-    "products": "Products"
+    "products": "Products",
+    "newBadge": "New",
+    "journalAll": "All articles"
   },
   "announcement": {
     "message": "Plus In Plus — A next-generation design studio",

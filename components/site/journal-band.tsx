@@ -2,8 +2,6 @@ import Link from "next/link";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
 
 import { SectionHead } from "@/components/site/section-head";
-import { SectionGlow } from "@/components/site/section-glow";
-import { HAZEGLOW_CELL } from "@/lib/hazeglow-scale";
 import type { CatalogBlogPost } from "@/lib/studio-catalog";
 import { cn } from "@/lib/utils";
 
@@ -35,9 +33,9 @@ export interface JournalBandProps {
  * трёх одинаковых карточек. Карточки держат тон `surface-container-high` и
  * светлеют на наведении; обложки не обрезаются.
  *
- * Фон полосы собирает Hazeglow: геометрию выбирает рандомайзер
- * (`lib/journal-field.ts`), краски остаются пресетом студии, поэтому оранжевый
- * работает акцентом, а не заливкой.
+ * Dither — подпись бренда, но звучит он только на первом экране и в финале.
+ * Журнал спокойный: фон страницы, без свечения, чтобы полоса читалась как
+ * документ, а не как ещё один рекламный экран.
  */
 export function JournalBand({
   heading,
@@ -57,21 +55,13 @@ export function JournalBand({
     <section
       id="journal"
       className={[
-        "section-y relative isolate overflow-hidden",
+        "section-y relative",
         className ?? "",
       ]
         .filter(Boolean)
         .join(" ")}
     >
-      <SectionGlow
-        variant="dither"
-        preset="journal"
-        cell={HAZEGLOW_CELL.section}
-        canvasFromPreset
-        intensity={0.22}
-      />
-
-      <div className="container relative z-10">
+      <div className="container">
         <SectionHead
           index="06"
           label={section}

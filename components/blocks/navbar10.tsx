@@ -69,10 +69,22 @@ export interface MenuGroup {
   links: MenuLink[];
 }
 
+/** Материал журнала в шапке: заголовок, обложка и подпись даты. */
+export interface NavbarJournalPost {
+  title: string;
+  href: string;
+  image?: string;
+  meta?: string;
+  /** Свежий материал: рядом с «Журналом» появляется метка «Новое». */
+  fresh?: boolean;
+}
+
 export interface MenuItem {
   id?: number;
   title: string;
   url?: string;
+  /** Короткая метка рядом с названием пункта: точка новизны, версия. */
+  badge?: string;
   links?: MenuLink[];
   featuredLinks?: MenuLink[];
   imageLink?: MenuLink;
@@ -147,6 +159,8 @@ export function buildNavigation(
   labels: Partial<NavigationLabels> = {},
   locale: string = "ru",
   products?: NavbarProduct[],
+  journal?: NavbarJournalPost[],
+  journalLabels?: { badge?: string; all?: string },
 ): MenuItem[] {
   const merged = { ...DEFAULT_NAVIGATION_LABELS, ...labels };
 
@@ -177,13 +191,34 @@ export function buildNavigation(
     { id: 1, title: merged.work, url: "/work" },
     { id: 2, title: merged.services, url: "/services" },
     { id: 3, title: merged.studio, url: "/studio" },
-    { id: 4, title: merged.journal, url: "/blog" },
+    journal?.length
+      ? {
+          id: 4,
+          title: merged.journal,
+          url: "/blog",
+          badge: journalLabels?.badge,
+          links: [
+            ...journal.map((post) => ({
+              label: post.title,
+              description: post.meta,
+              url: post.href,
+              image: post.image,
+            })),
+            // Последней строкой — тихий переход в архив журнала: и в мобильном
+            // меню, и в выпадашке она закрывает список.
+            { label: journalLabels?.all ?? "Все материалы", url: "/blog" },
+          ],
+        }
+      : { id: 4, title: merged.journal, url: "/blog" },
   ];
 }
 
 const MOBILE_BREAKPOINT = 1024;
 
-const Navbar10 = ({ products }: { products?: NavbarProduct[] } = {}) => {
+const Navbar10 = ({
+  products,
+  journal,
+}: { products?: NavbarProduct[]; journal?: NavbarJournalPost[] } = {}) => {
   const [open, setOpen] = useState<boolean>(false);
   // Открытый раздел шапки: наведение мыши и клик ведут к одному состоянию,
   // поэтому подменю появляется сразу при наведении, а не только по нажатию.
@@ -197,14 +232,23 @@ const Navbar10 = ({ products }: { products?: NavbarProduct[] } = {}) => {
   const tc = useTranslations("common");
   const locale = useLocale();
   const navigation = useMemo(() => {
-    return buildNavigation({
-      products: t("products"),
-      work: t("work"),
-      services: t("services"),
-      studio: t("studio"),
-      journal: t("journal"),
-    }, locale, products);
-  }, [t, locale, products]);
+    return buildNavigation(
+      {
+        products: t("products"),
+        work: t("work"),
+        services: t("services"),
+        studio: t("studio"),
+        journal: t("journal"),
+      },
+      locale,
+      products,
+      journal,
+      {
+        badge: journal?.some((post) => post.fresh) ? t("newBadge") : undefined,
+        all: t("journalAll"),
+      },
+    );
+  }, [t, locale, products, journal]);
 
   useEffect(() => {
     const handleResize = () => {
@@ -287,10 +331,12 @@ const Navbar10 = ({ products }: { products?: NavbarProduct[] } = {}) => {
           создавал бы для выпадающего меню новый backdrop root, и его блюр
           перестал бы размазывать контент страницы.
         */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-background [background-image:linear-gradient(to_right,rgba(255,255,255,0.14),rgba(255,255,255,0.14))] [background-position:bottom] [background-repeat:no-repeat] [background-size:100%_1px]"
-        />
+        {/*
+          Материал шапки — из дизайн-системы: матовое стекло с волосяной линией
+          по нижней кромке. Слой живёт отдельно от секции: backdrop-filter на
+          ней создал бы новый backdrop root и сломал размытие выпадающего меню.
+        */}
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0 pip-glass-rail" />
         <NavigationMenu
           value={openSection}
           onValueChange={setOpenSection}
@@ -325,7 +371,7 @@ const Navbar10 = ({ products }: { products?: NavbarProduct[] } = {}) => {
               <div className="hidden items-center gap-2.5 lg:flex">
                 <LanguageSwitcher />
                 {session?.user ? <CartIcon count={cartCount} /> : null}
-                <Button variant="outline"size="sm"asChild>
+                <Button variant="primary" size="sm" asChild>
                   <Link href="/contact">{t("startProject")}</Link>
                 </Button>
                 {session?.user ? (
@@ -359,7 +405,7 @@ const Navbar10 = ({ products }: { products?: NavbarProduct[] } = {}) => {
                     </button>
                   </div>
                 ) : (
-                  <Button size="sm" variant="outline" asChild>
+                  <Button size="sm" variant="ghost" asChild>
                     <Link href="/login" className="group">
                       {t("login")}
                       <ChevronRight className="transition-transform duration-200 ease-out group-hover:translate-x-0.5" />
@@ -425,8 +471,9 @@ const DesktopMenuItem = ({
         value={value}
         onPointerEnter={() => onOpen?.(value)}
       >
-        <NavigationMenuTrigger className="h-fit cursor-pointer bg-transparent font-normal text-foreground/75 hover:text-foreground data-[state=open]:bg-white/[0.08] data-[state=open]:text-foreground">
+        <NavigationMenuTrigger className="h-fit cursor-pointer gap-2 bg-transparent font-normal text-foreground/75 hover:text-foreground data-[state=open]:bg-white/[0.08] data-[state=open]:text-foreground">
           {item.title}
+          {item.badge ? <NavBadge>{item.badge}</NavBadge> : null}
         </NavigationMenuTrigger>
         <NavigationMenuContent className="hidden !rounded-xl !border-0 !p-0 lg:block">
           <div
@@ -449,6 +496,12 @@ const DesktopMenuItem = ({
                   imageLink={item.imageLink}
                 />
               )}
+              {item.id === 4 && (
+                <DropdownMenuJournal
+                  links={item.links}
+                  allLabel={item.links?.[item.links.length - 1]?.label ?? ""}
+                />
+              )}
             </div>
           </div>
         </NavigationMenuContent>
@@ -466,6 +519,71 @@ const DesktopMenuItem = ({
         {item.title}
       </NavigationMenuLink>
     </NavigationMenuItem>
+  );
+};
+
+/**
+ * Метка новизны рядом с пунктом меню: маленький сигнальный чип.
+ * Убран из шапки статус продукта, но метка «Новое» у журнала осталась —
+ * она сообщает факт (свежий материал), а не украшает название.
+ */
+const NavBadge = ({ children }: { children: React.ReactNode }) => (
+  <span className="rounded-full bg-signal px-2 py-[3px] text-[11px] leading-none font-medium text-primary-foreground">
+    {children}
+  </span>
+);
+
+/**
+ * Журнал в шапке: три последних материала обложками.
+ *
+ * Приём тот же, что у каталога продуктов: панель во всю ширину, только здесь
+ * не строки, а карточки. Свежая статья видна сразу из шапки — не нужно
+ * спускаться к полосе журнала на главной.
+ */
+const DropdownMenuJournal = ({ links, allLabel }: { links?: MenuLink[]; allLabel?: string }) => {
+  if (!links?.length) return null;
+  const posts = links.slice(0, 3);
+
+  return (
+    <div className="flex flex-col gap-8 py-2">
+      <ul className="grid grid-cols-3 gap-6">
+        {posts.map((link) => (
+          <li key={link.url}>
+            <Link
+              href={link.url}
+              className="group/journal flex h-full flex-col gap-4 bg-white/[0.04] p-3 transition-colors duration-200 hover:bg-white/[0.08] focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+            >
+              <span className="block aspect-[16/10] w-full overflow-hidden bg-white/[0.06]">
+                {link.image ? (
+                  <img
+                    src={link.image}
+                    alt=""
+                    className="size-full object-cover transition-transform duration-300 ease-out group-hover/journal:scale-[1.02]"
+                  />
+                ) : (
+                  <MediaPlaceholder className="size-full" />
+                )}
+              </span>
+              <span className="flex min-w-0 flex-col gap-2 px-1 pb-1">
+                {link.description ? (
+                  <span className="font-mono text-[11px] tracking-wide text-muted-foreground uppercase">
+                    {link.description}
+                  </span>
+                ) : null}
+                <span className="text-[15px] leading-snug font-medium text-foreground">{link.label}</span>
+              </span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+      <Link
+        href="/blog"
+        className="group/all inline-flex w-fit items-center gap-2 text-sm text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
+      >
+        {allLabel}
+        <ChevronRight className="size-3.5 transition-transform duration-200 ease-out group-hover/all:translate-x-0.5" />
+      </Link>
+    </div>
   );
 };
 
@@ -920,7 +1038,10 @@ const renderMobileMenuItem = (
         className="border-b-0"
       >
         <AccordionTrigger className="min-h-12 items-center text-base font-normal text-foreground hover:no-underline">
-          {item.title}
+          <span className="flex items-center gap-2">
+            {item.title}
+            {item.badge ? <NavBadge>{item.badge}</NavBadge> : null}
+          </span>
         </AccordionTrigger>
         <AccordionContent className="flex flex-col gap-6 p-2 [&_a]:min-h-12 [&_a]:rounded-xl [&_a]:p-3 [&_a]:transition-colors [&_a]:active:bg-accent">
           {item.featuredLinks && (

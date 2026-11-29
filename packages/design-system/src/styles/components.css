@@ -1,0 +1,819 @@
+/*
+ * ─────────────────────────────────────────────────────────────────────────────
+ * @pip/design-system · компоненты
+ *
+ * Разметка компонентов пакета опирается только на эти классы: внутри нет
+ * Tailwind-утилит. Поэтому библиотеку можно перенести в проект без Tailwind —
+ * достаточно подключить `styles.css`.
+ *
+ * Общие правила, которые здесь зашиты:
+ *   • цели нажатия ≥ 40 px (кнопки, поля, пункты меню);
+ *   • фокус — `outline`, а не тень и не рамка;
+ *   • состояния наведения/нажатия — слой тона, а не изменение цвета на глаз;
+ *   • никаких `box-shadow`, `border` и градиентных бликов;
+ *   • `prefers-reduced-motion` гасит переходы.
+ * ─────────────────────────────────────────────────────────────────────────────
+ */
+
+/* ── База ──────────────────────────────────────────────────────────────────── */
+
+.pip-root {
+  font-family: var(--pip-font-body);
+  color: var(--md-sys-color-on-surface);
+  background-color: var(--md-sys-color-surface);
+  -webkit-font-smoothing: antialiased;
+}
+
+.pip-root *,
+.pip-root *::before,
+.pip-root *::after {
+  box-sizing: border-box;
+}
+
+.pip-root :is(a) {
+  color: inherit;
+  text-decoration: none;
+}
+
+.pip-root :is(a, button, input, textarea, select, [tabindex]):focus-visible {
+  outline: 2px solid var(--pip-focus);
+  outline-offset: 3px;
+  border-radius: var(--md-sys-shape-corner-extra-small);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pip-root *,
+  .pip-root *::before,
+  .pip-root *::after {
+    transition-duration: 1ms !important;
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ── Кнопка ────────────────────────────────────────────────────────────────── */
+
+.pip-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--md-sys-spacing-2);
+  min-height: 44px;
+  padding-inline: var(--md-sys-spacing-6);
+  border: 0;
+  border-radius: var(--md-sys-shape-corner-medium);
+  font-family: var(--pip-font-body);
+  font-size: var(--md-sys-typescale-label-large-size);
+  line-height: var(--md-sys-typescale-label-large-line-height);
+  letter-spacing: var(--md-sys-typescale-label-large-tracking);
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition:
+    background-color var(--md-sys-motion-duration-short4)
+      var(--md-sys-motion-easing-standard),
+    color var(--md-sys-motion-duration-short4) var(--md-sys-motion-easing-standard),
+    opacity var(--md-sys-motion-duration-short4) var(--md-sys-motion-easing-standard);
+}
+
+.pip-btn--sm {
+  min-height: 40px;
+  padding-inline: var(--md-sys-spacing-4);
+  font-size: var(--md-sys-typescale-label-medium-size);
+}
+
+.pip-btn--lg {
+  min-height: 52px;
+  padding-inline: var(--md-sys-spacing-8);
+  font-size: var(--md-sys-typescale-title-small-size);
+}
+
+/* Главное действие: жёлтая заливка и тёмный текст. */
+.pip-btn--filled {
+  background-color: var(--md-sys-color-primary);
+  color: var(--md-sys-color-on-primary);
+}
+
+.pip-btn--filled:hover {
+  background-color: var(--pip-action-hover);
+}
+
+.pip-btn--filled:active {
+  background-color: var(--pip-action-hover);
+  opacity: 0.92;
+}
+
+/* Второе действие: нейтральная тональная поверхность. */
+.pip-btn--tonal {
+  background-color: var(--md-sys-color-surface-container-highest);
+  color: var(--md-sys-color-on-surface);
+}
+
+.pip-btn--tonal:hover {
+  background-color: var(--hover-surface, #333031);
+}
+
+/* Тихое действие: только текст и тон наведения. */
+.pip-btn--quiet {
+  background-color: transparent;
+  color: var(--md-sys-color-on-surface);
+  padding-inline: var(--md-sys-spacing-3);
+}
+
+.pip-btn--quiet:hover {
+  background-color: rgb(var(--pip-glass-tint) / 0.42);
+}
+
+/* Действие на стекле: та же материя, что у панели. */
+.pip-btn--glass {
+  background-color: rgb(var(--pip-glass-tint) / var(--pip-glass-alpha));
+  -webkit-backdrop-filter: blur(var(--pip-glass-blur)) saturate(var(--pip-glass-saturate));
+  backdrop-filter: blur(var(--pip-glass-blur)) saturate(var(--pip-glass-saturate));
+  color: var(--md-sys-color-on-surface);
+}
+
+.pip-btn--glass:hover {
+  background-color: rgb(var(--pip-glass-tint) / 0.8);
+}
+
+.pip-btn:disabled,
+.pip-btn[aria-disabled="true"] {
+  opacity: 0.38;
+  cursor: not-allowed;
+}
+
+.pip-btn__icon {
+  display: inline-flex;
+  flex-shrink: 0;
+  transition: transform var(--md-sys-motion-duration-short4)
+    var(--md-sys-motion-easing-standard);
+}
+
+.pip-btn:hover .pip-btn__icon[data-shift="x"] {
+  transform: translateX(2px);
+}
+
+.pip-btn:hover .pip-btn__icon[data-shift="diagonal"] {
+  transform: translate(2px, -2px);
+}
+
+/* ── Бейдж ─────────────────────────────────────────────────────────────────── */
+
+.pip-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--md-sys-spacing-1);
+  min-height: 24px;
+  padding-inline: var(--md-sys-spacing-2);
+  border-radius: var(--md-sys-shape-corner-full);
+  background-color: var(--md-sys-color-surface-container-highest);
+  color: var(--md-sys-color-on-surface-variant);
+  font-size: var(--md-sys-typescale-label-small-size);
+  line-height: var(--md-sys-typescale-label-small-line-height);
+  letter-spacing: 0.08em;
+  font-weight: 500;
+  text-transform: uppercase;
+}
+
+.pip-badge--signal {
+  background-color: var(--md-sys-color-primary);
+  color: var(--md-sys-color-on-primary);
+}
+
+.pip-badge--quiet {
+  background-color: rgb(var(--pip-glass-tint) / 0.5);
+  color: var(--md-sys-color-on-surface);
+}
+
+/* Метка у пункта шапки: компактнее обычного бейджа — она живёт в строке меню. */
+.pip-header__badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px var(--md-sys-spacing-2);
+  border-radius: var(--md-sys-shape-corner-full);
+  background-color: var(--md-sys-color-primary);
+  color: var(--md-sys-color-on-primary);
+  font-size: 11px;
+  line-height: 1;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+}
+
+/* ── Карточка ──────────────────────────────────────────────────────────────── */
+
+.pip-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--md-sys-spacing-4);
+  padding: var(--md-sys-spacing-6);
+  border-radius: var(--md-sys-shape-corner-large);
+  background-color: var(--md-sys-color-surface-container-high);
+  color: var(--md-sys-color-on-surface);
+  transition:
+    background-color var(--md-sys-motion-duration-medium2)
+      var(--md-sys-motion-easing-standard),
+    transform var(--md-sys-motion-duration-medium2)
+      var(--md-sys-motion-easing-standard);
+}
+
+.pip-card--link:hover {
+  background-color: var(--md-sys-color-surface-container-highest);
+}
+
+.pip-card--flush {
+  padding: 0;
+  overflow: hidden;
+}
+
+.pip-card__media {
+  position: relative;
+  overflow: hidden;
+  border-radius: calc(
+    var(--md-sys-shape-corner-large) - var(--md-sys-spacing-2)
+  );
+  background-color: var(--md-sys-color-surface-container-lowest);
+}
+
+.pip-card--flush .pip-card__media {
+  border-radius: 0;
+}
+
+.pip-card__media > img,
+.pip-card__media > video {
+  display: block;
+  width: 100%;
+  height: auto; /* кадр держит собственные пропорции и не обрезается */
+}
+
+.pip-card__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--md-sys-spacing-2);
+  padding: var(--md-sys-spacing-1) var(--md-sys-spacing-1) 0;
+}
+
+.pip-card--flush .pip-card__body {
+  padding: 0 var(--md-sys-spacing-6) var(--md-sys-spacing-6);
+}
+
+.pip-card__title {
+  font-family: var(--pip-font-heading);
+  font-size: var(--md-sys-typescale-title-large-size);
+  line-height: var(--md-sys-typescale-title-large-line-height);
+  letter-spacing: var(--md-sys-typescale-title-large-tracking);
+  font-weight: 500;
+}
+
+.pip-card__text {
+  color: var(--md-sys-color-on-surface-variant);
+  font-size: var(--md-sys-typescale-body-medium-size);
+  line-height: var(--md-sys-typescale-body-medium-line-height);
+}
+
+.pip-card__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--md-sys-spacing-2);
+  color: var(--md-sys-color-on-surface-variant);
+  font-size: var(--md-sys-typescale-label-medium-size);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+/* Статистика карточки: крупное число + подпись. */
+.pip-card__stat {
+  display: flex;
+  flex-direction: column;
+  gap: var(--md-sys-spacing-1);
+}
+
+.pip-card__stat-value {
+  font-family: var(--pip-font-heading);
+  font-size: var(--md-sys-typescale-headline-small-size);
+  line-height: 1;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  color: var(--md-sys-color-primary);
+}
+
+.pip-card__stat-label {
+  font-size: var(--md-sys-typescale-label-small-size);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+/* Карточка-заявление: типографика занимает всю площадь, подпись — служебная. */
+.pip-card--statement {
+  justify-content: space-between;
+  gap: var(--md-sys-spacing-8);
+  min-height: 18rem;
+  padding: var(--md-sys-spacing-8);
+}
+
+.pip-card--statement .pip-card__body {
+  padding: 0;
+  gap: var(--md-sys-spacing-3);
+}
+
+.pip-card--statement .pip-card__title {
+  font-size: var(--md-sys-typescale-headline-medium-size);
+  line-height: var(--md-sys-typescale-headline-medium-line-height);
+  letter-spacing: var(--md-sys-typescale-headline-medium-tracking);
+}
+
+/* ── Цифры ─────────────────────────────────────────────────────────────────── */
+
+.pip-stat {
+  display: flex;
+  flex-direction: column;
+  gap: var(--md-sys-spacing-2);
+}
+
+.pip-stat__value {
+  font-family: var(--pip-font-heading);
+  font-size: clamp(2rem, 3.6vw, 3rem);
+  line-height: 1;
+  letter-spacing: -0.03em;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  color: var(--md-sys-color-primary);
+}
+
+.pip-stat__unit {
+  margin-left: 0.15em;
+  font-size: 0.5em;
+  letter-spacing: 0;
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+.pip-stat__label {
+  font-size: var(--md-sys-typescale-title-small-size);
+  line-height: var(--md-sys-typescale-title-small-line-height);
+  font-weight: 500;
+  color: var(--md-sys-color-on-surface);
+}
+
+.pip-stat__note {
+  max-width: 34ch;
+  font-size: var(--md-sys-typescale-body-small-size);
+  line-height: var(--md-sys-typescale-body-small-line-height);
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+/* Ряд цифр: карточек нет, разделают волосяные линии. */
+.pip-stat-grid {
+  display: grid;
+  gap: var(--md-sys-spacing-8);
+  margin: 0;
+}
+
+@media (min-width: 768px) {
+  .pip-stat-grid[data-columns="2"] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .pip-stat-grid[data-columns="3"] {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .pip-stat-grid[data-columns="4"] {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.pip-stat-grid__item {
+  display: flex;
+  flex-direction: column;
+  gap: var(--md-sys-spacing-2);
+  padding-top: var(--md-sys-spacing-6);
+  background-image: linear-gradient(
+    to right,
+    var(--md-sys-color-outline-variant),
+    var(--md-sys-color-outline-variant)
+  );
+  background-position: top;
+  background-repeat: no-repeat;
+  background-size: 100% 1px;
+}
+
+/* Визуально число идёт первым, как в референсах; в разметке порядок dt → dd. */
+.pip-stat-grid__value {
+  order: -1;
+}
+
+.pip-stat-grid__label {
+  margin: 0;
+  font-size: var(--md-sys-typescale-label-small-size);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+.pip-stat-grid__value {
+  margin: 0;
+  font-family: var(--pip-font-heading);
+  font-size: clamp(2rem, 4vw, 3.5rem);
+  line-height: 1;
+  letter-spacing: -0.03em;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  color: var(--md-sys-color-on-surface);
+}
+
+/* ── Поле ввода ────────────────────────────────────────────────────────────── */
+
+.pip-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--md-sys-spacing-2);
+}
+
+.pip-field__label {
+  font-size: var(--md-sys-typescale-label-large-size);
+  line-height: var(--md-sys-typescale-label-large-line-height);
+  font-weight: 500;
+  color: var(--md-sys-color-on-surface);
+}
+
+.pip-field__hint {
+  font-size: var(--md-sys-typescale-body-small-size);
+  line-height: var(--md-sys-typescale-body-small-line-height);
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+.pip-field__error {
+  font-size: var(--md-sys-typescale-body-small-size);
+  color: var(--md-sys-color-error);
+}
+
+.pip-input,
+.pip-textarea {
+  width: 100%;
+  min-height: 44px;
+  padding: var(--md-sys-spacing-3) var(--md-sys-spacing-4);
+  border: 0;
+  border-radius: var(--md-sys-shape-corner-small);
+  background-color: var(--md-sys-color-surface-container-low);
+  color: var(--md-sys-color-on-surface);
+  font-family: var(--pip-font-body);
+  font-size: var(--md-sys-typescale-body-large-size);
+  line-height: var(--md-sys-typescale-body-large-line-height);
+  transition: background-color var(--md-sys-motion-duration-short4)
+    var(--md-sys-motion-easing-standard);
+}
+
+.pip-input::placeholder,
+.pip-textarea::placeholder {
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+.pip-input:hover,
+.pip-textarea:hover {
+  background-color: var(--md-sys-color-surface-container);
+}
+
+.pip-textarea {
+  min-height: 132px;
+  resize: vertical;
+}
+
+.pip-input[aria-invalid="true"],
+.pip-textarea[aria-invalid="true"] {
+  outline: 2px solid var(--md-sys-color-error);
+  outline-offset: 0;
+}
+
+/* ── Полоса и её шапка ─────────────────────────────────────────────────────── */
+
+.pip-band {
+  padding-block: clamp(6rem, 4rem + 7vw, 9.5rem);
+}
+
+.pip-band__inner {
+  margin-inline: auto;
+  width: 100%;
+  max-width: 1400px;
+  padding-inline: 1.5rem;
+}
+
+@media (min-width: 640px) {
+  .pip-band__inner {
+    padding-inline: 2rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  .pip-band__inner {
+    padding-inline: 2.5rem;
+  }
+}
+
+.pip-section-head {
+  display: grid;
+  gap: var(--md-sys-spacing-4);
+}
+
+@media (min-width: 1024px) {
+  .pip-section-head {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: var(--md-sys-spacing-8);
+    align-items: start;
+  }
+
+  .pip-section-head__title {
+    grid-column: span 7;
+  }
+
+  .pip-section-head__lead {
+    grid-column: span 5;
+  }
+}
+
+.pip-section-head__rail {
+  display: flex;
+  align-items: center;
+  gap: var(--md-sys-spacing-3);
+  margin-bottom: var(--md-sys-spacing-4);
+}
+
+.pip-section-head__index {
+  font-family: var(--pip-font-body);
+  font-size: var(--md-sys-typescale-label-large-size);
+  font-variant-numeric: tabular-nums;
+  color: var(--md-sys-color-primary);
+}
+
+.pip-section-head__label {
+  flex-shrink: 0;
+  white-space: nowrap;
+  color: var(--md-sys-color-on-surface-variant);
+  font-size: var(--md-sys-typescale-label-small-size);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+/* Волосяная линия: рисуется фоном, рамок в системе нет. */
+.pip-rule {
+  display: block;
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 1px;
+  background-color: var(--md-sys-color-outline-variant);
+}
+
+/* ── Шапка сайта ───────────────────────────────────────────────────────────── */
+
+.pip-header {
+  position: fixed;
+  inset-inline: 0;
+  top: 0;
+  z-index: 50;
+}
+
+/* Демонстрационный режим: шапка стоит в потоке страницы, а не поверх неё. */
+.pip-header--static {
+  position: relative;
+}
+
+.pip-header__inner {
+  display: flex;
+  align-items: center;
+  gap: var(--md-sys-spacing-4);
+  min-height: 72px;
+  margin-inline: auto;
+  width: 100%;
+  max-width: 1400px;
+  padding-inline: 1.5rem;
+}
+
+@media (min-width: 1024px) {
+  /* Демонстрационный режим: шапка стоит в потоке страницы, а не поверх неё. */
+.pip-header--static {
+  position: relative;
+}
+
+.pip-header__inner {
+    gap: var(--md-sys-spacing-8);
+    padding-inline: 2.5rem;
+  }
+}
+
+.pip-header__logo {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.pip-header__nav {
+  display: none;
+  align-items: center;
+  gap: var(--md-sys-spacing-1);
+}
+
+@media (min-width: 1024px) {
+  .pip-header__nav {
+    display: flex;
+  }
+}
+
+.pip-header__link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  padding-inline: var(--md-sys-spacing-3);
+  border-radius: var(--md-sys-shape-corner-medium);
+  color: var(--md-sys-color-on-surface);
+  font-size: var(--md-sys-typescale-title-small-size);
+  font-weight: 500;
+  transition: background-color var(--md-sys-motion-duration-short4)
+      var(--md-sys-motion-easing-standard),
+    color var(--md-sys-motion-duration-short4) var(--md-sys-motion-easing-standard);
+}
+
+.pip-header__link:hover {
+  background-color: rgb(255 255 255 / 0.06);
+  color: var(--md-sys-color-primary);
+}
+
+.pip-header__actions {
+  display: flex;
+  align-items: center;
+  gap: var(--md-sys-spacing-2);
+  margin-inline-start: auto;
+}
+
+/* Раскрывающийся пункт меню: <details>, поэтому работает без JavaScript. */
+.pip-header__group {
+  position: relative;
+}
+
+.pip-header__group > summary {
+  list-style: none;
+  cursor: pointer;
+}
+
+.pip-header__group > summary::-webkit-details-marker {
+  display: none;
+}
+
+.pip-header__group[open] > summary {
+  background-color: rgb(255 255 255 / 0.06);
+  color: var(--md-sys-color-primary);
+}
+
+.pip-header__panel {
+  position: absolute;
+  top: calc(100% + var(--md-sys-spacing-2));
+  left: 0;
+  z-index: 60;
+  min-width: 22rem;
+  padding: var(--md-sys-spacing-4);
+  border-radius: var(--md-sys-shape-corner-large);
+}
+
+.pip-header__panel-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--md-sys-spacing-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pip-header__panel-link {
+  display: flex;
+  flex-direction: column;
+  gap: var(--md-sys-spacing-1);
+  padding: var(--md-sys-spacing-3);
+  border-radius: var(--md-sys-shape-corner-medium);
+  transition: background-color var(--md-sys-motion-duration-short4)
+    var(--md-sys-motion-easing-standard);
+}
+
+.pip-header__panel-link:hover {
+  background-color: rgb(255 255 255 / 0.06);
+}
+
+.pip-header__panel-label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--md-sys-spacing-2);
+  font-size: var(--md-sys-typescale-title-small-size);
+  font-weight: 500;
+  color: var(--md-sys-color-on-surface);
+}
+
+.pip-header__panel-text {
+  font-size: var(--md-sys-typescale-body-small-size);
+  line-height: var(--md-sys-typescale-body-small-line-height);
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+/* Бейдж внутри пункта меню: маленькая метка версии. */
+.pip-header__panel-label .pip-badge {
+  min-height: 20px;
+}
+
+/* ── Подвал ────────────────────────────────────────────────────────────────── */
+
+.pip-footer {
+  padding-block: var(--md-sys-spacing-16) var(--md-sys-spacing-8);
+  background-color: var(--md-sys-color-surface-container-lowest);
+}
+
+.pip-footer__grid {
+  display: grid;
+  gap: var(--md-sys-spacing-8);
+}
+
+@media (min-width: 768px) {
+  .pip-footer__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1024px) {
+  .pip-footer__grid {
+    grid-template-columns: 1.4fr repeat(3, minmax(0, 1fr));
+  }
+}
+
+.pip-footer__title {
+  margin-bottom: var(--md-sys-spacing-4);
+  color: var(--md-sys-color-on-surface-variant);
+  font-size: var(--md-sys-typescale-label-small-size);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.pip-footer__list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--md-sys-spacing-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pip-footer__link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  color: var(--md-sys-color-on-surface);
+  font-size: var(--md-sys-typescale-body-medium-size);
+  transition: color var(--md-sys-motion-duration-short4)
+    var(--md-sys-motion-easing-standard);
+}
+
+.pip-footer__link:hover {
+  color: var(--md-sys-color-primary);
+}
+
+.pip-footer__baseline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--md-sys-spacing-4);
+  margin-top: var(--md-sys-spacing-12);
+  padding-top: var(--md-sys-spacing-6);
+  background-image: linear-gradient(
+    to right,
+    var(--md-sys-color-outline-variant),
+    var(--md-sys-color-outline-variant)
+  );
+  background-position: top;
+  background-repeat: no-repeat;
+  background-size: 100% 1px;
+  color: var(--md-sys-color-on-surface-variant);
+  font-size: var(--md-sys-typescale-body-small-size);
+}
+
+/* ── Служебные раскладки ───────────────────────────────────────────────────── */
+
+.pip-stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--pip-stack-gap, var(--md-sys-spacing-4));
+}
+
+.pip-cluster {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--pip-cluster-gap, var(--md-sys-spacing-3));
+}
+
+.pip-visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

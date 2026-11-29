@@ -61,10 +61,12 @@ export function PageGlow({
   // Битая ссылка не ломает страницу — остаётся пресет.
   const colors = link ? linkConfig(link) : null;
   const fallback = colors ? null : presetConfig(preset);
-  // Присланный градиент применяется как есть: масштаб растра, движение и база
-  // холста — из ссылки. Пересчёт клетки под размер блока делал рисунок крупнее,
-  // чем в редакторе, и он читался как сетка пикселей.
-  const config: GradientConfig = colors ?? fallback ?? {
+  // Присланный градиент применяется как есть: краски, движение и база холста —
+  // из ссылки. Размер клетки — единственное исключение: в редакторе `effectSize`
+  // нормирован к 1080 px, поэтому на разных по высоте страницах растр выходил
+  // разного масштаба. Считаем клетку от размера вьюпорта, чтобы dither был
+  // одинаковым и в первом экране, и в полосах ниже.
+  const base: GradientConfig = colors ?? fallback ?? {
     version: 1,
     seed: 3,
     shape: "pill",
@@ -90,6 +92,7 @@ export function PageGlow({
     effectSize,
     effectAmount: variant === "ascii" ? 0.85 : 1,
   };
+  const config: GradientConfig = { ...base, effectSize };
 
   return (
     <div

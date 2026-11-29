@@ -4,7 +4,9 @@ import { ArrowUpRight, ExternalLink } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { PRODUCTS, productTagline } from "@/lib/products";
+import { MediaPlaceholder } from "@/components/site/media-placeholder";
 import { SectionHead } from "@/components/site/section-head";
+import { hasPublicAsset } from "@/lib/asset-exists";
 import { getRequestLocale } from "@/lib/request-locale";
 import { getRequestTranslations } from "@/lib/server-i18n";
 import {
@@ -35,6 +37,10 @@ interface ProductTeaser {
   screenshot?: { src: string; alt: string };
 }
 
+/**
+ * Кадры продукта владелец делает и загружает сам: пока файла нет, полоса
+ * показывает нейтральную заглушку, а не выдуманный интерфейс.
+ */
 const LAUNCHER_SCREENSHOT = {
   src: "/assets/line-launcher/line-servers.webp",
   alt: "Интерфейс Line Launcher: список серверов",
@@ -135,13 +141,13 @@ export async function HomeProduct({ section }: { section: string }) {
           это единственный кадр полосы, поэтому он и держит её вес. Кадр не
           обрезается и живёт в собственных пропорциях.
         */}
-        {teaser.screenshot ? (
-          <div data-reveal="" data-reveal-delay={120} className="mt-12 md:mt-16">
-            <Link
-              href={teaser.href}
-              aria-label={teaser.name}
-              className="block overflow-hidden rounded-lg bg-[var(--md-sys-color-surface-container-high)] p-2 transition-colors duration-[var(--md-sys-motion-duration-medium)] ease-[var(--md-sys-motion-easing-standard)] hover:bg-[var(--md-sys-color-surface-container-highest)] active:bg-[var(--md-sys-color-surface-container-highest)] focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
-            >
+        <div data-reveal="" data-reveal-delay={120} className="mt-12 md:mt-16">
+          <Link
+            href={teaser.href}
+            aria-label={teaser.name}
+            className="block overflow-hidden rounded-lg bg-[var(--md-sys-color-surface-container-high)] p-2 transition-colors duration-[var(--md-sys-motion-duration-medium)] ease-[var(--md-sys-motion-easing-standard)] hover:bg-[var(--md-sys-color-surface-container-highest)] active:bg-[var(--md-sys-color-surface-container-highest)] focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
+          >
+            {teaser.screenshot && hasPublicAsset(teaser.screenshot.src) ? (
               <Image
                 src={teaser.screenshot.src}
                 alt={teaser.screenshot.alt}
@@ -150,9 +156,11 @@ export async function HomeProduct({ section }: { section: string }) {
                 sizes="(min-width: 1024px) 1400px, 100vw"
                 className="h-auto w-full rounded-md"
               />
-            </Link>
-          </div>
-        ) : null}
+            ) : (
+              <MediaPlaceholder className="aspect-[16/9] rounded-md" />
+            )}
+          </Link>
+        </div>
       </div>
     </section>
   );
