@@ -10,6 +10,12 @@ const securityHeaders = [
 
 const nextConfig = {
   poweredByHeader: false,
+  /*
+   * Дизайн-система живёт отдельным пакетом `@pip/design-system`. В монорепо
+   * он линкуется как workspace, поэтому Next должен транспилировать его
+   * исходники так же, как код сайта.
+   */
+  transpilePackages: ["@pip/design-system"],
   /**
    * Dev-ресурсы (HMR и клиентский рантайм) Next отдаёт только «своим» origin.
    * Превью в песочнице приходит на *.e2b.app, а локальные проверки и скрипт

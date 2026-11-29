@@ -77,3 +77,6 @@ next-env.d.ts
 /.agents/skills/anatomy/examples/**/*.html
 /.agents/skills/anatomy/examples/**/*.pdf
 /.agents/skills/anatomy/examples/**/shots/
+
+# Сборка дизайн-системы: собирается `prepare` и `npm run build`, в Git не хранится.
+packages/design-system/dist/

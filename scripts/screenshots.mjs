@@ -63,6 +63,8 @@ const ROUTES = [
   { name: "service-detail-ru", path: "/ru/services/sign-design" },
   { name: "blog-ru", path: "/ru/blog" },
   { name: "contact-ru", path: "/ru/contact" },
+  // Витрина дизайн-системы: по ней проверяют, что библиотека собрана.
+  { name: "design-system-ru", path: "/ru/design-system" },
 ];
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));

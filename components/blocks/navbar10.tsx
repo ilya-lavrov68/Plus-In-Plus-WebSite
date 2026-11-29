@@ -287,10 +287,12 @@ const Navbar10 = ({ products }: { products?: NavbarProduct[] } = {}) => {
           создавал бы для выпадающего меню новый backdrop root, и его блюр
           перестал бы размазывать контент страницы.
         */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-background [background-image:linear-gradient(to_right,rgba(255,255,255,0.14),rgba(255,255,255,0.14))] [background-position:bottom] [background-repeat:no-repeat] [background-size:100%_1px]"
-        />
+        {/*
+          Материал шапки — из дизайн-системы: матовое стекло с волосяной линией
+          по нижней кромке. Слой живёт отдельно от секции: backdrop-filter на
+          ней создал бы новый backdrop root и сломал размытие выпадающего меню.
+        */}
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0 pip-glass-rail" />
         <NavigationMenu
           value={openSection}
           onValueChange={setOpenSection}
@@ -305,6 +307,17 @@ const Navbar10 = ({ products }: { products?: NavbarProduct[] } = {}) => {
             >
               <HeaderWordmarkLogo />
             </Link>
+
+            {PRODUCTS[0] ? (
+              <Link
+                href={PRODUCTS[0].href}
+                className="pip-header__status ml-1"
+              >
+                <span className="pip-header__status-dot" aria-hidden="true" />
+                {PRODUCTS[0].name}
+                {PRODUCTS[0].badge ? ` · ${PRODUCTS[0].badge}` : ""}
+              </Link>
+            ) : null}
 
             <div className="hidden lg:flex">
               <NavigationMenuList>
@@ -325,7 +338,7 @@ const Navbar10 = ({ products }: { products?: NavbarProduct[] } = {}) => {
               <div className="hidden items-center gap-2.5 lg:flex">
                 <LanguageSwitcher />
                 {session?.user ? <CartIcon count={cartCount} /> : null}
-                <Button variant="outline"size="sm"asChild>
+                <Button variant="primary" size="sm" asChild>
                   <Link href="/contact">{t("startProject")}</Link>
                 </Button>
                 {session?.user ? (
@@ -359,7 +372,7 @@ const Navbar10 = ({ products }: { products?: NavbarProduct[] } = {}) => {
                     </button>
                   </div>
                 ) : (
-                  <Button size="sm" variant="outline" asChild>
+                  <Button size="sm" variant="ghost" asChild>
                     <Link href="/login" className="group">
                       {t("login")}
                       <ChevronRight className="transition-transform duration-200 ease-out group-hover:translate-x-0.5" />

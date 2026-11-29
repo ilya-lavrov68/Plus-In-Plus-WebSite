@@ -14,7 +14,7 @@ import { getRequestTranslations } from "@/lib/server-i18n";
  * одна акцентная кнопка и тихая ссылка на продукт, как на первом экране.
  *
  * Dither под полосой — подпись бренда, поэтому маски нет: поле не глушится, а
- * текст и кнопки живут на собственной полупрозрачной подложке (`glass-panel`),
+ * текст и кнопки живут на собственной полупрозрачной подложке (`pip-glass` из дизайн-системы),
  * так что контраст не зависит от яркости растра.
  */
 export async function ClosingBand({ section }: { section: string }) {
@@ -34,7 +34,7 @@ export async function ClosingBand({ section }: { section: string }) {
         intensity={0.5}
       />
 
-      <div className="glass-panel container relative z-10 rounded-lg px-6 py-8 md:px-10 md:py-12">
+      <div className="pip-glass container relative z-10 rounded-lg px-6 py-8 md:px-10 md:py-12">
         {/* Последняя полоса — тот же счёт, что у остальных: 07 из шести полос. */}
         <div className="flex items-center gap-4">
           <span className="type-label tabular-nums text-signal">07</span>

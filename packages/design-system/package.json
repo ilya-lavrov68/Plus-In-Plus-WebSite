@@ -1,0 +1,47 @@
+{
+  "name": "@pip/design-system",
+  "version": "0.1.0",
+  "description": "Дизайн-система Plus In Plus: токены M3, матовое стекло и библиотека компонентов для переноса в другие проекты",
+  "license": "UNLICENSED",
+  "private": false,
+  "type": "module",
+  "sideEffects": [
+    "*.css"
+  ],
+  "files": [
+    "dist",
+    "src/styles",
+    "README.md",
+    "docs"
+  ],
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./styles.css": "./src/styles/styles.css",
+    "./tokens.css": "./src/styles/tokens.css",
+    "./glass.css": "./src/styles/glass.css",
+    "./typography.css": "./src/styles/typography.css",
+    "./components.css": "./src/styles/components.css"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "prepare": "tsc -p tsconfig.build.json"
+  },
+  "peerDependencies": {
+    "react": ">=19",
+    "react-dom": ">=19"
+  },
+  "dependencies": {
+    "clsx": "^2.1.1"
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.0",
+    "typescript": "^5"
+  }
+}

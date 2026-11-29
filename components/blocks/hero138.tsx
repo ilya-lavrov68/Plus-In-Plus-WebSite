@@ -93,7 +93,7 @@ const Hero138 = ({
 
       <div className="container relative z-10 flex flex-1 flex-col pt-8 pb-6 md:pt-12 md:pb-0">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="type-label glass-panel flex items-center gap-3 rounded-lg px-3 py-2 text-[var(--md-sys-color-on-surface-variant)] md:px-4">
+          <div className="type-label pip-glass flex items-center gap-3 rounded-lg px-3 py-2 text-[var(--md-sys-color-on-surface-variant)] md:px-4">
             <span aria-hidden="true" className="relative block size-2">
               <span className="hero-pulse absolute inset-0 bg-signal" />
             </span>
@@ -103,7 +103,7 @@ const Hero138 = ({
           {secondaryCta ? (
             <Link
               href={secondaryCta.href}
-              className="type-label glass-panel group inline-flex items-center gap-2 rounded-lg px-3 py-2 text-[var(--md-sys-color-on-surface-variant)] underline-offset-[6px] md:px-4 transition-colors duration-[var(--md-sys-motion-duration-short)] ease-[var(--md-sys-motion-easing-standard)] hover:text-signal hover:underline focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
+              className="type-label pip-glass group inline-flex items-center gap-2 rounded-lg px-3 py-2 text-[var(--md-sys-color-on-surface-variant)] underline-offset-[6px] md:px-4 transition-colors duration-[var(--md-sys-motion-duration-short)] ease-[var(--md-sys-motion-easing-standard)] hover:text-signal hover:underline focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
             >
               {secondaryCta.label}
               <ArrowUpRight
@@ -130,7 +130,7 @@ const Hero138 = ({
           превращается в фон под огромной карточкой.
         */}
         <div className="flex flex-1 flex-col justify-center py-6 md:py-8">
-        <div className="glass-panel grid gap-y-8 rounded-lg p-6 md:p-8 lg:grid-cols-12 lg:gap-x-12 lg:p-10">
+        <div className="pip-glass grid gap-y-8 rounded-lg p-6 md:p-8 lg:grid-cols-12 lg:gap-x-12 lg:p-10">
           <div className="lg:col-span-8">
             <h1 className="type-display">
               <DecryptText
@@ -175,7 +175,7 @@ const Hero138 = ({
           текст получает ровный контраст без маски, которая глушила бы растр.
         */}
         {facts.length || ticker.length ? (
-          <div className="glass-panel rounded-lg px-5 py-4 md:px-6 md:py-5">
+          <div className="pip-glass rounded-lg px-5 py-4 md:px-6 md:py-5">
             {facts.length ? (
               <dl className="grid gap-y-5 sm:grid-cols-3 sm:gap-x-8">
                 {facts.map((fact, index) => (

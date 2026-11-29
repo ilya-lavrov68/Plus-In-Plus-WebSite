@@ -1,0 +1,213 @@
+/*
+ * ─────────────────────────────────────────────────────────────────────────────
+ * @pip/design-system · токены
+ *
+ * Единственный источник правды для цвета, формы, движения, отступов и
+ * типографики. Приложение импортирует этот файл и больше не объявляет токены
+ * у себя: любая правка здесь доезжает и до сайта, и до перенесённых проектов.
+ *
+ * Три уровня, как требует навык material-3:
+ *   1. primitives — утверждённые владельцем значения бренда (`--pip-accent-*`);
+ *      компоненты их не читают напрямую.
+ *   2. semantic — роли поверхностей, текста и действия (`--pip-surface`,
+ *      `--pip-ink`, `--pip-action`).
+ *   3. system — каталог M3 один в один по именам (`--md-sys-*`): формы,
+ *      состояния, движение, отступы, пятнадцать ролей типографики и цветовые
+ *      роли, собранные из брендовых примитивов.
+ *
+ * Правило проекта: теней нет. Уровни высоты M3 выражены тональными
+ * поверхностями `surface-container-lowest…highest`; elevation-токены с
+ * размытием сюда не вводятся.
+ * ─────────────────────────────────────────────────────────────────────────────
+ */
+
+:root {
+  color-scheme: dark;
+
+  /* ── 1. Примитивы бренда ────────────────────────────────────────────────── */
+  --pip-accent-neutral: #eeeeee;
+  --pip-accent-neutral-strong: #e2e2e2;
+  --pip-accent-signal: #ffff01;
+  --pip-accent-signal-strong: #e2e200;
+  --pip-ink-light: #0e1015;
+  --pip-ink-dark: #eeeeee;
+  --pip-surface-dark: #110f10;
+  --pip-surface-gray: #2b292a;
+
+  /* ── 2. Семантика ───────────────────────────────────────────────────────── */
+  --pip-surface: var(--pip-surface-dark);
+  --pip-surface-raised: var(--pip-surface-gray);
+  --pip-ink: var(--pip-ink-dark);
+  --pip-ink-muted: rgb(238 238 238 / 64%);
+  --pip-action: var(--pip-accent-signal);
+  --pip-action-ink: var(--pip-ink-light);
+  --pip-action-hover: var(--pip-accent-signal-strong);
+  --pip-focus: var(--pip-accent-signal);
+  /* Линии и разделители — производные от текста, не отдельный цвет. */
+  --pip-line: rgb(238 238 238 / 18%);
+  --pip-line-strong: rgb(238 238 238 / 32%);
+
+  /*
+   * Матовое стекло — эталон эффекта системы.
+   *
+   * Значения вынесены в токены, чтобы перенесённый проект мог подстроить тон
+   * под свой фон, не переписывая рецепт. Рецепт один на всю систему: тон +
+   * blur + лёгкая насыщенность, без свечения, без рамок и без теней.
+   */
+  --pip-glass-tint: 17 15 16; /* rgb-каналы поверхности #110F10 */
+  --pip-glass-alpha: 0.66; /* рабочая панель поверх dither-поля */
+  --pip-glass-alpha-strong: 0.78; /* шапка, шторки, меню: читаемость важнее эффекта */
+  --pip-glass-alpha-quiet: 0.5; /* крупные декоративные полотна */
+  --pip-glass-blur: 24px;
+  --pip-glass-saturate: 1.1;
+  --pip-glass-fallback-alpha: 0.94; /* без backdrop-filter */
+  --pip-glass-hairline: rgb(255 255 255 / 0.14);
+
+  /* ── 3. Формы: канонические ступени M3 плюс expressive ──────────────────── */
+  --md-sys-shape-corner-none: 0;
+  --md-sys-shape-corner-extra-small: 4px;
+  --md-sys-shape-corner-small: 8px;
+  --md-sys-shape-corner-medium: 12px;
+  --md-sys-shape-corner-large: 16px;
+  --md-sys-shape-corner-large-increased: 20px;
+  --md-sys-shape-corner-extra-large: 28px;
+  --md-sys-shape-corner-extra-large-increased: 32px;
+  --md-sys-shape-corner-extra-extra-large: 48px;
+  --md-sys-shape-corner-full: 999px;
+
+  /* ── 4. Слои состояний ───────────────────────────────────────────────────── */
+  --md-sys-state-hover-opacity: 0.08;
+  --md-sys-state-focus-opacity: 0.1;
+  --md-sys-state-pressed-opacity: 0.1;
+  --md-sys-state-dragged-opacity: 0.16;
+
+  /* ── 5. Движение ────────────────────────────────────────────────────────── */
+  --md-sys-motion-easing-linear: linear;
+  --md-sys-motion-easing-standard: cubic-bezier(0.2, 0, 0, 1);
+  --md-sys-motion-easing-standard-decelerate: cubic-bezier(0, 0, 0, 1);
+  --md-sys-motion-easing-standard-accelerate: cubic-bezier(0.3, 0, 1, 1);
+  --md-sys-motion-easing-emphasized: cubic-bezier(0.05, 0.7, 0.1, 1);
+  --md-sys-motion-easing-emphasized-decelerate: cubic-bezier(0.05, 0.7, 0.1, 1);
+  --md-sys-motion-easing-emphasized-accelerate: cubic-bezier(0.3, 0, 0.8, 0.15);
+
+  --md-sys-motion-duration-short1: 50ms;
+  --md-sys-motion-duration-short2: 100ms;
+  --md-sys-motion-duration-short3: 150ms;
+  --md-sys-motion-duration-short4: 200ms;
+  --md-sys-motion-duration-medium1: 250ms;
+  --md-sys-motion-duration-medium2: 300ms;
+  --md-sys-motion-duration-medium3: 350ms;
+  --md-sys-motion-duration-medium4: 400ms;
+  --md-sys-motion-duration-long1: 450ms;
+  --md-sys-motion-duration-long2: 500ms;
+  --md-sys-motion-duration-long3: 550ms;
+  --md-sys-motion-duration-long4: 600ms;
+  --md-sys-motion-duration-extra-long1: 700ms;
+  --md-sys-motion-duration-extra-long2: 800ms;
+  --md-sys-motion-duration-extra-long3: 900ms;
+  --md-sys-motion-duration-extra-long4: 1000ms;
+  /* Рабочие псевдонимы: интерфейс называет темп, а не номер ступени. */
+  --md-sys-motion-duration-short: var(--md-sys-motion-duration-short3);
+  --md-sys-motion-duration-medium: var(--md-sys-motion-duration-medium2);
+  --md-sys-motion-duration-long: var(--md-sys-motion-duration-long2);
+
+  /* ── 6. Отступы: сетка 8, первый шаг 4 ──────────────────────────────────── */
+  --md-sys-spacing-1: 4px;
+  --md-sys-spacing-2: 8px;
+  --md-sys-spacing-3: 12px;
+  --md-sys-spacing-4: 16px;
+  --md-sys-spacing-6: 24px;
+  --md-sys-spacing-8: 32px;
+  --md-sys-spacing-12: 48px;
+  --md-sys-spacing-16: 64px;
+
+  /* ── 7. Типографика: пятнадцать ролей ───────────────────────────────────── */
+  --md-sys-typescale-display-large-size: clamp(2.75rem, 11.2vw, 9rem);
+  --md-sys-typescale-display-large-line-height: 0.9;
+  --md-sys-typescale-display-large-tracking: -0.045em;
+  --md-sys-typescale-display-large-weight: 500;
+  --md-sys-typescale-display-medium-size: clamp(2.5rem, 7vw, 5.5rem);
+  --md-sys-typescale-display-medium-line-height: 0.95;
+  --md-sys-typescale-display-medium-tracking: -0.035em;
+  --md-sys-typescale-display-medium-weight: 500;
+  --md-sys-typescale-display-small-size: clamp(2.25rem, 5.4vw, 3.5rem);
+  --md-sys-typescale-display-small-line-height: 1;
+  --md-sys-typescale-display-small-tracking: -0.03em;
+  --md-sys-typescale-display-small-weight: 500;
+  --md-sys-typescale-headline-large-size: clamp(2rem, 4.4vw, 3.25rem);
+  --md-sys-typescale-headline-large-line-height: 1.05;
+  --md-sys-typescale-headline-large-tracking: -0.025em;
+  --md-sys-typescale-headline-large-weight: 500;
+  --md-sys-typescale-headline-medium-size: clamp(1.75rem, 3.4vw, 2.25rem);
+  --md-sys-typescale-headline-medium-line-height: 1.15;
+  --md-sys-typescale-headline-medium-tracking: -0.02em;
+  --md-sys-typescale-headline-medium-weight: 500;
+  --md-sys-typescale-headline-small-size: 1.5rem;
+  --md-sys-typescale-headline-small-line-height: 1.25;
+  --md-sys-typescale-headline-small-tracking: -0.015em;
+  --md-sys-typescale-headline-small-weight: 500;
+  --md-sys-typescale-title-large-size: 1.375rem;
+  --md-sys-typescale-title-large-line-height: 1.3;
+  --md-sys-typescale-title-large-tracking: -0.015em;
+  --md-sys-typescale-title-large-weight: 500;
+  --md-sys-typescale-title-medium-size: 1rem;
+  --md-sys-typescale-title-medium-line-height: 1.4;
+  --md-sys-typescale-title-medium-tracking: 0.009em;
+  --md-sys-typescale-title-medium-weight: 500;
+  --md-sys-typescale-title-small-size: 0.875rem;
+  --md-sys-typescale-title-small-line-height: 1.4;
+  --md-sys-typescale-title-small-tracking: 0.007em;
+  --md-sys-typescale-title-small-weight: 500;
+  --md-sys-typescale-body-large-size: 1rem;
+  --md-sys-typescale-body-large-line-height: 1.65;
+  --md-sys-typescale-body-large-tracking: 0.03em;
+  --md-sys-typescale-body-large-weight: 400;
+  --md-sys-typescale-body-medium-size: 0.875rem;
+  --md-sys-typescale-body-medium-line-height: 1.6;
+  --md-sys-typescale-body-medium-tracking: 0.016em;
+  --md-sys-typescale-body-medium-weight: 400;
+  --md-sys-typescale-body-small-size: 0.75rem;
+  --md-sys-typescale-body-small-line-height: 1.5;
+  --md-sys-typescale-body-small-tracking: 0.025em;
+  --md-sys-typescale-body-small-weight: 400;
+  --md-sys-typescale-label-large-size: 0.875rem;
+  --md-sys-typescale-label-large-line-height: 1.4;
+  --md-sys-typescale-label-large-tracking: 0.007em;
+  --md-sys-typescale-label-large-weight: 500;
+  --md-sys-typescale-label-medium-size: 0.75rem;
+  --md-sys-typescale-label-medium-line-height: 1.3;
+  --md-sys-typescale-label-medium-tracking: 0.04em;
+  --md-sys-typescale-label-medium-weight: 500;
+  --md-sys-typescale-label-small-size: 0.6875rem;
+  --md-sys-typescale-label-small-line-height: 1.4;
+  --md-sys-typescale-label-small-tracking: 0.12em;
+  --md-sys-typescale-label-small-weight: 400;
+
+  /* ── 8. Цветовые роли M3 (тёмная схема) ─────────────────────────────────── */
+  --md-sys-color-primary: var(--pip-accent-signal);
+  --md-sys-color-on-primary: var(--pip-ink-light);
+  --md-sys-color-primary-container: #3d3a00;
+  --md-sys-color-on-primary-container: #ffffb0;
+  --md-sys-color-secondary: var(--pip-accent-neutral);
+  --md-sys-color-on-secondary: var(--pip-ink-light);
+  --md-sys-color-secondary-container: #2b292a;
+  --md-sys-color-on-secondary-container: var(--pip-ink-dark);
+  --md-sys-color-surface: var(--pip-surface-dark);
+  --md-sys-color-surface-dim: #0c0a0b;
+  --md-sys-color-surface-bright: #2b2829;
+  --md-sys-color-surface-container-lowest: #0c0a0b;
+  --md-sys-color-surface-container-low: #151314;
+  --md-sys-color-surface-container: #1a1819;
+  --md-sys-color-surface-container-high: #1c1a1b;
+  --md-sys-color-surface-container-highest: #242122;
+  --md-sys-color-on-surface: var(--pip-ink-dark);
+  --md-sys-color-on-surface-variant: var(--pip-ink-muted);
+  --md-sys-color-outline: var(--pip-line-strong);
+  --md-sys-color-outline-variant: rgb(238 238 238 / 14%);
+  --md-sys-color-error: #ffb4ab;
+  --md-sys-color-on-error: #690005;
+  --md-sys-color-error-container: #93000a;
+  --md-sys-color-on-error-container: #ffdad6;
+  --md-sys-color-inverse-surface: #eeeeee;
+  --md-sys-color-inverse-on-surface: #110f10;
+}
