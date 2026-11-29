@@ -1,7 +1,9 @@
 import Link from "next/link";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
 
+import { MediaPlaceholder } from "@/components/site/media-placeholder";
 import { SectionHead } from "@/components/site/section-head";
+import { hasPublicAsset } from "@/lib/asset-exists";
 import { getRequestLocale } from "@/lib/request-locale";
 import { getRequestTranslations } from "@/lib/server-i18n";
 import { localizeWorkCases, WORK_CASES } from "@/lib/work-cases";
@@ -83,14 +85,22 @@ export async function WorkBand({
                 index === 2 && "lg:col-span-5 lg:col-start-2",
               )}
             >
-              {/* Кадр — как есть: собственные пропорции, без обрезки. */}
-              <img
-                src={item.cover}
-                alt={item.coverAlt}
-                loading="lazy"
-                decoding="async"
-                className="h-auto w-full"
-              />
+              {/*
+                Кадр — как есть: собственные пропорции, без обрезки. Пока
+                владелец не прислал свой, стоит нейтральная заглушка без
+                выдуманного интерфейса.
+              */}
+              {hasPublicAsset(item.cover) ? (
+                <img
+                  src={item.cover}
+                  alt={item.coverAlt ?? ""}
+                  loading="lazy"
+                  decoding="async"
+                  className="h-auto w-full"
+                />
+              ) : (
+                <MediaPlaceholder className="aspect-[4/3]" />
+              )}
 
               <div className="flex flex-1 flex-col p-5 md:p-6">
                 <p className="type-label flex flex-wrap items-center gap-x-3 text-[var(--md-sys-color-on-surface-variant)]">

@@ -39,8 +39,9 @@ export interface WorkCaseContent {
 export interface WorkCase {
   slug: string;
   year: string;
-  cover: string;
-  coverAlt: string;
+  /** Кадр обложки. Пока владелец не загрузил свой — карточка показывает заглушку. */
+  cover?: string;
+  coverAlt?: string;
   /** Обложка на карточке: кадр целиком или вписать знак. */
   coverFit?: "cover" | "contain";
   gallery: WorkImage[];
@@ -54,28 +55,8 @@ export const WORK_CASES: WorkCase[] = [
     year: "2024—2026",
     cover: "/assets/line-launcher/line-servers.webp",
     coverAlt: "Экран списка серверов в Line Launcher",
-    gallery: [
-      {
-        src: "/assets/line-launcher/line-welcome.webp",
-        alt: "Первый экран Line Launcher",
-        caption: "Первый экран: вход в игру без регистрации и ручной настройки",
-      },
-      {
-        src: "/assets/line-launcher/line-servers.webp",
-        alt: "Список серверов Line Launcher",
-        caption: "Выбор сервера: актуальные адреса и версии рядом с кнопкой «Играть»",
-      },
-      {
-        src: "/assets/line-launcher/line-profile.webp",
-        alt: "Профиль игрока Line Launcher",
-        caption: "Профиль: скины и история сессий в одном месте",
-      },
-      {
-        src: "/assets/line-launcher/line-settings.webp",
-        alt: "Настройки Line Launcher",
-        caption: "Настройки: память, Java и аргументы запуска без правки конфигов",
-      },
-    ],
+    // Кадры владелец загружает сам: пока файлов нет, страница показывает заглушки.
+    gallery: [],
     related: [
       { label: { ru: "Страница продукта", en: "Product page" }, href: "/line-launcher" },
     ],
@@ -159,9 +140,10 @@ export const WORK_CASES: WorkCase[] = [
   {
     slug: "plus-in-plus-brand",
     year: "2024—2026",
-    cover: "/assets/work/brand-cover.svg",
-    coverAlt: "Знак и палитра Plus In Plus",
-    coverFit: "cover",
+    // Обложка — настоящий знак студии, а не нарисованный мок.
+    cover: "/assets/logos/npip.svg",
+    coverAlt: "Знак Plus In Plus",
+    coverFit: "contain",
     gallery: [
       {
         src: "/assets/logos/npip.svg",
@@ -180,7 +162,7 @@ export const WORK_CASES: WorkCase[] = [
           "Собственная айдентика — это тоже работа, которую можно показать. Мы собрали её как систему: знак, четыре цвета, один гротеск и правила, по которым они живут на вывеске, в интерфейсе и в печати.",
         facts: [
           { label: "Роль", value: "Айдентика и дизайн-система" },
-          { label: "Палитра", value: "#EEEEEE | #FF5F01 | #110F10 | #2B292A" },
+          { label: "Палитра", value: "#EEEEEE | #FFFF01 | #110F10 | #2B292A" },
           { label: "Знак", value: "Плюс в сетке 6×6" },
           { label: "Носители", value: "Сайт, документы, вывеска" },
         ],
@@ -216,7 +198,7 @@ export const WORK_CASES: WorkCase[] = [
           "Our own identity is work we can show. We built it as a system: one mark, four colours, one grotesque and the rules that let them live on a sign, in an interface and in print.",
         facts: [
           { label: "Role", value: "Identity and design system" },
-          { label: "Palette", value: "#EEEEEE | #FF5F01 | #110F10 | #2B292A" },
+          { label: "Palette", value: "#EEEEEE | #FFFF01 | #110F10 | #2B292A" },
           { label: "Mark", value: "A plus on a 6×6 grid" },
           { label: "Surfaces", value: "Website, documents, signage" },
         ],
@@ -248,25 +230,9 @@ export const WORK_CASES: WorkCase[] = [
   {
     slug: "studio-website",
     year: "2026",
-    cover: "/assets/work/site-home.webp",
     coverAlt: "Главная страница сайта Plus In Plus",
-    gallery: [
-      {
-        src: "/assets/work/site-home.webp",
-        alt: "Главная страница сайта студии",
-        caption: "Главная: позиционирование, работы и один путь к брифу",
-      },
-      {
-        src: "/assets/work/site-services.webp",
-        alt: "Каталог услуг студии",
-        caption: "Услуги: малые и крупноформатные решения в одной сетке",
-      },
-      {
-        src: "/assets/work/site-journal.webp",
-        alt: "Журнал студии",
-        caption: "Журнал: featured-материал и карточки с временем чтения",
-      },
-    ],
+    // Скриншоты сайта владелец сделает сам.
+    gallery: [],
     related: [],
     content: {
       ru: {

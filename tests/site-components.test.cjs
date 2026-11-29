@@ -396,12 +396,13 @@ test("WorkBand: работы карточками, кадр целиком и н
     "три кейса и тихая ссылка в раздел",
   );
 
+  // Мок-кадры удалены: владелец загрузит свои. Пока файла нет — заглушка,
+  // а как только файл появится по тому же пути, вернётся настоящий кадр.
   const images = view.root.findAllByType("img");
-  assert.equal(images.length, 3, "у каждой работы свой кадр");
-  for (const image of images) {
-    assert.doesNotMatch(image.props.className, /object-cover/, "кадр не обрезается по краям");
-    assert.match(image.props.className, /h-auto w-full/, "кадр держит собственные пропорции");
-  }
+  const mockFrames = images.filter((image) =>
+    /\/assets\/(line-launcher|work)\//.test(String(image.props.src)),
+  );
+  assert.deepEqual(mockFrames, [], "кадров-моков в полосе нет: владелец загрузит свои");
   assert.equal(view.root.findAllByType("h3").length, 3, "три названия работ");
   assert.equal(view.root.findAllByType("h2").length, 1, "одно утверждение на полосу");
 
@@ -423,7 +424,8 @@ test("JournalBand: журнал карточками M3, обложка цели
     path.resolve(__dirname, "../components/site/journal-band.tsx"),
     "utf8",
   );
-  assert.match(source, /preset="journal"/, "фон — из пресета владельца");
+  // Dither — подпись бренда, но только на первом экране и в финале.
+  assert.doesNotMatch(source, /SectionGlow|preset="journal"/, "журнал без dither-фона");
   assert.doesNotMatch(source, /field=/, "секция не подменяет геометрию фона");
   assert.match(source, /surface-container-high/, "карточка держит роль поверхности M3");
 

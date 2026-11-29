@@ -13,10 +13,9 @@ import { getRequestTranslations } from "@/lib/server-i18n";
  * действия справа. Крупный заголовок — единственный громкий элемент: дальше
  * одна акцентная кнопка и тихая ссылка на продукт, как на первом экране.
  *
- * Свет под полосой — из пресета студии, но приглушённый и с маской: последний
- * экран не должен перекрывать собой журнал и работы, которые стоят выше.
- * Геометрию поля выбирает рандомайзер (`lib/field-random.ts`), краски не
- * трогает.
+ * Dither под полосой — подпись бренда, поэтому маски нет: поле не глушится, а
+ * текст и кнопки живут на собственной полупрозрачной подложке (`glass-panel`),
+ * так что контраст не зависит от яркости растра.
  */
 export async function ClosingBand({ section }: { section: string }) {
   const [t, hero] = await Promise.all([
@@ -31,10 +30,11 @@ export async function ClosingBand({ section }: { section: string }) {
         preset="cta"
         cell={HAZEGLOW_CELL.section}
         canvasFromPreset
-        intensity={0.24}
+        mask={false}
+        intensity={0.5}
       />
 
-      <div className="container relative z-10">
+      <div className="glass-panel container relative z-10 rounded-lg px-6 py-8 md:px-10 md:py-12">
         {/* Последняя полоса — тот же счёт, что у остальных: 07 из шести полос. */}
         <div className="flex items-center gap-4">
           <span className="type-label tabular-nums text-signal">07</span>
@@ -61,10 +61,7 @@ export async function ClosingBand({ section }: { section: string }) {
           data-reveal-delay={80}
           className="mt-10 grid gap-8 md:grid-cols-12 md:items-start md:gap-12"
         >
-          <span
-            aria-hidden="true"
-            className="col-span-full block h-px w-full bg-[var(--md-sys-color-outline-variant)]"
-          />
+
           <p className="type-body max-w-md text-muted-foreground md:col-span-6 md:text-lg">
             {t("ctaDescription")}
           </p>

@@ -610,8 +610,8 @@ test("Hazeglow: крупная ячейка, dither и ascii по типу ст�
     /effect: ascii \? "ascii" : "dither"/,
     "dither на сайте, ascii на софте — для фона без присланного градиента",
   );
-  // Присланный градиент идёт на сайт ровно как в редакторе: без пересчёта
-  // клетки, ступеней и зерна.
+  // Присланный градиент идёт на сайт как в редакторе — краски, ступени и зерно.
+  // Исключение — размер клетки: dither должен быть одинаковым везде.
   assert.match(
     section,
     /if \(!colors\) return field \? \{ \.\.\.builtIn, \.\.\.field \} : builtIn;/,
@@ -619,8 +619,8 @@ test("Hazeglow: крупная ячейка, dither и ascii по типу ст�
   );
   assert.match(
     section,
-    /return field \? \{ \.\.\.colors, \.\.\.field \} : colors;/,
-    "пресет владельца применяется целиком; секция меняет только своё поле",
+    /return \{ \.\.\.colors, \.\.\.\(field \?\? \{\}\), effectSize \};/,
+    "пресет владельца применяется целиком, но клетка считается от размера блока",
   );
   assert.match(section, /palette: PALETTE/, "палитра вынесена в константу");
   assert.match(
@@ -643,8 +643,13 @@ test("Hazeglow: крупная ячейка, dither и ascii по типу ст�
   assert.match(pageGlow, /link \? linkConfig\(link\)/, "ссылка из админки важнее пресета");
   assert.match(
     pageGlow,
-    /const config: GradientConfig = colors \?\? fallback \?\? \{/,
-    "общий фон тоже берёт присланный конфиг как есть",
+    /const base: GradientConfig = colors \?\? fallback \?\? \{/,
+    "общий фон берёт присланные краски",
+  );
+  assert.match(
+    pageGlow,
+    /const config: GradientConfig = \{ \.\.\.base, effectSize \};/,
+    "клетка общего фона тоже считается от размера окна — dither один на весь сайт",
   );
   assert.match(section, /#ffff01/, "фирменный жёлтый участвует как акцент");
   assert.match(section, /maskImage/, "маска по краям объявлена");
@@ -883,7 +888,8 @@ test("M3: семантические токены формы, движения �
   assert.match(hero, /preset="hero"/, "фон первого экрана — из пресета владельца");
   assert.doesNotMatch(hero, /HERO_FIELD|field=/, "секция не подменяет фон владельца");
   assert.match(hero, /<dl/, "факты — указатель из строк");
-  assert.doesNotMatch(hero, /rounded-lg/, "факты больше не карточки-близнецы");
+  assert.doesNotMatch(hero, /surface-container-high/, "факты больше не карточки-близнецы");
+  assert.match(hero, /glass-panel/, "текст на dither стоит на своей подложке");
   assert.match(hero, /<Ticker/, "внизу первого экрана — лента направлений");
 
   // Карточки — на семантической роли поверхности, без теней.

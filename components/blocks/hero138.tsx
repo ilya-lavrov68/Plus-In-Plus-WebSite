@@ -91,18 +91,9 @@ const Hero138 = ({
         intensity={0.55}
       />
 
-      {/*
-        Скрим по правилам M3 для текста поверх медиа: поле остаётся цветным, но
-        контраст текста не зависит от того, какой кадр прислал владелец.
-      */}
-      <div
-        aria-hidden="true"
-        className="absolute inset-0 -z-10 bg-[linear-gradient(to_bottom,rgba(17,15,16,0.78)_0%,rgba(17,15,16,0.62)_42%,rgba(17,15,16,0.9)_100%)]"
-      />
-
-      <div className="container relative z-10 flex flex-1 flex-col pt-8 pb-0 md:pt-12">
-        <div className="flex items-start justify-between gap-6">
-          <div className="type-label flex items-center gap-3 text-[var(--md-sys-color-on-surface-variant)]">
+      <div className="container relative z-10 flex flex-1 flex-col pt-8 pb-6 md:pt-12 md:pb-0">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="type-label glass-panel flex items-center gap-3 rounded-lg px-3 py-2 text-[var(--md-sys-color-on-surface-variant)] md:px-4">
             <span aria-hidden="true" className="relative block size-2">
               <span className="hero-pulse absolute inset-0 bg-signal" />
             </span>
@@ -112,7 +103,7 @@ const Hero138 = ({
           {secondaryCta ? (
             <Link
               href={secondaryCta.href}
-              className="type-label group inline-flex items-center gap-2 text-[var(--md-sys-color-on-surface-variant)] underline-offset-[6px] transition-colors duration-[var(--md-sys-motion-duration-short)] ease-[var(--md-sys-motion-easing-standard)] hover:text-signal hover:underline focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
+              className="type-label glass-panel group inline-flex items-center gap-2 rounded-lg px-3 py-2 text-[var(--md-sys-color-on-surface-variant)] underline-offset-[6px] md:px-4 transition-colors duration-[var(--md-sys-motion-duration-short)] ease-[var(--md-sys-motion-easing-standard)] hover:text-signal hover:underline focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
             >
               {secondaryCta.label}
               <ArrowUpRight
@@ -134,7 +125,12 @@ const Hero138 = ({
           колонки получается разворот: крупное слева, тихое справа на его
           базовой линии.
         */}
-        <div className="grid flex-1 items-center gap-y-8 py-8 md:py-10 lg:grid-cols-12 lg:gap-x-12">
+        {/*
+          Панель прижата к содержимому: поле остаётся видно вокруг, а не
+          превращается в фон под огромной карточкой.
+        */}
+        <div className="flex flex-1 flex-col justify-center py-6 md:py-8">
+        <div className="glass-panel grid gap-y-8 rounded-lg p-6 md:p-8 lg:grid-cols-12 lg:gap-x-12 lg:p-10">
           <div className="lg:col-span-8">
             <h1 className="type-display">
               <DecryptText
@@ -146,7 +142,7 @@ const Hero138 = ({
             </h1>
           </div>
 
-          <div className="flex flex-col items-start gap-6 lg:col-span-4 lg:pl-8">
+          <div className="flex flex-col items-start gap-6 lg:col-span-4">
             {lead ? (
               <p
                 data-reveal=""
@@ -172,41 +168,51 @@ const Hero138 = ({
             ) : null}
           </div>
         </div>
+        </div>
 
-        {facts.length ? (
-          <dl className="grid gap-y-6 sm:grid-cols-3 sm:gap-x-8">
-            {facts.map((fact, index) => (
-              <div
-                key={fact.label}
-                data-reveal=""
-                data-reveal-delay={300 + index * 80}
-                className="group"
-              >
-                <span
-                  aria-hidden="true"
-                  className="mb-4 block h-px w-full bg-white/15"
-                />
-                <span
-                  aria-hidden="true"
-                  className="block font-mono text-xl leading-none tabular-nums text-signal"
-                >
-                  0{index + 1}
-                </span>
-                <dt className="type-label mt-3 text-[var(--md-sys-color-on-surface-variant)]">
-                  {fact.label}
-                </dt>
-                <dd className="mt-2 max-w-[26ch] text-[0.9375rem] leading-[1.45] text-[var(--md-sys-color-on-surface)]">
-                  {fact.value}
-                </dd>
+        {/*
+          Указатель и лента стоят на одной подложке: поле остаётся цветным, а
+          текст получает ровный контраст без маски, которая глушила бы растр.
+        */}
+        {facts.length || ticker.length ? (
+          <div className="glass-panel rounded-lg px-5 py-4 md:px-6 md:py-5">
+            {facts.length ? (
+              <dl className="grid gap-y-5 sm:grid-cols-3 sm:gap-x-8">
+                {facts.map((fact, index) => (
+                  <div
+                    key={fact.label}
+                    data-reveal=""
+                    data-reveal-delay={300 + index * 80}
+                    className="group"
+                  >
+                    <span
+                      aria-hidden="true"
+                      className="block font-mono text-xl leading-none tabular-nums text-signal"
+                    >
+                      0{index + 1}
+                    </span>
+                    <dt className="type-label mt-3 text-[var(--md-sys-color-on-surface-variant)]">
+                      {fact.label}
+                    </dt>
+                    <dd className="mt-2 max-w-[26ch] text-[0.9375rem] leading-[1.45] text-[var(--md-sys-color-on-surface)]">
+                      {fact.value}
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+            ) : null}
+
+            {ticker.length ? (
+              <div className={facts.length ? "mt-5" : ""}>
+                {facts.length ? (
+                  <span
+                    aria-hidden="true"
+                    className="mb-4 block h-px w-full bg-white/15"
+                  />
+                ) : null}
+                <Ticker items={ticker} />
               </div>
-            ))}
-          </dl>
-        ) : null}
-
-        {ticker.length ? (
-          <div className="mt-8 pb-5 md:pb-6">
-            <span aria-hidden="true" className="block h-px w-full bg-white/15" />
-            <Ticker items={ticker} className="mt-4" />
+            ) : null}
           </div>
         ) : null}
       </div>

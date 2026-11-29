@@ -1,5 +1,7 @@
 import Link from "next/link";
 
+import { MediaPlaceholder } from "@/components/site/media-placeholder";
+import { hasPublicAsset } from "@/lib/asset-exists";
 import { HoverGlow } from "@/components/site/hover-glow";
 import { ArrowUpRight } from "lucide-react";
 
@@ -33,15 +35,17 @@ export function WorkCard({ item, openLabel, featured = false, className }: WorkC
           featured && "p-2",
         )}
       >
-        <img
-          src={item.cover}
-          alt={item.coverAlt}
-          loading="lazy"
-          decoding="async"
-          className={cn(
-            "aspect-video w-full object-contain",
-          )}
-        />
+        {hasPublicAsset(item.cover) ? (
+          <img
+            src={item.cover}
+            alt={item.coverAlt ?? ""}
+            loading="lazy"
+            decoding="async"
+            className={cn("aspect-video w-full object-contain")}
+          />
+        ) : (
+          <MediaPlaceholder className="aspect-video" />
+        )}
       </div>
 
       {/* Подсветка живёт на поверхности карточки: кадр её не получает. */}
