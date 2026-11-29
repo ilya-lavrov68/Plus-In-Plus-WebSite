@@ -16,13 +16,6 @@ export interface HeaderNavItem {
   items?: HeaderMenuItem[];
 }
 
-export interface HeaderStatus {
-  label: string;
-  /** Версия продукта или короткое состояние: «v2.4». */
-  value?: string;
-  href?: string;
-}
-
 export interface SiteHeaderProps {
   /** Знак или логотип проекта. Готовый узел, а не путь к файлу. */
   logo: ReactNode;
@@ -30,8 +23,6 @@ export interface SiteHeaderProps {
   nav: HeaderNavItem[];
   /** Действия справа: переключатель языка, корзина, вход. */
   actions?: ReactNode;
-  /** Статус продукта в шапке: чип с точкой и версией. */
-  status?: HeaderStatus;
   /** Мобильная навигация проекта: шторка, нижняя панель. */
   mobileNav?: ReactNode;
   /** Текущий путь: пункт получает `aria-current="page"`. */
@@ -43,11 +34,12 @@ export interface SiteHeaderProps {
  * Шапка сайта — эталон системы.
  *
  * Материал — `pip-glass-rail`: матовое стекло с волосяной линией по нижней
- * кромке. Светящихся элементов нет: активный пункт и статус продукта помечены
- * тоном и сигнальным цветом точки.
+ * кромке. Светящихся элементов нет: активный пункт помечен тоном, а не цветной
+ * точкой или чипом.
  *
- * Композиция: знак → крупное меню → статус продукта → действия. На узких
- * экранах меню уступает место `mobileNav`, который передаёт проект.
+ * Композиция: знак → крупное меню → действия. На узких экранах меню уступает
+ * место `mobileNav`, который передаёт проект. Чипов и статусов в шапке нет:
+ * шапка — навигация, а не витрина.
  *
  * Компонент не знает про роутер и авторизацию: ссылки — обычные `<a href>`,
  * действия приходят узлом. Поэтому шапку можно перенести в любой React-проект,
@@ -58,7 +50,6 @@ export function SiteHeader({
   brandHref = "/",
   nav,
   actions,
-  status,
   mobileNav,
   currentPath,
   className,
@@ -116,22 +107,6 @@ export function SiteHeader({
               })}
             </ul>
           </nav>
-
-          {status ? (
-            status.href ? (
-              <a className="pip-header__status" href={status.href}>
-                <span className="pip-header__status-dot" aria-hidden="true" />
-                {status.label}
-                {status.value ? ` · ${status.value}` : ""}
-              </a>
-            ) : (
-              <span className="pip-header__status">
-                <span className="pip-header__status-dot" aria-hidden="true" />
-                {status.label}
-                {status.value ? ` · ${status.value}` : ""}
-              </span>
-            )
-          ) : null}
 
           <div className="pip-header__actions">{actions}</div>
         </div>

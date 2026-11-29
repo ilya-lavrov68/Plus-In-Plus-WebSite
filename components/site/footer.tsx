@@ -5,10 +5,11 @@ import { getRequestTranslations } from "@/lib/server-i18n";
 import { getPublicSiteSettings } from "@/lib/public-site-settings";
 
 export async function Footer() {
-  const [dbServices, t, ta, settings] = await Promise.all([
+  const [dbServices, t, ta, th, settings] = await Promise.all([
     getPublishedServices(),
     getRequestTranslations("footer"),
     getRequestTranslations("auth"),
+    getRequestTranslations("header"),
     getPublicSiteSettings(),
   ]);
   const services = mergeCatalogServices(dbServices);
@@ -36,6 +37,12 @@ export async function Footer() {
       }}
       contactEmail={settings.contactEmail}
       contactPhone={settings.contactPhone}
+      account={{
+        login: ta("login"),
+        register: ta("register"),
+        profile: th("profile"),
+        cart: th("cart"),
+      }}
     />
   );
 }

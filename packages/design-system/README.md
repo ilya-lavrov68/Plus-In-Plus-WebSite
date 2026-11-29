@@ -157,7 +157,7 @@ import {
 | `GlassPanel` | `base`, `strong`, `quiet`, `rail`, `chip` | — |
 | `SectionHead` | номер, имя раздела, заголовок, лид, действие | — |
 | `Band` | полоса с ритмом и контейнером | — |
-| `SiteHeader` | знак, меню, статус продукта, действия, мобильный слот | hover, focus, `aria-current` |
+| `SiteHeader` | знак, крупное меню, действия, мобильный слот | hover, focus, `aria-current` |
 | `SiteFooter` | бренд, колонки, нижняя строка | hover, focus |
 
 Полное описание API: [docs/04-components.md](docs/04-components.md).

@@ -400,8 +400,8 @@ export default async function DesignSystemPage() {
             label={t("Шапка", "Header")}
             title={t("Матовое стекло над контентом", "Matte glass above the content")}
             lead={t(
-              "Знак, крупное меню, статус продукта и одно главное действие. Материал — pip-glass-rail, раскрытие меню работает без JavaScript.",
-              "Logo, large menu, product status, and one primary action. The material is pip-glass-rail; the menu opens without JavaScript.",
+              "Знак, крупное меню и одно главное действие. Материал — pip-glass-rail, раскрытие меню работает без JavaScript.",
+              "Logo, a large menu, and one primary action. The material is pip-glass-rail; the menu opens without JavaScript.",
             )}
           />
         }
@@ -416,7 +416,6 @@ export default async function DesignSystemPage() {
               { label: t("Работы", "Work"), href: "/work" },
               { label: t("Услуги", "Services"), href: "/services" },
             ]}
-            status={{ label: "Line Launcher", value: "v2.4", href: "/line-launcher" }}
             actions={
               <>
                 <Button variant="quiet" size="sm" href="/login">

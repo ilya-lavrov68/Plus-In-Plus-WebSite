@@ -633,13 +633,78 @@ test("Navbar10 and Footer7 render all required navigation items and footer colum
     "подвал не должен дважды вести в журнал",
   );
   const footerText = textOf(footerView.root);
-  for (const col of ["Services", "About", "Resources", "Legal", "Company", "© 2026 Plus In Plus"]) {
+  // Четыре колонки, как в референсе подвала: услуги, студия, ресурсы, право.
+  // «Компания» убрана: в ней оставалась одна ссылка, дублирующая «Связаться».
+  for (const col of ["Services", "About", "Resources", "Legal", "© 2026 Plus In Plus"]) {
     assert.ok(footerText.includes(col), `Missing footer item: ${col}`);
   }
   act(() => {
     navView.unmount();
     footerView.unmount();
   });
+});
+
+test("подвал: гость видит вход и регистрацию, клиент — профиль и заявку", () => {
+  const labels = { login: "Войти", register: "Регистрация", profile: "Профиль", cart: "Заявка" };
+  const readFooterLinks = () => {
+    let view;
+    act(() => {
+      view = create(React.createElement(Footer7, { account: labels }));
+    });
+    const text = textOf(view.root);
+    const hrefs = [];
+    const walk = (node) => {
+      if (node.props && typeof node.props.href === "string") hrefs.push(node.props.href);
+      for (const child of node.children ?? []) walk(child);
+    };
+    walk(view.root);
+    act(() => view.unmount());
+    return { text, hrefs };
+  };
+
+  sessionStatus = "unauthenticated";
+  const guest = readFooterLinks();
+  assert.ok(guest.text.includes("Войти"), "гость видит вход");
+  assert.ok(guest.text.includes("Регистрация"), "гость видит регистрацию");
+  assert.ok(guest.hrefs.includes("/login") && guest.hrefs.includes("/signup"), "ссылки ведут на вход и регистрацию");
+
+  sessionStatus = "authenticated";
+  const member = readFooterLinks();
+  assert.equal(member.text.includes("Регистрация"), false, "вошедшему не предлагают регистрацию снова");
+  assert.equal(member.hrefs.includes("/signup"), false, "ссылки на регистрацию у клиента нет");
+  assert.ok(member.hrefs.includes("/profile"), "клиент попадает в профиль");
+  assert.ok(member.hrefs.includes("/cart"), "клиент попадает в свою заявку");
+
+  // «Аккаунт» больше не дублируется в двух колонках и не ведёт в /login дважды.
+  const loginLinks = member.hrefs.filter((href) => href === "/login").length;
+  assert.equal(loginLinks, 0, "у вошедшего нет ссылки на вход в подвале");
+});
+
+test("подвал: дизер-рисунок статичный, без анимации и картинок", () => {
+  const dither = fs
+    .readFileSync(path.resolve(__dirname, "../components/site/footer-dither.tsx"), "utf8")
+    .replace(/\/\*[\s\S]*?\*\//g, "")
+    .replace(/\/\/.*$/gm, "");
+  assert.match(dither, /<svg/, "рисунок — вектор, а не фото");
+  assert.match(dither, /pattern/, "фактура — дизер-паттерн");
+  assert.doesNotMatch(dither, /<animate|@keyframes|requestAnimationFrame|motion\./, "рисунок не анимируется");
+  assert.doesNotMatch(dither, /<image|useEffect|canvas/, "нет растровых подложек и канваса");
+
+  const footer = fs.readFileSync(
+    path.resolve(__dirname, "../components/blocks/footer7.tsx"),
+    "utf8",
+  );
+  assert.match(footer, /FooterDither/, "полоса растра стоит в подвале");
+});
+
+test("hero: скользящей линии-разделителя нет", () => {
+  const hero = fs.readFileSync(
+    path.resolve(__dirname, "../components/blocks/hero138.tsx"),
+    "utf8",
+  );
+  assert.doesNotMatch(hero, /hero-rule/, "линия убрана по решению владельца");
+  const styles = fs.readFileSync(path.resolve(__dirname, "../styles/globals.css"), "utf8");
+  assert.doesNotMatch(styles, /hero-rule/, "анимация линии удалена из стилей");
 });
 
 test("Footer7 renders public contact and social settings with icon controls", () => {

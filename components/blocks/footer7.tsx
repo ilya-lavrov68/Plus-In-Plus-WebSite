@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { Globe, Mail, Phone, Send, Video } from "lucide-react";
 
+import { FooterAccountLinks, type FooterAccountLabels } from "@/components/site/footer-account-links";
+import { FooterDither } from "@/components/site/footer-dither";
 import { WordmarkLogo } from "@/components/site/logo";
 import { STUDIO_SERVICES, type CatalogServiceItem } from "@/lib/studio-catalog";
 
@@ -22,6 +24,8 @@ export interface Footer7Props {
   };
   contactEmail?: string;
   contactPhone?: string;
+  /** Подписи для блока аккаунта: гость видит вход и регистрацию, клиент — профиль. */
+  account?: FooterAccountLabels;
 }
 
 const DEFAULT_LABELS: Record<string, string> = {
@@ -39,6 +43,7 @@ const Footer7 = ({
   socialLinks = {},
   contactEmail,
   contactPhone,
+  account = { login: "Log in", register: "Register", profile: "Profile", cart: "Cart" },
 }: Footer7Props) => {
   const t = (key: string) => labels[key] ?? DEFAULT_LABELS[key] ?? key;
   const serviceNames: Record<string, string> = {
@@ -86,8 +91,6 @@ const Footer7 = ({
       links: [
         { name: t("product"), href: "/line-launcher" },
         { name: t("changelog"), href: "/line-launcher/changelog" },
-        { name: t("companyLinks.account"), href: "/login" },
-        { name: t("auth.register"), href: "/signup" },
       ],
     },
     {
@@ -97,18 +100,10 @@ const Footer7 = ({
         { name: t("legalLinks.termsOfUse"), href: "/terms" },
       ],
     },
-    {
-      title: t("company"),
-      links: [
-        { name: t("companyLinks.contactUs"), href: "/contact" },
-        { name: t("orderDesign"), href: "/contact" },
-        { name: t("companyLinks.account"), href: "/cart" },
-      ],
-    },
   ];
 
   return (
-    <footer className="bg-background py-24 md:py-28">
+    <footer className="overflow-hidden bg-background pt-24 md:pt-28">
       <div className="container">
         <div className="flex flex-col justify-between gap-14 lg:flex-row lg:items-start lg:gap-16">
           <div className="flex max-w-xs flex-col gap-5">
@@ -159,7 +154,7 @@ const Footer7 = ({
             </div>
           </div>
 
-          <div className="grid grid-cols-2 gap-10 sm:grid-cols-3 md:grid-cols-5 lg:gap-14">
+          <div className="grid grid-cols-2 gap-10 sm:grid-cols-2 md:grid-cols-4 lg:gap-14">
             {footerSections.map((section) => (
               <div key={section.title}>
                 <h3 className="mb-5 text-sm font-semibold text-foreground">
@@ -176,6 +171,9 @@ const Footer7 = ({
                       </Link>
                     </li>
                   ))}
+                  {section.title === t("resources") ? (
+                    <FooterAccountLinks labels={account} />
+                  ) : null}
                 </ul>
               </div>
             ))}
@@ -200,6 +198,12 @@ const Footer7 = ({
           </div>
         </div>
       </div>
+
+      {/*
+        Полоса растра под подвалом: статичный рисунок-«холмы», тот же приём,
+        что у Ironclad, но фирменной дизер-фактурой. Анимации нет.
+      */}
+      <FooterDither className="-mt-6 block h-[190px] w-full md:h-[260px]" />
     </footer>
   );
 };

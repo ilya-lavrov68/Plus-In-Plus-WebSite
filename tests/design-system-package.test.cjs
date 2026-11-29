@@ -139,7 +139,7 @@ test("компоненты системы не используют тени, р
 test("шапка — матовое стекло с рейкой и без свечения", () => {
   const source = readDs("src/components/site-header.tsx");
   assert.match(source, /pip-glass-rail/, "материал шапки — рейка системы");
-  assert.match(source, /pip-header__status/, "статус продукта в шапке");
+  assert.doesNotMatch(source, /HeaderStatus|pip-header__status/, "чипов статуса в шапке нет");
   assert.match(source, /aria-current/, "текущий раздел помечен для скринридера");
   assert.match(source, /<details/, "меню раскрывается без JavaScript");
   assert.doesNotMatch(source, /box-shadow|drop-shadow/, "никакого свечения");

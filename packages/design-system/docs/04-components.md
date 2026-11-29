@@ -146,7 +146,6 @@
     { label: "Работы", href: "/work" },
     { label: "Услуги", href: "/services" },
   ]}
-  status={{ label: "Line Launcher", value: "v2.4", href: "/line-launcher" }}
   actions={<><Button variant="quiet" href="/login">Войти</Button><Button href="/contact">Обсудить проект</Button></>}
   mobileNav={<MobileNav />}
   currentPath="/work"
@@ -158,7 +157,6 @@
 | `logo` | `ReactNode` | Знак проекта |
 | `brandHref` | `string` | Ссылка знака, по умолчанию `/` |
 | `nav` | `HeaderNavItem[]` | Пункты; `items` раскрывают панель |
-| `status` | `{ label, value?, href? }` | Чип статуса продукта (точка + подпись) |
 | `actions` | `ReactNode` | Язык, корзина, вход, главное действие |
 | `mobileNav` | `ReactNode` | Шторка/нижняя панель проекта |
 | `currentPath` | `string` | Помечает пункт `aria-current="page"` |
@@ -166,6 +164,9 @@
 Материал — `pip-glass-rail`. Раскрытие панели — `<details>`, поэтому шапка
 работает без JavaScript; если нужен hover-мегаменю, проект подменяет `nav`
 своей реализацией и оставляет материал из системы.
+
+Чипов и статусов продукта в шапке нет: владелец убрал их как шум. Шапка — это
+навигация и одно главное действие.
 
 ## SiteFooter
 

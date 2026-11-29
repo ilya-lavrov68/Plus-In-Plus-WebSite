@@ -308,17 +308,6 @@ const Navbar10 = ({ products }: { products?: NavbarProduct[] } = {}) => {
               <HeaderWordmarkLogo />
             </Link>
 
-            {PRODUCTS[0] ? (
-              <Link
-                href={PRODUCTS[0].href}
-                className="pip-header__status ml-1"
-              >
-                <span className="pip-header__status-dot" aria-hidden="true" />
-                {PRODUCTS[0].name}
-                {PRODUCTS[0].badge ? ` · ${PRODUCTS[0].badge}` : ""}
-              </Link>
-            ) : null}
-
             <div className="hidden lg:flex">
               <NavigationMenuList>
                 {navigation.map((item, index) => (

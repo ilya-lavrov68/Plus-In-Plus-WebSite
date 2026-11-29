@@ -123,15 +123,6 @@
  * дышит. Обе анимации — только при разрешённом движении; при «меньше движения»
  * элементы остаются в конечном состоянии.
  */
-@keyframes hero-rule {
-  from {
-    transform: scaleX(0);
-  }
-  to {
-    transform: scaleX(1);
-  }
-}
-
 @keyframes hero-pulse {
   0%,
   100% {
@@ -142,10 +133,6 @@
     opacity: 0.4;
     transform: scale(0.72);
   }
-}
-
-.hero-rule {
-  transform-origin: left center;
 }
 
 /*
@@ -177,10 +164,6 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .hero-rule {
-    animation: hero-rule 1.1s cubic-bezier(0.22, 1, 0.36, 1) both;
-  }
-
   .hero-pulse {
     animation: hero-pulse 2.8s ease-in-out infinite;
   }

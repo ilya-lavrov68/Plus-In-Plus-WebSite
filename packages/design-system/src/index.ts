@@ -27,7 +27,6 @@ export {
   type SiteHeaderProps,
   type HeaderNavItem,
   type HeaderMenuItem,
-  type HeaderStatus,
 } from "./components/site-header";
 export {
   SiteFooter,
