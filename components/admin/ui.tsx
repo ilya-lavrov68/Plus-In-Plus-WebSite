@@ -94,8 +94,8 @@ export function AdminPageHeader({
   back?: { href: string; label: string };
 }) {
   return (
-    <header className="flex flex-col gap-3 px-1 pt-1 sm:flex-row sm:items-end sm:justify-between">
-      <div className="flex min-w-0 flex-col gap-1.5">
+    <header className="flex flex-wrap items-end justify-between gap-x-4 gap-y-3 px-1 pt-1">
+      <div className="flex min-w-0 flex-1 basis-64 flex-col gap-1.5">
         {back ? (
           <Link
             href={back.href}

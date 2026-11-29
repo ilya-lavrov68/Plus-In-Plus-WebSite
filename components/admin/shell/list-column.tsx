@@ -69,7 +69,7 @@ export function ListColumn({
     : entries;
 
   return (
-    <aside className="admin-column my-2.5 ml-2.5 mr-0 hidden max-h-[calc(100svh-3.5rem)] overflow-hidden lg:flex">
+    <aside className="admin-column mx-2.5 my-2.5 flex max-h-[52svh] overflow-hidden max-lg:w-auto lg:mr-0 lg:max-h-[calc(100svh-3.5rem)]">
       <div className="flex items-center justify-between px-4 pt-4">
         <h2 className="text-sm font-medium text-white">{heading}</h2>
         <span className="text-[11px] tabular-nums text-on-surface-variant">{entries.length}</span>
@@ -117,7 +117,7 @@ export function ListColumn({
                     href={entry.href}
                     aria-current={active ? "true" : undefined}
                     className={cn(
-                      "block cursor-pointer rounded-2xl px-3 py-2.5 transition-colors duration-200",
+                      "block cursor-pointer rounded-md px-3 py-2.5 transition-colors duration-200",
                       "focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary",
                       active ? "admin-card-hot" : "bg-on-surface/4 hover:bg-on-surface/7",
                     )}

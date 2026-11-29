@@ -224,7 +224,7 @@ export default async function AdminOverviewPage() {
   }));
 
   return (
-    <div className="flex h-[calc(100svh-1.25rem)] min-h-0 flex-1 overflow-hidden">
+    <div className="flex min-h-0 flex-1 flex-col lg:h-[calc(100svh-1.25rem)] lg:flex-row lg:overflow-hidden">
       <ListColumn
         heading={t.overview.inboxTitle}
         searchPlaceholder={t.dashboard.table.search}
@@ -239,8 +239,8 @@ export default async function AdminOverviewPage() {
         emptyLabel={t.overview.empty}
       />
 
-      <div className="relative flex min-w-0 flex-1 flex-col">
-        <div className="@container/main min-h-0 flex-1 overflow-y-auto px-4 py-4 sm:px-5 sm:py-5 xl:pr-[21.5rem]">
+      <div className="admin-sheet-split relative flex min-w-0 flex-1 flex-col">
+        <div className="@container/main admin-sheet-space min-h-0 flex-1 overflow-y-auto px-4 py-4 sm:px-5 sm:py-5">
           <AdminPageHeader
             title={t.overview.title}
             description={t.overview.subtitle}

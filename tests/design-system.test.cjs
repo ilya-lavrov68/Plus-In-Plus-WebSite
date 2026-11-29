@@ -356,10 +356,10 @@ test("плавающие панели остаются стеклянными", 
     "раскладка админки собрана на рельсе и рабочей области",
   );
 
-  assert.match(
+  assert.doesNotMatch(
     globals,
-    /\.admin-md \.admin-rail \{[\s\S]{0,240}outline: 1px solid var\(--admin-hairline\)/,
-    "рельс отделяется волосяной кромкой, а не тенью",
+    /\.admin-md \.admin-rail \{[\s\S]{0,200}outline:/,
+    "у рельса нет декоративной обводки: плоскости различаются тоном",
   );
   assert.match(
     globals,

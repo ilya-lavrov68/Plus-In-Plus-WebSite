@@ -659,10 +659,10 @@
     --admin-canvas: #08090b;
     --admin-rail: #0c0d10;
     --admin-workspace: #0a0b0e;
-    --admin-column: #0e0f13;
-    --admin-card: #15161b;
+    --admin-column: #0f1014;
+    --admin-card: #17181e;
     --admin-card-raised: #1b1c22;
-    --admin-sheet: #0f1014;
+    --admin-sheet: #14151a;
     --admin-hairline: rgb(255 255 255 / 7%);
     --admin-hairline-strong: rgb(255 255 255 / 13%);
     --admin-violet: #7c5cff;
@@ -737,8 +737,16 @@
     flex-shrink: 0;
     border-radius: 1.625rem;
     background-color: var(--admin-rail);
-    outline: 1px solid var(--admin-hairline);
-    outline-offset: -1px;
+  }
+
+  /* Окно на широком экране — как почтовый клиент: каркас занимает ровно
+     экран, прокручиваются только внутренние колонки. Иначе высота шторки и
+     её кнопки возврата уезжают вслед за длинной страницей. */
+  @media (min-width: 64rem) {
+    .admin-md .admin-shell {
+      height: 100svh;
+      overflow: hidden;
+    }
   }
 
   .admin-md .admin-workspace {
@@ -749,8 +757,6 @@
     flex-direction: column;
     border-radius: 1.625rem;
     background-color: var(--admin-workspace);
-    outline: 1px solid var(--admin-hairline);
-    outline-offset: -1px;
     overflow-y: auto;
     overflow-x: hidden;
   }
@@ -762,10 +768,8 @@
     flex-shrink: 0;
     flex-direction: column;
     gap: 0.75rem;
-    border-radius: 1.5rem;
+    border-radius: 1.25rem;
     background-color: var(--admin-column);
-    outline: 1px solid var(--admin-hairline);
-    outline-offset: -1px;
   }
 
   /* Страница-документ внутри рабочей области: скролл и воздух. */
@@ -776,12 +780,10 @@
     padding: 1rem 1.25rem 2rem;
   }
 
-  /* Карточка письма/заказа. */
+  /* Карточка письма/заказа: тон вместо кромки, скругление 12px. */
   .admin-md .admin-card {
-    border-radius: 1rem;
+    border-radius: 0.75rem;
     background-color: var(--admin-card);
-    outline: 1px solid var(--admin-hairline);
-    outline-offset: -1px;
   }
 
   /*
@@ -885,8 +887,8 @@
     padding: 0 0.875rem;
     font-size: 0.8125rem;
     color: var(--md-on-surface);
-    outline: 1px solid transparent;
-    outline-offset: -1px;
+    outline: 2px solid transparent;
+    outline-offset: 0;
     transition: background-color 160ms, outline-color 160ms;
   }
 
@@ -904,12 +906,56 @@
     outline-offset: 0;
   }
 
-  /* Шторка справа: редактор записи поверх рабочей области. */
+  /*
+   * Шторка справа: редактор записи поверх рабочей области.
+   * Появление — сдвиг на 12px и мягкое проявление, чтобы панель не
+   * «выскакивала» из ниоткуда. Закрытие — тот же переход в обратную сторону.
+   */
+  /* Пока панель открыта, рабочая область уступает ей место: текст не
+     заезжает под шторку. Закрытая панель отдаёт ширину обратно. */
+  .admin-md .admin-sheet-split {
+    transition: padding-right 220ms cubic-bezier(0.2, 0, 0, 1);
+  }
+
+  @media (min-width: 80rem) {
+    .admin-md .admin-sheet-split {
+      padding-right: 21.75rem;
+    }
+
+    .admin-md .admin-sheet-split:has(> .admin-sheet[data-open="false"]) {
+      padding-right: 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .admin-md .admin-sheet-split {
+      transition: none;
+    }
+  }
+
   .admin-md .admin-sheet {
-    border-radius: 1.5rem;
+    border-radius: 1rem;
     background-color: var(--admin-sheet);
-    outline: 1px solid var(--admin-hairline-strong);
-    outline-offset: -1px;
+    transition:
+      opacity 220ms cubic-bezier(0.2, 0, 0, 1),
+      transform 220ms cubic-bezier(0.2, 0, 0, 1);
+  }
+
+  .admin-md .admin-sheet[data-open="false"] {
+    opacity: 0;
+    transform: translateX(0.75rem);
+    pointer-events: none;
+  }
+
+  /* Кому анимация мешает — получает мгновенное состояние. */
+  @media (prefers-reduced-motion: reduce) {
+    .admin-md .admin-sheet {
+      transition: none;
+    }
+
+    .admin-md .admin-sheet[data-open="false"] {
+      transform: none;
+    }
   }
 
   /* Полоса-показатель: рельс и доля. Цвет — из тона категории. */

@@ -3,7 +3,17 @@
 import * as React from "react";
 import { ChevronDown, PanelRight, X } from "lucide-react";
 
-import { cn } from "@/lib/utils";
+const DESKTOP_QUERY = "(min-width: 1024px)";
+
+function subscribeDesktop(onChange: () => void) {
+  const media = window.matchMedia(DESKTOP_QUERY);
+  media.addEventListener("change", onChange);
+  return () => media.removeEventListener("change", onChange);
+}
+
+function desktopSnapshot() {
+  return window.matchMedia(DESKTOP_QUERY).matches;
+}
 
 /**
  * Правая шторка — редактор записи, как панель «Salesforce» на референсе.
@@ -25,15 +35,20 @@ export function AdminSheet({
   actions?: React.ReactNode;
   defaultOpen?: boolean;
 }) {
-  const [open, setOpen] = React.useState(defaultOpen);
+  // На телефоне шторка не должна закрывать страницу сразу: она открывается
+  // только по кнопке. Сервер отдаёт разметку как для широкого экрана, поэтому
+  // гидрация не расходится, а после неё состояние уточняется по медиазапросу.
+  const isDesktop = React.useSyncExternalStore(subscribeDesktop, desktopSnapshot, () => true);
+  const [requested, setRequested] = React.useState<boolean | null>(null);
+  const open = requested ?? (defaultOpen && isDesktop);
 
   return (
     <>
       {!open ? (
         <button
           type="button"
-          onClick={() => setOpen(true)}
-          className="absolute top-4 right-4 z-20 hidden items-center gap-2 rounded-full bg-on-surface/8 px-3 py-2 text-xs text-white transition-colors hover:bg-on-surface/12 focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary xl:flex"
+          onClick={() => setRequested(true)}
+          className="absolute right-4 bottom-4 z-20 flex items-center gap-2 rounded-full bg-white px-3.5 py-2 text-xs font-medium text-black max-lg:fixed max-lg:right-3 max-lg:bottom-3 transition-transform duration-200 hover:-translate-y-0.5 focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
         >
           <PanelRight className="size-3.5" aria-hidden="true" />
           {title}
@@ -42,11 +57,10 @@ export function AdminSheet({
 
       <aside
         aria-label={title}
-        className={cn(
-          "admin-sheet z-20 flex flex-col",
-          "absolute inset-y-2.5 right-2.5 w-[20rem] max-w-[calc(100%-1.25rem)]",
-          open ? "flex" : "hidden",
-        )}
+        aria-hidden={!open}
+        inert={!open}
+        data-open={open}
+        className="admin-sheet absolute inset-y-2.5 right-2.5 z-20 flex w-[20rem] max-w-[calc(100%-1.25rem)] flex-col max-lg:left-2.5 max-lg:w-auto"
       >
         <div className="flex items-start gap-2 px-4 pt-4 pb-3">
           <div className="min-w-0 flex-1">
@@ -58,7 +72,7 @@ export function AdminSheet({
           </div>
           <button
             type="button"
-            onClick={() => setOpen(false)}
+            onClick={() => setRequested(false)}
             aria-label={title}
             className="grid size-7 shrink-0 cursor-pointer place-items-center rounded-full bg-on-surface/8 text-on-surface-variant transition-colors hover:bg-on-surface/14 hover:text-white focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
           >

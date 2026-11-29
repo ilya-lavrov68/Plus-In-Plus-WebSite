@@ -90,14 +90,17 @@ export function AdminRail({
 
   const body = (
     <>
+      {/* Знак стоит рядом с названием панели: без плитки, без второй строки. */}
       <div className="flex items-center gap-2 px-4 pt-4">
-        <span className="admin-tile admin-tile-active" aria-hidden="true">
-          <img src="/assets/logos/lnpip.svg" alt="" width={54} height={42} className="h-3.5 w-auto select-none" />
-        </span>
-        <span className="min-w-0 flex-1 leading-tight">
-          <span className="block truncate text-sm font-medium text-white">{navLabel}</span>
-          <span className="block truncate text-[11px] text-on-surface-variant">Plus In Plus</span>
-        </span>
+        <img
+          src="/assets/logos/lnpip.svg"
+          alt=""
+          aria-hidden="true"
+          width={54}
+          height={42}
+          className="h-3.5 w-auto shrink-0 select-none"
+        />
+        <span className="min-w-0 flex-1 truncate text-sm font-medium text-white">{navLabel}</span>
         <button
           type="button"
           aria-label={toggleLabel}
