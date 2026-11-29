@@ -359,7 +359,7 @@ const Navbar10 = ({ products }: { products?: NavbarProduct[] } = {}) => {
                     </button>
                   </div>
                 ) : (
-                  <Button size="sm" asChild>
+                  <Button size="sm" variant="outline" asChild>
                     <Link href="/login" className="group">
                       {t("login")}
                       <ChevronRight className="transition-transform duration-200 ease-out group-hover:translate-x-0.5" />

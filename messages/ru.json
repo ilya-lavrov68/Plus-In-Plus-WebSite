@@ -1382,6 +1382,18 @@
         "label": "Процесс",
         "value": "Четыре шага: бриф, концепция, макет, передача"
       }
+    ],
+    "sectionServices": "Услуги",
+    "sectionProduct": "Продукт",
+    "sectionWork": "Работы",
+    "sectionProcess": "Процесс",
+    "sectionJournal": "Журнал",
+    "sectionContact": "Связь",
+    "heroTicker": [
+      "Айдентика",
+      "Сайты",
+      "Носители",
+      "Line Launcher"
     ]
   },
   "servicesBand": {

@@ -22,6 +22,7 @@ export function PageGlow({
   link = null,
   variant = "ascii",
   cell = HAZEGLOW_CELL.ascii,
+  intensity = 1,
   className,
 }: {
   preset: HazeglowPreset;
@@ -29,6 +30,11 @@ export function PageGlow({
   link?: string | null;
   variant?: "dither" | "ascii";
   cell?: number;
+  /**
+   * Прозрачность слоя. Краски остаются присланными; секция только решает, как
+   * громко фон звучит под текстом (правило M3: контент важнее фона).
+   */
+  intensity?: number;
   className?: string;
 }) {
   const [effectSize, setEffectSize] = useState(() => effectSizeFor(900, cell));
@@ -71,7 +77,7 @@ export function PageGlow({
     angle: 90,
     warp: 0.6,
     warpScale: 1,
-    palette: ["#110f10", "#2b292a", "#ff5f01"],
+    palette: ["#110f10", "#2b292a", "#ffff01"],
     background: "#110f10",
     mesh: [],
     grain: 0.02,
@@ -90,7 +96,9 @@ export function PageGlow({
       aria-hidden="true"
       data-page-glow=""
       style={
-        pageHeight ? { position: "absolute", height: pageHeight } : undefined
+        pageHeight
+          ? { position: "absolute", height: pageHeight, opacity: intensity }
+          : { opacity: intensity }
       }
       className={cn(
         "pointer-events-none fixed inset-0 -z-10 overflow-hidden",

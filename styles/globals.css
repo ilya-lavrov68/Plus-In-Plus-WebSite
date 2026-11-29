@@ -110,6 +110,82 @@
   }
 }
 
+/*
+ * Первый экран: линия-рейка прочерчивается слева направо, маркер в надзаголовке
+ * дышит. Обе анимации — только при разрешённом движении; при «меньше движения»
+ * элементы остаются в конечном состоянии.
+ */
+@keyframes hero-rule {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes hero-pulse {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.4;
+    transform: scale(0.72);
+  }
+}
+
+.hero-rule {
+  transform-origin: left center;
+}
+
+/*
+ * Линия шапки полосы: прочерчивается один раз, когда секция появляется.
+ * Тот же жест, что у рейки первого экрана, — страница читается как один
+ * документ, а не как набор независимых блоков.
+ */
+@keyframes rule-draw {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+/* Бегущая строка первого экрана: ровный линейный ход, без ускорений. */
+@keyframes ticker-shift {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.rule-draw {
+  transform-origin: left center;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .hero-rule {
+    animation: hero-rule 1.1s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .hero-pulse {
+    animation: hero-pulse 2.8s ease-in-out infinite;
+  }
+
+  .rule-draw {
+    animation: rule-draw 900ms cubic-bezier(0.05, 0.7, 0.1, 1) both;
+  }
+
+  .ticker-track {
+    animation: ticker-shift 32s linear infinite;
+  }
+}
+
 @keyframes mobile-nav-stroke-in {
   from {
     opacity: 0.35;
@@ -168,13 +244,13 @@
    * отличаются на 8px, поэтому вложенный блок всегда можно посчитать как
    * «внешний радиус минус отступ» (см. утилиту `nested-radius` ниже).
    */
-  --radius-xs: 4px;   /* метки, чипы, мелкие детали */
-  --radius-sm: 8px;   /* поля ввода, компактные контролы */
-  --radius-md: 12px;  /* кнопки, небольшие панели */
-  --radius-lg: 16px;  /* карточки, внутренние блоки */
-  --radius-xl: 20px;  /* крупные панели, поповеры */
-  --radius-2xl: 28px; /* секции и медиа-рамки */
-  --radius-3xl: 36px; /* крупные полотна первого экрана */
+  --radius-xs: 4px;   /* метки, чипы = corner-extra-small */
+  --radius-sm: 8px;   /* поля ввода, компактные контролы = corner-small */
+  --radius-md: 12px;  /* кнопки, небольшие панели = corner-medium */
+  --radius-lg: 16px;  /* карточки, внутренние блоки = corner-large */
+  --radius-xl: 20px;  /* крупные панели, поповеры = corner-large-increased */
+  --radius-2xl: 28px; /* секции и медиа-рамки = corner-extra-large */
+  --radius-3xl: 36px; /* крупные полотна первого экрана = corner-extra-large-increased */
 
   --duration-200: 200ms;
   --duration-250: 250ms;
@@ -280,7 +356,76 @@
   padding-block: clamp(6rem, 4rem + 7vw, 9.5rem);
 }
 
-/* Для секций внутри страницы (после общего section-y) — шаг поменьше. */
+/*
+ * Роли типографики M3. Компоненты берут роль, а не набор размеров: так
+ * иерархия остаётся одинаковой на всех страницах, а значения размера,
+ * интерлиньяжа, трекинга и веса живут в системном слое выше.
+ */
+@utility type-display {
+  font-size: var(--md-sys-typescale-display-large-size);
+  line-height: var(--md-sys-typescale-display-large-line-height);
+  letter-spacing: var(--md-sys-typescale-display-large-tracking);
+  font-weight: var(--md-sys-typescale-display-large-weight);
+}
+
+@utility type-display-medium {
+  font-size: var(--md-sys-typescale-display-medium-size);
+  line-height: var(--md-sys-typescale-display-medium-line-height);
+  letter-spacing: var(--md-sys-typescale-display-medium-tracking);
+  font-weight: var(--md-sys-typescale-display-medium-weight);
+}
+
+@utility type-headline {
+  font-size: var(--md-sys-typescale-headline-large-size);
+  line-height: var(--md-sys-typescale-headline-large-line-height);
+  letter-spacing: var(--md-sys-typescale-headline-large-tracking);
+  font-weight: var(--md-sys-typescale-headline-large-weight);
+}
+
+@utility type-headline-small {
+  font-size: var(--md-sys-typescale-headline-small-size);
+  line-height: var(--md-sys-typescale-headline-small-line-height);
+  letter-spacing: var(--md-sys-typescale-headline-small-tracking);
+  font-weight: var(--md-sys-typescale-headline-small-weight);
+}
+
+@utility type-title {
+  font-size: var(--md-sys-typescale-title-large-size);
+  line-height: var(--md-sys-typescale-title-large-line-height);
+  letter-spacing: var(--md-sys-typescale-title-large-tracking);
+  font-weight: var(--md-sys-typescale-title-large-weight);
+}
+
+@utility type-title-medium {
+  font-size: var(--md-sys-typescale-title-medium-size);
+  line-height: var(--md-sys-typescale-title-medium-line-height);
+  letter-spacing: var(--md-sys-typescale-title-medium-tracking);
+  font-weight: var(--md-sys-typescale-title-medium-weight);
+}
+
+@utility type-body {
+  font-size: var(--md-sys-typescale-body-large-size);
+  line-height: var(--md-sys-typescale-body-large-line-height);
+  letter-spacing: var(--md-sys-typescale-body-large-tracking);
+  font-weight: var(--md-sys-typescale-body-large-weight);
+}
+
+@utility type-body-medium {
+  font-size: var(--md-sys-typescale-body-medium-size);
+  line-height: var(--md-sys-typescale-body-medium-line-height);
+  letter-spacing: var(--md-sys-typescale-body-medium-tracking);
+  font-weight: var(--md-sys-typescale-body-medium-weight);
+}
+
+@utility type-label {
+  font-family: var(--font-mono, ui-monospace), ui-monospace, monospace;
+  font-size: var(--md-sys-typescale-label-small-size);
+  line-height: var(--md-sys-typescale-label-small-line-height);
+  letter-spacing: var(--md-sys-typescale-label-small-tracking);
+  font-weight: var(--md-sys-typescale-label-small-weight);
+  text-transform: uppercase;
+}
+
 @utility section-y-tight {
   padding-block: clamp(3.5rem, 2.5rem + 4vw, 6rem);
 }
@@ -347,8 +492,8 @@
   /* Примитивы: не переопределяются темами, кроме прямого решения владельца. */
   --pip-accent-neutral: #eeeeee;
   --pip-accent-neutral-strong: #e2e2e2;
-  --pip-accent-signal: #ff5f01;
-  --pip-accent-signal-strong: #e65400;
+  --pip-accent-signal: #ffff01;
+  --pip-accent-signal-strong: #e2e200;
   --pip-ink-light: #0e1015;
   --pip-ink-dark: #eeeeee;
   --pip-surface-dark: #110f10;
@@ -371,17 +516,161 @@
   --pip-line-strong: rgb(238 238 238 / 32%);
 }
 
+/*
+ * ─────────────────────────────────────────────────────────────────────────────
+ * Material Design 3: системные токены.
+ *
+ * Источник — навык `.agents/skills/material-3` (hamen/material-3-skill, MIT).
+ * Имена совпадают с каталогом навыка один в один: значение из документации
+ * переносится в код без пересчёта и без «примерно такого же» числа.
+ * Здесь живёт только системный слой — формы, состояния, движение, отступы и
+ * типографика. Цветовые роли ниже собраны из брендовых примитивов, поэтому
+ * M3 не вводит вторую палитру, а раскладывает существующую.
+ *
+ * Правило проекта остаётся: теней нет. Уровни высоты M3 выражены тональными
+ * поверхностями — surface-container-lowest…highest и есть уровни 0–4, поэтому
+ * elevation-токены с размытием сюда не вводятся; аудит фиксирует это как
+ * осознанное отклонение, а не как пропуск.
+ * ─────────────────────────────────────────────────────────────────────────────
+ */
+:root {
+  /* Шкала форм: канонические имена M3 плюс три expressive-значения. */
+  --md-sys-shape-corner-none: 0;
+  --md-sys-shape-corner-extra-small: 4px;
+  --md-sys-shape-corner-small: 8px;
+  --md-sys-shape-corner-medium: 12px;
+  --md-sys-shape-corner-large: 16px;
+  --md-sys-shape-corner-extra-large: 28px;
+  --md-sys-shape-corner-large-increased: 20px;
+  --md-sys-shape-corner-extra-large-increased: 32px;
+  --md-sys-shape-corner-extra-extra-large: 48px;
+  --md-sys-shape-corner-full: 999px;
+
+  /* Слои состояний: наведение, фокус, нажатие — прозрачность поверх роли. */
+  --md-sys-state-hover-opacity: 0.08;
+  --md-sys-state-focus-opacity: 0.1;
+  --md-sys-state-pressed-opacity: 0.1;
+  --md-sys-state-dragged-opacity: 0.16;
+
+  /* Кривые движения: весь набор M3, включая expressive и обе ветки accelerate. */
+  --md-sys-motion-easing-linear: linear;
+  --md-sys-motion-easing-standard: cubic-bezier(0.2, 0, 0, 1);
+  --md-sys-motion-easing-standard-decelerate: cubic-bezier(0, 0, 0, 1);
+  --md-sys-motion-easing-standard-accelerate: cubic-bezier(0.3, 0, 1, 1);
+  --md-sys-motion-easing-emphasized: cubic-bezier(0.05, 0.7, 0.1, 1);
+  --md-sys-motion-easing-emphasized-decelerate: cubic-bezier(0.05, 0.7, 0.1, 1);
+  --md-sys-motion-easing-emphasized-accelerate: cubic-bezier(0.3, 0, 0.8, 0.15);
+
+  /* Длительности: по четыре ступени на короткий, средний и длинный отрезки. */
+  --md-sys-motion-duration-short1: 50ms;
+  --md-sys-motion-duration-short2: 100ms;
+  --md-sys-motion-duration-short3: 150ms;
+  --md-sys-motion-duration-short4: 200ms;
+  --md-sys-motion-duration-medium1: 250ms;
+  --md-sys-motion-duration-medium2: 300ms;
+  --md-sys-motion-duration-medium3: 350ms;
+  --md-sys-motion-duration-medium4: 400ms;
+  --md-sys-motion-duration-long1: 450ms;
+  --md-sys-motion-duration-long2: 500ms;
+  --md-sys-motion-duration-long3: 550ms;
+  --md-sys-motion-duration-long4: 600ms;
+  --md-sys-motion-duration-extra-long1: 700ms;
+  --md-sys-motion-duration-extra-long2: 800ms;
+  --md-sys-motion-duration-extra-long3: 900ms;
+  --md-sys-motion-duration-extra-long4: 1000ms;
+  /* Рабочие псевдонимы: интерфейс называет темп, а не номер ступени. */
+  --md-sys-motion-duration-short: var(--md-sys-motion-duration-short3);
+  --md-sys-motion-duration-medium: var(--md-sys-motion-duration-medium2);
+  --md-sys-motion-duration-long: var(--md-sys-motion-duration-long2);
+
+  /* Отступы: сетка 8dp, первый шаг 4dp — для плотных подписей и иконок. */
+  --md-sys-spacing-1: 4px;
+  --md-sys-spacing-2: 8px;
+  --md-sys-spacing-3: 12px;
+  --md-sys-spacing-4: 16px;
+  --md-sys-spacing-6: 24px;
+  --md-sys-spacing-8: 32px;
+  --md-sys-spacing-12: 48px;
+  --md-sys-spacing-16: 64px;
+
+  /*
+   * Типографика: пятнадцать ролей M3, у каждой — размер, интерлиньяж, трекинг
+   * и вес. Display и headline сжимаются вместе с окном (fluid-значение того же
+   * шага шкалы), остальные роли держат канонические значения навыка.
+   */
+  --md-sys-typescale-display-large-size: clamp(2.75rem, 11.2vw, 9rem);
+  --md-sys-typescale-display-large-line-height: 0.9;
+  --md-sys-typescale-display-large-tracking: -0.045em;
+  --md-sys-typescale-display-large-weight: 500;
+  --md-sys-typescale-display-medium-size: clamp(2.5rem, 7vw, 5.5rem);
+  --md-sys-typescale-display-medium-line-height: 0.95;
+  --md-sys-typescale-display-medium-tracking: -0.035em;
+  --md-sys-typescale-display-medium-weight: 500;
+  --md-sys-typescale-display-small-size: clamp(2.25rem, 5.4vw, 3.5rem);
+  --md-sys-typescale-display-small-line-height: 1;
+  --md-sys-typescale-display-small-tracking: -0.03em;
+  --md-sys-typescale-display-small-weight: 500;
+  --md-sys-typescale-headline-large-size: clamp(2rem, 4.4vw, 3.25rem);
+  --md-sys-typescale-headline-large-line-height: 1.05;
+  --md-sys-typescale-headline-large-tracking: -0.025em;
+  --md-sys-typescale-headline-large-weight: 500;
+  --md-sys-typescale-headline-medium-size: clamp(1.75rem, 3.4vw, 2.25rem);
+  --md-sys-typescale-headline-medium-line-height: 1.15;
+  --md-sys-typescale-headline-medium-tracking: -0.02em;
+  --md-sys-typescale-headline-medium-weight: 500;
+  --md-sys-typescale-headline-small-size: 1.5rem;
+  --md-sys-typescale-headline-small-line-height: 1.25;
+  --md-sys-typescale-headline-small-tracking: -0.015em;
+  --md-sys-typescale-headline-small-weight: 500;
+  --md-sys-typescale-title-large-size: 1.375rem;
+  --md-sys-typescale-title-large-line-height: 1.3;
+  --md-sys-typescale-title-large-tracking: -0.015em;
+  --md-sys-typescale-title-large-weight: 500;
+  --md-sys-typescale-title-medium-size: 1rem;
+  --md-sys-typescale-title-medium-line-height: 1.4;
+  --md-sys-typescale-title-medium-tracking: 0.009em;
+  --md-sys-typescale-title-medium-weight: 500;
+  --md-sys-typescale-title-small-size: 0.875rem;
+  --md-sys-typescale-title-small-line-height: 1.4;
+  --md-sys-typescale-title-small-tracking: 0.007em;
+  --md-sys-typescale-title-small-weight: 500;
+  --md-sys-typescale-body-large-size: 1rem;
+  --md-sys-typescale-body-large-line-height: 1.65;
+  --md-sys-typescale-body-large-tracking: 0.03em;
+  --md-sys-typescale-body-large-weight: 400;
+  --md-sys-typescale-body-medium-size: 0.875rem;
+  --md-sys-typescale-body-medium-line-height: 1.6;
+  --md-sys-typescale-body-medium-tracking: 0.016em;
+  --md-sys-typescale-body-medium-weight: 400;
+  --md-sys-typescale-body-small-size: 0.75rem;
+  --md-sys-typescale-body-small-line-height: 1.5;
+  --md-sys-typescale-body-small-tracking: 0.025em;
+  --md-sys-typescale-body-small-weight: 400;
+  --md-sys-typescale-label-large-size: 0.875rem;
+  --md-sys-typescale-label-large-line-height: 1.4;
+  --md-sys-typescale-label-large-tracking: 0.007em;
+  --md-sys-typescale-label-large-weight: 500;
+  --md-sys-typescale-label-medium-size: 0.75rem;
+  --md-sys-typescale-label-medium-line-height: 1.3;
+  --md-sys-typescale-label-medium-tracking: 0.04em;
+  --md-sys-typescale-label-medium-weight: 500;
+  --md-sys-typescale-label-small-size: 0.6875rem;
+  --md-sys-typescale-label-small-line-height: 1.4;
+  --md-sys-typescale-label-small-tracking: 0.12em;
+  --md-sys-typescale-label-small-weight: 400;
+}
+
 @layer base {
   :root,
   .dark {
     --background: 330 6.3% 6.3%;
     --foreground: 0 0% 93.3%;
-    --card: 330 2.4% 16.5%;
+    --card: 330 2% 10.6%;
     --card-foreground: 0 0% 93.3%;
     --popover: 330 5% 9%;
     --popover-foreground: 0 0% 93.3%;
-    /* Фирменный акцент Plus In Plus: точный #FFFF01. Уходит в текст и иконки:
-     * заливок и анимаций этим цветом больше нет. */
+    /* Фирменный акцент Plus In Plus: точный #FFFF01. Им работают заливка
+     * главного действия (тёмный текст сверху), текст-сигнал и фокус. */
     --primary: var(--pip-action);
     --primary-foreground: var(--pip-action-ink);
     /* Подложка кнопки при наведении: тёмно-серый, поверх него — жёлтый текст. */
@@ -398,7 +687,7 @@
     --destructive-text: 0 85% 68%;
     --border: 0 0% 15.5%;
     --input: 0 0% 15.5%;
-    --ring: 22 99% 50%;
+    --ring: 60 100% 50%;
     --radius: 12px;
 
     --mobile-bottom-nav-height: 4.5rem;
@@ -421,6 +710,31 @@
     --spectrum-muted: #a3a3a3;
     --spectrum-destructive: #ce3434;
     --spectrum-border: #262626;
+    /*
+     * Цветовые роли M3: читаются из брендовых примитивов. Жёлтый — primary,
+     * поверхности — тональная лестница вокруг #110F10, текст — on-surface.
+     */
+    --md-sys-color-primary: var(--pip-accent-signal);
+    --md-sys-color-on-primary: var(--pip-ink-light);
+    --md-sys-color-primary-container: #3d3a00;
+    --md-sys-color-on-primary-container: #ffffb0;
+    --md-sys-color-secondary: var(--pip-accent-neutral);
+    --md-sys-color-on-secondary: var(--pip-ink-light);
+    --md-sys-color-secondary-container: #2b292a;
+    --md-sys-color-on-secondary-container: var(--pip-ink-dark);
+    --md-sys-color-surface: var(--pip-surface-dark);
+    --md-sys-color-surface-container-lowest: #0c0a0b;
+    --md-sys-color-surface-container-low: #151314;
+    --md-sys-color-surface-container: #1a1819;
+    --md-sys-color-surface-container-high: #1c1a1b;
+    --md-sys-color-surface-container-highest: #242122;
+    --md-sys-color-on-surface: var(--pip-ink-dark);
+    --md-sys-color-on-surface-variant: rgb(238 238 238 / 64%);
+    --md-sys-color-outline: rgb(238 238 238 / 32%);
+    --md-sys-color-outline-variant: rgb(238 238 238 / 14%);
+    --md-sys-color-error: #ffb4ab;
+    --md-sys-color-on-error: #690005;
+
     --spectrum-radius-sm: 0.375rem;
     --spectrum-radius-md: 0.5rem;
     --spectrum-radius-lg: 0.625rem;

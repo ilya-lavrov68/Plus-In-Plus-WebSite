@@ -1,15 +1,15 @@
 import { cva, type VariantProps } from "class-variance-authority";
 
 export const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg text-sm font-medium transition-[background-color,color,border-color,outline-color] duration-200 ease-out focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0",
+  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full text-sm font-medium transition-[background-color,color,border-color,outline-color] duration-[var(--md-sys-motion-duration-short)] ease-[var(--md-sys-motion-easing-standard)] focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0",
   {
     variants: {
       variant: {
         /*
-         * Главное действие — оранжевая заливка с тёмным текстом (решение
-         * владельца: CTA #FF5F01, текст #0E1015, контраст 6.24:1). При
-         * наведении заливка темнеет до #E65400 — оттенок не меняется, поэтому
-         * реакция читается как отклик на курсор, а не как смена режима.
+         * Главное действие — M3 filled button: заливка primary (жёлтый
+         * #FFFF01) с тёмным on-primary #0E1015, форма full. При наведении
+         * заливка темнеет до #E2E200 — оттенок не меняется, поэтому реакция
+         * читается как отклик на курсор, а не как смена режима.
          */
         default:
           "bg-primary text-primary-foreground hover:bg-brand-signal-strong",
@@ -24,9 +24,9 @@ export const buttonVariants = cva(
         secondary:
           "bg-secondary text-secondary-foreground hover:bg-white/[0.14] hover:text-foreground",
         /*
-         * Вторичное действие — светлая плашка #EEEEEE с тёмным текстом
-         * (решение владельца). Наведение только темнит поверхность: оттенок и
-         * роль кнопки не меняются.
+         * Вторичное действие — M3 tonal button: светлая плашка #EEEEEE с
+         * тёмным текстом. Наведение только темнит поверхность: оттенок и роль
+         * кнопки не меняются.
          */
         neutral:
           "bg-[var(--pip-accent-neutral)] text-[var(--pip-ink-light)] hover:bg-[var(--pip-accent-neutral-strong)]",
@@ -36,8 +36,8 @@ export const buttonVariants = cva(
       },
       size: {
         default: "h-10 px-5 py-2",
-        sm: "h-9 rounded-md px-3.5 text-xs",
-        lg: "h-12 rounded-lg px-7 text-sm",
+        sm: "h-9 rounded-full px-3.5 text-xs",
+        lg: "h-12 rounded-full px-7 text-sm",
         icon: "h-10 w-10",
       },
     },

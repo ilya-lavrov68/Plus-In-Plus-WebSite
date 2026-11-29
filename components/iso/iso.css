@@ -21,7 +21,7 @@
   --anatomy-mid: #8a807c;
   --anatomy-lo: #5a5250;
   --anatomy-faint: #322c2b;
-  --anatomy-lit: var(--pip-accent-signal, #ff5f01);
+  --anatomy-lit: var(--pip-accent-signal, #ffff01);
   --anatomy-halo: #000000;
   --anatomy-halo-opacity: 0.8;
   --anatomy-dot: #d8d0cc;

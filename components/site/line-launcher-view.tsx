@@ -77,12 +77,13 @@ export async function LineLauncherView() {
         link={product?.backgroundUrl ?? null}
         variant="ascii"
         cell={HAZEGLOW_CELL.ascii}
+        intensity={0.42}
       />
       <section className="relative border-0 pt-16 pb-20 md:pt-24 md:pb-28">
         <div className="container relative z-10">
           <div className="grid items-start gap-12 lg:grid-cols-[1.02fr_0.98fr] lg:gap-16">
-            <div className="bg-card px-6 py-8 md:px-8 md:py-10">
-              <h1 className="text-4xl font-medium tracking-tight sm:text-5xl lg:text-6xl">
+            <div className="rounded-lg bg-card px-6 py-8 md:px-8 md:py-10">
+              <h1 className="type-headline">
                 {t("title")}
               </h1>
               <p className="measure mt-6 text-base leading-relaxed text-muted-foreground sm:text-lg">
@@ -121,35 +122,42 @@ export async function LineLauncherView() {
                 </p>
               </div>
 
-              {/* Метаданные продукта — только значения, без служебных подписей
-                  вроде «платформы» или «стек»: они дублировали смысл. */}
-              <ul className="mt-10 flex flex-wrap gap-x-8 gap-y-2 text-sm">
-                {facts.map((fact) => (
-                  <li key={fact.value} className="font-medium">
-                    {fact.value}
-                  </li>
-                ))}
-              </ul>
             </div>
 
             <div>
               {/* Первый экран показывает настоящий интерфейс, а не фоновую
                   графику: скриншот честнее и спокойнее любого паттерна. */}
-              <div className="relative overflow-hidden bg-card p-2">
+              <div className="relative overflow-hidden rounded-lg bg-card p-2">
                 <Image
                   src={`${SCREENSHOT_DIR}/line-server.webp`}
                   alt={gallery[2]?.alt ?? ""}
                   width={1600}
                   height={900}
                   sizes="(min-width: 1280px) 600px, 100vw"
-                  className="w-full object-cover"
+                  className="h-auto w-full"
                 />
               </div>
-              <p className="mt-4 max-w-[26rem] bg-card px-4 py-3 text-sm leading-relaxed text-muted-foreground">
+              <p className="mt-4 max-w-[26rem] rounded-lg bg-card px-4 py-3 text-sm leading-relaxed text-muted-foreground">
                 {t("buildBody")}
               </p>
             </div>
           </div>
+
+          {/* Факты продукта — карточки M3 (роль surface-container-high): подпись
+              ярлыком и значение. Тот же язык, что у остальных панелей сайта. */}
+          <dl className="mt-10 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            {facts.map((fact) => (
+              <div
+                key={fact.label}
+                className="rounded-lg bg-[var(--md-sys-color-surface-container-high)] p-5 transition-colors duration-[var(--md-sys-motion-duration-medium)] ease-[var(--md-sys-motion-easing-standard)] hover:bg-[var(--md-sys-color-surface-container-highest)] active:bg-[var(--md-sys-color-surface-container-highest)] md:p-6"
+              >
+                <dt className="type-label text-[var(--md-sys-color-on-surface-variant)]">{fact.label}</dt>
+                <dd className="mt-2.5 text-[0.9375rem] leading-[1.45] text-[var(--md-sys-color-on-surface)]">
+                  {fact.value}
+                </dd>
+              </div>
+            ))}
+          </dl>
         </div>
       </section>
 
@@ -213,7 +221,7 @@ export async function LineLauncherView() {
 
       <section className="border-0 py-16 md:py-24">
         <div className="container grid gap-10 lg:grid-cols-[0.8fr_1.2fr] lg:gap-16">
-          <h2 className="bg-card self-start px-6 py-6 text-2xl font-medium tracking-tight sm:text-3xl md:px-7">
+          <h2 className="type-title bg-card self-start rounded-lg px-6 py-6 text-2xl sm:text-3xl md:px-7">
             {t("whatTitle")}
           </h2>
           <div className="measure space-y-4 bg-card px-6 py-6 text-base leading-relaxed text-muted-foreground md:px-8 md:py-8">
@@ -230,7 +238,7 @@ export async function LineLauncherView() {
                 width={1600}
                 height={900}
                 sizes="(min-width: 1280px) 1200px, 100vw"
-                className="w-full object-cover"
+                className="h-auto w-full"
               />
             </div>
           </div>
@@ -289,7 +297,7 @@ export async function LineLauncherView() {
                     width={1600}
                     height={900}
                     sizes="(min-width: 1024px) 900px, 100vw"
-                    className="w-full object-cover"
+                    className="h-auto w-full"
                     loading="lazy"
                   />
                 </div>

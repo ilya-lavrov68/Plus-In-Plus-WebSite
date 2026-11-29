@@ -31,17 +31,18 @@ export default async function HomePage() {
       <Hero />
       {/* После первого экрана — что студия делает: три практики строками и
           ссылка в каталог услуг. Дальше продукт, работы и процесс. */}
-      <ServicesBand />
+      <ServicesBand section={tHome("sectionServices")} />
       {/* Продукт студии — как на продуктовой странице: имя, одна строка,
           действия. Дальше доказательства и процесс. */}
-      <HomeProduct />
+      <HomeProduct section={tHome("sectionProduct")} />
       <WorkBand
         limit={3}
         allHref="/work"
         heading={tHome("workTitle")}
         lead={tHome("workLead")}
+        section={tHome("sectionWork")}
       />
-      <ProcessSection />
+      <ProcessSection section={tHome("sectionProcess")} />
       <JournalBand
         heading={t("title")}
         lead={t("description")}
@@ -56,8 +57,9 @@ export default async function HomePage() {
         allLabel={tBlog("allPosts")}
         emptyTitle={tBlog("empty.title")}
         emptyDescription={tBlog("empty.description")}
+        section={tHome("sectionJournal")}
       />
-      <ClosingBand />
+      <ClosingBand section={tHome("sectionContact")} />
     </>
   );
 }

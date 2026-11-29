@@ -50,6 +50,15 @@
       "computedHash": "3423ada45a05033bb6e320dfc3b3ac832569969a5afb059bbfc9096c5cf0c71b",
       "hashScope": "local",
       "note": "Изометрические иллюстрации-объекты: скилл ставит задачу «объект объясняет идею», даёт kit (камера, solids, lathe, tube, WebGL), React-компоненты и проверку геометрии. Собранные примеры (html/pdf/png) в репозиторий не кладутся."
+    },
+    "material-3": {
+      "source": "hamen/material-3-skill",
+      "sourceType": "github",
+      "sourceCommit": "14385f2bf3804d8779f8b4db2604211f1e70b4c1",
+      "skillPath": "skills/material-3/SKILL.md",
+      "license": "MIT",
+      "computedHash": "5bbd6a903bb3839561c496b6edac04dcdd414fe0669e4910a7dba44acdf0ee7f",
+      "note": "Главный дизайн-скилл (решение владельца, выбран из двух M3-навыков): токены, 30+ компонентов, адаптив, M3 Expressive, MD3 compliance audit."
     }
   }
 }

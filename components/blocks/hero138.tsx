@@ -1,10 +1,10 @@
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, ArrowUpRight } from "lucide-react";
 
 import { DecryptText } from "@/components/site/motion/decrypt-text";
 import { SectionGlow } from "@/components/site/section-glow";
+import { Ticker } from "@/components/site/ticker";
 import { Button } from "@/components/ui/button";
-import { HERO_FIELD } from "@/lib/hazeglow-presets";
 import { HAZEGLOW_CELL } from "@/lib/hazeglow-scale";
 import { cn } from "@/lib/utils";
 
@@ -16,32 +16,46 @@ export interface HeroFact {
 export interface Hero138Props {
   headingMuted?: string;
   headingPrimary?: string;
-  /** Одна фраза о студии под заголовком — как строка о продукте. */
+  /** Одна фраза о студии под знаком. */
   lead?: string;
-  /** Одно главное действие. Второе действие — тихая текстовая ссылка. */
+  /** Одно главное действие. */
   primaryCta?: {
     label: string;
     href: string;
   };
+  /** Второе действие — тихая ссылка в верхней рейке. */
   secondaryCta?: {
     label: string;
     href: string;
   };
   /** Три факта о студии: услуги, продукт, процесс. Только правда с сайта. */
   facts?: HeroFact[];
+  /** Настоящие направления студии для нижней ленты. */
+  ticker?: string[];
   className?: string;
 }
 
 /**
- * Первый экран — редакционный: имя студии, одна фраза и одна кнопка.
+ * Первый экран во всю высоту окна.
  *
- * Владелец выбрал направление B: центрированная типографика на цветном поле,
- * одно действие и тихая ссылка вместо второй кнопки, под ними — полоса фактов.
- * Цветное поле владельца лежит широкой полосой ровно под текстом и кнопками:
- * тёмная `#110F10` типографика стоит на светлом градиенте, а не на чёрном, и
- * при этом вся страница остаётся тёмной. Полосу растворяет линейная маска —
- * контейнера, рамки и карточки у неё нет. Ниже, уже на фоне секции, идёт
- * полоса из трёх фактов.
+ * Композиция асимметричная, как разворот каталога: знак занимает восемь
+ * колонок из двенадцати, лид и действие стоят в правой узкой колонке на его
+ * базовой линии, ниже — нумерованный указатель из трёх фактов с волосяными
+ * линейками вместо одинаковых карточек, в самом низу — бегущая строка
+ * направлений. Экран читается сверху вниз как плакат: знак, пояснение,
+ * указатель, лента.
+ *
+ * Что происходит на входе: символы знака расшифровываются (`DecryptText`),
+ * волосяная линия прочерчивается слева направо, текст и карточки поднимаются
+ * лестницей. Всё это выключается системной настройкой «меньше движения».
+ *
+ * Фон — присланный владельцем градиент, ровно как в редакторе: без маски, без
+ * собственной геометрии и без подмены базы холста. Пока ссылки нет, работает
+ * фон сайта.
+ *
+ * Факты — не карточки, а строки указателя: номер, подпись, значение и линейка
+ * сверху. Одинаковые прямоугольники в ряд читались как ещё один список
+ * преимуществ, поэтому здесь работает типографика, а не поверхность.
  */
 const Hero138 = ({
   headingMuted = "Дизайн-студия",
@@ -56,104 +70,146 @@ const Hero138 = ({
     href: "/work",
   },
   facts = [],
+  ticker = [],
   className,
 }: Hero138Props) => {
   return (
     <section
       className={cn(
-        "motion-section relative isolate flex min-h-[82svh] flex-col justify-center overflow-hidden bg-background pt-20 pb-12 md:min-h-[92svh] md:pt-32 md:pb-10",
+        "motion-section relative isolate flex min-h-[calc(100svh-5rem-4.5rem)] flex-col overflow-hidden lg:min-h-[calc(100svh-5rem)]",
         className,
       )}
     >
-      <div className="container relative z-10 flex flex-1 flex-col justify-center">
-        <div className="relative mx-auto flex w-full max-w-3xl flex-col items-center text-center">
-          {/*
-            Поле владельца — только под текстом: краски, палитра и клетка из
-            присланного градиента, форма и тихий ход — из HERO_FIELD. Края
-            растворяются в фоне секции, чтобы страница оставалась тёмной.
-          */}
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute -top-24 -bottom-20 left-1/2 -z-10 w-screen -translate-x-1/2 [mask-image:linear-gradient(to_bottom,transparent_0%,rgba(0,0,0,0.28)_14%,#000_36%,#000_66%,rgba(0,0,0,0.3)_88%,transparent_100%)]"
-          >
-            <SectionGlow
-              variant="dither"
-              preset="hero"
-              field={HERO_FIELD}
-              cell={HAZEGLOW_CELL.hero}
-              mask={false}
-              canvasFromPreset
-              intensity={1}
-            />
+      {/* Поле владельца — как в редакторе: применяется целиком. */}
+      <SectionGlow
+        className="-z-20"
+        variant="dither"
+        preset="hero"
+        cell={HAZEGLOW_CELL.hero}
+        mask={false}
+        canvasFromPreset
+        intensity={0.55}
+      />
+
+      {/*
+        Скрим по правилам M3 для текста поверх медиа: поле остаётся цветным, но
+        контраст текста не зависит от того, какой кадр прислал владелец.
+      */}
+      <div
+        aria-hidden="true"
+        className="absolute inset-0 -z-10 bg-[linear-gradient(to_bottom,rgba(17,15,16,0.78)_0%,rgba(17,15,16,0.62)_42%,rgba(17,15,16,0.9)_100%)]"
+      />
+
+      <div className="container relative z-10 flex flex-1 flex-col pt-8 pb-0 md:pt-12">
+        <div className="flex items-start justify-between gap-6">
+          <div className="type-label flex items-center gap-3 text-[var(--md-sys-color-on-surface-variant)]">
+            <span aria-hidden="true" className="relative block size-2">
+              <span className="hero-pulse absolute inset-0 bg-signal" />
+            </span>
+            <span>{headingMuted}</span>
           </div>
-          <h1 className="text-[clamp(2.5rem,6.6vw,4.25rem)] leading-[1] font-medium tracking-[-0.025em] text-balance">
-            <DecryptText
-              text={headingMuted}
-              trigger="mount"
-              seed={3}
-              className="block text-[#110f10]/70"
-            />
-            <DecryptText
-              text={headingPrimary}
-              trigger="mount"
-              seed={5}
-              className="mt-1 block text-[#110f10]"
-            />
-          </h1>
 
-          {lead ? (
-            <p
-              data-reveal=""
-              data-reveal-delay={90}
-              className="mt-4 max-w-lg text-[1.0625rem] leading-[1.5] font-medium text-[#110f10] md:mt-6 md:text-lg"
+          {secondaryCta ? (
+            <Link
+              href={secondaryCta.href}
+              className="type-label group inline-flex items-center gap-2 text-[var(--md-sys-color-on-surface-variant)] underline-offset-[6px] transition-colors duration-[var(--md-sys-motion-duration-short)] ease-[var(--md-sys-motion-easing-standard)] hover:text-signal hover:underline focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
             >
-              {lead}
-            </p>
+              {secondaryCta.label}
+              <ArrowUpRight
+                aria-hidden="true"
+                className="size-3.5 transition-transform duration-300 ease-out group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+              />
+            </Link>
           ) : null}
+        </div>
 
-          <div
-            data-reveal=""
-            data-reveal-delay={120}
-            className="mt-6 flex flex-wrap items-center justify-center gap-x-7 gap-y-3 md:mt-9"
-          >
-            {primaryCta && (
-              <Button size="lg" asChild>
-                <Link href={primaryCta.href}>{primaryCta.label}</Link>
-              </Button>
-            )}
-            {secondaryCta && (
-              <Link
-                href={secondaryCta.href}
-                className="group inline-flex items-center gap-2 text-base font-medium text-[#110f10] underline-offset-[6px] transition-colors hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#110f10]"
+        {/* Рейка-разделитель: прочерчивается при загрузке. */}
+        <span
+          aria-hidden="true"
+          className="hero-rule mt-5 block h-px w-full bg-white/15"
+        />
+
+        {/*
+          Знак — восемь колонок, лид и действие — четыре. Вместо центрированной
+          колонки получается разворот: крупное слева, тихое справа на его
+          базовой линии.
+        */}
+        <div className="grid flex-1 items-center gap-y-8 py-8 md:py-10 lg:grid-cols-12 lg:gap-x-12">
+          <div className="lg:col-span-8">
+            <h1 className="type-display">
+              <DecryptText
+                text={headingPrimary}
+                trigger="mount"
+                seed={5}
+                className="block"
+              />
+            </h1>
+          </div>
+
+          <div className="flex flex-col items-start gap-6 lg:col-span-4 lg:pl-8">
+            {lead ? (
+              <p
+                data-reveal=""
+                data-reveal-delay={160}
+                className="type-body max-w-md text-[var(--md-sys-color-on-surface-variant)] md:text-lg"
               >
-                {secondaryCta.label}
-                <ArrowRight
-                  aria-hidden="true"
-                  className="size-4 transition-transform duration-200 ease-out group-hover:translate-x-1"
-                />
-              </Link>
-            )}
+                {lead}
+              </p>
+            ) : null}
+
+            {primaryCta ? (
+              <div data-reveal="" data-reveal-delay={240}>
+                <Button size="lg" asChild>
+                  <Link href={primaryCta.href}>
+                    {primaryCta.label}
+                    <ArrowRight
+                      aria-hidden="true"
+                      className="transition-transform duration-200 ease-out group-hover/cta:translate-x-1"
+                    />
+                  </Link>
+                </Button>
+              </div>
+            ) : null}
           </div>
         </div>
-      </div>
 
-      {facts.length ? (
-        <div className="container relative z-10 mt-8 md:mt-16">
-          <dl className="grid grid-cols-1 gap-x-10 sm:grid-cols-3">
-            {facts.map((fact) => (
-              <div key={fact.label} className="flex flex-col gap-1 pb-1 md:gap-1.5 md:pb-3">
-                <span aria-hidden="true" className="mb-2 block h-px w-full bg-foreground/15 md:mb-3" />
-                <dt className="font-mono text-[0.6875rem] font-medium tracking-[0.1em] text-foreground/55 uppercase">
+        {facts.length ? (
+          <dl className="grid gap-y-6 sm:grid-cols-3 sm:gap-x-8">
+            {facts.map((fact, index) => (
+              <div
+                key={fact.label}
+                data-reveal=""
+                data-reveal-delay={300 + index * 80}
+                className="group"
+              >
+                <span
+                  aria-hidden="true"
+                  className="mb-4 block h-px w-full bg-white/15"
+                />
+                <span
+                  aria-hidden="true"
+                  className="block font-mono text-xl leading-none tabular-nums text-signal"
+                >
+                  0{index + 1}
+                </span>
+                <dt className="type-label mt-3 text-[var(--md-sys-color-on-surface-variant)]">
                   {fact.label}
                 </dt>
-                <dd className="text-[0.875rem] leading-[1.4] font-medium text-foreground/85 md:text-[0.9375rem]">
+                <dd className="mt-2 max-w-[26ch] text-[0.9375rem] leading-[1.45] text-[var(--md-sys-color-on-surface)]">
                   {fact.value}
                 </dd>
               </div>
             ))}
           </dl>
-        </div>
-      ) : null}
+        ) : null}
+
+        {ticker.length ? (
+          <div className="mt-8 pb-5 md:pb-6">
+            <span aria-hidden="true" className="block h-px w-full bg-white/15" />
+            <Ticker items={ticker} className="mt-4" />
+          </div>
+        ) : null}
+      </div>
     </section>
   );
 };

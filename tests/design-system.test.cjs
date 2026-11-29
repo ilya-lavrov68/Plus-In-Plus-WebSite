@@ -71,9 +71,9 @@ test("акцентная заливка живёт у действий, а не 
   );
 });
 
-test("главное действие — оранжевая кнопка с тёмным текстом", () => {
-  // Контраст пары #0E1015 на #FF5F01 — 6.24:1: текст читается и на заливке,
-  // и на ховере #E65400. Оттенок при наведении не меняется, только темнеет.
+test("главное действие — жёлтая кнопка с тёмным текстом", () => {
+  // Контраст пары #0E1015 на #FFFF01 — 16.6:1: текст читается и на заливке,
+  // и на ховере #E2E200. Оттенок при наведении не меняется, только темнеет.
   const variants = read("components/ui/button-variants.ts");
   for (const variant of ["default", "primary", "cta"]) {
     const match = variants.match(new RegExp(`\\b${variant}:\\s*"([^"]*)"`));
@@ -176,7 +176,7 @@ test("вторичное действие — светлая плашка #EEEEE
   );
   assert.match(
     hero,
-    /text-\[#110f10\][\s\S]{0,200}underline-offset-\[6px\]/,
+    /type-label[\s\S]{0,400}underline-offset-\[6px\]/,
     "вторичное действие героя — тихая текстовая ссылка, а не вторая плашка",
   );
 
@@ -392,7 +392,7 @@ test("палитра проходит контраст на всех парах 
   const pairs = [
     ["pip-ink-dark", "pip-surface-dark", "текст на базовой тёмной поверхности"],
     ["pip-ink-dark", "pip-surface-gray", "текст на приподнятой поверхности"],
-    ["pip-ink-light", "pip-accent-signal", "текст на оранжевом действии"],
+    ["pip-ink-light", "pip-accent-signal", "текст на жёлтом действии"],
     ["pip-ink-light", "pip-accent-neutral", "текст на светлом акценте"],
   ];
   for (const [foreground, background, label] of pairs) {
@@ -413,8 +413,8 @@ test("палитра проходит контраст на всех парах 
   );
   assert.match(
     globals,
-    /--ring: 22 99% 50%/,
-    "focus-обводка — фирменный оранжевый",
+    /--ring: 60 100% 50%/,
+    "focus-обводка — фирменный жёлтый",
   );
   // Админка остаётся нейтральной: в ней акцента бренда нет.
   assert.doesNotMatch(
@@ -574,8 +574,8 @@ test("поле ввода читается: тёмная поверхность,
 });
 
 test("Hazeglow: крупная ячейка, dither и ascii по типу страницы", () => {
-  // Правило `project-design-system` §2: растр крупный (16–24 CSS px), эффект
-  // зависит от типа страницы, оранжевый — акцентная ступень палитры.
+  // Растр крупный (16–24 CSS px), эффект зависит от типа страницы, жёлтый —
+  // акцентная ступень палитры.
   assert.equal(
     fs.existsSync(
       path.resolve(__dirname, "../components/site/hazeglow-field.tsx"),
@@ -646,7 +646,7 @@ test("Hazeglow: крупная ячейка, dither и ascii по типу ст�
     /const config: GradientConfig = colors \?\? fallback \?\? \{/,
     "общий фон тоже берёт присланный конфиг как есть",
   );
-  assert.match(section, /#ff5f01/, "фирменный оранжевый участвует как акцент");
+  assert.match(section, /#ffff01/, "фирменный жёлтый участвует как акцент");
   assert.match(section, /maskImage/, "маска по краям объявлена");
   assert.match(
     section,
@@ -656,7 +656,7 @@ test("Hazeglow: крупная ячейка, dither и ascii по типу ст�
   assert.match(section, /motion: "flow"/, "фон секции анимирован");
   assert.equal(
     (section.match(/#[0-9a-f]{6}/gi) ?? []).filter(
-      (hex) => !/^#(110f10|ff5f01)$/i.test(hex),
+      (hex) => !/^#(110f10|ffff01)$/i.test(hex),
     ).length >= 5,
     true,
     "палитра — ряд ступеней по одной тёплой оси",
@@ -780,4 +780,166 @@ test("обложки-заглушки нарисованы в растровом
     false,
     "ретайджед-стоковые мокапы удалены из public",
   );
+});
+
+test("M3: семантические токены формы, движения и типографики", () => {
+  const globals = read("styles/globals.css");
+
+  // Шкала форм M3: канонические имена навыка material-3 плюс expressive-шаг.
+  for (const token of [
+    "none",
+    "extra-small",
+    "small",
+    "medium",
+    "large",
+    "extra-large",
+    "large-increased",
+    "extra-large-increased",
+    "extra-extra-large",
+    "full",
+  ]) {
+    assert.match(
+      globals,
+      new RegExp(`--md-sys-shape-corner-${token}:`),
+      `нет токена формы ${token}`,
+    );
+  }
+  // Произвольных радиусов у карточек нет: форма приходит из токена.
+  assert.match(
+    read("components/site/services-band.tsx"),
+    /rounded-lg/,
+    "карточки берут радиус из ступени corner-large",
+  );
+
+  // Слои состояний и кривые движения — из системы, не из компонентов.
+  assert.match(globals, /--md-sys-state-hover-opacity: 0\.08/);
+  assert.match(globals, /--md-sys-state-focus-opacity: 0\.1/);
+  assert.match(globals, /--md-sys-motion-easing-standard: cubic-bezier/);
+  assert.match(globals, /--md-sys-motion-easing-standard-decelerate:/);
+  assert.match(globals, /--md-sys-motion-easing-standard-accelerate:/);
+  assert.match(globals, /--md-sys-motion-easing-emphasized: cubic-bezier/);
+  assert.match(globals, /--md-sys-motion-easing-emphasized-decelerate:/);
+  assert.match(globals, /--md-sys-motion-easing-emphasized-accelerate:/);
+  assert.match(globals, /--md-sys-motion-duration-short1: 50ms/);
+  assert.match(globals, /--md-sys-motion-duration-medium2: 300ms/);
+  assert.match(globals, /--md-sys-motion-duration-long4: 600ms/);
+  assert.match(globals, /--md-sys-motion-duration-extra-long4: 1000ms/);
+  assert.match(globals, /--md-sys-motion-duration-medium:/);
+  // Сетка отступов 8dp: шаги берутся из системы, а не из головы.
+  for (const step of [1, 2, 3, 4, 6, 8, 12, 16]) {
+    assert.match(globals, new RegExp(`--md-sys-spacing-${step}:`), `нет шага отступов ${step}`);
+  }
+
+  // Цветовые роли M3 собраны из брендовых примитивов: жёлтый — primary.
+  assert.match(globals, /--md-sys-color-primary: var\(--pip-accent-signal\)/);
+  assert.match(globals, /--md-sys-color-on-primary: var\(--pip-ink-light\)/);
+  assert.match(globals, /--md-sys-color-surface-container-high: #1c1a1b/);
+  assert.match(globals, /--md-sys-color-on-surface-variant:/);
+
+  // Пятнадцать ролей типографики M3: у каждой размер, интерлиньяж, трекинг, вес.
+  for (const role of [
+    "display-large",
+    "display-medium",
+    "display-small",
+    "headline-large",
+    "headline-medium",
+    "headline-small",
+    "title-large",
+    "title-medium",
+    "title-small",
+    "body-large",
+    "body-medium",
+    "body-small",
+    "label-large",
+    "label-medium",
+    "label-small",
+  ]) {
+    for (const part of ["size", "line-height", "tracking", "weight"]) {
+      assert.match(
+        globals,
+        new RegExp(`--md-sys-typescale-${role}-${part}:`),
+        `нет ${role}-${part}`,
+      );
+    }
+  }
+
+  // Роли типографики используются компонентами, а не набором размеров.
+  assert.match(globals, /@utility type-display/);
+  assert.match(globals, /@utility type-display-medium/);
+  assert.match(globals, /@utility type-headline-small/);
+  assert.match(globals, /@utility type-title-medium/);
+  assert.match(globals, /@utility type-body-medium/);
+  assert.match(globals, /@utility type-headline/);
+  assert.match(globals, /@utility type-title/);
+  assert.match(globals, /@utility type-label/);
+
+  const hero = read("components/blocks/hero138.tsx");
+  assert.match(hero, /type-display/, "первый экран использует роль display");
+  assert.match(
+    hero,
+    /min-h-\[calc\(100svh-5rem\)\]/,
+    "первый экран занимает окно целиком за вычетом шапки",
+  );
+  assert.match(hero, /preset="hero"/, "фон первого экрана — из пресета владельца");
+  assert.doesNotMatch(hero, /HERO_FIELD|field=/, "секция не подменяет фон владельца");
+  assert.match(hero, /<dl/, "факты — указатель из строк");
+  assert.doesNotMatch(hero, /rounded-lg/, "факты больше не карточки-близнецы");
+  assert.match(hero, /<Ticker/, "внизу первого экрана — лента направлений");
+
+  // Карточки — на семантической роли поверхности, без теней.
+  for (const file of [
+    "components/site/services-band.tsx",
+    "components/site/work-band.tsx",
+    "components/site/journal-band.tsx",
+  ]) {
+    const source = read(file);
+    assert.match(source, /surface-container-high/, `${file}: роль поверхности M3`);
+    assert.doesNotMatch(source, /shadow|bg-card/, `${file}: без теней и своей подложки`);
+  }
+});
+
+test("MD3-аудит зафиксирован и покрывает десять категорий", () => {
+  const doc = read("docs/redesign/m3-audit.md");
+  for (const category of [
+    "Color tokens",
+    "Typography",
+    "Shape",
+    "Elevation",
+    "Components",
+    "Layout",
+    "Navigation",
+    "Motion",
+    "Accessibility",
+    "Theming",
+  ]) {
+    assert.match(
+      doc,
+      new RegExp(`\\| ${category}\\s*\\|\\s*\\d+/10`),
+      `в отчёте нет категории ${category}`,
+    );
+  }
+  assert.match(doc, /Overall Score: \*\*\d+\/100\*\*/, "у отчёта есть общий счёт");
+  assert.match(doc, /Recommended Fixes/, "у отчёта есть план исправлений");
+});
+
+test("шапки полос главной: один компонент и сквозной счёт", () => {
+  const bands = [
+    ["components/site/services-band.tsx", "02"],
+    ["components/site/home-product.tsx", "03"],
+    ["components/site/work-band.tsx", "04"],
+    ["components/site/process-section.tsx", "05"],
+    ["components/site/journal-band.tsx", "06"],
+    ["components/site/closing-band.tsx", "07"],
+  ];
+  for (const [file, index] of bands) {
+    const source = read(file);
+    assert.match(source, /SectionHead|type-label tabular-nums text-signal/, `${file}: шапка полосы`);
+    assert.match(source, new RegExp(index), `${file}: номер ${index} в сквозном счёте`);
+  }
+
+  // Тела полос не повторяют друг друга: у каждой свой приём композиции.
+  assert.match(read("components/site/services-band.tsx"), /lg:col-span-3 lg:mt-24/);
+  assert.match(read("components/site/work-band.tsx"), /lg:col-span-5 lg:mt-20/);
+  assert.match(read("components/site/journal-band.tsx"), /lg:col-span-3/);
+  assert.match(read("components/site/closing-band.tsx"), /type-display-medium/);
 });
