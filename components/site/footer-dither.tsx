@@ -1,66 +1,135 @@
 /**
- * Статичный дизер-рисунок подвала.
+ * Цветная дизер-волна подвала.
  *
- * Приём из референса владельца (Ironclad): полоса «холмов» под подвалом,
- * но нарисованная фирменным растром, а не фотографией и не 3D-объектом.
- * Анимации нет — это иллюстрация, а не фон со свечением: SVG с точечными
- * паттернами, маска гасит верх, чтобы рисунок растворялся в подвале.
+ * Приём из подвала Ironclad: под колонками лежит крупная цветная волна,
+ * которая «растворяется» в фоне страницы. Только у нас она не фотографией и
+ * не гладким градиентом, а фирменным растром: цветной градиент прорезан
+ * точками на клетке 4 px.
  *
- * Почему SVG, а не canvas: рисунок должен быть виден и в статичном снимке,
- * и без гидрации. Один элемент, ноль JS, ноль запросов.
+ * Почему волна неровная: силуэт каждой полосы — сумма трёх синусов с
+ * несоизмеримыми частотами. Это даёт живой, не повторяющийся рисунок без
+ * случайных чисел и без пересчёта между сервером и клиентом: функции
+ * детерминированные, поэтому разметка стабильна.
+ *
+ * Анимации нет: это иллюстрация, а не фон со свечением.
  */
+
+const WIDTH = 1440;
+const HEIGHT = 520;
+
+/** Сумма трёх синусов: крупный хребет, средняя рябь и мелкая деталь. */
+function wavePath(seed: number, baseY: number, amplitude: number, step = 24): string {
+  const points: Array<[number, number]> = [];
+  for (let x = 0; x <= WIDTH; x += step) {
+    // Размах гуляет вдоль полосы: где-то хребет высокий, где-то почти лёг.
+    const sway = 0.68 + 0.5 * Math.sin(x * 0.0016 + seed * 3.1);
+    const y =
+      baseY +
+      amplitude *
+        sway *
+        (0.6 * Math.sin(x * 0.0031 + seed) +
+          0.28 * Math.sin(x * 0.0087 + seed * 2.7) +
+          0.12 * Math.sin(x * 0.0193 + seed * 5.3));
+    points.push([x, Number(y.toFixed(2))]);
+  }
+  // Шаг 24 px по ширине 1440: ломаная читается как кривая, но без сглаживания
+  // сплайнами — меньше кода и стабильная разметка.
+  let d = `M ${points[0][0]} ${points[0][1]}`;
+  for (let index = 1; index < points.length; index += 1) {
+    const [x, y] = points[index];
+    d += ` L ${x} ${y}`;
+  }
+  return `${d} L ${WIDTH} ${HEIGHT} L 0 ${HEIGHT} Z`;
+}
+
+const LAYERS = [
+  // Три полосы одной волны: дальняя выше и прозрачнее, передняя — ярче и
+  // плотнее по растру. Фазы и размах разные, поэтому ленты не совпадают.
+  { seed: 0.8, baseY: 150, amplitude: 62, pattern: "pip-wave-dots-soft", opacity: 0.55 },
+  { seed: 2.4, baseY: 310, amplitude: 52, pattern: "pip-wave-dots-mid", opacity: 0.8 },
+  { seed: 4.1, baseY: 448, amplitude: 38, pattern: "pip-wave-dots-dense", opacity: 1 },
+] as const;
+
 export function FooterDither({ className }: { className?: string }) {
   return (
     <svg
       aria-hidden="true"
       focusable="false"
-      viewBox="0 0 1440 320"
-      preserveAspectRatio="none"
+      viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
+      preserveAspectRatio="xMidYMax slice"
       className={className}
     >
       <defs>
-        {/* Плотный растр: клетка 4 px, точка 2 px — как у dither-фона. */}
-        <pattern id="pip-footer-dots-dense" width="4" height="4" patternUnits="userSpaceOnUse">
-          <rect width="2" height="2" fill="currentColor" />
+        {/*
+          Цвет как закат: дальний план — фиолетовый, средний — магента,
+          передний — жёлтый акцент, уходящий в оранжевый. Три диапазона вместо
+          одного общего градиента: полосы расходятся по цвету и волна читается
+          объёмом, а не тремя одинаковыми лентами.
+        */}
+        <linearGradient id="pip-wave-color" x1="0" y1="0.15" x2="1" y2="1">
+          <stop offset="0" stopColor="#ffc21f" />
+          <stop offset="0.14" stopColor="#ffff01" />
+          <stop offset="0.3" stopColor="#ffb020" />
+          <stop offset="0.42" stopColor="#ff6a2b" />
+          <stop offset="0.62" stopColor="#f01c95" />
+          <stop offset="0.82" stopColor="#a12ce6" />
+          <stop offset="1" stopColor="#5a1ec2" />
+        </linearGradient>
+
+        {/* Растр: клетка 4 px, три плотности — глубина без «сетки». */}
+        <pattern id="pip-wave-dots-soft" width="4" height="4" patternUnits="userSpaceOnUse">
+          <circle cx="1" cy="1" r="1.15" fill="#fff" />
         </pattern>
-        {/* Средний растр: та же клетка, точка меньше — второй план. */}
-        <pattern id="pip-footer-dots-mid" width="4" height="4" patternUnits="userSpaceOnUse">
-          <rect width="1.5" height="1.5" fill="currentColor" />
+        <pattern id="pip-wave-dots-mid" width="4" height="4" patternUnits="userSpaceOnUse">
+          <circle cx="1" cy="1" r="1.6" fill="#fff" />
         </pattern>
-        {/* Разрежённый растр: дальний план, только намёк на фактуру. */}
-        <pattern id="pip-footer-dots-soft" width="4" height="4" patternUnits="userSpaceOnUse">
-          <rect width="1" height="1" fill="currentColor" />
+        <pattern id="pip-wave-dots-dense" width="4" height="4" patternUnits="userSpaceOnUse">
+          <circle cx="1" cy="1" r="2.05" fill="#fff" />
         </pattern>
-        <linearGradient id="pip-footer-fade" x1="0" y1="0" x2="0" y2="1">
+
+        {/* Неровность: точки то гуще, то реже — как у настоящего растра. */}
+        <radialGradient id="pip-wave-patch" cx="0.5" cy="0.5" r="0.5">
+          <stop offset="0" stopColor="#000" stopOpacity="0.4" />
+          <stop offset="1" stopColor="#000" stopOpacity="0" />
+        </radialGradient>
+
+        <mask id="pip-wave-mask-soft">
+          <rect width={WIDTH} height={HEIGHT} fill="url(#pip-wave-dots-soft)" />
+          <ellipse cx="300" cy="380" rx="240" ry="150" fill="url(#pip-wave-patch)" />
+          <ellipse cx="1120" cy="470" rx="280" ry="120" fill="url(#pip-wave-patch)" />
+        </mask>
+        <mask id="pip-wave-mask-mid">
+          <rect width={WIDTH} height={HEIGHT} fill="url(#pip-wave-dots-mid)" />
+          <ellipse cx="760" cy="420" rx="320" ry="110" fill="url(#pip-wave-patch)" />
+          <ellipse cx="120" cy="500" rx="220" ry="95" fill="url(#pip-wave-patch)" />
+        </mask>
+        <mask id="pip-wave-mask-dense">
+          <rect width={WIDTH} height={HEIGHT} fill="url(#pip-wave-dots-dense)" />
+          <ellipse cx="520" cy="505" rx="260" ry="80" fill="url(#pip-wave-patch)" />
+          <ellipse cx="1320" cy="500" rx="200" ry="75" fill="url(#pip-wave-patch)" />
+        </mask>
+
+        {/* Верх растворяется в подвале: волна появляется, а не обрывается. */}
+        <linearGradient id="pip-wave-fade" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" stopColor="#fff" stopOpacity="0" />
-          <stop offset="0.22" stopColor="#fff" stopOpacity="0.5" />
-          <stop offset="0.55" stopColor="#fff" stopOpacity="0.92" />
+          <stop offset="0.3" stopColor="#fff" stopOpacity="0.35" />
+          <stop offset="0.62" stopColor="#fff" stopOpacity="0.85" />
           <stop offset="1" stopColor="#fff" stopOpacity="1" />
         </linearGradient>
-        <mask id="pip-footer-mask">
-          <rect width="1440" height="320" fill="url(#pip-footer-fade)" />
+        <mask id="pip-wave-fade-mask">
+          <rect width={WIDTH} height={HEIGHT} fill="url(#pip-wave-fade)" />
         </mask>
       </defs>
 
-      <g mask="url(#pip-footer-mask)" color="var(--pip-ink-dark, #eeeeee)">
-        {/* Дальний холм: задаёт глубину, почти растворяется. */}
-        <path
-          d="M0 214 C 170 158 300 150 430 180 C 560 210 640 214 760 184 C 900 148 1010 146 1130 178 C 1250 210 1340 214 1440 196 L 1440 320 L 0 320 Z"
-          fill="url(#pip-footer-dots-soft)"
-          opacity="0.55"
-        />
-        {/* Средний план: фактура читается, но не спорит с передним. */}
-        <path
-          d="M0 254 C 150 214 270 210 410 232 C 550 254 650 256 790 230 C 930 204 1040 208 1160 234 C 1270 256 1360 258 1440 244 L 1440 320 L 0 320 Z"
-          fill="url(#pip-footer-dots-mid)"
-          opacity="0.8"
-        />
-        {/* Передний план: дизер в полную силу, но всё ещё матовый. */}
-        <path
-          d="M0 292 C 190 268 320 270 470 286 C 620 302 720 298 860 280 C 1000 262 1120 272 1240 290 C 1330 302 1390 300 1440 294 L 1440 320 L 0 320 Z"
-          fill="url(#pip-footer-dots-dense)"
-          opacity="1"
-        />
+      <g mask="url(#pip-wave-fade-mask)">
+        {LAYERS.map((layer) => (
+          <g key={layer.pattern} mask={`url(#${layer.pattern.replace("dots", "mask")})`} opacity={layer.opacity}>
+            <path
+              d={wavePath(layer.seed, layer.baseY, layer.amplitude)}
+              fill="url(#pip-wave-color)"
+            />
+          </g>
+        ))}
       </g>
     </svg>
   );

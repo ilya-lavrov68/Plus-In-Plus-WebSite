@@ -687,6 +687,17 @@ test("подвал: дизер-рисунок статичный, без ани�
     .replace(/\/\/.*$/gm, "");
   assert.match(dither, /<svg/, "рисунок — вектор, а не фото");
   assert.match(dither, /pattern/, "фактура — дизер-паттерн");
+  assert.match(dither, /linearGradient/, "волна цветная, а не серая");
+  assert.ok(
+    (dither.match(/<stop /g) || []).length >= 4,
+    "в градиенте несколько цветовых остановок: жёлтый, оранжевый, магента, фиолетовый",
+  );
+  // Неровность силуэта: три полосы с разными фазой, размахом и плотностью растра.
+  assert.ok(
+    (dither.match(/seed:/g) || []).length >= 3,
+    "волна из трёх несовпадающих полос, а не из одинаковых лент",
+  );
+  assert.match(dither, /Math\.sin/, "силуэт строится суммой синусов — рисунок не повторяется");
   assert.doesNotMatch(dither, /<animate|@keyframes|requestAnimationFrame|motion\./, "рисунок не анимируется");
   assert.doesNotMatch(dither, /<image|useEffect|canvas/, "нет растровых подложек и канваса");
 
