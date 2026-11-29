@@ -71,7 +71,6 @@ export default async function DesignSystemPage() {
       <section className="section-y">
         <div className="container">
           <div className="pip-section-head__rail">
-            <span className="pip-section-head__index">00</span>
             <span className="pip-section-head__label">
               {t("Дизайн-система", "Design system")}
             </span>
@@ -104,7 +103,6 @@ export default async function DesignSystemPage() {
       <Band
         head={
           <SectionHead
-            index="01"
             label={t("Стекло", "Glass")}
             title={t("Один рецепт на всю систему", "One recipe for the whole system")}
             lead={t(
@@ -137,7 +135,6 @@ export default async function DesignSystemPage() {
       <Band
         head={
           <SectionHead
-            index="02"
             label={t("Токены", "Tokens")}
             title={t("Поверхности, форма, типографика", "Surfaces, shape, typography")}
             lead={t(
@@ -194,7 +191,6 @@ export default async function DesignSystemPage() {
       <Band
         head={
           <SectionHead
-            index="03"
             label={t("Действия", "Actions")}
             title={t("Одна главная кнопка на экран", "One primary button per screen")}
             lead={t(
@@ -248,7 +244,6 @@ export default async function DesignSystemPage() {
       <Band
         head={
           <SectionHead
-            index="04"
             label={t("Карточки", "Cards")}
             title={t("Тон вместо контура", "Tone instead of an outline")}
             lead={t(
@@ -307,7 +302,6 @@ export default async function DesignSystemPage() {
       <Band
         head={
           <SectionHead
-            index="05"
             label={t("Цифры", "Stats")}
             title={t("Доказательство рядом с утверждением", "Proof next to the claim")}
             lead={t(
@@ -338,7 +332,6 @@ export default async function DesignSystemPage() {
       <Band
         head={
           <SectionHead
-            index="06"
             label={t("Поля", "Fields")}
             title={t("Форма без обводок", "A form without outlines")}
             lead={t(
@@ -365,7 +358,6 @@ export default async function DesignSystemPage() {
       <Band
         head={
           <SectionHead
-            index="07"
             label={t("Полосы", "Bands")}
             title={t("Ритм длинной страницы", "The rhythm of a long page")}
             lead={t(
@@ -396,7 +388,6 @@ export default async function DesignSystemPage() {
       <Band
         head={
           <SectionHead
-            index="08"
             label={t("Шапка", "Header")}
             title={t("Матовое стекло над контентом", "Matte glass above the content")}
             lead={t(
@@ -447,7 +438,6 @@ export default async function DesignSystemPage() {
       <Band
         head={
           <SectionHead
-            index="09"
             label={t("Подвал", "Footer")}
             title={t("Основание страницы", "The base of the page")}
             lead={t(

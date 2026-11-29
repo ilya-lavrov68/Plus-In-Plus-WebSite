@@ -670,6 +670,26 @@
     --input: 240 5% 32%;
     --ring: 226 10% 75%;
 
+    /*
+     * Стекло панели: то же вещество, что у сайта, но в графитовой палитре.
+     * Панель полупрозрачна и размывает фон — глубина без тени (тени запрещены).
+     */
+    --admin-glass-tint: #2b2b34;
+    --admin-glass-alpha: 0.58;
+    --admin-glass-alpha-strong: 0.76;
+    --admin-glass-hairline: rgb(255 255 255 / 11%);
+
+    /*
+     * Тона полос-показателей: приглушённые, чтобы цвет говорил о категории,
+     * а не кричал. Первый — основной (деньги), остальные — служебные ряды.
+     */
+    --admin-tone-1: #9db4cc;
+    --admin-tone-2: #9dc4ae;
+    --admin-tone-3: #cdc48a;
+    --admin-tone-4: #c3a6bd;
+    --admin-tone-5: #a9a7cd;
+    --admin-tone-track: rgb(255 255 255 / 7%);
+
     /* Форма MD3: мягкие радиусы вместо острых углов публичного сайта. */
     --radius-sm: 0.5rem;
     --radius-md: 0.75rem;
@@ -681,6 +701,75 @@
   /* MD3-типографика админки: спокойные заголовки и читаемый label. */
   .admin-md :where(h1, h2, h3, h4) {
     letter-spacing: -0.01em;
+  }
+
+  /*
+   * ── Стекло админки ───────────────────────────────────────────────────────
+   *
+   * Панель — это тон + размытие + волосяная линия 1px внутри, без внешней
+   * рамки и без тени. Границу держит свет: hairline читается как кромка
+   * стекла, а сам блок не «выпирает» над фоном.
+   */
+  .admin-md .admin-glass {
+    background-color: color-mix(in srgb, var(--admin-glass-tint) calc(var(--admin-glass-alpha) * 100%), transparent);
+    -webkit-backdrop-filter: blur(22px) saturate(1.2);
+    backdrop-filter: blur(22px) saturate(1.2);
+  }
+
+  .admin-md .admin-glass-strong {
+    background-color: color-mix(
+      in srgb,
+      var(--admin-glass-tint) calc(var(--admin-glass-alpha-strong) * 100%),
+      transparent
+    );
+    -webkit-backdrop-filter: blur(28px) saturate(1.25);
+    backdrop-filter: blur(28px) saturate(1.25);
+  }
+
+  /* Кромка стекла: светлая линия по контуру. Контур, а не тень. */
+  .admin-md .admin-hairline {
+    outline: 1px solid var(--admin-glass-hairline);
+    outline-offset: -1px;
+  }
+
+  /*
+   * Атмосфера рабочей области: два мягких световых пятна под стеклом.
+   * Без них блюр нечего размывать и панели выглядят просто серыми плашками.
+   */
+  .admin-md .admin-atmosphere {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    background-image:
+      radial-gradient(52rem 34rem at 6% -10%, rgb(150 178 208 / 55%), transparent 62%),
+      radial-gradient(46rem 32rem at 92% 0%, rgb(214 200 128 / 38%), transparent 64%),
+      radial-gradient(64rem 44rem at 58% 112%, rgb(168 160 214 / 46%), transparent 62%);
+  }
+
+  /*
+   * Боковая панель — тоже стекло, а не глухая плашка: она живёт поверх
+   * атмосферы, поэтому фон приходит из того же рецепта, что у карточек.
+   */
+  .admin-md [data-slot="sidebar-inner"] {
+    background-color: color-mix(in srgb, var(--admin-glass-tint) 70%, transparent);
+    -webkit-backdrop-filter: blur(28px) saturate(1.2);
+    backdrop-filter: blur(28px) saturate(1.2);
+    outline: 1px solid var(--admin-glass-hairline);
+    outline-offset: -1px;
+  }
+
+  /* Полоса-показатель: рельс и доля. Цвет — из тона категории. */
+  .admin-md .admin-meter {
+    background-color: var(--admin-tone-track);
+  }
+
+  .admin-md .admin-meter__fill {
+    background-image: linear-gradient(
+      90deg,
+      color-mix(in srgb, var(--admin-tone, var(--admin-tone-1)) 55%, transparent),
+      var(--admin-tone, var(--admin-tone-1))
+    );
   }
 
   @media (width < 1024px) {

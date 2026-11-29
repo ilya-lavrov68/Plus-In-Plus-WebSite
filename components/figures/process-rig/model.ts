@@ -3,8 +3,8 @@
  *
  * Станок ничего не измеряет в миллиметрах: он показывает этапы работы студии.
  * Поэтому все числа здесь — индексы шагов, а не выдуманные допуски. Каретка
- * встаёт на плитку этапа, стрелка индикатора показывает его сектор, табло
- * повторяет тот же номер.
+ * встаёт на плитку этапа, стрелка индикатора показывает его сектор. Номеров на
+ * экране нет: табло называет этап словом.
  */
 
 export const BLOCKS = 4;
@@ -21,4 +21,4 @@ export const angleOf = (index: number) => index * SECTOR;
 /** Сколько шагов реально показать: список и станок ограничены плитками. */
 export const shownCount = (total: number) => Math.max(1, Math.min(total, BLOCKS));
 
-export const readoutOf = (index: number, title: string) => `${labelOf(index)} — ${title}`;
+export const readoutOf = (title: string) => title;

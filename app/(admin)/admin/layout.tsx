@@ -99,10 +99,12 @@ export default async function AdminLayout({ children }: { children: ReactNode })
           crossOrigin="anonymous"
         />
       </head>
-      <body className="admin-md min-h-screen bg-surface text-on-surface antialiased">
+      <body className="admin-md min-h-screen bg-surface-dim text-on-surface antialiased">
         <NextIntlClientProvider locale={locale} messages={getClientMessages(locale, "admin")}>
           <Providers>
             <ChunkRecovery />
+            {/* Световые пятна под стеклом панелей: блюру нужно что размывать. */}
+            <div className="admin-atmosphere" aria-hidden="true" />
             <a
               href="#admin-main"
               className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-full focus:bg-on-surface focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-surface"
@@ -130,9 +132,9 @@ export default async function AdminLayout({ children }: { children: ReactNode })
                 user={{ email: staff.email, roleLabel: t.roles[staff.role] ?? staff.role }}
                 settingsHref={staff.isFounder ? "/admin/settings" : undefined}
               />
-              <SidebarInset id="admin-main">
+              <SidebarInset id="admin-main" className="relative z-10 bg-transparent">
                 <AdminHeader sections={sections} viewSite={t.shell.viewSite} toggleLabel={t.shell.toggle} />
-                <div className="@container/main flex flex-1 flex-col gap-6 px-4 py-6 sm:px-6 lg:px-8">
+                <div className="@container/main flex flex-1 flex-col gap-4 px-3 py-4 sm:px-5 sm:py-5 lg:px-6">
                   {children}
                 </div>
               </SidebarInset>

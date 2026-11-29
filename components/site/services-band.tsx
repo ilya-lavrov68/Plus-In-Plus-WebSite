@@ -31,7 +31,6 @@ export async function ServicesBand({ section }: { section: string }) {
     <section id="services" className="section-y">
       <div className="container">
         <SectionHead
-          index="02"
           label={section}
           heading={t("heading")}
           lead={t("lead")}
@@ -63,13 +62,7 @@ export async function ServicesBand({ section }: { section: string }) {
                 index === 2 && "lg:col-span-3 lg:mt-24",
               )}
             >
-              <span
-                aria-hidden="true"
-                className="font-mono text-2xl leading-none tabular-nums text-[var(--md-sys-color-on-surface-variant)] transition-colors duration-300 group-hover:text-signal"
-              >
-                {item.index}
-              </span>
-              <h3 className="type-title mt-8 text-balance">{item.title}</h3>
+              <h3 className="type-title text-balance">{item.title}</h3>
               <p className="type-body mt-2.5 text-sm text-muted-foreground md:text-[0.9375rem]">
                 {item.description}
               </p>

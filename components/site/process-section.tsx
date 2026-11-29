@@ -23,7 +23,6 @@ export async function ProcessSection({ section }: { section: string }) {
     <section id="process" className="section-y">
       <div className="container">
         <SectionHead
-          index="05"
           label={section}
           heading={t("processTitle")}
           lead={t("processLead")}

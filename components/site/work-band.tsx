@@ -51,7 +51,6 @@ export async function WorkBand({
     <section id="work" className={cn("section-y", className)}>
       <div className="container">
         <SectionHead
-          index="04"
           label={section}
           heading={heading ?? t("title")}
           lead={lead ?? t("lead")}

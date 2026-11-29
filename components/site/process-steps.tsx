@@ -13,8 +13,8 @@ interface ProcessStepsProps {
 /**
  * Процесс работы: четыре шага без выдуманных сроков и гарантий.
  *
- * Каждый шаг начинается с волосяной линии и крупного номера — это задаёт
- * ритм без карточных подложек. Номера служебные, поэтому нейтральные.
+ * Каждый шаг начинается с волосяной линии и заголовка: ритм задаёт линия, а
+ * не номер. Служебные «01», «02» убраны как шум.
  */
 export function ProcessSteps({ steps, className }: ProcessStepsProps) {
   return (
@@ -32,9 +32,6 @@ export function ProcessSteps({ steps, className }: ProcessStepsProps) {
           className="group flex flex-col gap-4 pt-5"
         >
           <span aria-hidden="true" className="h-px w-full bg-white/12" />
-          <span className="font-mono text-xs text-muted-foreground">
-            {String(index + 1).padStart(2, "0")}
-          </span>
           <h3 className="text-lg font-medium tracking-tight">{step.title}</h3>
           <p className="max-w-xs text-sm leading-[1.7] text-muted-foreground">{step.body}</p>
         </li>

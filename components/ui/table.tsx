@@ -3,13 +3,13 @@ import * as React from "react";
 import { cn } from "@/lib/utils";
 
 /**
- * Таблица админки в тональности Material 3: поверхность `surface-container`,
- * hairline-разделители `outline-variant`, без теней. Таблицы используются только
- * в панели, поэтому стиль задан здесь, а не на каждой странице.
+ * Таблица админки — стеклянная панель: полупрозрачный тон, размытие фона и
+ * hairline-кромка. Теней нет: глубину даёт вещество стекла. Таблицы живут
+ * только в панели, поэтому стиль задан здесь, а не на каждой странице.
  */
 function Table({ className, ...props }: React.ComponentProps<"table">) {
   return (
-    <div className="relative w-full overflow-x-auto rounded-2xl bg-surface-container">
+    <div className="admin-glass admin-hairline relative w-full overflow-x-auto rounded-2xl">
       <table className={cn("w-full caption-bottom text-sm text-on-surface", className)} {...props} />
     </div>
   );

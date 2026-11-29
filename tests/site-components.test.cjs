@@ -282,9 +282,8 @@ test("Hero138: имя студии, лид, одно действие и пол�
     href: a.props.href,
     text: textOf(a),
   }));
-  assert.equal(links.length, 2, "на первом экране ровно два действия");
+  assert.equal(links.length, 1, "на первом экране одно действие: заявка");
   assert.ok(links.some((link) => link.href === "/contact" && link.text.includes("Обсудить проект")));
-  assert.ok(links.some((link) => link.href === "/work" && link.text.includes("Смотреть работы")));
 
   const primary = view.root.findAllByType("a").find((link) => link.props.href === "/contact");
   // Главный CTA — оранжевая кнопка с тёмным текстом, при наведении она темнеет.

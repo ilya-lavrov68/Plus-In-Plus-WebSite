@@ -539,12 +539,6 @@
   margin-bottom: var(--md-sys-spacing-4);
 }
 
-.pip-section-head__index {
-  font-family: var(--pip-font-body);
-  font-size: var(--md-sys-typescale-label-large-size);
-  font-variant-numeric: tabular-nums;
-  color: var(--md-sys-color-primary);
-}
 
 .pip-section-head__label {
   flex-shrink: 0;

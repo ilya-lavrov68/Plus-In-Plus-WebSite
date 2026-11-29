@@ -20,7 +20,7 @@ import { cn } from "@/lib/utils";
  * Фокус добавляет контур и подсветку подложки.
  */
 const adminFieldSurface =
-  "w-full rounded-lg bg-surface-container-lowest px-3.5 text-sm text-on-surface caret-primary ring-1 ring-inset ring-outline-variant/45 outline-none transition-[background-color,outline-color] duration-200 placeholder:text-on-surface-variant/70 hover:bg-surface-container-low focus-visible:bg-surface-container focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-50";
+  "w-full rounded-lg bg-surface-container-lowest/80 px-3.5 text-sm text-on-surface caret-primary ring-1 ring-inset ring-outline-variant/45 outline-none transition-[background-color,outline-color] duration-200 placeholder:text-on-surface-variant/70 hover:bg-surface-container-low/90 focus-visible:bg-surface-container focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-50";
 
 export const adminInputClass = `h-11 ${adminFieldSurface}`;
 
@@ -40,7 +40,7 @@ export const adminLabelHintClass = "text-xs font-normal leading-relaxed text-on-
 export const adminHintClass = "text-xs leading-relaxed text-on-surface-variant";
 
 export const adminFieldsetClass =
-  "flex flex-col gap-5 rounded-2xl bg-surface-container-low p-5 sm:p-6";
+  "admin-glass admin-hairline flex flex-col gap-5 rounded-2xl p-5 sm:p-6";
 
 /** Вложенный блок внутри формы: группа полей на чуть более тёмной подложке. */
 export const adminInsetPanelClass =
@@ -94,7 +94,7 @@ export function AdminPageHeader({
   back?: { href: string; label: string };
 }) {
   return (
-    <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+    <header className="admin-glass admin-hairline flex flex-col gap-4 rounded-2xl p-5 sm:flex-row sm:items-end sm:justify-between sm:p-6">
       <div className="flex min-w-0 flex-col gap-1.5">
         {back ? (
           <Link
@@ -106,11 +106,11 @@ export function AdminPageHeader({
           </Link>
         ) : null}
         {eyebrow ? (
-          <p className="text-[11px] font-medium tracking-[0.16em] text-on-surface-variant uppercase">
+          <p className="font-mono text-[10px] font-medium tracking-[0.18em] text-on-surface-variant uppercase">
             {eyebrow}
           </p>
         ) : null}
-        <h1 className="text-2xl font-medium text-on-surface sm:text-[1.75rem] sm:leading-tight">
+        <h1 className="text-[1.75rem] leading-[1.05] font-medium tracking-[-0.02em] text-on-surface sm:text-[2.25rem]">
           {title}
         </h1>
         {description ? (
@@ -139,7 +139,7 @@ export function AdminPanel({
 }) {
   const Tag = as;
   return (
-    <Tag className={cn("rounded-2xl bg-surface-container-low p-5 sm:p-6", className)}>
+    <Tag className={cn("admin-glass admin-hairline rounded-2xl p-5 sm:p-6", className)}>
       {title || description || actions ? (
         <div className="mb-5 flex flex-wrap items-start justify-between gap-3">
           <div className="min-w-0">

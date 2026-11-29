@@ -1,7 +1,5 @@
 import { ArrowDownRight, ArrowRight, ArrowUpRight } from "lucide-react";
 
-import { Sparkline } from "@/components/admin/charts";
-import { Card, CardDescription, CardTitle } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
 
 export interface SectionCardMetric {
@@ -26,44 +24,75 @@ const TREND_ICONS = {
 } as const;
 
 /**
- * Верхний ряд метрик в духе `dashboard-01`: заголовок, крупное значение,
- * бейдж тренда в правом верхнем углу и подпись в футере карточки. Цвет не
- * единственный носитель смысла — направление дублируется иконкой и словом.
+ * Мини-график на карточке: столбики последних значений.
+ *
+ * Столбик честнее сглаженной линии: видно, что это дискретные дни, а не
+ * непрерывный поток. Высота относится к максимуму ряда, поэтому карточки
+ * сравнмы только внутри себя — рядом всегда стоит само число.
+ */
+function SparkBars({ values }: { values: number[] }) {
+  const points = values.slice(-28);
+  if (points.length < 2) return null;
+  const max = Math.max(...points, 1);
+  return (
+    <span aria-hidden="true" className="flex h-8 items-end justify-between gap-[3px]">
+      {points.map((value, index) => (
+        <span
+          key={index}
+          className="admin-meter__fill w-1.5 shrink-0 rounded-sm"
+          style={{ height: `${Math.max(4, Math.round((value / max) * 100))}%`, opacity: 0.3 + 0.7 * (index / points.length) }}
+        />
+      ))}
+    </span>
+  );
+}
+
+/**
+ * Верхний ряд метрик — стеклянные панели с крупным числом.
+ *
+ * Иерархия карточки повторяет дашборд владельца: сверху тихая подпись, в
+ * середине — число, которое видно с расстояния, снизу — форма ряда и
+ * пояснение. Фон панели полупрозрачный, кромку держит hairline: тени запрещены.
  */
 export function SectionCards({ cards }: { cards: SectionCardMetric[] }) {
   return (
-    <div className="grid grid-cols-1 gap-3 @xl/main:grid-cols-2 @5xl/main:grid-cols-4">
+    <div className="grid grid-cols-1 gap-3 @xl/main:grid-cols-2 @7xl/main:grid-cols-4">
       {cards.map((card) => {
         const Icon = TREND_ICONS[card.direction];
         return (
-          <Card key={card.label} className="flex flex-col gap-3 bg-surface-container-low p-5">
+          <article
+            key={card.label}
+            className="admin-glass admin-hairline flex flex-col gap-4 rounded-2xl p-5"
+          >
             <div className="flex items-start justify-between gap-3">
-              <CardDescription className="text-[11px] font-medium tracking-[0.14em] text-on-surface-variant uppercase">
+              <p className="font-mono text-[10px] leading-tight font-medium tracking-[0.14em] whitespace-nowrap text-on-surface-variant uppercase">
                 {card.label}
-              </CardDescription>
+              </p>
               <span
                 className={cn(
-                  "inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-1 text-[11px] font-medium tabular-nums",
-                  card.direction === "up" && "bg-surface-container-highest text-on-surface",
-                  card.direction === "down" && "bg-surface-container-high text-on-surface-variant",
-                  card.direction === "flat" && "bg-surface-container text-on-surface-variant",
+                  "inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-0.5 text-[11px] tabular-nums transition-colors duration-200",
+                  card.direction === "up" && "bg-primary-container text-on-primary-container",
+                  card.direction === "down" && "bg-surface-container-high text-on-surface",
+                  card.direction === "flat" && "bg-on-surface/6 text-on-surface-variant",
                 )}
               >
                 <Icon className="size-3.5" aria-hidden="true" />
                 {card.delta}
               </span>
             </div>
-            <div className="flex items-end justify-between gap-3">
-              <CardTitle className="truncate text-2xl leading-none font-medium tabular-nums text-on-surface">
-                {card.value}
-              </CardTitle>
-              {card.spark ? <Sparkline values={card.spark} /> : null}
+
+            <p className="text-[1.85rem] leading-none font-medium tracking-[-0.03em] tabular-nums whitespace-nowrap text-on-surface sm:text-[2.1rem]">
+              {card.value}
+            </p>
+
+            <div className="mt-auto flex flex-col gap-2.5">
+              {card.spark ? <SparkBars values={card.spark} /> : null}
+              <div className="flex flex-col gap-0.5 text-[11px] leading-snug">
+                <p className="text-on-surface-variant">{card.hint}</p>
+                <p className="text-on-surface-variant/70">{card.footer}</p>
+              </div>
             </div>
-            <div className="flex flex-col gap-1 text-xs leading-snug">
-              <p className="text-on-surface-variant">{card.hint}</p>
-              <p className="text-on-surface-variant/80">{card.footer}</p>
-            </div>
-          </Card>
+          </article>
         );
       })}
     </div>

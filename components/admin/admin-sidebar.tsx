@@ -190,8 +190,8 @@ function QuickCreate({ label, hint, items }: { label: string; hint: string; item
         aria-haspopup="menu"
         onClick={() => setOpen((value) => !value)}
         className={cn(
-          "flex h-9 w-full cursor-pointer items-center gap-2.5 rounded-lg bg-on-surface px-2 text-left text-sm font-medium text-surface transition-colors duration-200",
-          "hover:bg-hover-surface hover:text-signal focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary",
+          "flex h-9 w-full cursor-pointer items-center gap-2.5 rounded-lg bg-on-surface/12 px-2 text-left text-sm font-medium text-on-surface transition-colors duration-200",
+          "hover:bg-on-surface/16 hover:text-on-surface focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary",
         )}
       >
         <Plus className="size-4 shrink-0" aria-hidden="true" />

@@ -3,8 +3,6 @@ import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
 interface SectionHeadProps {
-  /** Номер полосы на главной: один и тот же порядок на всех экранах. */
-  index: string;
   /** Короткое имя раздела — та же строка, что в навигации. */
   label: string;
   heading: ReactNode;
@@ -19,13 +17,12 @@ interface SectionHeadProps {
 /**
  * Шапка полосы главной.
  *
- * Одна грамматика на все секции: номер, имя раздела, прочерчивающаяся линия,
- * крупное утверждение слева и лид справа. Шапка держит ритм страницы, а
- * содержимое полос ниже каждый раз другое — карточки, лестница работ,
- * строки процесса: повторяется система, не тело.
+ * Одна грамматика на все секции: имя раздела, прочерчивающаяся линия, крупное
+ * утверждение слева и лид справа. Номеров полос нет: служебные «05», «06»,
+ * «07» читались как грязь на чистом поле и ничего не сообщали посетителю.
+ * Шапка держит ритм страницы, а содержимое полос ниже каждый раз другое.
  */
 export function SectionHead({
-  index,
   label,
   heading,
   lead,
@@ -36,7 +33,6 @@ export function SectionHead({
   return (
     <div className={cn(className)}>
       <div className="flex items-center gap-4">
-        <span className="type-label tabular-nums text-signal">{index}</span>
         <span className="type-label text-[var(--md-sys-color-on-surface-variant)]">
           {label}
         </span>

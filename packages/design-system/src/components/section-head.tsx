@@ -3,8 +3,7 @@ import type { ReactNode } from "react";
 import { cn } from "../lib/cn";
 
 export interface SectionHeadProps {
-  /** Номер полосы в ритме страницы: 02, 03, 04… */
-  index?: string;
+  /** Короткая метка справа от имени раздела: счётчик, год, статус. */
   /** Имя раздела: «Услуги», «Работы», «Связь». */
   label: string;
   title: ReactNode;
@@ -16,11 +15,11 @@ export interface SectionHeadProps {
 /**
  * Шапка полосы — ритм длинной страницы.
  *
- * Номер и имя раздела дают счёт, крупное утверждение — акцент, лид — объяснение.
- * Одинаковая шапка у всех полос допустима: одинаковыми не должны быть тела.
+ * Имя раздела даёт счёт, крупное утверждение — акцент, лид — объяснение.
+ * Служебных номеров полос («05», «06») в системе нет: они читались как грязь
+ * на чистом поле и ничего не сообщали читателю.
  */
 export function SectionHead({
-  index,
   label,
   title,
   lead,
@@ -31,7 +30,6 @@ export function SectionHead({
     <div className={cn("pip-section-head", className)}>
       <div className="pip-section-head__title">
         <div className="pip-section-head__rail">
-          {index ? <span className="pip-section-head__index">{index}</span> : null}
           <span className="pip-section-head__label">{label}</span>
           <span className="pip-rule" aria-hidden="true" />
         </div>

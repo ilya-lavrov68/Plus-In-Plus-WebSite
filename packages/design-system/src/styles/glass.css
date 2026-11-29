@@ -41,18 +41,17 @@
  * Панель-рейка: та же материя, но прижатая к краю экрана и с волосяной линией
  * по нижней кромке. Линия — фон, а не border: рамки в системе запрещены.
  */
+/*
+ * Рейка шапки — только матовое стекло.
+ *
+ * Волосяной линии по нижней кромке нет: владелец справедливо назвал её
+ * бессмысленной. Границу шапки держит сам материал — разница плотностей
+ * стекла и поля под ним, а не нарисованная черта.
+ */
 .pip-glass-rail {
   background-color: rgb(var(--pip-glass-tint) / var(--pip-glass-alpha-strong));
   -webkit-backdrop-filter: blur(var(--pip-glass-blur)) saturate(var(--pip-glass-saturate));
   backdrop-filter: blur(var(--pip-glass-blur)) saturate(var(--pip-glass-saturate));
-  background-image: linear-gradient(
-    to right,
-    var(--pip-glass-hairline),
-    var(--pip-glass-hairline)
-  );
-  background-position: bottom;
-  background-repeat: no-repeat;
-  background-size: 100% 1px;
 }
 
 /* Компактный чип на стекле: подписи поверх поля, кнопки-переключатели. */

@@ -13,13 +13,10 @@ export async function Hero() {
   const facts = t.raw("heroFacts") as HeroFact[];
   return (
     <Hero138
-      headingMuted={t("heroMuted")}
       headingPrimary={t("heroPrimary")}
       lead={t("heroLine")}
       primaryCta={{ label: hero("startProject"), href: "/contact" }}
-      secondaryCta={{ label: hero("viewWork"), href: "/work" }}
       facts={facts}
-      ticker={t.raw("heroTicker") as string[]}
     />
   );
 }

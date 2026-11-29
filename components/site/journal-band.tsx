@@ -63,7 +63,6 @@ export function JournalBand({
     >
       <div className="container">
         <SectionHead
-          index="06"
           label={section}
           heading={heading}
           lead={lead}
