@@ -19,7 +19,7 @@ export default async function AdminProductsPage() {
   });
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="admin-page">
       <AdminPageHeader
         title={t.products.title}
         description={t.products.subtitle}

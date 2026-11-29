@@ -66,7 +66,7 @@ export default async function AdminPostPage({
   const saved = query.saved === "1";
 
   return (
-    <div className="flex max-w-3xl flex-col gap-6">
+    <div className="admin-page max-w-3xl">
       <AdminPageHeader
         back={{ href: "/admin/posts", label: t.posts.title }}
         title={post.title}

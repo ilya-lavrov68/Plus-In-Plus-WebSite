@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-29T18:01:32.820Z",
+  "generatedAt": "2026-11-29T19:32:12.705Z",
   "baseUrl": "http://127.0.0.1:3000",
   "mode": "production",
   "shots": [
@@ -151,6 +151,20 @@
       "file": "docs/redesign/screens/line-launcher-changelog-ru-mobile.webp"
     },
     {
+      "route": "/ru/design-system",
+      "viewport": "desktop",
+      "width": 1440,
+      "title": "Дизайн-система — Plus In Plus",
+      "file": "docs/redesign/screens/design-system-ru-desktop.webp"
+    },
+    {
+      "route": "/ru/design-system",
+      "viewport": "mobile",
+      "width": 390,
+      "title": "Дизайн-система — Plus In Plus",
+      "file": "docs/redesign/screens/design-system-ru-mobile.webp"
+    },
+    {
       "route": "/ru",
       "viewport": "desktop",
       "width": 1440,
@@ -177,20 +191,6 @@
       "width": 390,
       "title": "Plus In Plus — дизайн-студия",
       "file": "docs/redesign/screens/home-en-mobile.webp"
-    },
-    {
-      "route": "/ru/design-system",
-      "viewport": "desktop",
-      "width": 1440,
-      "title": "Дизайн-система — Plus In Plus",
-      "file": "docs/redesign/screens/design-system-ru-desktop.webp"
-    },
-    {
-      "route": "/ru/design-system",
-      "viewport": "mobile",
-      "width": 390,
-      "title": "Дизайн-система — Plus In Plus",
-      "file": "docs/redesign/screens/design-system-ru-mobile.webp"
     }
   ]
 }

@@ -1,13 +1,9 @@
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
-import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { NextIntlClientProvider } from "next-intl";
 
-import { AdminHeader, type AdminHeaderSection } from "@/components/admin/admin-header";
-import { AdminSidebar } from "@/components/admin/admin-sidebar";
-import type { AdminNavGroup } from "@/components/admin/admin-nav";
-import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
+import { AdminRail, AdminSidebar, type RailSection } from "@/components/admin/shell/admin-rail";
 import { adminLabels } from "@/components/admin/labels";
 import { ChunkRecovery } from "@/components/site/chunk-recovery";
 import { Providers } from "@/app/providers";
@@ -45,17 +41,27 @@ export default async function AdminLayout({ children }: { children: ReactNode })
   const locale = await getRequestLocale();
   const t = adminLabels(locale);
 
-  // Разделы сгруппированы: десять ссылок подряд читаются как список, а не как панель.
-  const groups: AdminNavGroup[] = [
+  // Два уровня навигации: иконный рельс — главные разделы, колонка рядом —
+  // их страницы. Так рельс остаётся узким, а подписи не теряются.
+  const sections: RailSection[] = [
     {
-      label: t.shell.groups.main,
-      items: [
-        { href: "/admin", label: t.nav.overview },
-        { href: "/admin/orders", label: t.nav.orders },
-      ],
+      key: "overview",
+      label: t.nav.overview,
+      href: "/admin",
+      items: [],
     },
     {
+      key: "orders",
+      label: t.nav.orders,
+      href: "/admin/orders",
+      // Внутренних разделов у заказов нет: фильтры живут сегментами над списком,
+      // поэтому колонка с подписями здесь не нужна и не отнимает ширину.
+      items: [],
+    },
+    {
+      key: "catalog",
       label: t.shell.groups.catalog,
+      href: "/admin/services",
       items: [
         { href: "/admin/services", label: t.nav.services },
         ...(staff.isAdmin ? [{ href: "/admin/studio-products", label: t.nav.studioProducts }] : []),
@@ -63,7 +69,9 @@ export default async function AdminLayout({ children }: { children: ReactNode })
       ],
     },
     {
+      key: "content",
       label: t.shell.groups.content,
+      href: "/admin/posts",
       items: [
         { href: "/admin/posts", label: t.nav.posts },
         ...(staff.isAdmin ? [{ href: "/admin/story", label: t.nav.story }] : []),
@@ -71,21 +79,16 @@ export default async function AdminLayout({ children }: { children: ReactNode })
       ],
     },
     {
+      key: "system",
       label: t.shell.groups.system,
+      href: staff.isFounder ? "/admin/settings" : staff.isAdmin ? "/admin/accounts" : "/admin/activity",
       items: [
         ...(staff.isAdmin ? [{ href: "/admin/accounts", label: t.nav.accounts }] : []),
         ...(staff.isAdmin ? [{ href: "/admin/activity", label: t.nav.activity }] : []),
         ...(staff.isFounder ? [{ href: "/admin/settings", label: t.nav.settings }] : []),
       ],
     },
-  ].filter((group) => group.items.length > 0);
-
-  // Состояние панели приходит из cookie: серверный рендер не «прыгает» при гидрации.
-  const cookieStore = await cookies();
-  const sidebarOpen = cookieStore.get("sidebar_state")?.value !== "false";
-
-  // Заголовок шапки берётся из того же списка разделов, что и навигация.
-  const sections: AdminHeaderSection[] = groups.flatMap((group) => group.items);
+  ].filter((section) => section.items.length > 0 || section.key === "overview" || section.key === "orders");
 
   return (
     <html lang={locale} data-locale={locale} className="dark" data-scroll-behavior="smooth">
@@ -105,38 +108,27 @@ export default async function AdminLayout({ children }: { children: ReactNode })
             <ChunkRecovery />
             <a
               href="#admin-main"
-              className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-full focus:bg-on-surface focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-surface"
+              className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-full focus:bg-white focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-black"
             >
               {t.shell.skip}
             </a>
-            <SidebarProvider defaultOpen={sidebarOpen}>
-              <AdminSidebar
-                groups={groups}
-                quickCreateItems={[
-                  { href: "/admin/services/new", label: t.shell.newService },
-                  { href: "/admin/products/new", label: t.shell.newProduct },
-                  { href: "/admin/posts/new", label: t.shell.newPost },
-                ]}
-                labels={{
-                  title: t.shell.title,
-                  navLabel: t.shell.nav,
-                  quickCreate: t.shell.quickCreate,
-                  quickCreateHint: t.shell.quickCreateHint,
-                  account: t.shell.account,
-                  viewSite: t.shell.viewSite,
-                  settings: t.nav.settings,
-                  toggle: t.shell.toggle,
-                }}
+            <div className="admin-shell flex-col lg:flex-row">
+              <AdminRail
+                sections={sections}
                 user={{ email: staff.email, roleLabel: t.roles[staff.role] ?? staff.role }}
-                settingsHref={staff.isFounder ? "/admin/settings" : undefined}
+                viewSite={t.shell.viewSite}
+                navLabel={t.shell.title}
+                quickCreateHint={t.shell.quickCreate}
+                toggleLabel={t.shell.toggle}
               />
-              <SidebarInset id="admin-main">
-                <AdminHeader sections={sections} viewSite={t.shell.viewSite} toggleLabel={t.shell.toggle} />
-                <div className="@container/main flex flex-1 flex-col gap-6 px-4 py-6 sm:px-6 lg:px-8">
-                  {children}
-                </div>
-              </SidebarInset>
-            </SidebarProvider>
+              <AdminSidebar sections={sections} />
+              <main
+                id="admin-main"
+                className="admin-workspace min-h-[calc(100svh-1.25rem)] flex-1"
+              >
+                {children}
+              </main>
+            </div>
           </Providers>
         </NextIntlClientProvider>
       </body>

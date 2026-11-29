@@ -597,80 +597,113 @@
    */
   .admin-md {
     /*
-     * Нейтральная схема MD3: ни фирменного жёлтого, ни цветных акцентов.
-     * Панель должна быть спокойной и читаемой, поэтому все роли — холодный
-     * графит, текст живёт в полосе 5–13:1, а цвет остаётся только у данных
-     * (графики) и у ошибок.
+     * Палитра панели — «тёмная почта» из референса владельца: почти чёрный
+     * холст, графитовые панели и единственный цветной акцент — фиолетовый.
+     * Жёлто-лаймовый зарезервирован под метки («новое», «оплачено»), поэтому
+     * остальные поверхности остаются нейтральными: цвет означает статус, а
+     * не украшает.
+     *
+     * Текст держим в полосе 4.5–13:1 (тест admin-theme), поэтому роли
+     * `on-*` чуть приглушены относительно белого: белый на чёрном утомляет
+     * при долгой работе.
      */
-    --md-primary: #b9bcc6;
-    --md-on-primary: #1a1a1f;
-    --md-primary-container: #34343d;
-    --md-on-primary-container: #e0e1e8;
-    --md-inverse-primary: #54565f;
+    --md-primary: #a78bfa;
+    --md-on-primary: #191130;
+    --md-primary-container: #2b2150;
+    --md-on-primary-container: #ddd0ff;
+    --md-inverse-primary: #6d4aff;
 
-    --md-secondary: #bfc0c8;
-    --md-on-secondary: #26262b;
-    --md-secondary-container: #2f2f37;
-    --md-on-secondary-container: #dcdde4;
+    --md-secondary: #c7c7d1;
+    --md-on-secondary: #191a1f;
+    --md-secondary-container: #24252b;
+    --md-on-secondary-container: #d6d6de;
 
-    /* Приглушённый синий — только для второго ряда данных в графиках. */
-    --md-tertiary: #93a0b8;
-    --md-on-tertiary: #1c2536;
-    --md-tertiary-container: #2c3444;
-    --md-on-tertiary-container: #d6dbe8;
+    /* Холодный тон — второй ряд данных в графиках. */
+    --md-tertiary: #b9c4d8;
+    --md-on-tertiary: #1b2130;
+    --md-tertiary-container: #2a3142;
+    --md-on-tertiary-container: #d5dcec;
 
-    --md-error: #d99a95;
-    --md-on-error: #43100e;
-    --md-error-container: #4a1d1b;
-    --md-on-error-container: #f0cdc9;
+    --md-error: #f0a8a4;
+    --md-on-error: #3d0f0d;
+    --md-error-container: #4a1e1c;
+    --md-on-error-container: #f4cdca;
 
-    /* Поверхности: ровный шаг, без «чёрного по чёрному». */
-    --md-surface-dim: #101012;
-    --md-surface: #151517;
-    --md-surface-bright: #3a3a41;
-    --md-surface-container-lowest: #121214;
-    --md-surface-container-low: #1b1b1e;
-    --md-surface-container: #202023;
-    --md-surface-container-high: #292930;
-    --md-surface-container-highest: #33333b;
-    --md-on-surface: #d6d6db;
-    --md-on-surface-variant: #a3a3ad;
-    --md-outline: #65656f;
-    --md-outline-variant: #43434c;
-    --md-inverse-surface: #d6d6db;
-    --md-inverse-on-surface: #2b2b30;
+    /* Поверхности: шаг заметный, панели не сливаются с холстом. */
+    --md-surface-dim: #060708;
+    --md-surface: #08090b;
+    --md-surface-bright: #3a3a42;
+    --md-surface-container-lowest: #0b0c0e;
+    --md-surface-container-low: #121316;
+    --md-surface-container: #17181c;
+    --md-surface-container-high: #1d1e23;
+    --md-surface-container-highest: #24252b;
+    --md-on-surface: #cfcfd9;
+    --md-on-surface-variant: #9a9aa6;
+    --md-outline: #5a5a66;
+    --md-outline-variant: #36363f;
+    --md-inverse-surface: #cfcfd9;
+    --md-inverse-on-surface: #1b1c21;
 
-    /* Единственный жёлтый в панели — текстовый акцент при наведении. */
-    --md-signal: #c9ccd4;
-    --hover-surface: #2e2e35;
+    /* Фиолетовый — единственный цветной акцент навигации и фокуса. */
+    --md-signal: #b9a3ff;
+    --hover-surface: #212329;
+    --pip-signal: #a78bfa;
+    --pip-violet: #8b6bff;
 
-    /* Ряды данных: спокойный светлый тон и приглушённый синий. */
-    --pip-signal: #aab4c6;
-    --pip-violet: #7d8798;
+    /*
+     * ── Материал панели ────────────────────────────────────────────────────
+     * Холст, рельс, рабочая область, карточка, шторка. Теней нет: глубину
+     * держат шаг тона и волосяная кромка 1px.
+     */
+    --admin-canvas: #08090b;
+    --admin-rail: #0c0d10;
+    --admin-workspace: #0a0b0e;
+    --admin-sidebar: #101114;
+    --admin-column: #141417;
+    --admin-card: #1a1b1f;
+    --admin-card-raised: #1d1d20;
+    --admin-sheet: #141416;
+    --admin-hairline: rgb(255 255 255 / 7%);
+    --admin-hairline-strong: rgb(255 255 255 / 13%);
+    --admin-violet: #7c5cff;
+    --admin-violet-soft: rgb(124 92 255 / 22%);
+    --admin-lime: #e6f24a;
+    --admin-lime-ink: #14170a;
+    --admin-mint: #b6f09c;
+    --admin-orange: #f97316;
+
+    /* Ряды данных: фиолетовый и холодный синий. */
+    --admin-tone-1: #a78bfa;
+    --admin-tone-2: #8b6bff;
+    --admin-tone-3: #b9c4d8;
+    --admin-tone-4: #d5b8ff;
+    --admin-tone-5: #7e8aa8;
+    --admin-tone-track: rgb(255 255 255 / 8%);
 
     /* Существующие токены shadcn-компонентов внутри админки. */
-    --background: 240 5% 9%;
-    --foreground: 240 6% 85%;
-    --card: 240 4% 13%;
-    --card-foreground: 240 6% 85%;
-    --popover: 240 8% 17%;
-    --popover-foreground: 240 6% 85%;
+    --background: 220 7% 4%;
+    --foreground: 240 8% 82%;
+    --card: 228 8% 9%;
+    --card-foreground: 240 8% 82%;
+    --popover: 228 8% 11%;
+    --popover-foreground: 240 8% 82%;
     --primary: var(--md-primary);
     --primary-foreground: var(--md-on-primary);
-    --secondary: 240 8% 20%;
-    --secondary-foreground: 233 13% 88%;
-    --muted: 240 4% 13%;
-    --muted-foreground: 240 6% 66%;
-    --accent: 240 8% 17%;
-    --accent-foreground: 240 6% 85%;
-    --destructive: 4 47% 72%;
-    --destructive-foreground: 2 65% 16%;
-    --destructive-text: 4 47% 72%;
-    --border: 240 5% 28%;
-    --input: 240 5% 32%;
-    --ring: 226 10% 75%;
+    --secondary: 228 6% 14%;
+    --secondary-foreground: 240 8% 84%;
+    --muted: 228 6% 12%;
+    --muted-foreground: 240 5% 63%;
+    --accent: 228 6% 16%;
+    --accent-foreground: 240 8% 84%;
+    --destructive: 3 60% 74%;
+    --destructive-foreground: 3 65% 14%;
+    --destructive-text: 3 60% 74%;
+    --border: 230 6% 22%;
+    --input: 230 6% 26%;
+    --ring: 258 90% 76%;
 
-    /* Форма MD3: мягкие радиусы вместо острых углов публичного сайта. */
+    /* Форма MD3: скругления как в референсе — панели и карточки мягкие. */
     --radius-sm: 0.5rem;
     --radius-md: 0.75rem;
     --radius-lg: 1rem;
@@ -681,6 +714,365 @@
   /* MD3-типографика админки: спокойные заголовки и читаемый label. */
   .admin-md :where(h1, h2, h3, h4) {
     letter-spacing: -0.01em;
+  }
+
+  /*
+   * ── Каркас панели ────────────────────────────────────────────────────────
+   *
+   * Окно как в референсе: холст, внутри — рельс навигации и рабочая область
+   * отдельными панелями с общим скруглением. Никаких градиентных подложек и
+   * теней: только шаг тона и волосяная кромка.
+   */
+  .admin-md .admin-shell {
+    display: flex;
+    gap: 0.625rem;
+    padding: 0.625rem;
+    min-height: 100svh;
+    background-color: var(--admin-canvas);
+  }
+
+  .admin-md .admin-rail {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 4.5rem;
+    flex-shrink: 0;
+    border-radius: 1.625rem;
+    background-color: var(--admin-rail);
+  }
+
+  /* Колонка внутренних разделов выбранной группы. */
+  .admin-md .admin-sidebar {
+    width: 12.5rem;
+    flex-shrink: 0;
+    align-self: flex-start;
+    flex-direction: column;
+    border-radius: 1.375rem;
+    background-color: var(--admin-sidebar);
+  }
+
+  /* Окно на широком экране — как почтовый клиент: каркас занимает ровно
+     экран, прокручиваются только внутренние колонки. Иначе высота шторки и
+     её кнопки возврата уезжают вслед за длинной страницей. */
+  @media (min-width: 64rem) {
+    .admin-md .admin-shell {
+      height: 100svh;
+      overflow: hidden;
+    }
+  }
+
+  .admin-md .admin-workspace {
+    position: relative;
+    display: flex;
+    min-width: 0;
+    flex: 1 1 auto;
+    flex-direction: column;
+    border-radius: 1.625rem;
+    background-color: var(--admin-workspace);
+    overflow-y: auto;
+    overflow-x: hidden;
+  }
+
+  /* Колонка-список: вторая плоскость окна, чуть светлее рабочей области. */
+  .admin-md .admin-column {
+    display: flex;
+    width: 18.5rem;
+    flex-shrink: 0;
+    flex-direction: column;
+    gap: 0.75rem;
+    border-radius: 1.25rem;
+    background-color: var(--admin-column);
+  }
+
+  /* Страница-документ внутри рабочей области: скролл и воздух. */
+  .admin-md .admin-page {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+    padding: 1rem 1.25rem 2rem;
+  }
+
+  /*
+   * Ряд метрик: две колонки на широком экране, но одна, пока открыта шторка.
+   * Панель лежит поверх рабочей области, и карточкам незачем уезжать под неё.
+   */
+  .admin-md .admin-kpi {
+    display: grid;
+    gap: 0.75rem;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  @media (min-width: 48rem) {
+    .admin-md .admin-kpi {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  .admin-md .admin-sheet-split:has(> .admin-sheet[data-open="true"]) .admin-kpi {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* Карточка письма/заказа: тон вместо кромки, скругление 12px. */
+  .admin-md .admin-card {
+    border-radius: 0.75rem;
+    background-color: var(--admin-card);
+  }
+
+  /*
+   * Выбранная карточка — тёплый градиент референса (оранжевый → малиновый →
+   * фиолетовый). Это единственное место, где цвет заливки несёт смысл
+   * выбора, поэтому фон остаётся спокойным.
+   */
+  .admin-md .admin-card-hot {
+    background-image: linear-gradient(145deg, #f97316 0%, #c2447f 42%, #6d3cf0 100%);
+    color: #fff7f2;
+  }
+
+  /* Вложенная плашка «черновик» внутри карточки. */
+  .admin-md .admin-card-inset {
+    border-radius: 0.75rem;
+    background-color: rgb(124 92 255 / 26%);
+  }
+
+  /* Метка-статус: жёлто-лаймовая, как теги EVENTS/TEST на референсе. */
+  .admin-md .admin-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    border-radius: 999px;
+    padding: 0.125rem 0.5rem;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    background-color: var(--admin-lime);
+    color: var(--admin-lime-ink);
+  }
+
+  .admin-md .admin-tag-soft {
+    background-color: rgb(255 255 255 / 12%);
+    color: inherit;
+  }
+
+  .admin-md .admin-tag-mint {
+    background-color: var(--admin-mint);
+    color: var(--admin-lime-ink);
+  }
+
+  .admin-md .admin-tag-violet {
+    background-color: var(--admin-violet);
+    color: #f6f3ff;
+  }
+
+  /* Квадратная плитка иконки: активный раздел навигации. */
+  .admin-md .admin-tile {
+    display: grid;
+    place-items: center;
+    width: 2.125rem;
+    height: 2.125rem;
+    flex-shrink: 0;
+    border-radius: 0.75rem;
+    background-color: rgb(255 255 255 / 6%);
+    color: inherit;
+  }
+
+  .admin-md .admin-tile-active {
+    background-color: var(--admin-violet);
+    color: #f7f4ff;
+  }
+
+  /* Сегменты-табы над списком. */
+  .admin-md .admin-segment {
+    display: inline-flex;
+    gap: 0.125rem;
+    border-radius: 999px;
+    padding: 0.1875rem;
+    background-color: rgb(255 255 255 / 5%);
+  }
+
+  .admin-md .admin-segment-item {
+    display: inline-flex;
+    height: 1.75rem;
+    align-items: center;
+    justify-content: center;
+    border-radius: 999px;
+    padding: 0 0.75rem;
+    font-size: 0.75rem;
+    color: var(--md-on-surface-variant);
+    transition: background-color 160ms cubic-bezier(0.2, 0, 0, 1), color 160ms;
+  }
+
+  .admin-md .admin-segment-item:hover {
+    color: var(--md-on-surface);
+  }
+
+  .admin-md .admin-segment-item[data-active="true"] {
+    background-color: #fff;
+    color: #0b0b0c;
+    font-weight: 500;
+  }
+
+  /* Поле поиска и формы — «колодец» с мягким скруглением. */
+  .admin-md .admin-field {
+    width: 100%;
+    border-radius: 0.625rem;
+    background-color: rgb(255 255 255 / 6%);
+    padding: 0 0.75rem;
+    font-size: 0.8125rem;
+    color: var(--md-on-surface);
+    outline: 2px solid transparent;
+    outline-offset: 0;
+    transition: background-color 160ms, outline-color 160ms;
+  }
+
+  .admin-md .admin-field::placeholder {
+    color: var(--md-on-surface-variant);
+  }
+
+  .admin-md .admin-field:hover {
+    background-color: rgb(255 255 255 / 8%);
+  }
+
+  .admin-md .admin-field:focus-visible {
+    background-color: rgb(255 255 255 / 9%);
+    outline: 2px solid var(--md-primary);
+    outline-offset: 0;
+  }
+
+  /* Заметка к заказу: то же поле, но в несколько строк. */
+  .admin-md textarea.admin-field {
+    min-height: 6.5rem;
+    padding: 0.625rem 0.75rem;
+    line-height: 1.45;
+    resize: vertical;
+  }
+
+  /* Подпись поля над «колодцем» — мелкая тихая строка, как в форме на референсе. */
+  .admin-md .admin-label {
+    display: block;
+    font-size: 0.6875rem;
+    line-height: 1.3;
+    color: var(--md-on-surface-variant);
+  }
+
+  /* Кнопки шторки: пилюли. Белая — главное действие, подложка — второе. */
+  .admin-md .admin-btn {
+    display: inline-flex;
+    height: 2.25rem;
+    align-items: center;
+    justify-content: center;
+    gap: 0.375rem;
+    border-radius: 999px;
+    padding: 0 0.875rem;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background-color 160ms, color 160ms, opacity 160ms;
+  }
+
+  .admin-md .admin-btn-primary {
+    background-color: #fff;
+    color: #0b0b0c;
+  }
+
+  .admin-md .admin-btn-primary:hover {
+    background-color: rgb(255 255 255 / 88%);
+  }
+
+  .admin-md .admin-btn-ghost {
+    background-color: rgb(255 255 255 / 8%);
+    color: #fff;
+  }
+
+  .admin-md .admin-btn-ghost:hover {
+    background-color: rgb(255 255 255 / 14%);
+  }
+
+  /* Быстрое действие шторки: плитка иконки + подпись в одну строку. */
+  .admin-md .admin-quick {
+    display: flex;
+    min-width: 0;
+    flex: 1 1 0%;
+    align-items: center;
+    gap: 0.375rem;
+    border-radius: 0.75rem;
+    background-color: rgb(255 255 255 / 5%);
+    padding: 0.3125rem 0.375rem;
+    font-size: 0.6875rem;
+    color: #fff;
+    cursor: pointer;
+    transition: background-color 160ms;
+  }
+
+  .admin-md .admin-quick:hover {
+    background-color: rgb(255 255 255 / 10%);
+  }
+
+  /* Номер записи в шапке шторки: тихая метка, а не заголовок. */
+  .admin-md .admin-badge {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    border-radius: 999px;
+    background-color: rgb(255 255 255 / 8%);
+    padding: 0.125rem 0.5rem;
+    font-family: var(--font-mono, ui-monospace), ui-monospace, monospace;
+    font-size: 0.625rem;
+    letter-spacing: 0.02em;
+    color: var(--md-on-surface-variant);
+  }
+
+  /*
+   * Шторка справа: редактор записи поверх рабочей области.
+   * Появление — сдвиг на 12px и мягкое проявление, чтобы панель не
+   * «выскакивала» из ниоткуда. Закрытие — тот же переход в обратную сторону.
+   */
+  /* Шторка ложится поверх записи, как панель на референсе: матовое стекло
+     показывает контент под собой, но текст остаётся читаемым. Кнопки внутри
+     стекла остаются плотными — им нужен контраст. */
+  .admin-md .admin-sheet {
+    border-radius: 1.25rem;
+    background-color: rgb(23 24 28 / 78%);
+    transition:
+      opacity 220ms cubic-bezier(0.2, 0, 0, 1),
+      transform 220ms cubic-bezier(0.2, 0, 0, 1);
+  }
+
+  .admin-md .admin-menu,
+  .admin-md .admin-drawer {
+    border-radius: 1.25rem;
+    background-color: rgb(23 24 28 / 82%);
+  }
+
+  .admin-md .admin-sheet[data-open="false"] {
+    opacity: 0;
+    transform: translateX(0.75rem);
+    pointer-events: none;
+  }
+
+  /* Кому анимация мешает — получает мгновенное состояние. */
+  @media (prefers-reduced-motion: reduce) {
+    .admin-md .admin-sheet {
+      transition: none;
+    }
+
+    .admin-md .admin-sheet[data-open="false"] {
+      transform: none;
+    }
+  }
+
+  /* Полоса-показатель: рельс и доля. Цвет — из тона категории. */
+  .admin-md .admin-meter {
+    background-color: var(--admin-tone-track);
+  }
+
+  .admin-md .admin-meter__fill {
+    background-image: linear-gradient(
+      90deg,
+      color-mix(in srgb, var(--admin-tone, var(--admin-tone-1)) 55%, transparent),
+      var(--admin-tone, var(--admin-tone-1))
+    );
   }
 
   @media (width < 1024px) {

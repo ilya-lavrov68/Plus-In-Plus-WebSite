@@ -42,7 +42,7 @@ export default async function AdminStoryPage({
   const rows = [...content.events, blank, blank];
 
   return (
-    <div className="flex max-w-3xl flex-col gap-6">
+    <div className="admin-page max-w-3xl">
       <AdminPageHeader title={t.story.title} description={t.story.subtitle} />
 
       {error ? (

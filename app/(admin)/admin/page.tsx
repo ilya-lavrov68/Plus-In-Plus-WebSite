@@ -1,7 +1,11 @@
 import Link from "next/link";
 import { Suspense } from "react";
+import { ArrowUpRight, RefreshCw, ShoppingCart } from "lucide-react";
 
-import { BarList } from "@/components/admin/charts";
+import { AdminSheet } from "@/components/admin/shell/admin-sheet";
+import { entryInitials } from "@/components/admin/shell/initials";
+import { ListColumn, type ListEntry } from "@/components/admin/shell/list-column";
+
 import { ChartAreaInteractive } from "@/components/admin/dashboard/chart-area-interactive";
 import { DataTable, type DataTableRow } from "@/components/admin/dashboard/data-table";
 import { SectionCards, type SectionCardMetric } from "@/components/admin/dashboard/section-cards";
@@ -15,6 +19,7 @@ import {
 } from "@/components/admin/finance/sections";
 import { adminLabels } from "@/components/admin/labels";
 import { AdminPageHeader } from "@/components/admin/ui";
+import { StageList } from "@/components/admin/stage-list";
 import { SectionCard } from "@/components/admin/stat-card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import {
@@ -67,6 +72,14 @@ export default async function AdminOverviewPage() {
     maximumFractionDigits: 0,
   });
   const number = new Intl.NumberFormat(locale === "ru" ? "ru-RU" : "en-GB");
+  // Короткая запись для плитки KPI: «2,6 млн ₽» читается с одного взгляда,
+  // полная сумма живёт в таблицах и финансовых секциях.
+  const moneyShort = new Intl.NumberFormat(locale === "ru" ? "ru-RU" : "en-GB", {
+    style: "currency",
+    currency: "RUB",
+    notation: "compact",
+    maximumFractionDigits: 1,
+  });
   const dayLabel = (iso: string) => {
     const date = new Date(`${iso.slice(0, 10)}T00:00:00Z`);
     return Number.isNaN(date.getTime())
@@ -78,6 +91,13 @@ export default async function AdminOverviewPage() {
     return `${Math.floor(total / 60)}:${String(total % 60).padStart(2, "0")}`;
   };
   const statusLabel = (status: string) => t.statuses[status] ?? status;
+  // Метка статуса для карточки списка: цвет только у «нового» и «оплаченного».
+  const statusTag = (status: string): ListEntry["tag"] => {
+    if (status === "paid" || status === "completed") return { label: statusLabel(status), tone: "mint" };
+    if (status === "pending" || status === "quote_requested") return { label: statusLabel(status), tone: "lime" };
+    if (status === "in_progress") return { label: statusLabel(status), tone: "violet" };
+    return { label: statusLabel(status), tone: "soft" };
+  };
 
   const trend = (current: number, previous: number): Trend => {
     if (previous > 0) {
@@ -111,7 +131,7 @@ export default async function AdminOverviewPage() {
   const cards: SectionCardMetric[] = [
     {
       label: t.overview.revenue,
-      value: money.format(revenue30 || orderStats.revenue),
+      value: moneyShort.format(revenue30 || orderStats.revenue),
       ...trend(revenueWeek, revenuePrevWeek),
       hint: trendHint,
       footer: `${t.dashboard.trend.period} · ${t.overview.revenueHint}`,
@@ -127,7 +147,7 @@ export default async function AdminOverviewPage() {
     },
     {
       label: t.overview.average,
-      value: money.format(averageCheck || orderStats.averageOrder),
+      value: moneyShort.format(averageCheck || orderStats.averageOrder),
       ...trend(averageWeek, averagePrevWeek),
       hint: trendHint,
       footer: t.dashboard.trend.period,
@@ -193,11 +213,86 @@ export default async function AdminOverviewPage() {
     date: order.createdAt.slice(0, 10),
   }));
 
-  return (
-    <div className="flex flex-col gap-6">
-      <AdminPageHeader title={t.overview.title} description={t.overview.subtitle} />
+  // Колонка-список: последние заявки как письма — заголовок, время, суть.
+  const listEntries: ListEntry[] = recentOrders.slice(0, 14).map((order) => ({
+    id: order.id,
+    title: `${order.customer || t.overview.emptyCustomer}`,
+    meta: dayLabel(order.createdAt),
+    snippet: `#${order.orderNumber.replace(/^PIP-\d{4}-/, "")}`,
+    badge: money.format(order.total),
+    initials: entryInitials(order.customer, order.email),
+    href: `/admin/orders?order=${order.id}`,
+    tag: statusTag(order.status),
+  }));
 
-      <SectionCards cards={cards} />
+  return (
+    <div className="flex min-h-0 flex-1 flex-col lg:h-[calc(100svh-1.25rem)] lg:flex-row lg:overflow-hidden">
+      <ListColumn
+        heading={t.overview.inboxTitle}
+        searchPlaceholder={t.dashboard.table.search}
+        tabs={[
+          { id: "all", label: t.dashboard.table.tabsAll, href: "/admin" },
+          { id: "queued", label: t.dashboard.table.tabsQueued, href: "/admin/orders?status=pending" },
+          { id: "done", label: t.dashboard.table.tabsDone, href: "/admin/orders?status=completed" },
+        ]}
+        activeTab="all"
+        entries={listEntries}
+        activeId={listEntries[0]?.id}
+        emptyLabel={t.overview.empty}
+      />
+
+      <div className="admin-sheet-split relative flex min-w-0 flex-1 flex-col">
+        <div className="@container/main admin-sheet-space min-h-0 flex-1 overflow-y-auto px-4 py-4 sm:px-5 sm:py-5">
+          <AdminPageHeader
+            title={t.overview.title}
+            description={t.overview.subtitle}
+            actions={
+              <div className="flex items-center gap-1.5">
+                <Link
+                  href="/admin/orders"
+                  aria-label={t.nav.orders}
+                  className="grid size-9 place-items-center rounded-xl bg-on-surface/6 text-on-surface-variant transition-colors hover:bg-on-surface/12 hover:text-white focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                >
+                  <ShoppingCart className="size-4" aria-hidden="true" />
+                </Link>
+                <Link
+                  href="/admin"
+                  aria-label={t.overview.refresh}
+                  className="grid size-9 place-items-center rounded-xl bg-on-surface/6 text-on-surface-variant transition-colors hover:bg-on-surface/12 hover:text-white focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                >
+                  <RefreshCw className="size-4" aria-hidden="true" />
+                </Link>
+              </div>
+            }
+          />
+
+          <div className="mt-5 flex flex-col gap-4">
+          <SectionCards cards={cards.slice(0, 4)} />
+          {isAdmin && daily ? (
+            <ChartAreaInteractive
+              data={daily.map((point) => ({
+                date: point.date,
+                label: dayLabel(point.date),
+                views: point.views,
+                visitors: point.visitors,
+              }))}
+              labels={{
+                title: t.dashboard.chart.title,
+                description: t.dashboard.chart.description,
+                range: t.dashboard.chart.range,
+                primary: t.dashboard.chart.views,
+                secondary: t.dashboard.chart.visitors,
+                total: t.dashboard.chart.period,
+                empty: t.dashboard.chart.empty,
+                ranges: [
+                  { days: 30, label: t.dashboard.chart.range30 },
+                  { days: 14, label: t.dashboard.chart.range14 },
+                  { days: 7, label: t.dashboard.chart.range7 },
+                ],
+              }}
+            />
+          ) : null}
+          {cards.length > 4 ? <SectionCards cards={cards.slice(4)} /> : null}
 
       <Suspense
         fallback={<ChartSkeleton title={t.finance.summaryTitle} hint={t.finance.loading} className="min-h-[220px]" />}
@@ -221,31 +316,6 @@ export default async function AdminOverviewPage() {
           <ChecksSection labels={t.finance} locale={locale} />
         </Suspense>
       </div>
-
-      {isAdmin && daily ? (
-        <ChartAreaInteractive
-          data={daily.map((point) => ({
-            date: point.date,
-            label: dayLabel(point.date),
-            views: point.views,
-            visitors: point.visitors,
-          }))}
-          labels={{
-            title: t.dashboard.chart.title,
-            description: t.dashboard.chart.description,
-            range: t.dashboard.chart.range,
-            primary: t.dashboard.chart.views,
-            secondary: t.dashboard.chart.visitors,
-            total: t.dashboard.chart.period,
-            empty: t.dashboard.chart.empty,
-            ranges: [
-              { days: 30, label: t.dashboard.chart.range30 },
-              { days: 14, label: t.dashboard.chart.range14 },
-              { days: 7, label: t.dashboard.chart.range7 },
-            ],
-          }}
-        />
-      ) : null}
 
       <DataTable
         rows={tableRows}
@@ -275,43 +345,9 @@ export default async function AdminOverviewPage() {
         }}
       />
 
-      <div className="grid gap-4 xl:grid-cols-3">
-        <Suspense
-          fallback={<ChartSkeleton title={t.finance.categories.title} hint={t.finance.loading} className="xl:col-span-2" />}
-        >
-          <CategoriesSection labels={t.finance} locale={locale} className="xl:col-span-2" />
-        </Suspense>
-
-        <div className="flex flex-col gap-4">
-          <SectionCard title={t.overview.statusTitle} description={t.overview.statusHint}>
-            <BarList
-              items={statusCounts
-                .filter((item) => item.count > 0)
-                .map((item) => ({ label: statusLabel(item.status), value: item.count }))}
-              emptyLabel={t.overview.empty}
-              formatValue={(value) => number.format(value)}
-            />
-          </SectionCard>
-          {isAdmin && sources ? (
-            <SectionCard title={t.overview.sourcesTitle}>
-              <BarList
-                items={sources.slice(0, 5).map((item) => ({ label: item.name || "direct", value: item.views }))}
-                emptyLabel={t.overview.empty}
-                formatValue={(value) => number.format(value)}
-              />
-            </SectionCard>
-          ) : null}
-          {isAdmin && devices ? (
-            <SectionCard title={t.overview.devicesTitle}>
-              <BarList
-                items={devices.map((item) => ({ label: item.device || "unknown", value: item.views }))}
-                emptyLabel={t.overview.empty}
-                formatValue={(value) => number.format(value)}
-              />
-            </SectionCard>
-          ) : null}
-        </div>
-      </div>
+      <Suspense fallback={<ChartSkeleton title={t.finance.categories.title} hint={t.finance.loading} />}>
+        <CategoriesSection labels={t.finance} locale={locale} />
+      </Suspense>
 
       {isAdmin ? (
         <div className="grid gap-4 xl:grid-cols-3">
@@ -375,7 +411,58 @@ export default async function AdminOverviewPage() {
           </SectionCard>
         </div>
       ) : null}
+          </div>
+        </div>
 
+        {/* Шторка справа: этапы, источники и устройства одним взглядом. */}
+        <AdminSheet
+          title={t.overview.statusTitle}
+          hint={t.overview.statusHint}
+          footer={
+            <Link href="/admin/orders" className="admin-btn admin-btn-ghost">
+              {t.overview.allOrders}
+              <ArrowUpRight className="size-3.5" aria-hidden="true" />
+            </Link>
+          }
+        >
+          <div className="flex flex-col gap-5">
+            <StageList
+              items={statusCounts
+                .filter((item) => item.count > 0)
+                .map((item) => ({ label: statusLabel(item.status), value: item.count }))}
+              emptyLabel={t.overview.empty}
+              formatValue={(value) => number.format(value)}
+            />
+
+            {isAdmin && sources ? (
+              <div className="flex flex-col gap-2.5">
+                <p className="admin-label">
+                  {t.overview.sourcesTitle}
+                </p>
+                <StageList
+                  items={sources.slice(0, 5).map((item) => ({ label: item.name || "direct", value: item.views }))}
+                  emptyLabel={t.overview.empty}
+                  formatValue={(value) => number.format(value)}
+                />
+              </div>
+            ) : null}
+
+            {isAdmin && devices ? (
+              <div className="flex flex-col gap-2.5">
+                <p className="admin-label">
+                  {t.overview.devicesTitle}
+                </p>
+                <StageList
+                  items={devices.map((item) => ({ label: item.device || "unknown", value: item.views }))}
+                  emptyLabel={t.overview.empty}
+                  formatValue={(value) => number.format(value)}
+                />
+              </div>
+            ) : null}
+
+          </div>
+        </AdminSheet>
+      </div>
     </div>
   );
 }

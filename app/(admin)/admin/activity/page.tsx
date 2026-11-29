@@ -21,7 +21,7 @@ export default async function AdminActivityPage() {
   });
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="admin-page">
       <AdminPageHeader title={t.activity.title} description={t.activity.subtitle} />
       <Table>
         <TableHeader>

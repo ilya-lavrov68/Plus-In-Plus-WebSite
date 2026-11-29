@@ -21,7 +21,7 @@ export default async function NewStudioProductPage({
   const error = typeof query.error === "string" && query.error ? query.error : null;
 
   return (
-    <div className="flex max-w-3xl flex-col gap-6">
+    <div className="admin-page max-w-3xl">
       <AdminPageHeader
         back={{ href: "/admin/studio-products", label: t.studioProducts.title }}
         title={t.studioProduct.create}

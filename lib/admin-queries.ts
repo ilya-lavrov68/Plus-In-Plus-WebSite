@@ -1,5 +1,5 @@
 import { toRubles } from "@/lib/admin-money";
-import { rows as queryPayloadRows } from "@/lib/db";
+import { rows as queryPayloadRows, run } from "@/lib/db";
 
 /**
  * Read/write helpers для собственной админ-панели.
@@ -19,6 +19,8 @@ export interface AdminOrderRow {
   createdAt: string;
   customer: string;
   email: string;
+  /** Заметка менеджера к заказу: поле формы в шторке. */
+  note: string;
 }
 
 export interface AdminServiceRow {
@@ -110,6 +112,7 @@ export async function getOrders(options: { limit?: number; status?: string } = {
   const rows = await queryPayloadRows<Record<string, unknown>>(
     `select o.id, coalesce(o.order_number, o.number, substr(o.id, 1, 8)) order_number,
             o.status, o.total, o.currency, coalesce(o.created_at, o.updated_at) created_at,
+            coalesce(o.manager_note, '') note,
             a.email, trim(coalesce(a.first_name, '') || ' ' || coalesce(a.last_name, '')) customer
      from orders o
      left join accounts a on a.id = o.user_id_id
@@ -128,6 +131,7 @@ export async function getOrders(options: { limit?: number; status?: string } = {
     createdAt: isoDate(row.created_at),
     customer: text(row.customer),
     email: text(row.email),
+    note: text(row.note),
   }));
 }
 
@@ -242,6 +246,30 @@ export async function getContentCounts(): Promise<{ services: number; products: 
   );
   const row = rows[0] ?? {};
   return { services: num(row.services), products: num(row.products), posts: num(row.posts), accounts: num(row.accounts) };
+}
+
+/**
+ * Заметка менеджера к заказу.
+ *
+ * Пишется в уже существующее поле `orders.manager_note` — отдельная таблица
+ * заметок здесь не нужна: у заказа одна рабочая заметка, её и правит шторка.
+ * Пустая строка очищает поле.
+ */
+export async function saveOrderNote(input: { orderId: string; note: string; actorId: string }): Promise<boolean> {
+  const changed = await run("update orders set manager_note = ?, updated_at = ? where id = ?", [
+    input.note.trim() ? input.note.trim() : null,
+    new Date().toISOString(),
+    input.orderId,
+  ]);
+  if (changed === 0) return false;
+  await logAdminAction({
+    action: "order.note_saved",
+    entityType: "order",
+    entityId: input.orderId,
+    title: "Заметка к заказу обновлена",
+    actorId: input.actorId,
+  });
+  return true;
 }
 
 export async function logAdminAction(input: {

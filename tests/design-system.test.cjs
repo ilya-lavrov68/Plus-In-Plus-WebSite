@@ -180,16 +180,16 @@ test("вторичное действие — светлая плашка #EEEEE
   );
 
   const hero = read("components/blocks/hero138.tsx");
-  // Направление B: главное действие — одна кнопка, вторичное — тихая ссылка.
+  // Одно главное действие: второго не осталось — владелец убрал чипы над полем.
   assert.equal(
     (hero.match(/<Button\b/g) ?? []).length,
     1,
     "на первом экране ровно одна кнопка",
   );
-  assert.match(
+  assert.doesNotMatch(
     hero,
-    /type-label[\s\S]{0,400}underline-offset-\[6px\]/,
-    "вторичное действие героя — тихая текстовая ссылка, а не вторая плашка",
+    /headingMuted|secondaryCta/,
+    "над полем нет служебных чипов и тихой ссылки — они убраны как шум",
   );
 
   const globals = styles();
@@ -327,10 +327,12 @@ test("интерактивные элементы показывают, что �
     "меню закрывается с задержкой после ухода указателя",
   );
 
-  const adminSidebar = read("components/admin/admin-sidebar.tsx");
+  const adminRail = read("components/admin/shell/admin-rail.tsx");
+  assert.ok(adminRail.includes("cursor-pointer"), "пункт рельса выглядит кликабельным");
+  assert.ok(adminRail.includes("aria-current"), "активный раздел помечен для скринридера");
   assert.ok(
-    adminSidebar.includes("useHoverMenu"),
-    "меню админки использует общее поведение наведения",
+    adminRail.includes("admin-tile-active"),
+    "активный раздел залит акцентом, а не только текстом",
   );
 
   const serviceCard = read("components/site/service-card.tsx");
@@ -350,16 +352,20 @@ test("плавающие панели остаются стеклянными", 
 
   const layout = read("app/(admin)/admin/layout.tsx");
   assert.ok(
-    layout.includes("SidebarProvider"),
-    "раскладка админки собрана на сайдбаре",
+    layout.includes("AdminRail") && layout.includes("admin-workspace"),
+    "раскладка админки собрана на рельсе и рабочей области",
   );
 
-  const header = read("components/admin/admin-header.tsx");
-  assert.ok(
-    header.includes("backdrop-blur"),
-    "шапка админки — стеклянная панель",
+  assert.doesNotMatch(
+    globals,
+    /\.admin-md \.admin-rail \{[\s\S]{0,200}outline:/,
+    "у рельса нет декоративной обводки: плоскости различаются тоном",
   );
-  assert.ok(header.includes("sticky"), "панель не уезжает при прокрутке");
+  assert.match(
+    globals,
+    /\.admin-md \.admin-card-hot \{[\s\S]{0,160}linear-gradient/,
+    "выбранная карточка залита градиентом референса",
+  );
 
   const navbar = read("components/blocks/navbar10.tsx");
   assert.match(
@@ -545,11 +551,11 @@ test("поле ввода читается: тёмная поверхность,
   // Поверхность поля общая для input и textarea — проверяем её объявление.
   const surface = ui.match(/const adminFieldSurface =\s*\n?\s*"([^"]*)"/);
   assert.ok(surface, "adminFieldSurface объявлен");
-  assert.match(surface[1], /bg-surface-container-lowest/, "поле темнее панели");
-  assert.match(
-    surface[1],
-    /ring-inset ring-outline-variant/,
-    "край поля виден без внешней рамки",
+  assert.match(surface[1], /bg-white\/6/, "поле отделяется подложкой, а не рамкой");
+  assert.equal(
+    /ring-/.test(surface[1]),
+    false,
+    "кольцо-рамка у поля убрано вместе с остальными обводками",
   );
   assert.match(
     surface[1],
@@ -575,7 +581,7 @@ test("поле ввода читается: тёмная поверхность,
   );
   assert.match(
     ui,
-    /hover:bg-on-surface\/8\d/,
+    /hover:bg-white\/88/,
     "светлая кнопка панели темнеет, а не перекрашивается",
   );
   assert.equal(
@@ -894,15 +900,21 @@ test("M3: семантические токены формы, движения �
   assert.match(hero, /type-display/, "первый экран использует роль display");
   assert.match(
     hero,
-    /min-h-\[calc\(100svh-5rem\)\]/,
-    "первый экран занимает окно целиком за вычетом шапки",
+    /min-h-\[calc\(100svh-4\.5rem\)\]/,
+    "первый экран занимает окно целиком с учётом нижней панели",
+  );
+  assert.match(
+    hero,
+    /-mt-20[\s\S]{0,200}pt-20/,
+    "поле заходит под стеклянную шапку: растр начинается сразу под ней",
   );
   assert.match(hero, /preset="hero"/, "фон первого экрана — из пресета владельца");
   assert.doesNotMatch(hero, /HERO_FIELD|field=/, "секция не подменяет фон владельца");
   assert.match(hero, /<dl/, "факты — указатель из строк");
   assert.doesNotMatch(hero, /surface-container-high/, "факты больше не карточки-близнецы");
   assert.match(hero, /pip-glass/, "текст на dither стоит на подложке из дизайн-системы");
-  assert.match(hero, /<Ticker/, "внизу первого экрана — лента направлений");
+  assert.doesNotMatch(hero, /Ticker|ticker/, "бегущей строки направлений больше нет");
+  assert.doesNotMatch(hero, /0\{index \+ 1\}/, "у фактов нет служебных номеров");
 
   // Карточки — на семантической роли поверхности, без теней.
   for (const file of [
@@ -940,19 +952,19 @@ test("MD3-аудит зафиксирован и покрывает десять
   assert.match(doc, /Recommended Fixes/, "у отчёта есть план исправлений");
 });
 
-test("шапки полос главной: один компонент и сквозной счёт", () => {
+test("шапки полос главной: один компонент и без служебных номеров", () => {
   const bands = [
-    ["components/site/services-band.tsx", "02"],
-    ["components/site/home-product.tsx", "03"],
-    ["components/site/work-band.tsx", "04"],
-    ["components/site/process-section.tsx", "05"],
-    ["components/site/journal-band.tsx", "06"],
-    ["components/site/closing-band.tsx", "07"],
+    "components/site/services-band.tsx",
+    "components/site/home-product.tsx",
+    "components/site/work-band.tsx",
+    "components/site/process-section.tsx",
+    "components/site/journal-band.tsx",
+    "components/site/closing-band.tsx",
   ];
-  for (const [file, index] of bands) {
+  for (const file of bands) {
     const source = read(file);
-    assert.match(source, /SectionHead|type-label tabular-nums text-signal/, `${file}: шапка полосы`);
-    assert.match(source, new RegExp(index), `${file}: номер ${index} в сквозном счёте`);
+    assert.match(source, /SectionHead|type-display-medium/, `${file}: шапка полосы`);
+    assert.doesNotMatch(source, /\bindex="\d+"/, `${file}: номера полосы нет — это шум`);
   }
 
   // Тела полос не повторяют друг друга: у каждой свой приём композиции.

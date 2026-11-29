@@ -92,7 +92,6 @@ export async function HomeProduct({ section }: { section: string }) {
     <section id="product" className="section-y">
       <div className="container">
         <SectionHead
-          index="03"
           label={section}
           meta={
             [teaser.status, teaser.badge].filter(Boolean).join(" · ") || undefined

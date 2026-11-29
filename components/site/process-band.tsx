@@ -11,7 +11,7 @@
 import * as React from "react";
 
 import { ProcessRigFigure, type RigArt } from "@/components/figures/process-rig/figure";
-import { labelOf, readoutOf, shownCount } from "@/components/figures/process-rig/model";
+import { readoutOf, shownCount } from "@/components/figures/process-rig/model";
 import { cn } from "@/lib/utils";
 
 export interface ProcessBandStep {
@@ -94,20 +94,12 @@ export function ProcessBand({ steps, art, hint }: Props) {
                 }}
                 onClick={() => pick(index)}
                 className={cn(
-                  // Подсветка этапа — только цвет текста и номер: заливки и
-                  // рамки превратили бы строку в карточку.
-                  "-mx-3 grid grid-cols-[2.75rem_minmax(0,1fr)] gap-x-4 gap-y-2 px-3 py-6 transition-colors duration-200 md:py-7",
+                  // Подсветка этапа — только цвет текста: заливки и рамки
+                  // превратили бы строку в карточку.
+                  "-mx-3 flex flex-col gap-2 px-3 py-6 transition-colors duration-200 md:py-7",
                   selected ? "text-foreground" : "text-muted-foreground",
                 )}
               >
-                <span
-                  className={cn(
-                    "row-span-2 mt-1 font-mono text-xs tabular-nums transition-colors duration-200",
-                    selected ? "text-signal" : "text-muted-foreground/70",
-                  )}
-                >
-                  {labelOf(index)}
-                </span>
                 <h3 className="text-xl font-medium tracking-tight md:text-2xl">{step.title}</h3>
                 <p className="max-w-md text-sm leading-[1.7] md:text-base">{step.body}</p>
               </div>
@@ -123,7 +115,7 @@ export function ProcessBand({ steps, art, hint }: Props) {
         <ProcessRigFigure art={art} active={active} />
         <div className="mt-2 flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 font-mono text-[0.6875rem] tracking-[0.08em] text-muted-foreground uppercase">
           <span data-readout="" className="text-foreground/80">
-            {current ? readoutOf(active, current.title) : ""}
+            {current ? readoutOf(current.title) : ""}
           </span>
           <span className="hidden md:inline">{hint}</span>
         </div>

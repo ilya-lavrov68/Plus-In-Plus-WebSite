@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 
-import { logAdminAction } from "@/lib/admin-queries";
+import { logAdminAction, saveOrderNote } from "@/lib/admin-queries";
 import { requireAdmin } from "@/lib/admin-session";
 import { ORDER_STATUSES } from "@/lib/order-status";
 import { OrderRuleError, changeOrderStatus } from "@/lib/order-guards";
@@ -19,6 +19,13 @@ export async function updateOrderStatus(formData: FormData): Promise<void> {
   const orderId = String(formData.get("orderId") ?? "");
   const status = String(formData.get("status") ?? "");
   if (!orderId || !(ORDER_STATUSES as readonly string[]).includes(status)) return;
+
+  // Заметка сохраняется вместе со статусом: одна форма — одно действие.
+  if (formData.has("note")) {
+    const note = String(formData.get("note") ?? "");
+    const saved = await saveOrderNote({ orderId, note, actorId: admin.id });
+    if (!saved) return;
+  }
 
   try {
     await changeOrderStatus({ orderId, status, actor: { id: admin.id, role: admin.role } });

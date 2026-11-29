@@ -203,7 +203,7 @@ const Footer7 = ({
         Полоса растра под подвалом: статичный рисунок-«холмы», тот же приём,
         что у Ironclad, но фирменной дизер-фактурой. Анимации нет.
       */}
-      <FooterDither className="mt-2 block h-[240px] w-full md:mt-0 md:h-[340px]" />
+      <FooterDither className="mt-16 block h-[240px] w-full md:mt-24 md:h-[340px]" />
     </footer>
   );
 };
