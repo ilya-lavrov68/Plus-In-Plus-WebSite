@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { ChevronDown, PanelRight, X } from "lucide-react";
+import { PanelRight, X } from "lucide-react";
 
 const DESKTOP_QUERY = "(min-width: 1024px)";
 
@@ -18,21 +18,38 @@ function desktopSnapshot() {
 /**
  * Правая шторка — редактор записи, как панель «Salesforce» на референсе.
  *
- * Панель стоит поверх рабочей области и не отнимает место у контента: её
- * можно свернуть кнопкой, тогда справа остаётся узкая ручка. На узких экранах
- * шторка накрывает рабочую область целиком.
+ * Сверху — заголовок с номером записи и квадратная кнопка закрытия, ниже пара
+ * пилюль «Отмена / Сохранить», ряд быстрых действий и форма. Панель стоит
+ * поверх рабочей области и не отнимает место у контента: её можно свернуть,
+ * тогда справа остаётся белая пилюля возврата. На узких экранах шторка
+ * накрывает рабочую область целиком и по умолчанию закрыта.
  */
 export function AdminSheet({
   title,
+  badge,
   hint,
+  quickActions,
+  cancelLabel,
+  primaryLabel,
+  formId,
+  footer,
   children,
-  actions,
   defaultOpen = true,
 }: {
   title: string;
+  /** Короткая метка справа от заголовка: номер заказа. */
+  badge?: string;
   hint?: string;
+  /** Ряд быстрых действий под шапкой. */
+  quickActions?: React.ReactNode;
+  /** Вторая кнопка: закрывает панель, ничего не сохраняя. */
+  cancelLabel?: string;
+  /** Главная кнопка: отправляет форму с этим id. */
+  primaryLabel?: string;
+  formId?: string;
+  /** Нижняя строка панели: ссылки и вторичные действия. */
+  footer?: React.ReactNode;
   children: React.ReactNode;
-  actions?: React.ReactNode;
   defaultOpen?: boolean;
 }) {
   // На телефоне шторка не должна закрывать страницу сразу: она открывается
@@ -41,6 +58,7 @@ export function AdminSheet({
   const isDesktop = React.useSyncExternalStore(subscribeDesktop, desktopSnapshot, () => true);
   const [requested, setRequested] = React.useState<boolean | null>(null);
   const open = requested ?? (defaultOpen && isDesktop);
+  const showActions = Boolean(cancelLabel) || Boolean(primaryLabel);
 
   return (
     <>
@@ -48,7 +66,7 @@ export function AdminSheet({
         <button
           type="button"
           onClick={() => setRequested(true)}
-          className="absolute right-4 bottom-4 z-20 flex items-center gap-2 rounded-full bg-white px-3.5 py-2 text-xs font-medium text-black max-lg:fixed max-lg:right-3 max-lg:bottom-3 transition-transform duration-200 hover:-translate-y-0.5 focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+          className="absolute right-4 bottom-4 z-20 flex items-center gap-2 rounded-full bg-white px-3.5 py-2 text-xs font-medium text-black transition-transform duration-200 hover:-translate-y-0.5 focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary max-lg:fixed max-lg:right-3 max-lg:bottom-3"
         >
           <PanelRight className="size-3.5" aria-hidden="true" />
           {title}
@@ -60,29 +78,48 @@ export function AdminSheet({
         aria-hidden={!open}
         inert={!open}
         data-open={open}
-        className="admin-sheet absolute inset-y-2.5 right-2.5 z-20 flex w-[20rem] max-w-[calc(100%-1.25rem)] flex-col max-lg:left-2.5 max-lg:w-auto"
+        className="admin-sheet absolute inset-y-2.5 right-2.5 z-20 flex w-[20.5rem] max-w-[calc(100%-1.25rem)] flex-col max-lg:left-2.5 max-lg:w-auto"
       >
-        <div className="flex items-start gap-2 px-4 pt-4 pb-3">
+        {/* Шапка: заголовок, номер записи, квадратное закрытие. */}
+        <div className="flex items-start gap-2 px-4 pt-4">
           <div className="min-w-0 flex-1">
-            <div className="flex items-center gap-1.5 text-[15px] font-medium text-white">
-              <span className="truncate">{title}</span>
-              <ChevronDown className="size-3.5 shrink-0 text-on-surface-variant" aria-hidden="true" />
+            <div className="flex items-center gap-2">
+              <h2 className="truncate text-[15px] font-medium text-white">{title}</h2>
+              {badge ? <span className="admin-badge">{badge}</span> : null}
             </div>
             {hint ? <p className="mt-0.5 text-[11px] text-on-surface-variant">{hint}</p> : null}
           </div>
           <button
             type="button"
             onClick={() => setRequested(false)}
-            aria-label={title}
-            className="grid size-7 shrink-0 cursor-pointer place-items-center rounded-full bg-on-surface/8 text-on-surface-variant transition-colors hover:bg-on-surface/14 hover:text-white focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+            aria-label={cancelLabel ?? title}
+            className="grid size-9 shrink-0 cursor-pointer place-items-center rounded-xl bg-on-surface/6 text-on-surface-variant transition-colors hover:bg-on-surface/12 hover:text-white focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
           >
-            <X className="size-3.5" aria-hidden="true" />
+            <X className="size-4" aria-hidden="true" />
           </button>
         </div>
 
-        <div className="min-h-0 flex-1 overflow-y-auto px-4 pb-4">{children}</div>
+        {/* Пилюли: отмена слева, главное действие справа. */}
+        {showActions ? (
+          <div className="flex items-center justify-end gap-2 px-4 pt-3">
+            {cancelLabel ? (
+              <button type="button" onClick={() => setRequested(false)} className="admin-btn admin-btn-ghost">
+                {cancelLabel}
+              </button>
+            ) : null}
+            {primaryLabel ? (
+              <button type="submit" form={formId} className="admin-btn admin-btn-primary">
+                {primaryLabel}
+              </button>
+            ) : null}
+          </div>
+        ) : null}
 
-        {actions ? <div className="flex items-center justify-end gap-2 px-4 pb-4">{actions}</div> : null}
+        {quickActions ? <div className="flex items-center gap-1.5 px-4 pt-3">{quickActions}</div> : null}
+
+        <div className="min-h-0 flex-1 overflow-y-auto px-4 pt-4 pb-4">{children}</div>
+
+        {footer ? <div className="flex items-center justify-end gap-2 px-4 pb-4">{footer}</div> : null}
       </aside>
     </>
   );

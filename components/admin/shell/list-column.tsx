@@ -18,6 +18,8 @@ export interface ListEntry {
   /** Вложенная плашка внутри карточки: черновик, комментарий менеджера. */
   inset?: { label: string; text: string };
   href: string;
+  /** Пара букв вместо фотографии: лицо отправителя в карточке. */
+  initials?: string;
   /** Ключ для фильтра-табов, если табы работают на клиенте. */
   tab?: string;
 }
@@ -122,12 +124,23 @@ export function ListColumn({
                       active ? "admin-card-hot" : "bg-on-surface/4 hover:bg-on-surface/7",
                     )}
                   >
-                    <div className="flex items-baseline gap-2">
-                      <span className={cn("min-w-0 flex-1 truncate text-[13px] font-medium", active ? "text-white" : "text-white/92")}>
-                        {entry.title}
+                    <div className="flex items-center gap-2">
+                      <span
+                        className={cn(
+                          "grid size-6 shrink-0 place-items-center rounded-full text-[10px] font-medium uppercase",
+                          active ? "bg-white/25 text-white" : "bg-on-surface/10 text-on-surface-variant",
+                        )}
+                        aria-hidden="true"
+                      >
+                        {entry.initials ?? entry.title.slice(0, 2)}
                       </span>
-                      <span className={cn("shrink-0 text-[10px] tabular-nums", active ? "text-white/80" : "text-on-surface-variant")}>
-                        {entry.meta}
+                      <span className="flex min-w-0 flex-1 items-baseline gap-2">
+                        <span className={cn("min-w-0 flex-1 truncate text-[13px] font-medium", active ? "text-white" : "text-white/92")}>
+                          {entry.title}
+                        </span>
+                        <span className={cn("shrink-0 text-[10px] tabular-nums", active ? "text-white/80" : "text-on-surface-variant")}>
+                          {entry.meta}
+                        </span>
                       </span>
                     </div>
                     <div className="mt-1 flex items-center gap-1.5">

@@ -295,6 +295,11 @@ export function adminLabels(locale: RequestLocale) {
       statusOf: ru ? "Статус заказа" : "Order status",
       nextStep: ru ? "Что дальше" : "Next step",
       finalStatus: ru ? "Заказ закрыт" : "Order closed",
+      cancel: ru ? "Отмена" : "Cancel",
+      write: ru ? "Письмо" : "Email",
+      number: ru ? "Номер" : "Number",
+      copied: ru ? "Скопировано" : "Copied",
+      quickHint: ru ? "Быстрые действия с заявкой" : "Quick actions for this order",
     },
     services: { title: ru ? "Услуги" : "Services", subtitle: ru ? "Каталог услуг и цены." : "Service catalog and pricing." },
     service: {

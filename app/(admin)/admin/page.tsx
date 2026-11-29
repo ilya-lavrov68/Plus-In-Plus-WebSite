@@ -1,8 +1,9 @@
 import Link from "next/link";
 import { Suspense } from "react";
-import { ArrowUpRight, Plus, RefreshCw, ShoppingCart } from "lucide-react";
+import { ArrowUpRight, RefreshCw, ShoppingCart } from "lucide-react";
 
 import { AdminSheet } from "@/components/admin/shell/admin-sheet";
+import { entryInitials } from "@/components/admin/shell/initials";
 import { ListColumn, type ListEntry } from "@/components/admin/shell/list-column";
 
 import { ChartAreaInteractive } from "@/components/admin/dashboard/chart-area-interactive";
@@ -219,6 +220,7 @@ export default async function AdminOverviewPage() {
     meta: dayLabel(order.createdAt),
     snippet: `#${order.orderNumber.replace(/^PIP-\d{4}-/, "")}`,
     badge: money.format(order.total),
+    initials: entryInitials(order.customer, order.email),
     href: `/admin/orders?order=${order.id}`,
     tag: statusTag(order.status),
   }));
@@ -249,23 +251,16 @@ export default async function AdminOverviewPage() {
                 <Link
                   href="/admin/orders"
                   aria-label={t.nav.orders}
-                  className="grid size-9 place-items-center rounded-full bg-on-surface/8 text-white transition-colors hover:bg-on-surface/14 focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                  className="grid size-9 place-items-center rounded-xl bg-on-surface/6 text-on-surface-variant transition-colors hover:bg-on-surface/12 hover:text-white focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
                 >
                   <ShoppingCart className="size-4" aria-hidden="true" />
                 </Link>
                 <Link
                   href="/admin"
                   aria-label={t.overview.refresh}
-                  className="grid size-9 place-items-center rounded-full bg-on-surface/8 text-white transition-colors hover:bg-on-surface/14 focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                  className="grid size-9 place-items-center rounded-xl bg-on-surface/6 text-on-surface-variant transition-colors hover:bg-on-surface/12 hover:text-white focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
                 >
                   <RefreshCw className="size-4" aria-hidden="true" />
-                </Link>
-                <Link
-                  href="/admin/services/new"
-                  className="inline-flex h-9 items-center gap-1.5 rounded-full bg-white px-3.5 text-xs font-medium text-black transition-colors hover:bg-white/88 focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
-                >
-                  <Plus className="size-3.5" aria-hidden="true" />
-                  {t.shell.quickCreate}
                 </Link>
               </div>
             }
@@ -420,7 +415,16 @@ export default async function AdminOverviewPage() {
         </div>
 
         {/* Шторка справа: этапы, источники и устройства одним взглядом. */}
-        <AdminSheet title={t.overview.statusTitle} hint={t.overview.statusHint}>
+        <AdminSheet
+          title={t.overview.statusTitle}
+          hint={t.overview.statusHint}
+          footer={
+            <Link href="/admin/orders" className="admin-btn admin-btn-ghost">
+              {t.overview.allOrders}
+              <ArrowUpRight className="size-3.5" aria-hidden="true" />
+            </Link>
+          }
+        >
           <div className="flex flex-col gap-5">
             <StageList
               items={statusCounts
@@ -432,7 +436,7 @@ export default async function AdminOverviewPage() {
 
             {isAdmin && sources ? (
               <div className="flex flex-col gap-2.5">
-                <p className="font-mono text-[10px] tracking-[0.16em] text-on-surface-variant uppercase">
+                <p className="admin-label">
                   {t.overview.sourcesTitle}
                 </p>
                 <StageList
@@ -445,7 +449,7 @@ export default async function AdminOverviewPage() {
 
             {isAdmin && devices ? (
               <div className="flex flex-col gap-2.5">
-                <p className="font-mono text-[10px] tracking-[0.16em] text-on-surface-variant uppercase">
+                <p className="admin-label">
                   {t.overview.devicesTitle}
                 </p>
                 <StageList
@@ -456,13 +460,6 @@ export default async function AdminOverviewPage() {
               </div>
             ) : null}
 
-            <Link
-              href="/admin/orders"
-              className="inline-flex items-center gap-1.5 self-start rounded-full bg-white px-3.5 py-2 text-xs font-medium text-black transition-colors hover:bg-white/88"
-            >
-              {t.overview.allOrders}
-              <ArrowUpRight className="size-3.5" aria-hidden="true" />
-            </Link>
           </div>
         </AdminSheet>
       </div>
