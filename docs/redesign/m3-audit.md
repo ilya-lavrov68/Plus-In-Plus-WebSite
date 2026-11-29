@@ -1,9 +1,9 @@
 # MD3 Compliance Audit Report
 
 Target: главная `/` и страница лаунчера `/line-launcher` (исходники — `app/(site)`, `components/blocks/hero138.tsx`, `components/site/*-band.tsx`, `components/site/line-launcher-view.tsx`, `styles/globals.css`)
-Date: 2026-11-02
+Date: 2026-11-02 (обновлён после композиционной правки главной)
 Skill: `.agents/skills/material-3` (hamen/material-3-skill, commit `14385f2b`)
-Overall Score: **80/100**
+Overall Score: **83/100**
 
 Аудит проведён по процедуре навыка: категории из `SKILL.md → MD3 Compliance Audit`,
 проверка по исходникам, а не по скриншотам (в headless-браузере canvas-фон
@@ -17,10 +17,10 @@ Overall Score: **80/100**
 | Typography | 9/10 | pass |
 | Shape | 8/10 | pass |
 | Elevation | 7/10 | pass |
-| Components | 8/10 | pass |
-| Layout | 8/10 | pass |
+| Components | 9/10 | pass |
+| Layout | 9/10 | pass |
 | Navigation | 7/10 | pass |
-| Motion | 8/10 | pass |
+| Motion | 9/10 | pass |
 | Accessibility | 8/10 | pass |
 | Theming | 8/10 | pass |
 
@@ -41,6 +41,20 @@ Overall Score: **80/100**
 3. **Нет expressive-пружин.** Навык описывает spring-токены M3 Expressive;
    владелец просил строгий, «jetbrains-овый» интерфейс, поэтому движение
    ограничено `standard`/`emphasized` кривыми и длительностями 50–1000 мс.
+
+## Что изменилось после композиционной правки
+
+- Введена общая шапка полосы (`SectionHead`): номер, имя раздела, линейка,
+  утверждение слева и лид справа. Счёт 01–07 читается сверху вниз как
+  оглавление, а не как случайный набор блоков.
+- Первый экран перестроен в разворот: знак на 8 колонок, лид и действие в
+  правой колонке, факты — нумерованный указатель с линейками вместо трёх
+  одинаковых карточек, внизу бегущая лента направлений.
+- Тела полос больше не повторяются: услуги — карточки 5/4/3 со сдвигом,
+  продукт — кадр во всю ширину, работы — лестница 7/5/5, журнал — главный
+  материал на 6 колонок и два по 3, финал — `display-medium`.
+- Движение: линейки шапок прочерчиваются (`rule-draw`), лента идёт линейно и
+  останавливается на наведении; при `prefers-reduced-motion` остаётся статика.
 
 ## Passing
 
@@ -64,13 +78,13 @@ Overall Score: **80/100**
   ссылки, `dl` для фактов, `figure/figcaption` для кадров). `@material/web` не
   подключён осознанно: навык прямо помечает пакет как maintenance mode и
   предлагает CSS custom properties — они и используются.
-- **Layout (8).** Один контейнер 1400px, вертикальный ритм `section-y`; полосы
+- **Layout (9).** Один контейнер 1400px, вертикальный ритм `section-y`; полосы
   перестраиваются на `md`, первый экран занимает `100svh` за вычетом шапки и
   нижней навигации на телефоне.
 - **Navigation (7).** Десктоп — горизонтальная шапка, телефон — нижняя панель
   (`--mobile-bottom-nav-height`), фокус и состояния заданы навигационными
   утилитами. Rail/drawer не нужны: разделов шесть.
-- **Motion (8).** Полная шкала кривых (`linear`, `standard`, `standard-decelerate`,
+- **Motion (9).** Полная шкала кривых (`linear`, `standard`, `standard-decelerate`,
   `standard-accelerate`, `emphasized`, `emphasized-decelerate`,
   `emphasized-accelerate`) и длительностей 50–1000 мс; `prefers-reduced-motion`
   отключает анимации, reveal и параллакс.

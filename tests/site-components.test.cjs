@@ -343,8 +343,8 @@ test("BrandDirections presents the design practice and the Line Launcher product
   act(() => view.unmount());
 });
 
-test("ServicesBand: три практики карточками M3 и одна ссылка в каталог", async () => {
-  const element = await ServicesBand();
+test("ServicesBand: три практики карточками M3 лестницей и одна ссылка в каталог", async () => {
+  const element = await ServicesBand({ section: "Услуги" });
   let view;
   act(() => {
     view = create(element);
@@ -373,6 +373,10 @@ test("ServicesBand: три практики карточками M3 и одна 
     );
     assert.doesNotMatch(card.props.className, /shadow|border/, "без теней и обводок");
   }
+  // Карточки разной ширины и высоты: ряд не читается как равный список.
+  assert.match(cards[0].props.className, /lg:col-span-5/);
+  assert.match(cards[1].props.className, /lg:col-span-4 lg:mt-12/);
+  assert.match(cards[2].props.className, /lg:col-span-3 lg:mt-24/);
   assert.equal(view.root.findAllByType("img").length, 0, "обложек и иконок нет");
   assert.match(text, /Branding/);
   assert.doesNotMatch(text, /₽|от \d/, "цен и обещаний в полосе нет");
@@ -407,7 +411,9 @@ test("WorkBand: работы карточками, кадр целиком и н
   );
   assert.doesNotMatch(source, /line-clamp|truncate/, "описания кейсов не обрезаются");
   assert.match(source, /surface-container-high/, "карточка держит роль поверхности M3");
-  assert.match(source, /lg:col-span-2/, "первая работа шире остальных: вес, а не три равных");
+  assert.match(source, /lg:col-span-7/, "первая работа шире: вес, а не три равных");
+  assert.match(source, /lg:col-span-5 lg:mt-20/, "вторая свисает ниже — лестница");
+  assert.match(source, /lg:col-start-2/, "третья сдвинута влево — лестница, а не строка");
   assert.doesNotMatch(source, /shadow/, "теней нет");
   act(() => view.unmount());
 });
@@ -499,7 +505,7 @@ test("ClosingBand: финал без отдельной плашки, один �
   assert.match(source, /section-y relative/);
   assert.match(source, /preset="cta"/, "свет берётся из пресета студии");
   assert.doesNotMatch(source, /field=|maskImage/, "секция не подменяет фон владельца");
-  assert.match(source, /type-headline/, "заголовок — ролью типографики M3");
+  assert.match(source, /type-display-medium/, "финал набран ролью display — как концовка");
   assert.match(source, /hero\("startProject"\)/, "одна акцентная кнопка — бриф");
   assert.match(source, /hero\("exploreProduct"\)/, "продукт остаётся тихой ссылкой");
   assert.equal(

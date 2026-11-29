@@ -882,7 +882,9 @@ test("M3: семантические токены формы, движения �
   );
   assert.match(hero, /preset="hero"/, "фон первого экрана — из пресета владельца");
   assert.doesNotMatch(hero, /HERO_FIELD|field=/, "секция не подменяет фон владельца");
-  assert.match(hero, /surface-container-high/, "факты — карточки M3");
+  assert.match(hero, /<dl/, "факты — указатель из строк");
+  assert.doesNotMatch(hero, /rounded-lg/, "факты больше не карточки-близнецы");
+  assert.match(hero, /<Ticker/, "внизу первого экрана — лента направлений");
 
   // Карточки — на семантической роли поверхности, без теней.
   for (const file of [
@@ -918,4 +920,26 @@ test("MD3-аудит зафиксирован и покрывает десять
   }
   assert.match(doc, /Overall Score: \*\*\d+\/100\*\*/, "у отчёта есть общий счёт");
   assert.match(doc, /Recommended Fixes/, "у отчёта есть план исправлений");
+});
+
+test("шапки полос главной: один компонент и сквозной счёт", () => {
+  const bands = [
+    ["components/site/services-band.tsx", "02"],
+    ["components/site/home-product.tsx", "03"],
+    ["components/site/work-band.tsx", "04"],
+    ["components/site/process-section.tsx", "05"],
+    ["components/site/journal-band.tsx", "06"],
+    ["components/site/closing-band.tsx", "07"],
+  ];
+  for (const [file, index] of bands) {
+    const source = read(file);
+    assert.match(source, /SectionHead|type-label tabular-nums text-signal/, `${file}: шапка полосы`);
+    assert.match(source, new RegExp(index), `${file}: номер ${index} в сквозном счёте`);
+  }
+
+  // Тела полос не повторяют друг друга: у каждой свой приём композиции.
+  assert.match(read("components/site/services-band.tsx"), /lg:col-span-3 lg:mt-24/);
+  assert.match(read("components/site/work-band.tsx"), /lg:col-span-5 lg:mt-20/);
+  assert.match(read("components/site/journal-band.tsx"), /lg:col-span-3/);
+  assert.match(read("components/site/closing-band.tsx"), /type-display-medium/);
 });

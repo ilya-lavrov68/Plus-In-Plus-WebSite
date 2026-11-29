@@ -1382,6 +1382,18 @@
         "label": "Process",
         "value": "Four steps: brief, concept, artwork, handover"
       }
+    ],
+    "sectionServices": "Services",
+    "sectionProduct": "Product",
+    "sectionWork": "Work",
+    "sectionProcess": "Process",
+    "sectionJournal": "Journal",
+    "sectionContact": "Contact",
+    "heroTicker": [
+      "Identity",
+      "Websites",
+      "Signage",
+      "Line Launcher"
     ]
   },
   "servicesBand": {

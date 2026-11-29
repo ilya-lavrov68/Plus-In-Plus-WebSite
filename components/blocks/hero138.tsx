@@ -3,6 +3,7 @@ import { ArrowRight, ArrowUpRight } from "lucide-react";
 
 import { DecryptText } from "@/components/site/motion/decrypt-text";
 import { SectionGlow } from "@/components/site/section-glow";
+import { Ticker } from "@/components/site/ticker";
 import { Button } from "@/components/ui/button";
 import { HAZEGLOW_CELL } from "@/lib/hazeglow-scale";
 import { cn } from "@/lib/utils";
@@ -29,16 +30,20 @@ export interface Hero138Props {
   };
   /** Три факта о студии: услуги, продукт, процесс. Только правда с сайта. */
   facts?: HeroFact[];
+  /** Настоящие направления студии для нижней ленты. */
+  ticker?: string[];
   className?: string;
 }
 
 /**
  * Первый экран во всю высоту окна.
  *
- * Композиция держится на одном приёме: словесный знак набран во всю ширину
- * контейнера, а всё остальное прижато к его краям — рейка сверху, лид и
- * действие справа, факты карточками внизу. Поэтому экран читается как плакат,
- * а не как центрированная заглушка.
+ * Композиция асимметричная, как разворот каталога: знак занимает восемь
+ * колонок из двенадцати, лид и действие стоят в правой узкой колонке на его
+ * базовой линии, ниже — нумерованный указатель из трёх фактов с волосяными
+ * линейками вместо одинаковых карточек, в самом низу — бегущая строка
+ * направлений. Экран читается сверху вниз как плакат: знак, пояснение,
+ * указатель, лента.
  *
  * Что происходит на входе: символы знака расшифровываются (`DecryptText`),
  * волосяная линия прочерчивается слева направо, текст и карточки поднимаются
@@ -48,8 +53,9 @@ export interface Hero138Props {
  * собственной геометрии и без подмены базы холста. Пока ссылки нет, работает
  * фон сайта.
  *
- * Факты — карточки M3: роль `surface-container-high` (тон #1C1A1B), радиус
- * 16, слой состояния на наведении. Теней нет: объём даёт тон поверхности.
+ * Факты — не карточки, а строки указателя: номер, подпись, значение и линейка
+ * сверху. Одинаковые прямоугольники в ряд читались как ещё один список
+ * преимуществ, поэтому здесь работает типографика, а не поверхность.
  */
 const Hero138 = ({
   headingMuted = "Дизайн-студия",
@@ -64,6 +70,7 @@ const Hero138 = ({
     href: "/work",
   },
   facts = [],
+  ticker = [],
   className,
 }: Hero138Props) => {
   return (
@@ -93,7 +100,7 @@ const Hero138 = ({
         className="absolute inset-0 -z-10 bg-[linear-gradient(to_bottom,rgba(17,15,16,0.78)_0%,rgba(17,15,16,0.62)_42%,rgba(17,15,16,0.9)_100%)]"
       />
 
-      <div className="container relative z-10 flex flex-1 flex-col pt-8 pb-6 md:pt-12 md:pb-8">
+      <div className="container relative z-10 flex flex-1 flex-col pt-8 pb-0 md:pt-12">
         <div className="flex items-start justify-between gap-6">
           <div className="type-label flex items-center gap-3 text-[var(--md-sys-color-on-surface-variant)]">
             <span aria-hidden="true" className="relative block size-2">
@@ -122,33 +129,36 @@ const Hero138 = ({
           className="hero-rule mt-5 block h-px w-full bg-white/15"
         />
 
-        <div className="flex flex-1 flex-col justify-center py-6 md:py-7">
-          <h1 className="type-display">
-            <DecryptText
-              text={headingPrimary}
-              trigger="mount"
-              seed={5}
-              className="block"
-            />
-          </h1>
+        {/*
+          Знак — восемь колонок, лид и действие — четыре. Вместо центрированной
+          колонки получается разворот: крупное слева, тихое справа на его
+          базовой линии.
+        */}
+        <div className="grid flex-1 items-center gap-y-8 py-8 md:py-10 lg:grid-cols-12 lg:gap-x-12">
+          <div className="lg:col-span-8">
+            <h1 className="type-display">
+              <DecryptText
+                text={headingPrimary}
+                trigger="mount"
+                seed={5}
+                className="block"
+              />
+            </h1>
+          </div>
 
-          <div className="mt-6 grid gap-6 md:mt-8 md:grid-cols-12 md:items-end md:gap-10">
+          <div className="flex flex-col items-start gap-6 lg:col-span-4 lg:pl-8">
             {lead ? (
               <p
                 data-reveal=""
                 data-reveal-delay={160}
-                className="type-body max-w-md text-[var(--md-sys-color-on-surface-variant)] md:col-span-5 md:text-lg"
+                className="type-body max-w-md text-[var(--md-sys-color-on-surface-variant)] md:text-lg"
               >
                 {lead}
               </p>
             ) : null}
 
             {primaryCta ? (
-              <div
-                data-reveal=""
-                data-reveal-delay={240}
-                className="flex md:col-span-3 md:col-start-10 md:justify-end"
-              >
+              <div data-reveal="" data-reveal-delay={240}>
                 <Button size="lg" asChild>
                   <Link href={primaryCta.href}>
                     {primaryCta.label}
@@ -164,27 +174,40 @@ const Hero138 = ({
         </div>
 
         {facts.length ? (
-          <dl className="grid gap-3 sm:grid-cols-3 md:gap-4">
+          <dl className="grid gap-y-6 sm:grid-cols-3 sm:gap-x-8">
             {facts.map((fact, index) => (
               <div
                 key={fact.label}
                 data-reveal=""
                 data-reveal-delay={300 + index * 80}
-                className="group rounded-lg bg-[var(--md-sys-color-surface-container-high)] p-5 transition-colors duration-[var(--md-sys-motion-duration-medium)] ease-[var(--md-sys-motion-easing-standard)] hover:bg-[var(--md-sys-color-surface-container-highest)] active:bg-[var(--md-sys-color-surface-container-highest)] md:p-6"
+                className="group"
               >
-                <dt className="type-label flex items-center gap-2.5 text-[var(--md-sys-color-on-surface-variant)]">
-                  <span
-                    aria-hidden="true"
-                    className="block size-1 bg-signal/60 transition-colors duration-300 group-hover:bg-signal"
-                  />
+                <span
+                  aria-hidden="true"
+                  className="mb-4 block h-px w-full bg-white/15"
+                />
+                <span
+                  aria-hidden="true"
+                  className="block font-mono text-xl leading-none tabular-nums text-signal"
+                >
+                  0{index + 1}
+                </span>
+                <dt className="type-label mt-3 text-[var(--md-sys-color-on-surface-variant)]">
                   {fact.label}
                 </dt>
-                <dd className="mt-2.5 text-[0.9375rem] leading-[1.45] text-[var(--md-sys-color-on-surface)]">
+                <dd className="mt-2 max-w-[26ch] text-[0.9375rem] leading-[1.45] text-[var(--md-sys-color-on-surface)]">
                   {fact.value}
                 </dd>
               </div>
             ))}
           </dl>
+        ) : null}
+
+        {ticker.length ? (
+          <div className="mt-8 pb-5 md:pb-6">
+            <span aria-hidden="true" className="block h-px w-full bg-white/15" />
+            <Ticker items={ticker} className="mt-4" />
+          </div>
         ) : null}
       </div>
     </section>

@@ -19,6 +19,7 @@ export async function Hero() {
       primaryCta={{ label: hero("startProject"), href: "/contact" }}
       secondaryCta={{ label: hero("viewWork"), href: "/work" }}
       facts={facts}
+      ticker={t.raw("heroTicker") as string[]}
     />
   );
 }

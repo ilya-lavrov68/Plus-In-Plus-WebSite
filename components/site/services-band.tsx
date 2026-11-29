@@ -1,7 +1,9 @@
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 
+import { SectionHead } from "@/components/site/section-head";
 import { getRequestTranslations } from "@/lib/server-i18n";
+import { cn } from "@/lib/utils";
 
 interface ServiceDirection {
   index: string;
@@ -13,34 +15,30 @@ interface ServiceDirection {
 /**
  * Полоса «Услуги» на главной.
  *
- * Одно утверждение на секцию: слева — что студия делает и куда идти за
- * каталогом, справа — три практики. Каждая практика — карточка M3: тон
- * `surface-container-high`, радиус 16, слой состояния на наведении. Теней нет:
- * иерархия держится на тональной поверхности и воздухе.
+ * Шапка полосы — общая для всей главной (`SectionHead`): номер, имя раздела,
+ * линия, утверждение и лид. Ниже — три практики карточками M3, но не равным
+ * рядом: колонки разной ширины (5/4/3) и разной высоты, поэтому взгляд идёт
+ * лестницей, а не по строке таблицы. Первая карточка — главная.
  *
  * Тексты — только то, что студия действительно делает (айдентика, цифровые
  * макеты, вывески и наружная реклама); ни цифр, ни клиентов, ни обещаний.
  */
-export async function ServicesBand() {
+export async function ServicesBand({ section }: { section: string }) {
   const t = await getRequestTranslations("servicesBand");
   const items = t.raw("items") as ServiceDirection[];
 
   return (
     <section id="services" className="section-y">
       <div className="container">
-        <div className="grid gap-10 lg:grid-cols-[0.85fr_1.15fr] lg:items-start lg:gap-20">
-          <div data-reveal="" className="lg:flex lg:h-full lg:flex-col">
-            <h2 className="type-headline text-balance">
-              {t("heading")}
-            </h2>
-
-            <p className="measure type-body mt-5 text-muted-foreground md:text-lg">
-              {t("lead")}
-            </p>
-
+        <SectionHead
+          index="02"
+          label={section}
+          heading={t("heading")}
+          lead={t("lead")}
+          action={
             <Link
               href="/services"
-              className="group mt-7 inline-flex items-center gap-2 self-start text-sm font-medium text-foreground lg:mt-auto lg:pt-10 underline-offset-[6px] transition-colors hover:text-signal hover:underline focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
+              className="group inline-flex items-center gap-2 text-sm font-medium text-foreground underline-offset-[6px] transition-colors hover:text-signal hover:underline focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
             >
               {t("allServices")}
               <ArrowRight
@@ -48,27 +46,38 @@ export async function ServicesBand() {
                 className="size-4 transition-transform duration-200 ease-out group-hover:translate-x-1"
               />
             </Link>
-          </div>
+          }
+        />
 
-          <div className="grid gap-3 md:grid-cols-3 md:gap-4">
-            {items.map((item, index) => (
-              <article
-                key={item.index}
-                data-reveal=""
-                data-reveal-delay={80 + index * 70}
-                className="group flex flex-col rounded-lg bg-[var(--md-sys-color-surface-container-high)] p-6 transition-colors duration-[var(--md-sys-motion-duration-medium)] ease-[var(--md-sys-motion-easing-standard)] hover:bg-[var(--md-sys-color-surface-container-highest)] active:bg-[var(--md-sys-color-surface-container-highest)] md:p-7"
+        <div className="mt-12 grid gap-4 md:mt-16 lg:grid-cols-12 lg:items-start">
+          {items.map((item, index) => (
+            <article
+              key={item.index}
+              data-reveal=""
+              data-reveal-delay={80 + index * 70}
+              className={cn(
+                "group flex flex-col rounded-lg bg-[var(--md-sys-color-surface-container-high)] p-6 transition-colors duration-[var(--md-sys-motion-duration-medium)] ease-[var(--md-sys-motion-easing-standard)] hover:bg-[var(--md-sys-color-surface-container-highest)] active:bg-[var(--md-sys-color-surface-container-highest)] md:p-7",
+                // Разная ширина и высота: карточки не читаются как один ряд.
+                index === 0 && "lg:col-span-5",
+                index === 1 && "lg:col-span-4 lg:mt-12",
+                index === 2 && "lg:col-span-3 lg:mt-24",
+              )}
+            >
+              <span
+                aria-hidden="true"
+                className="font-mono text-2xl leading-none tabular-nums text-[var(--md-sys-color-on-surface-variant)] transition-colors duration-300 group-hover:text-signal"
               >
-                <span className="type-label text-[var(--md-sys-color-on-surface-variant)] tabular-nums">
-                  {item.index}
-                </span>
-                <h3 className="type-title mt-5 text-balance">{item.title}</h3>
-                <p className="type-body mt-2.5 text-sm text-muted-foreground md:text-[0.9375rem]">
-                  {item.description}
-                </p>
-                <p className="type-label mt-auto pt-6 text-[var(--md-sys-color-on-surface-variant)]">{item.meta}</p>
-              </article>
-            ))}
-          </div>
+                {item.index}
+              </span>
+              <h3 className="type-title mt-8 text-balance">{item.title}</h3>
+              <p className="type-body mt-2.5 text-sm text-muted-foreground md:text-[0.9375rem]">
+                {item.description}
+              </p>
+              <p className="type-label mt-auto pt-8 text-[var(--md-sys-color-on-surface-variant)]">
+                {item.meta}
+              </p>
+            </article>
+          ))}
         </div>
       </div>
     </section>

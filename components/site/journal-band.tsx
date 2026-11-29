@@ -1,9 +1,11 @@
 import Link from "next/link";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
 
+import { SectionHead } from "@/components/site/section-head";
 import { SectionGlow } from "@/components/site/section-glow";
 import { HAZEGLOW_CELL } from "@/lib/hazeglow-scale";
 import type { CatalogBlogPost } from "@/lib/studio-catalog";
+import { cn } from "@/lib/utils";
 
 export interface JournalBandProps {
   heading: string;
@@ -19,16 +21,19 @@ export interface JournalBandProps {
   allHref?: string;
   emptyTitle?: string;
   emptyDescription?: string;
+  /** Имя раздела для шапки полосы. */
+  section?: string;
   className?: string;
 }
 
 /**
  * Полоса «Журнал» на главной — строгая таблица материалов, как в документации.
  *
- * Сетка карточек M3: обложка во всю ширину карточки, категория ярлыком,
- * заголовок и анонс — ролями `title` и `body`, дата и время чтения — нижней
- * строкой. Карточка держит тон `surface-container-high` и светлеет на
- * наведении; обложка не обрезается.
+ * Первый материал — крупный, на семь колонок: большая обложка и заголовок
+ * роли `headline`. Остальные два — узкой колонкой справа, с заголовком
+ * `title`: главный материал виден сразу, а не растворяется в равном ряду из
+ * трёх одинаковых карточек. Карточки держат тон `surface-container-high` и
+ * светлеют на наведении; обложки не обрезаются.
  *
  * Фон полосы собирает Hazeglow: геометрию выбирает рандомайзер
  * (`lib/journal-field.ts`), краски остаются пресетом студии, поэтому оранжевый
@@ -45,6 +50,7 @@ export function JournalBand({
   allHref = "/blog",
   emptyTitle,
   emptyDescription,
+  section = "Журнал",
   className,
 }: JournalBandProps) {
   return (
@@ -66,20 +72,15 @@ export function JournalBand({
       />
 
       <div className="container relative z-10">
-        <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between md:gap-16">
-          <div data-reveal="" className="max-w-xl">
-            <h2 className="type-headline text-balance">
-              {heading}
-            </h2>
-          </div>
-
-          <div data-reveal="" data-reveal-delay={80} className="flex flex-col gap-5 md:max-w-sm">
-            {lead ? (
-              <p className="text-base leading-[1.75] text-muted-foreground">{lead}</p>
-            ) : null}
+        <SectionHead
+          index="06"
+          label={section}
+          heading={heading}
+          lead={lead}
+          action={
             <Link
               href={allHref}
-              className="group inline-flex items-center gap-2 self-start text-sm font-medium text-foreground underline-offset-[6px] transition-colors hover:text-signal hover:underline focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
+              className="group inline-flex items-center gap-2 text-sm font-medium text-foreground underline-offset-[6px] transition-colors hover:text-signal hover:underline focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
             >
               {allLabel}
               <ArrowRight
@@ -87,18 +88,24 @@ export function JournalBand({
                 className="size-4 transition-transform duration-200 ease-out group-hover:translate-x-1"
               />
             </Link>
-          </div>
-        </div>
+          }
+        />
 
         {posts.length ? (
-          <div className="mt-12 grid gap-4 md:mt-16 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="mt-12 grid gap-4 sm:grid-cols-2 md:mt-16 lg:grid-cols-12 lg:items-start">
             {posts.map((post, index) => (
               <Link
                 key={post.id}
                 href={`/blog/${post.slug}`}
                 data-reveal=""
                 data-reveal-delay={120 + index * 70}
-                className="group flex flex-col overflow-hidden rounded-lg bg-[var(--md-sys-color-surface-container-high)] transition-colors duration-[var(--md-sys-motion-duration-medium)] ease-[var(--md-sys-motion-easing-standard)] hover:bg-[var(--md-sys-color-surface-container-highest)] active:bg-[var(--md-sys-color-surface-container-highest)] focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
+                className={cn(
+                  "group flex flex-col overflow-hidden rounded-lg bg-[var(--md-sys-color-surface-container-high)] transition-colors duration-[var(--md-sys-motion-duration-medium)] ease-[var(--md-sys-motion-easing-standard)] hover:bg-[var(--md-sys-color-surface-container-highest)] active:bg-[var(--md-sys-color-surface-container-highest)] focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring",
+                  // Первый материал — крупный, остальные идут узкой колонкой.
+                  index === 0
+                    ? "sm:col-span-2 lg:col-span-6"
+                    : "sm:col-span-1 lg:col-span-3",
+                )}
               >
                 {/* Обложка — целиком, в собственных пропорциях. */}
                 {post.image ? (
@@ -116,7 +123,12 @@ export function JournalBand({
                     {categoryLabels[post.category] ?? post.category}
                   </p>
 
-                  <h3 className="type-title mt-3 text-balance underline-offset-4 group-hover:underline">
+                  <h3
+                    className={cn(
+                      "mt-3 text-balance underline-offset-4 group-hover:underline",
+                      index === 0 ? "type-headline-small" : "type-title",
+                    )}
+                  >
                     {post.title}
                   </h3>
 
