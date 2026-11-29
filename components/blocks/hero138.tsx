@@ -95,7 +95,7 @@ const Hero138 = ({
 
       <div className="container relative z-10 flex flex-1 flex-col pt-8 pb-6 md:pt-12 md:pb-8">
         <div className="flex items-start justify-between gap-6">
-          <div className="type-label flex items-center gap-3 text-foreground/55">
+          <div className="type-label flex items-center gap-3 text-[var(--md-sys-color-on-surface-variant)]">
             <span aria-hidden="true" className="relative block size-2">
               <span className="hero-pulse absolute inset-0 bg-signal" />
             </span>
@@ -105,7 +105,7 @@ const Hero138 = ({
           {secondaryCta ? (
             <Link
               href={secondaryCta.href}
-              className="type-label group inline-flex items-center gap-2 text-foreground/55 underline-offset-[6px] transition-colors duration-[var(--md-sys-motion-duration-short)] ease-[var(--md-sys-motion-easing-standard)] hover:text-signal hover:underline focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
+              className="type-label group inline-flex items-center gap-2 text-[var(--md-sys-color-on-surface-variant)] underline-offset-[6px] transition-colors duration-[var(--md-sys-motion-duration-short)] ease-[var(--md-sys-motion-easing-standard)] hover:text-signal hover:underline focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
             >
               {secondaryCta.label}
               <ArrowUpRight
@@ -137,7 +137,7 @@ const Hero138 = ({
               <p
                 data-reveal=""
                 data-reveal-delay={160}
-                className="type-body max-w-md text-foreground/75 md:col-span-5 md:text-lg"
+                className="type-body max-w-md text-[var(--md-sys-color-on-surface-variant)] md:col-span-5 md:text-lg"
               >
                 {lead}
               </p>
@@ -170,16 +170,16 @@ const Hero138 = ({
                 key={fact.label}
                 data-reveal=""
                 data-reveal-delay={300 + index * 80}
-                className="group rounded-2xl bg-[var(--md-sys-color-surface-container-high)] p-5 transition-colors duration-[var(--md-sys-motion-duration-medium)] ease-[var(--md-sys-motion-easing-standard)] hover:bg-[var(--md-sys-color-surface-container-highest)] md:p-6"
+                className="group rounded-lg bg-[var(--md-sys-color-surface-container-high)] p-5 transition-colors duration-[var(--md-sys-motion-duration-medium)] ease-[var(--md-sys-motion-easing-standard)] hover:bg-[var(--md-sys-color-surface-container-highest)] active:bg-[var(--md-sys-color-surface-container-highest)] md:p-6"
               >
-                <dt className="type-label flex items-center gap-2.5 text-foreground/45">
+                <dt className="type-label flex items-center gap-2.5 text-[var(--md-sys-color-on-surface-variant)]">
                   <span
                     aria-hidden="true"
                     className="block size-1 bg-signal/60 transition-colors duration-300 group-hover:bg-signal"
                   />
                   {fact.label}
                 </dt>
-                <dd className="mt-2.5 text-[0.9375rem] leading-[1.45] text-foreground/90">
+                <dd className="mt-2.5 text-[0.9375rem] leading-[1.45] text-[var(--md-sys-color-on-surface)]">
                   {fact.value}
                 </dd>
               </div>

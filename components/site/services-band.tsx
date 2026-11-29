@@ -56,16 +56,16 @@ export async function ServicesBand() {
                 key={item.index}
                 data-reveal=""
                 data-reveal-delay={80 + index * 70}
-                className="group flex flex-col rounded-2xl bg-[var(--md-sys-color-surface-container-high)] p-6 transition-colors duration-[var(--md-sys-motion-duration-medium)] ease-[var(--md-sys-motion-easing-standard)] hover:bg-[var(--md-sys-color-surface-container-highest)] md:p-7"
+                className="group flex flex-col rounded-lg bg-[var(--md-sys-color-surface-container-high)] p-6 transition-colors duration-[var(--md-sys-motion-duration-medium)] ease-[var(--md-sys-motion-easing-standard)] hover:bg-[var(--md-sys-color-surface-container-highest)] active:bg-[var(--md-sys-color-surface-container-highest)] md:p-7"
               >
-                <span className="type-label text-foreground/40 tabular-nums">
+                <span className="type-label text-[var(--md-sys-color-on-surface-variant)] tabular-nums">
                   {item.index}
                 </span>
                 <h3 className="type-title mt-5 text-balance">{item.title}</h3>
                 <p className="type-body mt-2.5 text-sm text-muted-foreground md:text-[0.9375rem]">
                   {item.description}
                 </p>
-                <p className="type-label mt-auto pt-6 text-foreground/45">{item.meta}</p>
+                <p className="type-label mt-auto pt-6 text-[var(--md-sys-color-on-surface-variant)]">{item.meta}</p>
               </article>
             ))}
           </div>

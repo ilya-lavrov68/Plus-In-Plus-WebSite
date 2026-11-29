@@ -85,31 +85,35 @@ test("навык anatomy: лицензия, kit и правила внедрен
   );
 });
 
-test("главный дизайн-скилл: material-design-3-ui с референсами и лицензией", () => {
-  const entry = lock.skills["material-design-3-ui"];
-  assert.ok(entry, "material-design-3-ui отсутствует в skills-lock.json");
-  assert.equal(entry.source, "skydashnet/material-design-3-ui-skill");
+test("главный дизайн-скилл: material-3 с референсами и лицензией", () => {
+  const entry = lock.skills["material-3"];
+  assert.ok(entry, "material-3 отсутствует в skills-lock.json");
+  assert.equal(entry.source, "hamen/material-3-skill");
   assert.equal(entry.license, "MIT");
   assert.match(entry.sourceCommit, /^[0-9a-f]{40}$/, "навык зафиксирован по коммиту");
 
-  const dir = path.join(root, ".agents", "skills", "material-design-3-ui");
+  const dir = path.join(root, ".agents", "skills", "material-3");
   for (const file of [
     "SKILL.md",
     "LICENSE",
     "references/color-system.md",
-    "references/typography.md",
-    "references/shape-and-elevation.md",
-    "references/spacing-and-layout.md",
-    "references/motion.md",
-    "references/m3-expressive.md",
-    "references/accessibility.md",
-    "references/anti-patterns.md",
+    "references/typography-and-shape.md",
+    "references/component-catalog.md",
+    "references/layout-and-responsive.md",
+    "references/navigation-patterns.md",
+    "references/theming-and-dynamic-color.md",
   ]) {
     assert.ok(fs.existsSync(path.join(dir, file)), `нет ${file}`);
   }
+  assert.equal(
+    fs.existsSync(path.join(root, ".agents/skills/material-design-3-ui")),
+    false,
+    "второго M3-навыка нет: источник дизайн-правил один",
+  );
 
   const skill = fs.readFileSync(path.join(dir, "SKILL.md"), "utf8");
-  assert.match(skill, /name: material-design-3-ui/);
-  assert.match(skill, /semantic design tokens/);
+  assert.match(skill, /name: material-3/);
+  assert.match(skill, /MD3 Compliance Audit/);
+  assert.match(skill, /--md-sys-color-/);
   assert.match(skill, /accessibility/i);
 });

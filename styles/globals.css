@@ -208,13 +208,13 @@
    * отличаются на 8px, поэтому вложенный блок всегда можно посчитать как
    * «внешний радиус минус отступ» (см. утилиту `nested-radius` ниже).
    */
-  --radius-xs: 4px;   /* метки, чипы, мелкие детали */
-  --radius-sm: 8px;   /* поля ввода, компактные контролы */
-  --radius-md: 12px;  /* кнопки, небольшие панели */
-  --radius-lg: 16px;  /* карточки, внутренние блоки */
-  --radius-xl: 20px;  /* крупные панели, поповеры */
-  --radius-2xl: 28px; /* секции и медиа-рамки */
-  --radius-3xl: 36px; /* крупные полотна первого экрана */
+  --radius-xs: 4px;   /* метки, чипы = corner-extra-small */
+  --radius-sm: 8px;   /* поля ввода, компактные контролы = corner-small */
+  --radius-md: 12px;  /* кнопки, небольшие панели = corner-medium */
+  --radius-lg: 16px;  /* карточки, внутренние блоки = corner-large */
+  --radius-xl: 20px;  /* крупные панели, поповеры = corner-large-increased */
+  --radius-2xl: 28px; /* секции и медиа-рамки = corner-extra-large */
+  --radius-3xl: 36px; /* крупные полотна первого экрана = corner-extra-large-increased */
 
   --duration-200: 200ms;
   --duration-250: 250ms;
@@ -322,43 +322,74 @@
 
 /*
  * Роли типографики M3. Компоненты берут роль, а не набор размеров: так
- * иерархия остаётся одинаковой на всех страницах.
+ * иерархия остаётся одинаковой на всех страницах, а значения размера,
+ * интерлиньяжа, трекинга и веса живут в системном слое выше.
  */
 @utility type-display {
-  font-size: var(--md-sys-typescale-display-large);
-  line-height: 0.9;
-  letter-spacing: -0.045em;
-  font-weight: 500;
+  font-size: var(--md-sys-typescale-display-large-size);
+  line-height: var(--md-sys-typescale-display-large-line-height);
+  letter-spacing: var(--md-sys-typescale-display-large-tracking);
+  font-weight: var(--md-sys-typescale-display-large-weight);
+}
+
+@utility type-display-medium {
+  font-size: var(--md-sys-typescale-display-medium-size);
+  line-height: var(--md-sys-typescale-display-medium-line-height);
+  letter-spacing: var(--md-sys-typescale-display-medium-tracking);
+  font-weight: var(--md-sys-typescale-display-medium-weight);
 }
 
 @utility type-headline {
-  font-size: var(--md-sys-typescale-headline-large);
-  line-height: 1.05;
-  letter-spacing: -0.025em;
-  font-weight: 500;
+  font-size: var(--md-sys-typescale-headline-large-size);
+  line-height: var(--md-sys-typescale-headline-large-line-height);
+  letter-spacing: var(--md-sys-typescale-headline-large-tracking);
+  font-weight: var(--md-sys-typescale-headline-large-weight);
+}
+
+@utility type-headline-small {
+  font-size: var(--md-sys-typescale-headline-small-size);
+  line-height: var(--md-sys-typescale-headline-small-line-height);
+  letter-spacing: var(--md-sys-typescale-headline-small-tracking);
+  font-weight: var(--md-sys-typescale-headline-small-weight);
 }
 
 @utility type-title {
-  font-size: var(--md-sys-typescale-title-large);
-  line-height: 1.3;
-  letter-spacing: -0.015em;
-  font-weight: 500;
+  font-size: var(--md-sys-typescale-title-large-size);
+  line-height: var(--md-sys-typescale-title-large-line-height);
+  letter-spacing: var(--md-sys-typescale-title-large-tracking);
+  font-weight: var(--md-sys-typescale-title-large-weight);
+}
+
+@utility type-title-medium {
+  font-size: var(--md-sys-typescale-title-medium-size);
+  line-height: var(--md-sys-typescale-title-medium-line-height);
+  letter-spacing: var(--md-sys-typescale-title-medium-tracking);
+  font-weight: var(--md-sys-typescale-title-medium-weight);
 }
 
 @utility type-body {
-  font-size: var(--md-sys-typescale-body-large);
-  line-height: 1.65;
+  font-size: var(--md-sys-typescale-body-large-size);
+  line-height: var(--md-sys-typescale-body-large-line-height);
+  letter-spacing: var(--md-sys-typescale-body-large-tracking);
+  font-weight: var(--md-sys-typescale-body-large-weight);
+}
+
+@utility type-body-medium {
+  font-size: var(--md-sys-typescale-body-medium-size);
+  line-height: var(--md-sys-typescale-body-medium-line-height);
+  letter-spacing: var(--md-sys-typescale-body-medium-tracking);
+  font-weight: var(--md-sys-typescale-body-medium-weight);
 }
 
 @utility type-label {
   font-family: var(--font-mono, ui-monospace), ui-monospace, monospace;
-  font-size: var(--md-sys-typescale-label-small);
-  letter-spacing: 0.12em;
-  line-height: 1.4;
+  font-size: var(--md-sys-typescale-label-small-size);
+  line-height: var(--md-sys-typescale-label-small-line-height);
+  letter-spacing: var(--md-sys-typescale-label-small-tracking);
+  font-weight: var(--md-sys-typescale-label-small-weight);
   text-transform: uppercase;
 }
 
-/* Для секций внутри страницы (после общего section-y) — шаг поменьше. */
 @utility section-y-tight {
   padding-block: clamp(3.5rem, 2.5rem + 4vw, 6rem);
 }
@@ -453,23 +484,30 @@
  * ─────────────────────────────────────────────────────────────────────────────
  * Material Design 3: системные токены.
  *
- * Источник — навык `.agents/skills/material-design-3-ui` (skydashnet, MIT).
- * Здесь живёт только системный слой: формы, состояния, движение и шкала
- * типографики. Цветовые роли ниже собраны из брендовых примитивов, поэтому
- * M3-роли не вводят второй палитры — они раскладывают существующую.
+ * Источник — навык `.agents/skills/material-3` (hamen/material-3-skill, MIT).
+ * Имена совпадают с каталогом навыка один в один: значение из документации
+ * переносится в код без пересчёта и без «примерно такого же» числа.
+ * Здесь живёт только системный слой — формы, состояния, движение, отступы и
+ * типографика. Цветовые роли ниже собраны из брендовых примитивов, поэтому
+ * M3 не вводит вторую палитру, а раскладывает существующую.
  *
- * Правило проекта остаётся: теней нет. Иерархия держится на тональных
- * поверхностях (surface-container-*), а не на elevation.
+ * Правило проекта остаётся: теней нет. Уровни высоты M3 выражены тональными
+ * поверхностями — surface-container-lowest…highest и есть уровни 0–4, поэтому
+ * elevation-токены с размытием сюда не вводятся; аудит фиксирует это как
+ * осознанное отклонение, а не как пропуск.
  * ─────────────────────────────────────────────────────────────────────────────
  */
 :root {
-  /* Шкала форм M3: одна на все компоненты. */
+  /* Шкала форм: канонические имена M3 плюс три expressive-значения. */
   --md-sys-shape-corner-none: 0;
-  --md-sys-shape-corner-xs: 4px;
-  --md-sys-shape-corner-sm: 8px;
-  --md-sys-shape-corner-md: 12px;
-  --md-sys-shape-corner-lg: 16px;
-  --md-sys-shape-corner-xl: 28px;
+  --md-sys-shape-corner-extra-small: 4px;
+  --md-sys-shape-corner-small: 8px;
+  --md-sys-shape-corner-medium: 12px;
+  --md-sys-shape-corner-large: 16px;
+  --md-sys-shape-corner-extra-large: 28px;
+  --md-sys-shape-corner-large-increased: 20px;
+  --md-sys-shape-corner-extra-large-increased: 32px;
+  --md-sys-shape-corner-extra-extra-large: 48px;
   --md-sys-shape-corner-full: 999px;
 
   /* Слои состояний: наведение, фокус, нажатие — прозрачность поверх роли. */
@@ -478,24 +516,112 @@
   --md-sys-state-pressed-opacity: 0.1;
   --md-sys-state-dragged-opacity: 0.16;
 
-  /* Кривые и длительности движения. */
+  /* Кривые движения: весь набор M3, включая expressive и обе ветки accelerate. */
+  --md-sys-motion-easing-linear: linear;
   --md-sys-motion-easing-standard: cubic-bezier(0.2, 0, 0, 1);
+  --md-sys-motion-easing-standard-decelerate: cubic-bezier(0, 0, 0, 1);
+  --md-sys-motion-easing-standard-accelerate: cubic-bezier(0.3, 0, 1, 1);
   --md-sys-motion-easing-emphasized: cubic-bezier(0.05, 0.7, 0.1, 1);
   --md-sys-motion-easing-emphasized-decelerate: cubic-bezier(0.05, 0.7, 0.1, 1);
-  --md-sys-motion-duration-short: 150ms;
-  --md-sys-motion-duration-medium: 300ms;
-  --md-sys-motion-duration-long: 500ms;
+  --md-sys-motion-easing-emphasized-accelerate: cubic-bezier(0.3, 0, 0.8, 0.15);
 
-  /* Шкала типографики: размер / интерлиньяж по ролям M3. */
-  --md-sys-typescale-display-large: clamp(2.75rem, 11.2vw, 9rem);
-  --md-sys-typescale-display-medium: clamp(2.5rem, 7vw, 5.5rem);
-  --md-sys-typescale-headline-large: clamp(2rem, 4.4vw, 3.25rem);
-  --md-sys-typescale-title-large: 1.375rem;
-  --md-sys-typescale-title-medium: 1rem;
-  --md-sys-typescale-body-large: 1rem;
-  --md-sys-typescale-body-medium: 0.875rem;
-  --md-sys-typescale-label-large: 0.875rem;
-  --md-sys-typescale-label-small: 0.6875rem;
+  /* Длительности: по четыре ступени на короткий, средний и длинный отрезки. */
+  --md-sys-motion-duration-short1: 50ms;
+  --md-sys-motion-duration-short2: 100ms;
+  --md-sys-motion-duration-short3: 150ms;
+  --md-sys-motion-duration-short4: 200ms;
+  --md-sys-motion-duration-medium1: 250ms;
+  --md-sys-motion-duration-medium2: 300ms;
+  --md-sys-motion-duration-medium3: 350ms;
+  --md-sys-motion-duration-medium4: 400ms;
+  --md-sys-motion-duration-long1: 450ms;
+  --md-sys-motion-duration-long2: 500ms;
+  --md-sys-motion-duration-long3: 550ms;
+  --md-sys-motion-duration-long4: 600ms;
+  --md-sys-motion-duration-extra-long1: 700ms;
+  --md-sys-motion-duration-extra-long2: 800ms;
+  --md-sys-motion-duration-extra-long3: 900ms;
+  --md-sys-motion-duration-extra-long4: 1000ms;
+  /* Рабочие псевдонимы: интерфейс называет темп, а не номер ступени. */
+  --md-sys-motion-duration-short: var(--md-sys-motion-duration-short3);
+  --md-sys-motion-duration-medium: var(--md-sys-motion-duration-medium2);
+  --md-sys-motion-duration-long: var(--md-sys-motion-duration-long2);
+
+  /* Отступы: сетка 8dp, первый шаг 4dp — для плотных подписей и иконок. */
+  --md-sys-spacing-1: 4px;
+  --md-sys-spacing-2: 8px;
+  --md-sys-spacing-3: 12px;
+  --md-sys-spacing-4: 16px;
+  --md-sys-spacing-6: 24px;
+  --md-sys-spacing-8: 32px;
+  --md-sys-spacing-12: 48px;
+  --md-sys-spacing-16: 64px;
+
+  /*
+   * Типографика: пятнадцать ролей M3, у каждой — размер, интерлиньяж, трекинг
+   * и вес. Display и headline сжимаются вместе с окном (fluid-значение того же
+   * шага шкалы), остальные роли держат канонические значения навыка.
+   */
+  --md-sys-typescale-display-large-size: clamp(2.75rem, 11.2vw, 9rem);
+  --md-sys-typescale-display-large-line-height: 0.9;
+  --md-sys-typescale-display-large-tracking: -0.045em;
+  --md-sys-typescale-display-large-weight: 500;
+  --md-sys-typescale-display-medium-size: clamp(2.5rem, 7vw, 5.5rem);
+  --md-sys-typescale-display-medium-line-height: 0.95;
+  --md-sys-typescale-display-medium-tracking: -0.035em;
+  --md-sys-typescale-display-medium-weight: 500;
+  --md-sys-typescale-display-small-size: clamp(2.25rem, 5.4vw, 3.5rem);
+  --md-sys-typescale-display-small-line-height: 1;
+  --md-sys-typescale-display-small-tracking: -0.03em;
+  --md-sys-typescale-display-small-weight: 500;
+  --md-sys-typescale-headline-large-size: clamp(2rem, 4.4vw, 3.25rem);
+  --md-sys-typescale-headline-large-line-height: 1.05;
+  --md-sys-typescale-headline-large-tracking: -0.025em;
+  --md-sys-typescale-headline-large-weight: 500;
+  --md-sys-typescale-headline-medium-size: clamp(1.75rem, 3.4vw, 2.25rem);
+  --md-sys-typescale-headline-medium-line-height: 1.15;
+  --md-sys-typescale-headline-medium-tracking: -0.02em;
+  --md-sys-typescale-headline-medium-weight: 500;
+  --md-sys-typescale-headline-small-size: 1.5rem;
+  --md-sys-typescale-headline-small-line-height: 1.25;
+  --md-sys-typescale-headline-small-tracking: -0.015em;
+  --md-sys-typescale-headline-small-weight: 500;
+  --md-sys-typescale-title-large-size: 1.375rem;
+  --md-sys-typescale-title-large-line-height: 1.3;
+  --md-sys-typescale-title-large-tracking: -0.015em;
+  --md-sys-typescale-title-large-weight: 500;
+  --md-sys-typescale-title-medium-size: 1rem;
+  --md-sys-typescale-title-medium-line-height: 1.4;
+  --md-sys-typescale-title-medium-tracking: 0.009em;
+  --md-sys-typescale-title-medium-weight: 500;
+  --md-sys-typescale-title-small-size: 0.875rem;
+  --md-sys-typescale-title-small-line-height: 1.4;
+  --md-sys-typescale-title-small-tracking: 0.007em;
+  --md-sys-typescale-title-small-weight: 500;
+  --md-sys-typescale-body-large-size: 1rem;
+  --md-sys-typescale-body-large-line-height: 1.65;
+  --md-sys-typescale-body-large-tracking: 0.03em;
+  --md-sys-typescale-body-large-weight: 400;
+  --md-sys-typescale-body-medium-size: 0.875rem;
+  --md-sys-typescale-body-medium-line-height: 1.6;
+  --md-sys-typescale-body-medium-tracking: 0.016em;
+  --md-sys-typescale-body-medium-weight: 400;
+  --md-sys-typescale-body-small-size: 0.75rem;
+  --md-sys-typescale-body-small-line-height: 1.5;
+  --md-sys-typescale-body-small-tracking: 0.025em;
+  --md-sys-typescale-body-small-weight: 400;
+  --md-sys-typescale-label-large-size: 0.875rem;
+  --md-sys-typescale-label-large-line-height: 1.4;
+  --md-sys-typescale-label-large-tracking: 0.007em;
+  --md-sys-typescale-label-large-weight: 500;
+  --md-sys-typescale-label-medium-size: 0.75rem;
+  --md-sys-typescale-label-medium-line-height: 1.3;
+  --md-sys-typescale-label-medium-tracking: 0.04em;
+  --md-sys-typescale-label-medium-weight: 500;
+  --md-sys-typescale-label-small-size: 0.6875rem;
+  --md-sys-typescale-label-small-line-height: 1.4;
+  --md-sys-typescale-label-small-tracking: 0.12em;
+  --md-sys-typescale-label-small-weight: 400;
 }
 
 @layer base {

@@ -785,21 +785,50 @@ test("обложки-заглушки нарисованы в растровом
 test("M3: семантические токены формы, движения и типографики", () => {
   const globals = read("styles/globals.css");
 
-  // Шкала форм M3: одна на все компоненты.
-  for (const token of ["xs", "sm", "md", "lg", "xl", "full"]) {
+  // Шкала форм M3: канонические имена навыка material-3 плюс expressive-шаг.
+  for (const token of [
+    "none",
+    "extra-small",
+    "small",
+    "medium",
+    "large",
+    "extra-large",
+    "large-increased",
+    "extra-large-increased",
+    "extra-extra-large",
+    "full",
+  ]) {
     assert.match(
       globals,
       new RegExp(`--md-sys-shape-corner-${token}:`),
       `нет токена формы ${token}`,
     );
   }
+  // Произвольных радиусов у карточек нет: форма приходит из токена.
+  assert.match(
+    read("components/site/services-band.tsx"),
+    /rounded-lg/,
+    "карточки берут радиус из ступени corner-large",
+  );
 
   // Слои состояний и кривые движения — из системы, не из компонентов.
   assert.match(globals, /--md-sys-state-hover-opacity: 0\.08/);
   assert.match(globals, /--md-sys-state-focus-opacity: 0\.1/);
   assert.match(globals, /--md-sys-motion-easing-standard: cubic-bezier/);
+  assert.match(globals, /--md-sys-motion-easing-standard-decelerate:/);
+  assert.match(globals, /--md-sys-motion-easing-standard-accelerate:/);
   assert.match(globals, /--md-sys-motion-easing-emphasized: cubic-bezier/);
+  assert.match(globals, /--md-sys-motion-easing-emphasized-decelerate:/);
+  assert.match(globals, /--md-sys-motion-easing-emphasized-accelerate:/);
+  assert.match(globals, /--md-sys-motion-duration-short1: 50ms/);
+  assert.match(globals, /--md-sys-motion-duration-medium2: 300ms/);
+  assert.match(globals, /--md-sys-motion-duration-long4: 600ms/);
+  assert.match(globals, /--md-sys-motion-duration-extra-long4: 1000ms/);
   assert.match(globals, /--md-sys-motion-duration-medium:/);
+  // Сетка отступов 8dp: шаги берутся из системы, а не из головы.
+  for (const step of [1, 2, 3, 4, 6, 8, 12, 16]) {
+    assert.match(globals, new RegExp(`--md-sys-spacing-${step}:`), `нет шага отступов ${step}`);
+  }
 
   // Цветовые роли M3 собраны из брендовых примитивов: жёлтый — primary.
   assert.match(globals, /--md-sys-color-primary: var\(--pip-accent-signal\)/);
@@ -807,8 +836,39 @@ test("M3: семантические токены формы, движения �
   assert.match(globals, /--md-sys-color-surface-container-high: #1c1a1b/);
   assert.match(globals, /--md-sys-color-on-surface-variant:/);
 
+  // Пятнадцать ролей типографики M3: у каждой размер, интерлиньяж, трекинг, вес.
+  for (const role of [
+    "display-large",
+    "display-medium",
+    "display-small",
+    "headline-large",
+    "headline-medium",
+    "headline-small",
+    "title-large",
+    "title-medium",
+    "title-small",
+    "body-large",
+    "body-medium",
+    "body-small",
+    "label-large",
+    "label-medium",
+    "label-small",
+  ]) {
+    for (const part of ["size", "line-height", "tracking", "weight"]) {
+      assert.match(
+        globals,
+        new RegExp(`--md-sys-typescale-${role}-${part}:`),
+        `нет ${role}-${part}`,
+      );
+    }
+  }
+
   // Роли типографики используются компонентами, а не набором размеров.
   assert.match(globals, /@utility type-display/);
+  assert.match(globals, /@utility type-display-medium/);
+  assert.match(globals, /@utility type-headline-small/);
+  assert.match(globals, /@utility type-title-medium/);
+  assert.match(globals, /@utility type-body-medium/);
   assert.match(globals, /@utility type-headline/);
   assert.match(globals, /@utility type-title/);
   assert.match(globals, /@utility type-label/);
@@ -834,4 +894,28 @@ test("M3: семантические токены формы, движения �
     assert.match(source, /surface-container-high/, `${file}: роль поверхности M3`);
     assert.doesNotMatch(source, /shadow|bg-card/, `${file}: без теней и своей подложки`);
   }
+});
+
+test("MD3-аудит зафиксирован и покрывает десять категорий", () => {
+  const doc = read("docs/redesign/m3-audit.md");
+  for (const category of [
+    "Color tokens",
+    "Typography",
+    "Shape",
+    "Elevation",
+    "Components",
+    "Layout",
+    "Navigation",
+    "Motion",
+    "Accessibility",
+    "Theming",
+  ]) {
+    assert.match(
+      doc,
+      new RegExp(`\\| ${category}\\s*\\|\\s*\\d+/10`),
+      `в отчёте нет категории ${category}`,
+    );
+  }
+  assert.match(doc, /Overall Score: \*\*\d+\/100\*\*/, "у отчёта есть общий счёт");
+  assert.match(doc, /Recommended Fixes/, "у отчёта есть план исправлений");
 });

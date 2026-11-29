@@ -366,7 +366,11 @@ test("ServicesBand: три практики карточками M3 и одна 
       /surface-container-high/,
       "тон карточки — семантическая роль поверхности",
     );
-    assert.match(card.props.className, /rounded-2xl/, "форма — из шкалы M3");
+    assert.match(
+      card.props.className,
+      /rounded-lg/,
+      "форма — ступень corner-large (16px), а не произвольный радиус",
+    );
     assert.doesNotMatch(card.props.className, /shadow|border/, "без теней и обводок");
   }
   assert.equal(view.root.findAllByType("img").length, 0, "обложек и иконок нет");

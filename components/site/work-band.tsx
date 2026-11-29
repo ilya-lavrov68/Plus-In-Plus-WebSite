@@ -74,7 +74,7 @@ export async function WorkBand({
               data-reveal=""
               data-reveal-delay={40 + index * 70}
               className={cn(
-                "group flex flex-col overflow-hidden rounded-2xl bg-[var(--md-sys-color-surface-container-high)] transition-colors duration-[var(--md-sys-motion-duration-medium)] ease-[var(--md-sys-motion-easing-standard)] hover:bg-[var(--md-sys-color-surface-container-highest)] focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring",
+                "group flex flex-col overflow-hidden rounded-lg bg-[var(--md-sys-color-surface-container-high)] transition-colors duration-[var(--md-sys-motion-duration-medium)] ease-[var(--md-sys-motion-easing-standard)] hover:bg-[var(--md-sys-color-surface-container-highest)] active:bg-[var(--md-sys-color-surface-container-highest)] focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring",
                 index === 0 && "lg:col-span-2",
               )}
             >
@@ -88,7 +88,7 @@ export async function WorkBand({
               />
 
               <div className="flex flex-1 flex-col p-5 md:p-6">
-                <p className="type-label flex flex-wrap items-center gap-x-3 text-foreground/45">
+                <p className="type-label flex flex-wrap items-center gap-x-3 text-[var(--md-sys-color-on-surface-variant)]">
                   <span>{item.discipline}</span>
                   <span className="normal-case tracking-normal">{item.year}</span>
                 </p>

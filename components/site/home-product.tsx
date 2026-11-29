@@ -139,7 +139,7 @@ export async function HomeProduct() {
               <Link
                 href={teaser.href}
                 aria-label={teaser.name}
-                className="block overflow-hidden rounded-2xl bg-[var(--md-sys-color-surface-container-high)] p-2 transition-colors duration-[var(--md-sys-motion-duration-medium)] ease-[var(--md-sys-motion-easing-standard)] hover:bg-[var(--md-sys-color-surface-container-highest)] focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
+                className="block overflow-hidden rounded-lg bg-[var(--md-sys-color-surface-container-high)] p-2 transition-colors duration-[var(--md-sys-motion-duration-medium)] ease-[var(--md-sys-motion-easing-standard)] hover:bg-[var(--md-sys-color-surface-container-highest)] active:bg-[var(--md-sys-color-surface-container-highest)] focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
               >
                 <Image
                   src={teaser.screenshot.src}

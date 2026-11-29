@@ -98,7 +98,7 @@ export function JournalBand({
                 href={`/blog/${post.slug}`}
                 data-reveal=""
                 data-reveal-delay={120 + index * 70}
-                className="group flex flex-col overflow-hidden rounded-2xl bg-[var(--md-sys-color-surface-container-high)] transition-colors duration-[var(--md-sys-motion-duration-medium)] ease-[var(--md-sys-motion-easing-standard)] hover:bg-[var(--md-sys-color-surface-container-highest)] focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
+                className="group flex flex-col overflow-hidden rounded-lg bg-[var(--md-sys-color-surface-container-high)] transition-colors duration-[var(--md-sys-motion-duration-medium)] ease-[var(--md-sys-motion-easing-standard)] hover:bg-[var(--md-sys-color-surface-container-highest)] active:bg-[var(--md-sys-color-surface-container-highest)] focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
               >
                 {/* Обложка — целиком, в собственных пропорциях. */}
                 {post.image ? (
@@ -112,7 +112,7 @@ export function JournalBand({
                 ) : null}
 
                 <div className="flex flex-1 flex-col p-5 md:p-6">
-                  <p className="type-label text-foreground/45">
+                  <p className="type-label text-[var(--md-sys-color-on-surface-variant)]">
                     {categoryLabels[post.category] ?? post.category}
                   </p>
 
@@ -126,7 +126,7 @@ export function JournalBand({
                     </p>
                   ) : null}
 
-                  <div className="type-label mt-auto flex items-center justify-between gap-3 pt-6 text-foreground/40">
+                  <div className="type-label mt-auto flex items-center justify-between gap-3 pt-6 text-[var(--md-sys-color-on-surface-variant)]">
                     <time className="tabular-nums">{post.dateLabel}</time>
                     <span className="normal-case tracking-normal">
                       {readTimeTemplate.replace("{count}", String(post.readTime))}

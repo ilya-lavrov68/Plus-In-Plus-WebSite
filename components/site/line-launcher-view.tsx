@@ -82,7 +82,7 @@ export async function LineLauncherView() {
       <section className="relative border-0 pt-16 pb-20 md:pt-24 md:pb-28">
         <div className="container relative z-10">
           <div className="grid items-start gap-12 lg:grid-cols-[1.02fr_0.98fr] lg:gap-16">
-            <div className="rounded-2xl bg-card px-6 py-8 md:px-8 md:py-10">
+            <div className="rounded-lg bg-card px-6 py-8 md:px-8 md:py-10">
               <h1 className="type-headline">
                 {t("title")}
               </h1>
@@ -127,7 +127,7 @@ export async function LineLauncherView() {
             <div>
               {/* Первый экран показывает настоящий интерфейс, а не фоновую
                   графику: скриншот честнее и спокойнее любого паттерна. */}
-              <div className="relative overflow-hidden rounded-2xl bg-card p-2">
+              <div className="relative overflow-hidden rounded-lg bg-card p-2">
                 <Image
                   src={`${SCREENSHOT_DIR}/line-server.webp`}
                   alt={gallery[2]?.alt ?? ""}
@@ -137,7 +137,7 @@ export async function LineLauncherView() {
                   className="h-auto w-full"
                 />
               </div>
-              <p className="mt-4 max-w-[26rem] rounded-2xl bg-card px-4 py-3 text-sm leading-relaxed text-muted-foreground">
+              <p className="mt-4 max-w-[26rem] rounded-lg bg-card px-4 py-3 text-sm leading-relaxed text-muted-foreground">
                 {t("buildBody")}
               </p>
             </div>
@@ -149,10 +149,10 @@ export async function LineLauncherView() {
             {facts.map((fact) => (
               <div
                 key={fact.label}
-                className="rounded-2xl bg-[var(--md-sys-color-surface-container-high)] p-5 transition-colors duration-[var(--md-sys-motion-duration-medium)] ease-[var(--md-sys-motion-easing-standard)] hover:bg-[var(--md-sys-color-surface-container-highest)] md:p-6"
+                className="rounded-lg bg-[var(--md-sys-color-surface-container-high)] p-5 transition-colors duration-[var(--md-sys-motion-duration-medium)] ease-[var(--md-sys-motion-easing-standard)] hover:bg-[var(--md-sys-color-surface-container-highest)] active:bg-[var(--md-sys-color-surface-container-highest)] md:p-6"
               >
-                <dt className="type-label text-foreground/45">{fact.label}</dt>
-                <dd className="mt-2.5 text-[0.9375rem] leading-[1.45] text-foreground/90">
+                <dt className="type-label text-[var(--md-sys-color-on-surface-variant)]">{fact.label}</dt>
+                <dd className="mt-2.5 text-[0.9375rem] leading-[1.45] text-[var(--md-sys-color-on-surface)]">
                   {fact.value}
                 </dd>
               </div>
@@ -221,7 +221,7 @@ export async function LineLauncherView() {
 
       <section className="border-0 py-16 md:py-24">
         <div className="container grid gap-10 lg:grid-cols-[0.8fr_1.2fr] lg:gap-16">
-          <h2 className="type-title bg-card self-start rounded-2xl px-6 py-6 text-2xl sm:text-3xl md:px-7">
+          <h2 className="type-title bg-card self-start rounded-lg px-6 py-6 text-2xl sm:text-3xl md:px-7">
             {t("whatTitle")}
           </h2>
           <div className="measure space-y-4 bg-card px-6 py-6 text-base leading-relaxed text-muted-foreground md:px-8 md:py-8">
