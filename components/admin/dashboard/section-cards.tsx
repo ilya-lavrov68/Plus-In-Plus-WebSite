@@ -48,7 +48,7 @@ function SparkBars({ values }: { values: number[] }) {
 }
 
 /**
- * Верхний ряд метрик — стеклянные панели с крупным числом.
+ * Верхний ряд метрик — плотные панели с крупным числом.
  *
  * Иерархия карточки повторяет дашборд владельца: сверху тихая подпись, в
  * середине — число, которое видно с расстояния, снизу — форма ряда и
@@ -56,7 +56,7 @@ function SparkBars({ values }: { values: number[] }) {
  */
 export function SectionCards({ cards }: { cards: SectionCardMetric[] }) {
   return (
-    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 2xl:grid-cols-4">
+    <div className="admin-kpi">
       {cards.map((card) => {
         const Icon = TREND_ICONS[card.direction];
         return (

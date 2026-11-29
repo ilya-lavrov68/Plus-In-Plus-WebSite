@@ -112,26 +112,22 @@ export default async function AdminOrdersPage({
             <p className="mt-6 text-sm text-on-surface-variant">{t.table.empty}</p>
           ) : (
             <div className="mt-5 flex flex-col gap-3">
-              {/* Крупные числа заказа: сумма и статус как в карточке письма. */}
-              <div className="grid gap-3 sm:grid-cols-3">
-                <div className="admin-card p-4 sm:col-span-2">
-                  <p className="admin-label mb-1">
-                    {t.table.total}
-                  </p>
+              {/* Сумма и статус — одна карточка: главное держится слева и не
+                  уходит под выезжающую панель. */}
+              <div className="admin-card flex flex-wrap items-end justify-between gap-4 p-4">
+                <div className="min-w-0">
+                  <p className="admin-label">{t.table.total}</p>
                   <p className="mt-2 text-[2rem] leading-none font-medium tracking-[-0.03em] text-white tabular-nums">
                     {money.format(selected.total)}
                   </p>
-                  <p className="mt-2 text-xs text-on-surface-variant">{dateTime.format(new Date(selected.createdAt))}</p>
+                  <div className="mt-2 flex flex-wrap items-center gap-2">
+                    <span className="admin-tag admin-tag-soft">{statusLabel(selected.status)}</span>
+                    <span className="text-[11px] text-on-surface-variant">{dateTime.format(new Date(selected.createdAt))}</span>
+                  </div>
                 </div>
-                <div className="admin-card flex flex-col justify-between gap-3 p-4">
-                  <p className="admin-label mb-1">
-                    {t.table.status}
-                  </p>
-                  <p className="text-[1.5rem] leading-none font-medium text-white">{statusLabel(selected.status)}</p>
-                  <span className="admin-tag admin-tag-soft w-fit">
-                    {filter ? statusLabel(filter) : `${t.orders.all}: ${totalOfStatuses}`}
-                  </span>
-                </div>
+                <span className="text-[11px] text-on-surface-variant">
+                  {filter ? statusLabel(filter) : `${t.orders.all}: ${totalOfStatuses}`}
+                </span>
               </div>
 
               <div className="admin-card flex flex-col gap-3 p-4">
@@ -292,6 +288,18 @@ export default async function AdminOrdersPage({
                       </p>
                     </div>
                   </div>
+
+                  <label className="admin-label" htmlFor="order-note">
+                    {t.orders.note}
+                    <textarea
+                      id="order-note"
+                      name="note"
+                      defaultValue={selected.note}
+                      rows={3}
+                      placeholder={t.orders.notePlaceholder}
+                      className="admin-field mt-1.5"
+                    />
+                  </label>
 
                   {/* Быстрые переходы: те же правила, что у сервера, поэтому
                       кнопка не может увести заказ в недопустимый статус. */}

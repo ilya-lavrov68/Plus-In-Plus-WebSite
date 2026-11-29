@@ -3,8 +3,7 @@ import type { ReactNode } from "react";
 import { redirect } from "next/navigation";
 import { NextIntlClientProvider } from "next-intl";
 
-import { AdminRail, type RailGroup } from "@/components/admin/shell/admin-rail";
-import { getOrderStatusCounts } from "@/lib/admin-queries";
+import { AdminRail, AdminSidebar, type RailSection } from "@/components/admin/shell/admin-rail";
 import { adminLabels } from "@/components/admin/labels";
 import { ChunkRecovery } from "@/components/site/chunk-recovery";
 import { Providers } from "@/app/providers";
@@ -42,17 +41,27 @@ export default async function AdminLayout({ children }: { children: ReactNode })
   const locale = await getRequestLocale();
   const t = adminLabels(locale);
 
-  // Разделы сгруппированы: десять ссылок подряд читаются как список, а не как панель.
-  const groups: RailGroup[] = [
+  // Два уровня навигации: иконный рельс — главные разделы, колонка рядом —
+  // их страницы. Так рельс остаётся узким, а подписи не теряются.
+  const sections: RailSection[] = [
     {
-      label: t.shell.groups.main,
-      items: [
-        { href: "/admin", label: t.nav.overview },
-        { href: "/admin/orders", label: t.nav.orders },
-      ],
+      key: "overview",
+      label: t.nav.overview,
+      href: "/admin",
+      items: [],
     },
     {
+      key: "orders",
+      label: t.nav.orders,
+      href: "/admin/orders",
+      // Внутренних разделов у заказов нет: фильтры живут сегментами над списком,
+      // поэтому колонка с подписями здесь не нужна и не отнимает ширину.
+      items: [],
+    },
+    {
+      key: "catalog",
       label: t.shell.groups.catalog,
+      href: "/admin/services",
       items: [
         { href: "/admin/services", label: t.nav.services },
         ...(staff.isAdmin ? [{ href: "/admin/studio-products", label: t.nav.studioProducts }] : []),
@@ -60,7 +69,9 @@ export default async function AdminLayout({ children }: { children: ReactNode })
       ],
     },
     {
+      key: "content",
       label: t.shell.groups.content,
+      href: "/admin/posts",
       items: [
         { href: "/admin/posts", label: t.nav.posts },
         ...(staff.isAdmin ? [{ href: "/admin/story", label: t.nav.story }] : []),
@@ -68,27 +79,16 @@ export default async function AdminLayout({ children }: { children: ReactNode })
       ],
     },
     {
+      key: "system",
       label: t.shell.groups.system,
+      href: staff.isFounder ? "/admin/settings" : staff.isAdmin ? "/admin/accounts" : "/admin/activity",
       items: [
         ...(staff.isAdmin ? [{ href: "/admin/accounts", label: t.nav.accounts }] : []),
         ...(staff.isAdmin ? [{ href: "/admin/activity", label: t.nav.activity }] : []),
         ...(staff.isFounder ? [{ href: "/admin/settings", label: t.nav.settings }] : []),
       ],
     },
-  ].filter((group) => group.items.length > 0);
-
-  // Счётчик очереди в рельсе: те же статусы, что считает обзор.
-  const queueStatuses = new Set(["pending", "quote_requested", "negotiating"]);
-  const statusCounts = await getOrderStatusCounts();
-  const queue = statusCounts
-    .filter((item) => queueStatuses.has(item.status))
-    .reduce((sum, item) => sum + item.count, 0);
-  const withCounts = groups.map((group) => ({
-    ...group,
-    items: group.items.map((item) =>
-      item.href === "/admin/orders" && queue > 0 ? { ...item, count: queue } : item,
-    ),
-  }));
+  ].filter((section) => section.items.length > 0 || section.key === "overview" || section.key === "orders");
 
   return (
     <html lang={locale} data-locale={locale} className="dark" data-scroll-behavior="smooth">
@@ -114,13 +114,14 @@ export default async function AdminLayout({ children }: { children: ReactNode })
             </a>
             <div className="admin-shell flex-col lg:flex-row">
               <AdminRail
-                groups={withCounts}
+                sections={sections}
                 user={{ email: staff.email, roleLabel: t.roles[staff.role] ?? staff.role }}
                 viewSite={t.shell.viewSite}
                 navLabel={t.shell.title}
                 quickCreateHint={t.shell.quickCreate}
                 toggleLabel={t.shell.toggle}
               />
+              <AdminSidebar sections={sections} />
               <main
                 id="admin-main"
                 className="admin-workspace min-h-[calc(100svh-1.25rem)] flex-1"

@@ -5,7 +5,6 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   Activity,
-  Bell,
   Boxes,
   ChevronDown,
   ExternalLink,
@@ -34,12 +33,21 @@ export interface RailItem {
   count?: number;
 }
 
-export interface RailGroup {
-  label?: string;
+export interface RailSection {
+  /** Стабильный ключ раздела: по нему считается активность. */
+  key: string;
+  label: string;
+  /** Главная страница раздела. */
+  href: string;
   items: RailItem[];
 }
 
 const ICONS: Record<string, LucideIcon> = {
+  overview: LayoutDashboard,
+  orders: ShoppingCart,
+  catalog: Boxes,
+  content: FileText,
+  system: Settings,
   "/admin": LayoutDashboard,
   "/admin/orders": ShoppingCart,
   "/admin/services": Boxes,
@@ -59,146 +67,125 @@ const QUICK_CREATE = [
   { href: "/admin/posts/new", label: "Запись" },
 ];
 
+function pathMatches(href: string, pathname: string) {
+  const base = href.split("?")[0];
+  return href === "/admin" ? pathname === "/admin" : pathname === base || pathname.startsWith(`${base}/`);
+}
+
+/** Активный раздел ищем по его страницам, а не только по главной ссылке. */
+function useActiveSection(sections: RailSection[]) {
+  const pathname = usePathname();
+  const active =
+    sections.find(
+      (section) =>
+        pathMatches(section.href, pathname) || section.items.some((item) => pathMatches(item.href, pathname)),
+    ) ?? sections[0];
+  return { pathname, active };
+}
+
 /**
- * Рельс навигации — левая панель окна, как в референсе.
+ * Иконный рельс — меню главных разделов, как иконки папок на референсе.
  *
- * Сверху — лицо студии и быстрые действия, ниже — группы разделов с плитками
- * иконок и счётчиками. Активный раздел залит фиолетовым: это единственный
- * цветной элемент навигации, поэтому он читается сразу. На узких экранах
- * рельс уезжает в шторку под кнопкой «Меню».
+ * Подписей здесь нет: название раздела всплывает подсказкой и озвучивается
+ * скринридером. Внутренние разделы выбранной группы показывает соседняя
+ * колонка `AdminSidebar`, поэтому рельс остаётся узким.
  */
 export function AdminRail({
-  groups,
+  sections,
   user,
   viewSite,
   navLabel,
   quickCreateHint,
   toggleLabel,
 }: {
-  groups: RailGroup[];
+  sections: RailSection[];
   user: { email: string; roleLabel: string };
   viewSite: string;
   navLabel: string;
   quickCreateHint: string;
   toggleLabel: string;
 }) {
-  const pathname = usePathname();
+  const { pathname, active } = useActiveSection(sections);
   const [open, setOpen] = React.useState(false);
-  const isActive = (href: string) => (href === "/admin" ? pathname === "/admin" : pathname.startsWith(href));
   const initials = (user.email.split("@")[0] ?? "PIP").slice(0, 2).toUpperCase();
 
-
-  const body = (
+  const rail = (
     <>
-      {/* Знак стоит рядом с названием панели: без плитки, без второй строки. */}
-      <div className="flex items-center gap-2 px-4 pt-4">
+      <Link
+        href="/admin"
+        aria-label={navLabel}
+        title={navLabel}
+        className="mt-3 grid h-9 place-items-center rounded-xl px-2 focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+      >
         <img
           src="/assets/logos/lnpip.svg"
           alt=""
           aria-hidden="true"
           width={54}
           height={42}
-          className="h-3.5 w-auto shrink-0 select-none"
+          className="h-3.5 w-auto select-none"
         />
-        <span className="min-w-0 flex-1 truncate text-sm font-medium text-white">{navLabel}</span>
-        <button
-          type="button"
-          aria-label={toggleLabel}
-          className="grid size-8 shrink-0 cursor-pointer place-items-center rounded-full text-on-surface-variant transition-colors duration-200 hover:bg-on-surface/10 hover:text-white focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary lg:hidden"
-          onClick={() => setOpen(false)}
-        >
-          <X className="size-4" aria-hidden="true" />
-        </button>
-      </div>
+      </Link>
 
-      <div className="mt-4 flex items-center gap-1.5 px-4">
-        <span className="admin-tile" aria-hidden="true">
-          <Bell className="size-4" />
-        </span>
+      <div className="mt-3 flex flex-col items-center gap-1.5">
         <QuickCreate hint={quickCreateHint} />
       </div>
 
-      <nav aria-label={navLabel} className="mt-4 min-h-0 flex-1 overflow-y-auto px-2.5 pb-3">
-        {groups.map((group, index) => {
-          const headingId = group.label ? `rail-group-${index}` : undefined;
+      <nav aria-label={navLabel} className="mt-4 flex min-h-0 flex-1 flex-col items-center gap-1 overflow-y-auto">
+        {sections.map((section) => {
+          const Icon = ICONS[section.key] ?? LayoutDashboard;
+          const isActive = section.key === active?.key;
           return (
-            <div key={group.label ?? index} className={cn(index > 0 && "mt-3")}>
-              {group.label ? (
-                <p
-                  id={headingId}
-                  className="px-2.5 pb-1.5 text-[10px] font-medium tracking-[0.16em] text-on-surface-variant/70 uppercase"
-                >
-                  {group.label}
-                </p>
-              ) : null}
-              <ul aria-labelledby={headingId} className="flex flex-col gap-0.5">
-                {group.items.map((item) => {
-                  const Icon = ICONS[item.href] ?? LayoutDashboard;
-                  const active = isActive(item.href);
-                  return (
-                    <li key={item.href}>
-                      <Link
-                        href={item.href}
-                        onClick={() => setOpen(false)}
-                        aria-current={active ? "page" : undefined}
-                        className={cn(
-                          "flex min-h-10 cursor-pointer items-center gap-2.5 rounded-xl px-2 py-1.5 text-[13px] transition-colors duration-200",
-                          "focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary",
-                          active
-                            ? "bg-on-surface/10 font-medium text-white"
-                            : "text-on-surface-variant hover:bg-on-surface/6 hover:text-white",
-                        )}
-                      >
-                        <span className={cn("admin-tile size-7 rounded-lg", active && "admin-tile-active")}>
-                          <Icon className="size-3.5" aria-hidden="true" />
-                        </span>
-                        <span className="min-w-0 flex-1 truncate">{item.label}</span>
-                        {typeof item.count === "number" && item.count > 0 ? (
-                          <span className="shrink-0 rounded-full px-1.5 text-[11px] tabular-nums text-on-surface-variant">
-                            {item.count}
-                          </span>
-                        ) : null}
-                      </Link>
-                    </li>
-                  );
-                })}
-              </ul>
-            </div>
+            <Link
+              key={section.key}
+              href={section.href}
+              title={section.label}
+              aria-label={section.label}
+              aria-current={isActive ? "page" : undefined}
+              className={cn(
+                "grid size-9 cursor-pointer place-items-center rounded-xl transition-colors duration-200",
+                "focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary",
+                isActive
+                  ? "admin-tile-active text-white"
+                  : "text-on-surface-variant hover:bg-on-surface/8 hover:text-white",
+              )}
+            >
+              <Icon className="size-4" aria-hidden="true" />
+            </Link>
           );
         })}
       </nav>
 
-      <div className="mt-auto px-2.5 pb-3">
+      <div className="mt-auto flex flex-col items-center gap-1 pb-3">
         <Link
           href="/"
-          className="flex min-h-9 items-center gap-2 rounded-xl px-2.5 text-[13px] text-on-surface-variant transition-colors duration-200 hover:bg-on-surface/6 hover:text-white focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+          title={viewSite}
+          aria-label={viewSite}
+          className="grid size-9 place-items-center rounded-xl text-on-surface-variant transition-colors hover:bg-on-surface/8 hover:text-white focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
         >
-          <ExternalLink className="size-3.5" aria-hidden="true" />
-          {viewSite}
+          <ExternalLink className="size-4" aria-hidden="true" />
         </Link>
-        <div className="mt-2 flex items-center gap-2.5 rounded-2xl bg-on-surface/5 px-2.5 py-2">
-          <span className="grid size-8 shrink-0 place-items-center rounded-full bg-on-surface/10 text-[11px] font-medium text-white">
-            {initials}
-          </span>
-          <span className="min-w-0 flex-1 leading-tight">
-            <span className="block truncate text-[12px] text-white">{user.email.split("@")[0]}</span>
-            <span className="block truncate text-[11px] text-on-surface-variant">{user.roleLabel}</span>
-          </span>
-          <Link
-            href="/logout"
-            aria-label={user.roleLabel}
-            className="grid size-7 shrink-0 place-items-center rounded-full text-on-surface-variant transition-colors hover:bg-on-surface/10 hover:text-white focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
-          >
-            <LogOut className="size-3.5" aria-hidden="true" />
-          </Link>
-        </div>
+        <span
+          className="grid size-8 place-items-center rounded-full bg-on-surface/10 text-[10px] font-medium text-white"
+          title={`${user.email} · ${user.roleLabel}`}
+        >
+          {initials}
+        </span>
+        <Link
+          href="/logout"
+          title={user.roleLabel}
+          aria-label={user.roleLabel}
+          className="grid size-8 place-items-center rounded-xl text-on-surface-variant transition-colors hover:bg-on-surface/8 hover:text-white focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+        >
+          <LogOut className="size-3.5" aria-hidden="true" />
+        </Link>
       </div>
     </>
   );
 
   return (
     <>
-      {/* Мобильная полоса: рельс живёт в шторке. */}
+      {/* Мобильная полоса: навигация живёт в шторке. */}
       <div className="flex items-center gap-2 px-3 py-2 lg:hidden">
         <button
           type="button"
@@ -206,15 +193,15 @@ export function AdminRail({
           className="flex items-center gap-2 rounded-full bg-on-surface/8 px-3 py-2 text-xs text-white focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
         >
           <Menu className="size-4" aria-hidden="true" />
-          {navLabel}
+          {active?.label ?? navLabel}
         </button>
         <Link href="/" className="ml-auto rounded-full bg-on-surface/8 px-3 py-2 text-xs text-on-surface-variant">
           {viewSite}
         </Link>
       </div>
 
-      <aside className="admin-rail hidden max-h-[calc(100svh-1.25rem)] lg:flex" aria-label={navLabel}>
-        {body}
+      <aside className="admin-rail hidden lg:flex" aria-label={navLabel}>
+        {rail}
       </aside>
 
       {open ? (
@@ -222,13 +209,127 @@ export function AdminRail({
           <button
             type="button"
             aria-label={toggleLabel}
-            className="absolute inset-0 bg-black/70"
+            className="absolute inset-0 bg-black/60"
             onClick={() => setOpen(false)}
           />
-          <aside className="admin-rail relative z-10 m-2 max-h-[calc(100svh-1rem)] w-[17rem]">{body}</aside>
+          <aside className="admin-drawer relative z-10 m-2 flex max-h-[calc(100svh-1rem)] w-[17rem] flex-col overflow-hidden backdrop-blur-2xl backdrop-saturate-150">
+            <div className="flex items-center justify-between px-4 pt-4">
+              <img
+                src="/assets/logos/lnpip.svg"
+                alt=""
+                aria-hidden="true"
+                width={54}
+                height={42}
+                className="h-3.5 w-auto select-none"
+              />
+              <button
+                type="button"
+                aria-label={toggleLabel}
+                onClick={() => setOpen(false)}
+                className="grid size-8 place-items-center rounded-xl bg-on-surface/6 text-on-surface-variant"
+              >
+                <X className="size-4" aria-hidden="true" />
+              </button>
+            </div>
+            <div className="mt-3 min-h-0 flex-1 overflow-y-auto px-2.5 pb-4">
+              {sections.map((section) => (
+                <div key={section.key} className="mt-3 first:mt-0">
+                  <p className="px-2.5 pb-1 text-[10px] font-medium tracking-[0.14em] text-on-surface-variant/70 uppercase">
+                    {section.label}
+                  </p>
+                  <ul className="flex flex-col gap-0.5">
+                    {(section.items.length ? section.items : [{ href: section.href, label: section.label }]).map(
+                      (item) => {
+                        const Icon = ICONS[section.key] ?? LayoutDashboard;
+                        const isActive = pathMatches(item.href, pathname);
+                        return (
+                          <li key={item.href}>
+                            <Link
+                              href={item.href}
+                              onClick={() => setOpen(false)}
+                              aria-current={isActive ? "page" : undefined}
+                              className={cn(
+                                "flex min-h-10 items-center gap-2.5 rounded-xl px-2 py-1.5 text-[13px] transition-colors",
+                                isActive
+                                  ? "bg-on-surface/10 font-medium text-white"
+                                  : "text-on-surface-variant hover:bg-on-surface/6 hover:text-white",
+                              )}
+                            >
+                              <span className={cn("admin-tile size-7 rounded-lg", isActive && "admin-tile-active")}>
+                                <Icon className="size-3.5" aria-hidden="true" />
+                              </span>
+                              <span className="min-w-0 flex-1 truncate">{item.label}</span>
+                              {typeof item.count === "number" && item.count > 0 ? (
+                                <span className="shrink-0 text-[11px] tabular-nums text-on-surface-variant">
+                                  {item.count}
+                                </span>
+                              ) : null}
+                            </Link>
+                          </li>
+                        );
+                      },
+                    )}
+                  </ul>
+                </div>
+              ))}
+            </div>
+          </aside>
         </div>
       ) : null}
     </>
+  );
+}
+
+/**
+ * Колонка внутренних разделов выбранной группы.
+ *
+ * Заголовок — название группы, ниже её страницы с подписями и счётчиками.
+ * Так главные разделы живут иконками, а подробности — текстом.
+ */
+export function AdminSidebar({ sections }: { sections: RailSection[] }) {
+  const { pathname, active } = useActiveSection(sections);
+  // Колонка нужна только там, где у раздела есть внутренние страницы. Одиночный
+  // раздел (обзор, заказы) отдаёт ширину списку и рабочей области.
+  if (!active || active.items.length < 2) return null;
+  const items = active.items;
+
+  return (
+    <aside className="admin-sidebar hidden lg:flex" aria-label={active.label}>
+      <div className="flex items-center gap-2 px-4 pt-4">
+        <h2 className="min-w-0 flex-1 truncate text-[13px] font-medium text-white">{active.label}</h2>
+        <ChevronDown className="size-3.5 shrink-0 text-on-surface-variant" aria-hidden="true" />
+      </div>
+
+      <ul className="mt-2 flex min-h-0 flex-1 flex-col gap-0.5 overflow-y-auto px-2 pb-3">
+        {items.map((item) => {
+          const isActive = pathMatches(item.href, pathname);
+          return (
+            <li key={item.href}>
+              <Link
+                href={item.href}
+                aria-current={isActive ? "page" : undefined}
+                className={cn(
+                  "flex min-h-9 cursor-pointer items-center gap-2 rounded-lg px-2.5 text-[13px] transition-colors duration-200",
+                  "focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary",
+                  isActive
+                    ? "bg-on-surface/8 font-medium text-white"
+                    : "text-on-surface-variant hover:bg-on-surface/5 hover:text-white",
+                )}
+              >
+                <span
+                  className={cn("size-1.5 shrink-0 rounded-full", isActive ? "bg-[var(--admin-violet)]" : "bg-on-surface/20")}
+                  aria-hidden="true"
+                />
+                <span className="min-w-0 flex-1 truncate">{item.label}</span>
+                {typeof item.count === "number" && item.count > 0 ? (
+                  <span className="shrink-0 text-[11px] tabular-nums text-on-surface-variant">{item.count}</span>
+                ) : null}
+              </Link>
+            </li>
+          );
+        })}
+      </ul>
+    </aside>
   );
 }
 
@@ -254,27 +355,30 @@ function QuickCreate({ hint }: { hint: string }) {
   }, [open]);
 
   return (
-    <div ref={rootRef} className="relative min-w-0 flex-1">
+    <div ref={rootRef} className="relative">
       <button
         type="button"
         aria-expanded={open}
         aria-haspopup="menu"
+        aria-label={hint}
+        title={hint}
         onClick={() => setOpen((value) => !value)}
-        className="flex h-9 w-full cursor-pointer items-center gap-2 rounded-xl bg-[var(--admin-violet)] px-3 text-left text-[13px] font-medium text-white transition-colors duration-200 hover:opacity-90 focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+        className="grid size-9 cursor-pointer place-items-center rounded-xl bg-[var(--admin-violet)] text-white transition-opacity duration-200 hover:opacity-90 focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
       >
-        <Plus className="size-4 shrink-0" aria-hidden="true" />
-        <span className="min-w-0 flex-1 truncate">{hint}</span>
-        <ChevronDown className={cn("size-3.5 shrink-0 transition-transform duration-200", open && "rotate-180")} aria-hidden="true" />
+        <Plus className="size-4" aria-hidden="true" />
       </button>
       {open ? (
-        <div role="menu" className="admin-sheet absolute top-[calc(100%+0.375rem)] left-0 z-50 w-full min-w-44 p-1.5">
+        <div
+          role="menu"
+          className="admin-menu absolute top-0 left-[calc(100%+0.5rem)] z-50 w-44 p-1.5 backdrop-blur-2xl backdrop-saturate-150"
+        >
           {QUICK_CREATE.map((item) => (
             <Link
               key={item.href}
               href={item.href}
               role="menuitem"
               onClick={() => setOpen(false)}
-              className="flex cursor-pointer items-center gap-2 rounded-lg px-2.5 py-2 text-[13px] text-on-surface-variant transition-colors hover:bg-on-surface/8 hover:text-white focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+              className="flex cursor-pointer items-center gap-2 rounded-lg px-2.5 py-2 text-[13px] text-on-surface-variant transition-colors hover:bg-white/8 hover:text-white focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
             >
               <Plus className="size-3.5" aria-hidden="true" />
               {item.label}

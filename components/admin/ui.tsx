@@ -20,7 +20,7 @@ import { cn } from "@/lib/utils";
  * Фокус добавляет контур и подсветку подложки.
  */
 const adminFieldSurface =
-  "w-full rounded-lg bg-surface-container-lowest/80 px-3.5 text-sm text-on-surface caret-primary ring-1 ring-inset ring-outline-variant/45 outline-none transition-[background-color,outline-color] duration-200 placeholder:text-on-surface-variant/70 hover:bg-surface-container-low/90 focus-visible:bg-surface-container focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-50";
+  "w-full rounded-lg bg-white/6 px-3 text-sm text-white outline-none transition-[background-color,outline-color] duration-200 placeholder:text-on-surface-variant hover:bg-white/8 focus-visible:bg-white/9 focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-50";
 
 export const adminInputClass = `h-11 ${adminFieldSurface}`;
 
@@ -106,7 +106,7 @@ export function AdminPageHeader({
           </Link>
         ) : null}
         {eyebrow ? (
-          <p className="font-mono text-[10px] font-medium tracking-[0.18em] text-on-surface-variant uppercase">
+          <p className="text-[11px] text-on-surface-variant">
             {eyebrow}
           </p>
         ) : null}
@@ -245,8 +245,8 @@ const adminButtonBase =
  * как «переключили режим». Жёлтого в панели нет вовсе.
  */
 const adminButtonVariants = {
-  filled: "bg-on-surface text-surface hover:bg-on-surface/88",
-  tonal: "bg-surface-container-high text-on-surface hover:bg-surface-container-highest",
+  filled: "bg-white text-black hover:bg-white/88",
+  tonal: "bg-on-surface/8 text-white hover:bg-on-surface/14",
   outlined:
     "text-on-surface hover:bg-on-surface/8",
   text: "text-on-surface-variant hover:bg-on-surface/8",

@@ -78,7 +78,7 @@ export function AdminSheet({
         aria-hidden={!open}
         inert={!open}
         data-open={open}
-        className="admin-sheet absolute inset-y-2.5 right-2.5 z-20 flex w-[20.5rem] max-w-[calc(100%-1.25rem)] flex-col max-lg:left-2.5 max-lg:w-auto"
+        className="admin-sheet absolute inset-y-2.5 right-2.5 z-20 flex w-[20.5rem] backdrop-blur-2xl backdrop-saturate-150 max-w-[calc(100%-1.25rem)] flex-col max-lg:left-2.5 max-lg:w-auto"
       >
         {/* Шапка: заголовок, номер записи, квадратное закрытие. */}
         <div className="flex items-start gap-2 px-4 pt-4">

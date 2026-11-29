@@ -551,11 +551,11 @@ test("поле ввода читается: тёмная поверхность,
   // Поверхность поля общая для input и textarea — проверяем её объявление.
   const surface = ui.match(/const adminFieldSurface =\s*\n?\s*"([^"]*)"/);
   assert.ok(surface, "adminFieldSurface объявлен");
-  assert.match(surface[1], /bg-surface-container-lowest/, "поле темнее панели");
-  assert.match(
-    surface[1],
-    /ring-inset ring-outline-variant/,
-    "край поля виден без внешней рамки",
+  assert.match(surface[1], /bg-white\/6/, "поле отделяется подложкой, а не рамкой");
+  assert.equal(
+    /ring-/.test(surface[1]),
+    false,
+    "кольцо-рамка у поля убрано вместе с остальными обводками",
   );
   assert.match(
     surface[1],
@@ -581,7 +581,7 @@ test("поле ввода читается: тёмная поверхность,
   );
   assert.match(
     ui,
-    /hover:bg-on-surface\/8\d/,
+    /hover:bg-white\/88/,
     "светлая кнопка панели темнеет, а не перекрашивается",
   );
   assert.equal(

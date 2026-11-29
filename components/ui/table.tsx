@@ -3,9 +3,9 @@ import * as React from "react";
 import { cn } from "@/lib/utils";
 
 /**
- * Таблица админки — стеклянная панель: полупрозрачный тон, размытие фона и
- * hairline-кромка. Теней нет: глубину даёт вещество стекла. Таблицы живут
- * только в панели, поэтому стиль задан здесь, а не на каждой странице.
+ * Таблица админки — плотная панель без обводок: тон, скругление и воздух.
+ * Шапка говорит тихим текстом в обычном регистре, строки разделяются тоном,
+ * а не линиями. Таблицы живут только в панели, поэтому стиль задан здесь.
  */
 function Table({ className, ...props }: React.ComponentProps<"table">) {
   return (
@@ -16,7 +16,7 @@ function Table({ className, ...props }: React.ComponentProps<"table">) {
 }
 
 function TableHeader({ className, ...props }: React.ComponentProps<"thead">) {
-  return <thead className={cn("", className)} {...props} />;
+  return <thead className={cn("[&_tr]:hover:bg-transparent", className)} {...props} />;
 }
 
 function TableBody({ className, ...props }: React.ComponentProps<"tbody">) {
@@ -30,7 +30,7 @@ function TableFooter({ className, ...props }: React.ComponentProps<"tfoot">) {
 function TableRow({ className, ...props }: React.ComponentProps<"tr">) {
   return (
     <tr
-      className={cn("transition-colors last:border-b-0 hover:bg-surface-container-high data-[state=selected]:bg-surface-container-highest", className)}
+      className={cn("transition-colors hover:bg-on-surface/4 data-[state=selected]:bg-on-surface/6", className)}
       {...props}
     />
   );
@@ -40,7 +40,7 @@ function TableHead({ className, ...props }: React.ComponentProps<"th">) {
   return (
     <th
       className={cn(
-        "h-12 px-4 text-left align-middle text-[11px] font-medium uppercase tracking-[0.14em] text-on-surface-variant",
+        "h-11 px-4 text-left align-middle text-[11px] font-normal text-on-surface-variant",
         className,
       )}
       {...props}

@@ -43,7 +43,7 @@ export function adminLabels(locale: RequestLocale) {
         tabsAll: ru ? "Все" : "All",
         tabsQueued: ru ? "В очереди" : "In queue",
         tabsDone: ru ? "Закрытые" : "Closed",
-        search: ru ? "Поиск по номеру, клиенту или почте" : "Search by number, customer or email",
+        search: ru ? "Поиск по номеру или клиенту" : "Search by number or customer",
         columns: ru ? "Столбцы" : "Columns",
         selected: ru ? "выбрано" : "selected",
         empty: ru ? "Ничего не найдено" : "Nothing found",
@@ -300,6 +300,11 @@ export function adminLabels(locale: RequestLocale) {
       number: ru ? "Номер" : "Number",
       copied: ru ? "Скопировано" : "Copied",
       quickHint: ru ? "Быстрые действия с заявкой" : "Quick actions for this order",
+      note: ru ? "Заметка" : "Note",
+      notePlaceholder: ru
+        ? "Что важно помнить по этому заказу"
+        : "What matters about this order",
+      noteSaved: ru ? "Заметка сохранена" : "Note saved",
     },
     services: { title: ru ? "Услуги" : "Services", subtitle: ru ? "Каталог услуг и цены." : "Service catalog and pricing." },
     service: {
