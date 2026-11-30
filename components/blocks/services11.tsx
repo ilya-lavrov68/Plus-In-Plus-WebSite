@@ -72,7 +72,7 @@ const Services11Catalog = ({
           {services.map((service) => (
             <div
               key={service.slug}
-              className="group relative flex aspect-[3/4] flex-col justify-between overflow-hidden rounded-xl bg-card p-6 transition-colors duration-200 ease-out"
+              className="group relative flex aspect-[3/4] flex-col justify-between overflow-hidden rounded-xl bg-card p-6 transition-colors duration-[var(--pip-motion-hover)] ease-out"
             >
               <Link
                 href={`/services/${service.slug}`}
@@ -85,7 +85,7 @@ const Services11Catalog = ({
                 alt={service.title}
                 className="pointer-events-none absolute inset-0 size-full object-contain"
               />
-              <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/90 via-black/40 to-black/25 transition-opacity duration-200 group-hover:opacity-80" />
+              <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/90 via-black/40 to-black/25 transition-opacity duration-[var(--pip-motion-hover)] group-hover:opacity-80" />
 
               <div className="pointer-events-none relative z-20 flex items-start justify-between gap-2">
                 <span className="rounded-md bg-black/55 px-2.5 py-1 text-xs font-medium text-white/85 backdrop-blur-2xl">
@@ -93,8 +93,8 @@ const Services11Catalog = ({
                     ? largeCategoryLabel
                     : smallCategoryLabel}
                 </span>
-                <span className="flex size-9 items-center justify-center rounded-full bg-black/45 text-white backdrop-blur-2xl transition-colors duration-200">
-                  <ArrowUpRight className="size-4 transition-transform duration-200 ease-out group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                <span className="flex size-9 items-center justify-center rounded-full bg-black/45 text-white backdrop-blur-2xl transition-colors duration-[var(--pip-motion-hover)]">
+                  <ArrowUpRight className="size-4 transition-transform duration-[var(--pip-motion-hover)] ease-out group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                 </span>
               </div>
 

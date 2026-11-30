@@ -70,7 +70,7 @@ export function SectionCards({ cards }: { cards: SectionCardMetric[] }) {
               </p>
               <span
                 className={cn(
-                  "inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-0.5 text-[11px] tabular-nums transition-colors duration-200",
+                  "inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-0.5 text-[11px] tabular-nums transition-colors duration-[var(--pip-motion-hover)]",
                   card.direction === "up" && "bg-primary-container text-on-primary-container",
                   card.direction === "down" && "bg-surface-container-high text-on-surface",
                   card.direction === "flat" && "bg-on-surface/6 text-on-surface-variant",

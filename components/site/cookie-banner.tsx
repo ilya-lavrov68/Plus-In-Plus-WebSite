@@ -161,12 +161,12 @@ export function CookieBanner() {
                       aria-checked={enabled}
                       aria-label={label}
                       onClick={() => togglePreference(key)}
-                      className={`h-6 w-11 shrink-0 rounded-full transition-colors duration-200 ${
+                      className={`h-6 w-11 shrink-0 rounded-full transition-colors duration-[var(--pip-motion-hover)] ${
                         enabled ? "bg-foreground" : "bg-muted-foreground/40"
                       }`}
                     >
                       <span
-                        className={`block size-5 rounded-full bg-background transition-transform duration-200 ${
+                        className={`block size-5 rounded-full bg-background transition-transform duration-[var(--pip-motion-hover)] ${
                           enabled ? "translate-x-[1.375rem]" : "translate-x-0.5"
                         }`}
                       />

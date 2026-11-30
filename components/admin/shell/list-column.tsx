@@ -121,7 +121,7 @@ export function ListColumn({
                     href={entry.href}
                     aria-current={active ? "true" : undefined}
                     className={cn(
-                      "relative isolate block cursor-pointer overflow-hidden rounded-lg px-3 py-2.5 transition-all duration-200",
+                      "relative isolate block cursor-pointer overflow-hidden rounded-lg px-3 py-2.5 transition-all duration-[var(--pip-motion-hover)]",
                       "focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary",
                       active ? "admin-card-hot" : "pip-glass-lift hover:brightness-110",
                     )}

@@ -90,10 +90,23 @@ export default async function AdminTasksPage({
     view?: string;
   }>;
 }) {
-  await requireStaff();
-  const locale = await getRequestLocale();
+  /*
+   * Одна загрузка на страницу: сотрудники, календарь, параметры вида и
+   * выбранная задача приходят вместе. Задача читается цепочкой от параметров
+   * запроса, поэтому не добавляет отдельного сетевого круга.
+   */
+  const taskPromise = searchParams.then((value) =>
+    value.task ? findTeamTask(value.task) : Promise.resolve(null),
+  );
+  const [, locale, params, allTasks, staff, selected] = await Promise.all([
+    requireStaff(),
+    getRequestLocale(),
+    searchParams,
+    listTeamTasks(),
+    listStaffMembers(),
+    taskPromise,
+  ]);
   const t = adminLabels(locale);
-  const params = await searchParams;
 
   const month =
     typeof params.month === "string" && ISO_MONTH.test(params.month)
@@ -105,15 +118,9 @@ export default async function AdminTasksPage({
       : null;
   const onlyDone = params.view === "done";
 
-  const [allTasks, staff] = await Promise.all([
-    listTeamTasks(),
-    listStaffMembers(),
-  ]);
   const tasks = onlyDone
     ? allTasks.filter((task) => task.status === "done")
     : allTasks;
-  const selected = params.task ? await findTeamTask(params.task) : null;
-
   const byDay = new Map<string, typeof tasks>();
   for (const task of tasks) {
     if (!task.dueDate) continue;
@@ -150,7 +157,7 @@ export default async function AdminTasksPage({
   return (
     <div className="admin-sheet-split relative flex min-h-0 flex-1 flex-col">
       <div
-        className={`admin-sheet-space min-h-0 flex-1 overflow-y-auto px-4 py-4 transition-[padding] duration-200 sm:px-5 sm:py-5 ${
+        className={`admin-sheet-space min-h-0 flex-1 overflow-y-auto px-4 py-4 transition-[padding] duration-[var(--pip-motion-hover)] sm:px-5 sm:py-5 ${
           open ? "lg:pr-[21.5rem]" : ""
         }`}
       >

@@ -50,7 +50,7 @@ const Textarea = React.forwardRef<HTMLTextAreaElement, TextareaProps>(
         // min-height inline makes the first paint correct.
         style={{ minHeight, ...style }}
         className={cn(
-          "w-full rounded-md bg-secondary/60 px-3 py-2 text-sm transition-[height,background-color,outline-color] duration-200 ease-out hover:bg-secondary/80 placeholder:text-muted-foreground focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:cursor-not-allowed disabled:opacity-50",
+          "w-full rounded-md bg-secondary/60 px-3 py-2 text-sm transition-[height,background-color,outline-color] duration-[var(--pip-motion-hover)] ease-out hover:bg-secondary/80 placeholder:text-muted-foreground focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:cursor-not-allowed disabled:opacity-50",
           className
         )}
         {...props}

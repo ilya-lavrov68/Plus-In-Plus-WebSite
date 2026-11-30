@@ -16,9 +16,8 @@ export default async function AdminMediaPage({
   const staff = await requireStaff();
   if (!staff?.isAdmin) redirect("/admin");
 
-  const [query, locale] = await Promise.all([searchParams, getRequestLocale()]);
+  const [query, locale, items] = await Promise.all([searchParams, getRequestLocale(), listMedia(60)]);
   const t = adminLabels(locale);
-  const items = await listMedia(60);
   const error = typeof query.error === "string" && query.error ? query.error : null;
   const deleted = query.deleted === "1";
 

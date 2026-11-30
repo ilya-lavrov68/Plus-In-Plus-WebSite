@@ -135,7 +135,7 @@ function MobileMenuIcon({ open }: { open: boolean }) {
 }
 
 const itemClassName =
-  "group flex h-full min-h-14 min-w-0 touch-manipulation select-none flex-col items-center justify-center gap-1 rounded-xl px-0.5 text-[10px] leading-none font-medium transition-colors duration-200 ease-out active:bg-accent/70 focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring motion-reduce:transition-none";
+  "group flex h-full min-h-14 min-w-0 touch-manipulation select-none flex-col items-center justify-center gap-1 rounded-xl px-0.5 text-[10px] leading-none font-medium transition-colors duration-[var(--pip-motion-hover)] ease-out active:bg-accent/70 focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring motion-reduce:transition-none";
 
 export function MobileBottomNav({
   cartCount,
@@ -175,7 +175,7 @@ export function MobileBottomNav({
             >
               <span
                 className={cn(
-                  "relative flex size-8 shrink-0 items-center justify-center rounded-xl transition-colors duration-200 ease-out motion-reduce:transition-none",
+                  "relative flex size-8 shrink-0 items-center justify-center rounded-xl transition-colors duration-[var(--pip-motion-hover)] ease-out motion-reduce:transition-none",
                   active
                     ? "text-signal"
                     : "group-hover:bg-accent group-hover:text-foreground"
@@ -213,7 +213,7 @@ export function MobileBottomNav({
         >
           <span
             className={cn(
-              "flex size-8 shrink-0 items-center justify-center rounded-xl transition-colors duration-200 ease-out motion-reduce:transition-none",
+              "flex size-8 shrink-0 items-center justify-center rounded-xl transition-colors duration-[var(--pip-motion-hover)] ease-out motion-reduce:transition-none",
               menuOpen
                 ? "text-signal"
                 : "group-hover:bg-accent group-hover:text-foreground"

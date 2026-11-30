@@ -205,11 +205,15 @@ test("диапазон графиков грузится серверным де
   assert.match(panel, /aria-busy/, "состояние загрузки объявлено");
 
   const page = read("app/(admin)/admin/page.tsx");
-  assert.match(page, /<Suspense/, "блоки графиков стримятся");
-  assert.match(page, /<CandlesSection/, "свечи на странице обзора");
-  assert.match(page, /<PortfolioSection/, "портфель на странице обзора");
-  assert.match(page, /<ChecksSection/, "распределение чеков на странице обзора");
-  assert.match(page, /<CategoriesSection/, "структура выручки на странице обзора");
+  // Дашборд отдаётся одним ответом: все финансовые блоки ждутся параллельно,
+  // до HTML. Постепенной подгрузки блоками больше нет.
+  assert.doesNotMatch(page, /<Suspense/, "блоки не стримятся по одному");
+  assert.match(page, /await Promise\.all\(\[/, "все блоки грузятся параллельно");
+  assert.match(page, /CandlesSection\(\{ labels: t\.finance, locale \}\)/, "свечи на странице обзора");
+  assert.match(page, /PortfolioSection\(\{ labels: t\.finance, locale, className: "xl:col-span-2" \}\)/, "портфель на странице обзора");
+  assert.match(page, /ChecksSection\(\{ labels: t\.finance, locale \}\)/, "распределение чеков на странице обзора");
+  assert.match(page, /CategoriesSection\(\{ labels: t\.finance, locale \}\)/, "структура выручки на странице обзора");
+  assert.match(page, /\{financeSummary\}/, "готовые блоки вставляются без обёрток");
 });
 
 test("подписи графиков есть в обоих языках", () => {

@@ -30,9 +30,12 @@ export default async function AdminStoryPage({
   const staff = await requireStaff();
   if (!staff?.isAdmin) redirect("/admin");
 
-  const [query, locale] = await Promise.all([searchParams, getRequestLocale()]);
+  const [query, locale, content] = await Promise.all([
+    searchParams,
+    getRequestLocale(),
+    getStoryContent(),
+  ]);
   const t = adminLabels(locale);
-  const content = await getStoryContent();
   const error = typeof query.error === "string" && query.error ? query.error : null;
   const saved = query.saved === "1";
 

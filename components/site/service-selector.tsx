@@ -81,7 +81,7 @@ export function ServiceSelector({
                 key={service.id}
                 onClick={() => toggleService(service.id)}
                 className={cn(
-                  "cursor-pointer p-4 transition-colors duration-200",
+                  "cursor-pointer p-4 transition-colors duration-[var(--pip-motion-hover)]",
                   isSelected
                     ? " bg-secondary/60"
                     : " bg-card/60 hover:bg-white/[0.04]"

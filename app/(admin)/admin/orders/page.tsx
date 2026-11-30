@@ -28,12 +28,31 @@ export default async function AdminOrdersPage({
   searchParams: Promise<{ status?: string; order?: string }>;
 }) {
   const staff = await requireStaff();
-  const locale = await getRequestLocale();
-  const t = adminLabels(locale);
-  const { status, order: orderParam } = await searchParams;
-  const filter = typeof status === "string" && (ORDER_STATUSES as readonly string[]).includes(status) ? status : undefined;
 
-  const [orders, counts] = await Promise.all([getOrders({ limit: 50, status: filter }), getOrderStatusCounts()]);
+  /*
+   * Один загрузочный шаг: сессия уже есть, дальше локаль, параметры списка,
+   * заказы, счётчики и переписка выбранного заказа уходят одновременно.
+   * Фильтр зависит от параметра запроса, поэтому он читается внутри цепочки.
+   */
+  const ordersPromise = searchParams.then(({ status }) =>
+    getOrders({
+      limit: 50,
+      status: typeof status === "string" && (ORDER_STATUSES as readonly string[]).includes(status) ? status : undefined,
+    }),
+  );
+  const messagesPromise = searchParams.then(({ order }) => (order ? listOrderMessages(order) : null));
+
+  const [locale, query, orders, counts, presetMessages] = await Promise.all([
+    getRequestLocale(),
+    searchParams,
+    ordersPromise,
+    getOrderStatusCounts(),
+    messagesPromise,
+  ]);
+  const t = adminLabels(locale);
+  const { order: orderParam, status } = query;
+  const filter =
+    typeof status === "string" && (ORDER_STATUSES as readonly string[]).includes(status) ? status : undefined;
   const totalByStatus = new Map(counts.map((item) => [item.status, item.count]));
 
   const money = new Intl.NumberFormat(locale === "ru" ? "ru-RU" : "en-GB", {
@@ -50,7 +69,9 @@ export default async function AdminOrdersPage({
   const statusLabel = (value: string) => t.statuses[value] ?? value;
 
   const selected = orders.find((item) => item.id === orderParam) ?? orders[0];
-  const messages = selected ? await listOrderMessages(selected.id) : [];
+  // Переписка уже пришла вместе с заказом, если он выбран в ссылке. Для
+  // заказа «по умолчанию» (первый в списке) её id известен только теперь.
+  const messages = presetMessages ?? (selected ? await listOrderMessages(selected.id) : []);
 
   const tabs: ListTab[] = [
     { id: "all", label: t.dashboard.table.tabsAll, href: "/admin/orders" },

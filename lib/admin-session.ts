@@ -1,3 +1,5 @@
+import { cache } from "react";
+
 import { auth } from "@/auth";
 import { isAuthConfigured } from "@/lib/auth-secret";
 import { row } from "@/lib/db";
@@ -12,7 +14,13 @@ function effectiveRole(tokenRole: string | undefined, dbRole: string | undefined
   const level = Math.min(roleLevel(tokenRole), roleLevel(dbRole));
   return level === 3 ? "FOUNDER" : level === 2 ? "ADMIN" : level === 1 ? "MANAGER" : "USER";
 }
-async function resolveStaff(): Promise<{ id: string; email: string; role: UserRole } | null> {
+/**
+ * Сессия сотрудника читается один раз на запрос.
+ *
+ * `resolveStaff` ходит в `auth()` и в базу, а вызывают его и layout, и каждая
+ * страница. Без общего кэша на один переход уходило два одинаковых запроса.
+ */
+const resolveStaff = cache(async function resolveStaff(): Promise<{ id: string; email: string; role: UserRole } | null> {
   try {
     if (!isAuthConfigured()) return null;
     const session = await auth();
@@ -31,7 +39,7 @@ async function resolveStaff(): Promise<{ id: string; email: string; role: UserRo
     console.error("Failed to resolve staff session:", error);
     return null;
   }
-}
+});
 export async function requireAdmin(): Promise<AdminSession | null> {
   const staff = await resolveStaff();
   if (!staff || roleLevel(staff.role) < 2) return null;

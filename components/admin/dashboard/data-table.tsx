@@ -200,7 +200,7 @@ export function DataTable({ rows, labels, moneyColumnHint }: { rows: DataTableRo
                 setOrder(null);
                 setSort({ key: "date", direction: "desc" });
               }}
-              className="inline-flex h-9 items-center gap-1.5 rounded-lg px-2.5 text-xs text-on-surface-variant transition-colors duration-200 hover:bg-on-surface/8 hover:text-on-surface focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+              className="inline-flex h-9 items-center gap-1.5 rounded-lg px-2.5 text-xs text-on-surface-variant transition-colors duration-[var(--pip-motion-hover)] hover:bg-on-surface/8 hover:text-on-surface focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
             >
               <RotateCcw className="size-3.5" aria-hidden="true" />
               {labels.reset}
@@ -212,7 +212,7 @@ export function DataTable({ rows, labels, moneyColumnHint }: { rows: DataTableRo
               aria-expanded={columnsOpen}
               aria-haspopup="menu"
               onClick={() => setColumnsOpen((value) => !value)}
-              className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-lg bg-surface-container-high px-3 text-xs text-on-surface transition-colors duration-200 hover:bg-surface-container-highest focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+              className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-lg bg-surface-container-high px-3 text-xs text-on-surface transition-colors duration-[var(--pip-motion-hover)] hover:bg-surface-container-highest focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
             >
               <Columns3 className="size-3.5" aria-hidden="true" />
               {labels.columns}
@@ -226,7 +226,7 @@ export function DataTable({ rows, labels, moneyColumnHint }: { rows: DataTableRo
                 {COLUMNS.map((column) => (
                   <label
                     key={column}
-                    className="flex cursor-pointer items-center gap-2 rounded-lg px-2 py-1.5 text-sm text-on-surface-variant transition-colors duration-200 hover:bg-on-surface/8 hover:text-on-surface"
+                    className="flex cursor-pointer items-center gap-2 rounded-lg px-2 py-1.5 text-sm text-on-surface-variant transition-colors duration-[var(--pip-motion-hover)] hover:bg-on-surface/8 hover:text-on-surface"
                   >
                     <input
                       type="checkbox"
@@ -255,7 +255,7 @@ export function DataTable({ rows, labels, moneyColumnHint }: { rows: DataTableRo
                 setPage(0);
               }}
               className={cn(
-                "inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-medium transition-colors duration-200",
+                "inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-medium transition-colors duration-[var(--pip-motion-hover)]",
                 "focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary",
                 tab === item.key
                   ? "bg-surface-container-highest text-on-surface"
@@ -355,7 +355,7 @@ export function DataTable({ rows, labels, moneyColumnHint }: { rows: DataTableRo
                   onDrop={() => handleDrop(row.id)}
                   data-selected={selected.has(row.id)}
                   className={cn(
-                    "align-middle transition-colors duration-200 data-[selected=true]:bg-surface-container",
+                    "align-middle transition-colors duration-[var(--pip-motion-hover)] data-[selected=true]:bg-surface-container",
                     draggingId === row.id ? "opacity-50" : "hover:bg-surface-container/70",
                   )}
                 >
@@ -401,7 +401,7 @@ export function DataTable({ rows, labels, moneyColumnHint }: { rows: DataTableRo
                   <td className="py-2.5 text-right">
                     <Link
                       href={`/admin/orders?order=${encodeURIComponent(row.id)}`}
-                      className="rounded-md px-1.5 py-1 text-xs text-on-surface-variant transition-colors duration-200 hover:bg-on-surface/10 hover:text-on-surface focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                      className="rounded-md px-1.5 py-1 text-xs text-on-surface-variant transition-colors duration-[var(--pip-motion-hover)] hover:bg-on-surface/10 hover:text-on-surface focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
                     >
                       {labels.open}
                     </Link>
@@ -422,7 +422,7 @@ export function DataTable({ rows, labels, moneyColumnHint }: { rows: DataTableRo
             type="button"
             onClick={() => setPage((value) => Math.max(0, value - 1))}
             disabled={safePage === 0}
-            className="inline-flex h-8 cursor-pointer items-center rounded-lg px-2.5 transition-colors duration-200 hover:bg-on-surface/10 hover:text-on-surface focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:pointer-events-none disabled:opacity-40"
+            className="inline-flex h-8 cursor-pointer items-center rounded-lg px-2.5 transition-colors duration-[var(--pip-motion-hover)] hover:bg-on-surface/10 hover:text-on-surface focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:pointer-events-none disabled:opacity-40"
           >
             {labels.prev}
           </button>
@@ -430,7 +430,7 @@ export function DataTable({ rows, labels, moneyColumnHint }: { rows: DataTableRo
             type="button"
             onClick={() => setPage((value) => Math.min(pageCount - 1, value + 1))}
             disabled={safePage >= pageCount - 1}
-            className="inline-flex h-8 cursor-pointer items-center rounded-lg px-2.5 transition-colors duration-200 hover:bg-on-surface/10 hover:text-on-surface focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:pointer-events-none disabled:opacity-40"
+            className="inline-flex h-8 cursor-pointer items-center rounded-lg px-2.5 transition-colors duration-[var(--pip-motion-hover)] hover:bg-on-surface/10 hover:text-on-surface focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:pointer-events-none disabled:opacity-40"
           >
             {labels.next}
           </button>
@@ -457,7 +457,7 @@ function SortButton({
       type="button"
       onClick={onClick}
       className={cn(
-        "inline-flex cursor-pointer items-center gap-1 rounded-md px-1.5 py-1 tracking-[0.12em] uppercase transition-colors duration-200 hover:bg-on-surface/10 hover:text-on-surface focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary",
+        "inline-flex cursor-pointer items-center gap-1 rounded-md px-1.5 py-1 tracking-[0.12em] uppercase transition-colors duration-[var(--pip-motion-hover)] hover:bg-on-surface/10 hover:text-on-surface focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary",
         active ? "text-on-surface" : "text-on-surface-variant",
       )}
     >

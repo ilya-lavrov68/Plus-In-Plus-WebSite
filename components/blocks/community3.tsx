@@ -46,7 +46,7 @@ const Community3 = ({
               href="/studio"
               className="group flex items-center justify-center rounded-lg px-4 py-3 transition-colors hover:bg-white/[0.04] focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
             >
-              <BrandMark className="h-9 transition-opacity duration-200 ease-out group-hover:opacity-85" label="Plus In Plus" />
+              <BrandMark className="h-9 transition-opacity duration-[var(--pip-motion-hover)] ease-out group-hover:opacity-85" label="Plus In Plus" />
             </Link>
 
             <span aria-hidden="true" className="mx-auto h-px w-12 bg-white/12 sm:h-14 sm:w-px" />
@@ -57,7 +57,7 @@ const Community3 = ({
               rel="noopener noreferrer"
               className="group flex items-center justify-center rounded-lg px-4 py-3 transition-colors hover:bg-white/[0.04] focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
             >
-              <TsConnectLogo src={tsConnectLogoSrc} className="h-7 transition-opacity duration-200 ease-out group-hover:opacity-85" />
+              <TsConnectLogo src={tsConnectLogoSrc} className="h-7 transition-opacity duration-[var(--pip-motion-hover)] ease-out group-hover:opacity-85" />
             </a>
           </div>
 

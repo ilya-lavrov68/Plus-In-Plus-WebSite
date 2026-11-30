@@ -20,7 +20,7 @@ import { cn } from "@/lib/utils";
  * Фокус добавляет контур и подсветку подложки.
  */
 const adminFieldSurface =
-  "w-full rounded-lg bg-white/6 px-3 text-sm text-white outline-none transition-[background-color,outline-color] duration-200 placeholder:text-on-surface-variant hover:bg-white/8 focus-visible:bg-white/9 focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-50";
+  "w-full rounded-lg bg-white/6 px-3 text-sm text-white outline-none transition-[background-color,outline-color] duration-[var(--pip-motion-hover)] placeholder:text-on-surface-variant hover:bg-white/8 focus-visible:bg-white/9 focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-50";
 
 export const adminInputClass = `h-11 ${adminFieldSurface}`;
 
@@ -236,7 +236,7 @@ export function AdminChip({
  * десяток жёлтых плашек превращает список в световую стену.
  */
 const adminButtonBase =
-  "inline-flex shrink-0 items-center justify-center gap-2 rounded-full text-sm font-medium transition-colors duration-200 focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-40 aria-disabled:cursor-not-allowed aria-disabled:opacity-40";
+  "inline-flex shrink-0 items-center justify-center gap-2 rounded-full text-sm font-medium transition-colors duration-[var(--pip-motion-hover)] focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-40 aria-disabled:cursor-not-allowed aria-disabled:opacity-40";
 
 /*
  * Кнопки собраны по одному правилу: спокойная подложка и нейтральный текст.

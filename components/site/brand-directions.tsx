@@ -62,7 +62,7 @@ function DirectionRow({
         {linkLabel}
         <ArrowUpRight
           aria-hidden="true"
-          className="size-4 text-muted-foreground transition-[transform,color] duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-foreground"
+          className="size-4 text-muted-foreground transition-[transform,color] duration-[var(--pip-motion-hover)] group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-foreground"
         />
       </span>
     </Link>

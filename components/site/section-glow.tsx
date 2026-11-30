@@ -13,7 +13,6 @@ import { cn } from "@/lib/utils";
  * Правила проекта (`project-design-system` §2):
  * - эффект живёт под контентом, без резких границ; краски и мягкость
  *   градиента не переписываются — блок просто растянут на всю секцию;
- * - база холста равна тону страницы: кромка холста не читается линией;
  * - ячейка крупная: 20–24 CSS px, а не «пиксель монитора»;
  * - оранжевый — последняя ступень палитры, поэтому работает акцентом;
  * - на страницах софта и ИТ-продуктов эффект `ascii`, на остальном сайте —
@@ -74,22 +73,14 @@ function buildConfig(
     effectSize,
     effectAmount: ascii ? 0.9 : 1,
   };
-  if (!colors) {
-    const merged = field ? { ...builtIn, ...field } : builtIn;
-    return { ...merged, background: field?.background ?? FIELD_BASE };
-  }
+  if (!colors) return field ? { ...builtIn, ...field } : builtIn;
   // Присланный градиент применяется ровно так, как собран в редакторе: краски,
   // число ступеней, зерно, движение и база холста — из ссылки. Исключение одно:
   // размер клетки. В редакторе `effectSize` нормирован к 1080 px, поэтому на
   // короткой секции растр мельчает, а в первом экране остаётся крупным — один и
   // тот же бренд выглядел двумя разными текстурами. Клетка считается от размера
   // блока (`effectSizeFor`), чтобы dither был одинаковым по всему сайту.
-  return {
-    ...colors,
-    ...(field ?? {}),
-    background: field?.background ?? FIELD_BASE,
-    effectSize,
-  };
+  return { ...colors, ...(field ?? {}), effectSize };
 }
 
 interface SectionGlowProps {
@@ -108,13 +99,8 @@ interface SectionGlowProps {
   field?: Partial<GradientConfig>;
 }
 
-/**
- * База холста = тон страницы (токен дизайн-системы).
- *
- * Иначе растянутое поле обрывалось бы прямоугольником на границе секции:
- * фон холста темнее страницы. Сами краски градиента при этом не меняются.
- */
-const FIELD_BASE = "var(--pip-surface-dark, #110f10)";
+/** Сторона поля по умолчанию: с неё считается `effectSize`, пока размер неизвестен. */
+const REFERENCE_SIDE = 720;
 
 export function SectionGlow({
   className,
@@ -133,7 +119,10 @@ export function SectionGlow({
 
     const measure = () => {
       const rect = host.getBoundingClientRect();
-      const minSide = Math.min(rect.width, rect.height) || 720;
+      const minSide = Math.min(rect.width, rect.height) || REFERENCE_SIDE;
+      // Клетка всегда квадратная и всегда стандартная: 4 CSS px. Увеличенное
+      // поле не должно «растягивать» растр — масштаб задаёт форму градиента
+      // (`center`/`size`), а не размер пикселя.
       setEffectSize(effectSizeFor(minSide, cell));
       host.style.setProperty("--pip-glow-cell", `${cell}px`);
     };

@@ -108,7 +108,7 @@ test("latest-post readers apply the database limit before mapping card content",
   assert.match(query.sql, /p\.is_published = 1/);
   assert.match(query.sql, /limit \?/);
   assert.equal(query.args[query.args.length - 1], 3);
-  assert.match(source("app/(site)/page.tsx"), /getPublishedPosts\(3\)/);
+  assert.match(source("app/(site)/(home)/page.tsx"), /getPublishedPosts\(3\)/);
   assert.match(source("app/(site)/services/[slug]/content.tsx"), /getPublishedPosts\(3\)/);
 });
 

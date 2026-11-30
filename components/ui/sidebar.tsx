@@ -201,7 +201,7 @@ export function Sidebar({
       <div
         data-slot="sidebar-gap"
         className={cn(
-          "relative w-(--sidebar-width) bg-transparent transition-[width] duration-200 ease-linear",
+          "relative w-(--sidebar-width) bg-transparent transition-[width] duration-[var(--pip-motion-hover)] ease-linear",
           "group-data-[collapsible=offcanvas]:w-0",
           variant === "floating" || variant === "inset"
             ? "group-data-[collapsible=icon]:w-[calc(var(--sidebar-width-icon)+1rem)]"
@@ -212,7 +212,7 @@ export function Sidebar({
         data-slot="sidebar-container"
         data-side={side}
         className={cn(
-          "fixed inset-y-0 z-10 hidden h-svh w-(--sidebar-width) transition-[left,right,width] duration-200 ease-linear md:flex",
+          "fixed inset-y-0 z-10 hidden h-svh w-(--sidebar-width) transition-[left,right,width] duration-[var(--pip-motion-hover)] ease-linear md:flex",
           "data-[side=left]:left-0 data-[side=left]:group-data-[collapsible=offcanvas]:left-[calc(var(--sidebar-width)*-1)]",
           "data-[side=right]:right-0 data-[side=right]:group-data-[collapsible=offcanvas]:right-[calc(var(--sidebar-width)*-1)]",
           variant === "floating" || variant === "inset"
@@ -253,7 +253,7 @@ export function SidebarTrigger({
       data-slot="sidebar-trigger"
       title={`${label} (${shortcut})`}
       className={cn(
-        "inline-flex size-8 cursor-pointer items-center justify-center rounded-lg text-on-surface-variant transition-colors duration-200 hover:bg-on-surface/10 hover:text-on-surface focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary",
+        "inline-flex size-8 cursor-pointer items-center justify-center rounded-lg text-on-surface-variant transition-colors duration-[var(--pip-motion-hover)] hover:bg-on-surface/10 hover:text-on-surface focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary",
         className,
       )}
       onClick={(event) => {
@@ -281,7 +281,7 @@ export function SidebarRail({ className, label = "Свернуть или рас
       title={label}
       type="button"
       className={cn(
-        "absolute inset-y-0 z-20 hidden w-2 cursor-ew-resize transition-colors duration-200 group-data-[side=left]:-right-1 group-data-[side=right]:-left-1 hover:bg-surface-container-high sm:block",
+        "absolute inset-y-0 z-20 hidden w-2 cursor-ew-resize transition-colors duration-[var(--pip-motion-hover)] group-data-[side=left]:-right-1 group-data-[side=right]:-left-1 hover:bg-surface-container-high sm:block",
         className,
       )}
       {...props}
@@ -359,7 +359,7 @@ export function SidebarGroupLabel({
       data-slot="sidebar-group-label"
       data-sidebar="group-label"
       className={cn(
-        "flex h-7 shrink-0 items-center rounded-md px-2 pb-1 text-[11px] font-medium tracking-[0.14em] text-on-surface-variant/80 uppercase transition-[margin,opacity] duration-200 ease-linear group-data-[collapsible=icon]:-mt-8 group-data-[collapsible=icon]:opacity-0",
+        "flex h-7 shrink-0 items-center rounded-md px-2 pb-1 text-[11px] font-medium tracking-[0.14em] text-on-surface-variant/80 uppercase transition-[margin,opacity] duration-[var(--pip-motion-hover)] ease-linear group-data-[collapsible=icon]:-mt-8 group-data-[collapsible=icon]:opacity-0",
         className,
       )}
       {...props}
@@ -399,11 +399,11 @@ const sidebarMenuButtonVariants = cva(
     // подложка при наведении, жирнее текст и метка слева у активного пункта —
     // четыре независимых знака, поэтому состояние читается и без цвета.
     "peer/menu-button group/menu-button relative flex w-full cursor-pointer items-center gap-2.5 overflow-hidden rounded-lg px-2.5 text-left text-sm text-on-surface-variant",
-    "transition-[background-color,color] duration-200 outline-hidden",
+    "transition-[background-color,color] duration-[var(--pip-motion-hover)] outline-hidden",
     "hover:bg-surface-container-high hover:text-on-surface",
     "focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary",
     "data-[active=true]:bg-surface-container-highest data-[active=true]:font-medium data-[active=true]:text-on-surface",
-    "before:absolute before:left-0 before:top-1/2 before:h-5 before:w-[3px] before:-translate-y-1/2 before:rounded-r-full before:bg-on-surface before:opacity-0 before:transition-opacity before:duration-200",
+    "before:absolute before:left-0 before:top-1/2 before:h-5 before:w-[3px] before:-translate-y-1/2 before:rounded-r-full before:bg-on-surface before:opacity-0 before:transition-opacity before:duration-[var(--pip-motion-hover)]",
     "data-[active=true]:before:opacity-100",
     "disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50",
     "group-data-[collapsible=icon]:size-8 group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:px-0",
@@ -467,7 +467,7 @@ export function SidebarMenuAction({
       data-slot="sidebar-menu-action"
       data-sidebar="menu-action"
       className={cn(
-        "absolute top-1.5 right-1 flex aspect-square size-6 items-center justify-center rounded-md text-on-surface-variant transition-colors duration-200 outline-hidden hover:bg-surface-container-highest hover:text-on-surface focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary group-data-[collapsible=icon]:hidden [&>svg]:size-4",
+        "absolute top-1.5 right-1 flex aspect-square size-6 items-center justify-center rounded-md text-on-surface-variant transition-colors duration-[var(--pip-motion-hover)] outline-hidden hover:bg-surface-container-highest hover:text-on-surface focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary group-data-[collapsible=icon]:hidden [&>svg]:size-4",
         showOnHover &&
           "opacity-0 group-hover/menu-item:opacity-100 group-data-[collapsible=icon]:opacity-0 peer-data-[active=true]/menu-button:opacity-100",
         className,

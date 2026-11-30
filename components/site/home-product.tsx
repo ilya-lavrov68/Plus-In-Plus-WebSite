@@ -112,7 +112,7 @@ export async function HomeProduct({ section }: { section: string }) {
                   {t("openProduct")}
                   <ArrowUpRight
                     aria-hidden="true"
-                    className="ml-1 size-4 transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+                    className="ml-1 size-4 transition-transform duration-[var(--pip-motion-hover)] group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
                   />
                 </Link>
               </Button>

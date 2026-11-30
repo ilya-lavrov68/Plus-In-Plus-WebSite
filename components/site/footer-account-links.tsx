@@ -37,7 +37,7 @@ export function FooterAccountLinks({ labels }: { labels: FooterAccountLabels }) 
         <li key={link.href}>
           <Link
             href={link.href}
-            className="transition-colors duration-200 hover:text-foreground focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+            className="transition-colors duration-[var(--pip-motion-hover)] hover:text-foreground focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
           >
             {link.name}
           </Link>

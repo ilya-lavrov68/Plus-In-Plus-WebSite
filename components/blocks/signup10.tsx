@@ -174,7 +174,7 @@ const Signup10 = ({
           <div className="flex justify-center md:justify-start">
             <Link
               href="/"
-              className="inline-flex items-center gap-2.5 rounded-lg p-1 text-sm font-medium transition-opacity duration-200 hover:opacity-80 focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+              className="inline-flex items-center gap-2.5 rounded-lg p-1 text-sm font-medium transition-opacity duration-[var(--pip-motion-hover)] hover:opacity-80 focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
             >
               <BrandMark className="h-6" label="Plus In Plus" />
               <span>Plus In Plus</span>
@@ -204,7 +204,7 @@ const Signup10 = ({
                   role="tab"
                   aria-selected={isLogin}
                   onClick={() => switchMode("login")}
-                  className={`relative rounded-md py-2 text-center text-sm font-medium transition-colors duration-200 ${
+                  className={`relative rounded-md py-2 text-center text-sm font-medium transition-colors duration-[var(--pip-motion-hover)] ${
                     isLogin
                       ? "text-background"
                       : "text-muted-foreground hover:text-foreground"
@@ -224,7 +224,7 @@ const Signup10 = ({
                   role="tab"
                   aria-selected={!isLogin}
                   onClick={() => switchMode("register")}
-                  className={`relative rounded-md py-2 text-center text-sm font-medium transition-colors duration-200 ${
+                  className={`relative rounded-md py-2 text-center text-sm font-medium transition-colors duration-[var(--pip-motion-hover)] ${
                     !isLogin
                       ? "text-background"
                       : "text-muted-foreground hover:text-foreground"
@@ -327,7 +327,7 @@ const Signup10 = ({
                 )}
 
                 {isLogin && (
-                  <div className="flex items-center justify-between rounded-lg bg-card px-4 py-3 transition-colors duration-200">
+                  <div className="flex items-center justify-between rounded-lg bg-card px-4 py-3 transition-colors duration-[var(--pip-motion-hover)]">
                     <Label
                       htmlFor="auth-admin-mode"
                       className="cursor-pointer text-sm font-medium text-foreground"

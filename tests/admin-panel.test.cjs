@@ -84,3 +84,16 @@ test("обзор использует существующую аналитик�
     assert.ok(page.includes(fn), fn);
   }
 });
+
+test("рельс админки: у пунктов иконки по смыслу, а не точки", () => {
+  const rail = fs.readFileSync(
+    path.resolve(__dirname, "../components/admin/shell/admin-rail.tsx"),
+    "utf8",
+  );
+  assert.match(rail, /function iconFor\(href: string\)/, "иконка выбирается по ссылке пункта");
+  assert.match(rail, /ICONS\[href\] \?\? ICONS\[href\.split\("\?"\)\[0\]\]/, "вид списка важнее раздела");
+  assert.doesNotMatch(rail, /size-1\.5[^"]*rounded-full/, "точка вместо иконки убрана");
+  for (const key of ['"/admin/tasks?view=done"', '"/admin/posts"', '"/admin/media"', '"/admin/settings"']) {
+    assert.ok(rail.includes(key), `нет иконки для ${key}`);
+  }
+});

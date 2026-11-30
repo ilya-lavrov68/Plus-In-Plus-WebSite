@@ -60,7 +60,7 @@ export async function ClosingBand({ section }: { section: string }) {
               {hero("exploreProduct")}
               <ArrowRight
                 aria-hidden="true"
-                className="size-4 transition-transform duration-200 ease-out group-hover:translate-x-1"
+                className="size-4 transition-transform duration-[var(--pip-motion-hover)] ease-out group-hover:translate-x-1"
               />
             </Link>
           </div>
