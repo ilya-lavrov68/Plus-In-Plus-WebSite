@@ -3,6 +3,7 @@
 import { Hazeglow, type GradientConfig } from "hazeglow";
 import { useEffect, useRef, useState } from "react";
 
+import { dissolveEdge } from "@/lib/hazeglow-field";
 import { presetConfig, type HazeglowPreset } from "@/lib/hazeglow-presets";
 import { effectSizeFor, HAZEGLOW_CELL } from "@/lib/hazeglow-scale";
 import { cn } from "@/lib/utils";
@@ -11,7 +12,8 @@ import { cn } from "@/lib/utils";
  * Фоновый шейдер секции.
  *
  * Правила проекта (`project-design-system` §2):
- * - эффект живёт под контентом, с маской по краям, без резких границ;
+ * - эффект живёт под контентом; край поля растворяет шейдер (`softness`),
+ *   поэтому CSS-масок по краям нет;
  * - ячейка крупная: 20–24 CSS px, а не «пиксель монитора»;
  * - оранжевый — последняя ступень палитры, поэтому работает акцентом;
  * - на страницах софта и ИТ-продуктов эффект `ascii`, на остальном сайте —
@@ -40,7 +42,6 @@ function buildConfig(
   variant: SectionGlowVariant,
   effectSize: number,
   preset: HazeglowPreset,
-  canvasFromPreset: boolean,
   field?: Partial<GradientConfig>,
 ): GradientConfig {
   const ascii = variant === "ascii";
@@ -73,14 +74,14 @@ function buildConfig(
     effectSize,
     effectAmount: ascii ? 0.9 : 1,
   };
-  if (!colors) return field ? { ...builtIn, ...field } : builtIn;
+  if (!colors) return dissolveEdge(builtIn, field);
   // Присланный градиент применяется ровно так, как собран в редакторе: краски,
   // число ступеней, зерно, движение и база холста — из ссылки. Исключение одно:
   // размер клетки. В редакторе `effectSize` нормирован к 1080 px, поэтому на
   // короткой секции растр мельчает, а в первом экране остаётся крупным — один и
   // тот же бренд выглядел двумя разными текстурами. Клетка считается от размера
   // блока (`effectSizeFor`), чтобы dither был одинаковым по всему сайту.
-  return { ...colors, ...(field ?? {}), effectSize };
+  return dissolveEdge({ ...colors, effectSize }, field);
 }
 
 interface SectionGlowProps {
@@ -91,10 +92,6 @@ interface SectionGlowProps {
    * берётся фон сайта, а не придуманный агентом.
    */
   preset?: HazeglowPreset;
-  /** Маска по краям. В hero выключается: градиент владельца не обрезается. */
-  mask?: boolean;
-  /** База холста из присланного градиента, а не из палитры проекта. */
-  canvasFromPreset?: boolean;
   /** Ячейка в CSS-пикселях: по умолчанию крупная печатная. */
   cell?: number;
   /** Прозрачность слоя: чем плотнее текст над ним, тем тише фон. */
@@ -107,16 +104,12 @@ export function SectionGlow({
   className,
   variant = "dither",
   preset = "site",
-  mask = true,
-  canvasFromPreset = false,
   cell = HAZEGLOW_CELL.section,
   intensity = 0.55,
   field,
 }: SectionGlowProps) {
   const hostRef = useRef<HTMLDivElement>(null);
   const [effectSize, setEffectSize] = useState(() => effectSizeFor(720, cell));
-  // Присланный градиент не обрезается маской: фон идёт во всю секцию.
-  const hasPreset = presetConfig(preset) !== null;
 
   useEffect(() => {
     const host = hostRef.current;
@@ -145,24 +138,15 @@ export function SectionGlow({
       )}
       style={{ opacity: intensity }}
     >
-      <div
+      {/*
+        Маски по краям нет: кромку растворяет сам градиент (`softness` +
+        `warp`), а база холста равна тону страницы. Такой край не обрывается
+        линией и не зависит от геометрии блока.
+      */}
+      <Hazeglow
+        config={buildConfig(variant, effectSize, preset, field)}
         className="size-full"
-        style={
-          mask && !hasPreset
-            ? {
-                maskImage:
-                  "radial-gradient(125% 130% at 54% 36%, #000 0%, #000 40%, rgba(0,0,0,0.72) 66%, rgba(0,0,0,0.22) 86%, transparent 97%)",
-                WebkitMaskImage:
-                  "radial-gradient(125% 130% at 54% 36%, #000 0%, #000 40%, rgba(0,0,0,0.72) 66%, rgba(0,0,0,0.22) 86%, transparent 97%)",
-              }
-            : undefined
-        }
-      >
-        <Hazeglow
-          config={buildConfig(variant, effectSize, preset, canvasFromPreset, field)}
-          className="size-full"
-        />
-      </div>
+      />
     </div>
   );
 }

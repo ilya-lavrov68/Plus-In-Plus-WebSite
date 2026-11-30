@@ -34,8 +34,6 @@ export async function ClosingBand({ section }: { section: string }) {
         variant="dither"
         preset="cta"
         cell={HAZEGLOW_CELL.section}
-        canvasFromPreset
-        mask={false}
         intensity={0.5}
       />
 

@@ -740,7 +740,8 @@ test("подвал: фирменное поле рисует hazeglow, а не C
   );
   assert.match(footer, /<HazeSurface[\s\S]{0,80}preset="brand"/, "поле подвала — брендовый пресет hazeglow");
   assert.match(footer, /hover=\{0\.\d+\}/, "поле отвечает на указатель");
-  assert.match(footer, /mask-image:linear-gradient/, "растворение к функциональной части — маской");
+  assert.doesNotMatch(footer, /mask-image|maskImage/, "растворение к функциональной части — не маской");
+  assert.match(footer, /preset="brand"/, "поле подвала гаснет кромкой шейдера");
   assert.doesNotMatch(footer, /<svg|<image|canvas/, "нет ручных векторов и растровых подложек");
   assert.doesNotMatch(footer, /animate-|@keyframes|FooterDither/, "рисунок не анимируется");
 

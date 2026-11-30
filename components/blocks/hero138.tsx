@@ -69,16 +69,14 @@ const Hero138 = ({
       >
         {/*
           Поле выходит за нижнюю кромку первого экрана: под плашкой фактов
-          остаётся воздух, а не обрез растра. Растворение делает маска — дизер
-          уходит в фон, как в подвале.
+          остаётся воздух, а не обрез растра. Кромку растворяет сам градиент —
+          широкий `softness` и шум силуэта (`warp`), маски нет.
         */}
         <SectionGlow
-          className="-z-20 -bottom-24 [mask-image:linear-gradient(to_bottom,#000_0%,#000_72%,rgba(0,0,0,0.62)_86%,transparent_100%)]"
+          className="-z-20 -bottom-24"
           variant="dither"
           preset="hero"
           cell={HAZEGLOW_CELL.hero}
-          mask={false}
-          canvasFromPreset
           intensity={0.55}
         />
 

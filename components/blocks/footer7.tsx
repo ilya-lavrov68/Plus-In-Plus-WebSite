@@ -106,16 +106,11 @@ const Footer7 = ({
     <footer className="relative isolate overflow-hidden bg-background pt-24 md:pt-28">
       {/*
         Фирменное поле подвала: тот же растр, что в первом экране, только в
-        красках бренда. Оно неподвижно, реагирует на указатель и прогрессивно
-        растворяется книзу — ссылки и юридическая строка остаются на чистом
-        фоне, растр не спорит с текстом.
+        красках бренда. Оно неподвижно, реагирует на указатель и гаснет книзу
+        само — широкий `softness` растворяет кромку в тоне страницы, поэтому
+        ссылки и юридическая строка стоят на чистом фоне без CSS-маски.
       */}
-      <HazeSurface
-        preset="brand"
-        cell={12}
-        hover={0.55}
-        className="-z-10 [mask-image:linear-gradient(to_bottom,transparent_0%,black_10%,black_44%,rgb(0_0_0/0.5)_62%,transparent_80%)]"
-      />
+      <HazeSurface preset="brand" cell={12} hover={0.55} className="-z-10" />
 
       <div className="container relative z-10">
         <div className="flex flex-col justify-between gap-14 lg:flex-row lg:items-start lg:gap-16">

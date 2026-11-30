@@ -640,12 +640,12 @@ test("Hazeglow: крупная ячейка, dither и ascii по типу ст�
   // Исключение — размер клетки: dither должен быть одинаковым везде.
   assert.match(
     section,
-    /if \(!colors\) return field \? \{ \.\.\.builtIn, \.\.\.field \} : builtIn;/,
+    /if \(!colors\) return dissolveEdge\(builtIn, field\);/,
     "без присланного градиента секция может задать форму поверх правил проекта",
   );
   assert.match(
     section,
-    /return \{ \.\.\.colors, \.\.\.\(field \?\? \{\}\), effectSize \};/,
+    /return dissolveEdge\(\{ \.\.\.colors, effectSize \}, field\);/,
     "пресет владельца применяется целиком, но клетка считается от размера блока",
   );
   assert.match(section, /palette: PALETTE/, "палитра вынесена в константу");
@@ -678,11 +678,17 @@ test("Hazeglow: крупная ячейка, dither и ascii по типу ст�
     "клетка общего фона тоже считается от размера окна — dither один на весь сайт",
   );
   assert.match(section, /#ffff01/, "фирменный жёлтый участвует как акцент");
-  assert.match(section, /maskImage/, "маска по краям объявлена");
+  // Растворение краёв — свойство шейдера, а не CSS-маска (решение владельца).
+  assert.doesNotMatch(section, /maskImage|mask-image/, "масок по краям секций нет");
   assert.match(
     section,
-    /mask && !hasPreset/,
-    "присланный градиент не обрезается маской",
+    /dissolveEdge\(/,
+    "кромку поля растворяет сам градиент: softness и база холста из токена",
+  );
+  assert.match(
+    read("lib/hazeglow-field.ts"),
+    /softness: Math\.max\(merged\.softness, FIELD_SOFTNESS\)/,
+    "мягкость кромки не опускается ниже ступени растворения",
   );
   assert.match(section, /motion: "flow"/, "фон секции анимирован");
   assert.equal(
@@ -717,10 +723,11 @@ test("Hazeglow: крупная ячейка, dither и ascii по типу ст�
   );
   assert.match(
     hover,
-    /if \(!config\) return null;/,
+    /if \(!patternConfig\) return null;/,
     "без присланного паттерна подсветка не рисуется",
   );
-  assert.match(hover, /maskImage/, "у подсветки тоже есть маска по краям");
+  assert.doesNotMatch(hover, /maskImage|mask-image/, "у подсветки нет маски по краям");
+  assert.match(hover, /dissolveEdge\(/, "край подсветки гасит сам градиент");
   const hoverAmounts = [...hover.matchAll(/effectAmount: ([\d.]+)/g)].map(
     (match) => Number(match[1]),
   );
