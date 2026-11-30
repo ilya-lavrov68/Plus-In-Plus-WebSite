@@ -1,4 +1,5 @@
 import { HazeSurface } from "@/components/ui/haze-surface";
+import { HAZEGLOW_CELL } from "@/lib/hazeglow-scale";
 import { BrandMark } from "@/components/site/logo";
 import { cn } from "@/lib/utils";
 
@@ -25,7 +26,7 @@ export function MediaPlaceholder({
         className,
       )}
     >
-      <HazeSurface preset="slate" cell={10} className="-z-10" />
+      <HazeSurface preset="slate" cell={HAZEGLOW_CELL.section} className="-z-10" />
       <BrandMark
         className={cn("h-12 w-auto opacity-30", markClassName)}
       />

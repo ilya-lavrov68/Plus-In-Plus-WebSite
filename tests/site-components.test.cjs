@@ -740,10 +740,20 @@ test("подвал: фирменное поле рисует hazeglow, а не C
   );
   assert.match(footer, /<HazeSurface[\s\S]{0,80}preset="brand"/, "поле подвала — брендовый пресет hazeglow");
   assert.match(footer, /hover=\{0\.\d+\}/, "поле отвечает на указатель");
-  assert.doesNotMatch(footer, /mask-image|maskImage/, "растворение к функциональной части — не маской");
-  assert.match(footer, /preset="brand"/, "поле подвала гаснет кромкой шейдера");
+  assert.doesNotMatch(footer, /mask-image|maskImage/, "поле не обрезается маской");
   assert.doesNotMatch(footer, /<svg|<image|canvas/, "нет ручных векторов и растровых подложек");
   assert.doesNotMatch(footer, /animate-|@keyframes|FooterDither/, "рисунок не анимируется");
+  // Поле — полоса у нижней кромки, а не заливка всего футера.
+  assert.match(
+    footer,
+    /absolute inset-x-0 bottom-0[^"]*h-\[15rem\]/,
+    "градиент живёт снизу футера, а не под всей высотой",
+  );
+  assert.match(
+    footer,
+    /cell=\{HAZEGLOW_CELL\.section\}/,
+    "клетка поля — стандартные 4 px из шкалы дизайн-системы",
+  );
 
   const surface = fs.readFileSync(
     path.resolve(__dirname, "../components/ui/haze-surface.tsx"),
@@ -751,6 +761,20 @@ test("подвал: фирменное поле рисует hazeglow, а не C
   );
   assert.match(surface, /motion: "none"/, "поле подвала и первого экрана неподвижно");
   assert.match(surface, /brand:/, "пресет бренда описан в палитре поля");
+
+  // Краски подвала: основные цвета сайта плюс холодный синий админки — без радуги.
+  const brand = surface.slice(surface.indexOf("brand:"), surface.indexOf("violet:"));
+  for (const color of ["#a0b2cf", "#a9a39c", "#f58220", "#ea4f08", "#b9c4d8"]) {
+    assert.ok(brand.includes(color), `в палитре поля есть ${color}`);
+  }
+  for (const rainbow of ["#ffff01", "#9b2cff", "#ff5f01"]) {
+    assert.ok(!brand.includes(rainbow), `радужного ${rainbow} в поле подвала нет`);
+  }
+  assert.match(
+    fs.readFileSync(path.resolve(__dirname, "../styles/globals.css"), "utf8"),
+    /--admin-tone-3: #b9c4d8/,
+    "синий берётся из палитры кабинета, а не выдуман",
+  );
 });
 
 test("hero: скользящей линии-разделителя нет", () => {

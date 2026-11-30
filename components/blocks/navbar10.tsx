@@ -76,6 +76,8 @@ export interface NavbarJournalPost {
   href: string;
   image?: string;
   meta?: string;
+  /** Тизер для сниппета в открытой шапке. */
+  excerpt?: string;
   /** Свежий материал: рядом с «Журналом» появляется метка «Новое». */
   fresh?: boolean;
 }
@@ -98,6 +100,9 @@ type DesktopMenuItemProps = {
   onCloseDeferred?: () => void;
   item: MenuItem;
   index: number;
+  /** Свежие материалы журнала: правая колонка каждой открытой панели. */
+  news?: NavbarJournalPost[];
+  newsLabel?: string;
 };
 
 interface MobileNavigationMenuProps {
@@ -348,7 +353,7 @@ const Navbar10 = ({
             <Link
               href="/"
               onClick={() => setOpen(false)}
-              className="inline-flex max-h-9 w-fit items-center transition-opacity duration-200 hover:opacity-85"
+              className="inline-flex max-h-9 w-fit shrink-0 items-center transition-opacity duration-200 hover:opacity-85"
             >
               <HeaderWordmarkLogo />
             </Link>
@@ -363,6 +368,8 @@ const Navbar10 = ({
                     onOpen={openSectionOnHover}
                     onPanelEnter={keepSectionOpen}
                     onCloseDeferred={closeSectionDeferred}
+                    news={journal}
+                    newsLabel={t("journal")}
                   />
                 ))}
               </NavigationMenuList>
@@ -370,9 +377,6 @@ const Navbar10 = ({
 
             <div className="ml-auto">
               <div className="hidden items-center gap-2.5 lg:flex">
-                {journal?.length ? (
-                  <HeaderNews posts={journal} label={t("journal")} />
-                ) : null}
                 <LanguageSwitcher />
                 {session?.user ? <CartIcon count={cartCount} /> : null}
                 <Button variant="primary" size="sm" asChild>
@@ -466,6 +470,8 @@ const DesktopMenuItem = ({
   onOpen,
   onPanelEnter,
   onCloseDeferred,
+  news,
+  newsLabel = DEFAULT_NAVIGATION_LABELS.journal,
 }: DesktopMenuItemProps) => {
   if (item.links || item.featuredLinks || item.groupLinks) {
     const value = `${index}`;
@@ -485,27 +491,34 @@ const DesktopMenuItem = ({
             onPointerLeave={onCloseDeferred}
             className="w-dvw animate-[fade-in-slide-down_0.24s_cubic-bezier(0.22,1,0.36,1)_forwards] px-8 pt-6 pb-12"
           >
-            <div className="container">
-              {item.id === 5 && <DropdownMenuProducts links={item.links} />}
-              {item.id === 1 && <DropdownMenu1 links={item.links} />}
-              {item.id === 2 && (
-                <DropdownMenu2
-                  featuredLinks={item.featuredLinks}
-                  links={item.links}
-                />
-              )}
-              {item.id === 3 && (
-                <DropdownMenu3
-                  groupLinks={item.groupLinks}
-                  imageLink={item.imageLink}
-                />
-              )}
-              {item.id === 4 && (
-                <DropdownMenuJournal
-                  links={item.links}
-                  allLabel={item.links?.[item.links.length - 1]?.label ?? ""}
-                />
-              )}
+            <div className="container grid items-stretch gap-8 xl:grid-cols-[minmax(0,1fr)_20rem]">
+              <div className="min-w-0">
+                {item.id === 5 && <DropdownMenuProducts links={item.links} />}
+                {item.id === 1 && <DropdownMenu1 links={item.links} />}
+                {item.id === 2 && (
+                  <DropdownMenu2
+                    featuredLinks={item.featuredLinks}
+                    links={item.links}
+                  />
+                )}
+                {item.id === 3 && (
+                  <DropdownMenu3
+                    groupLinks={item.groupLinks}
+                    imageLink={item.imageLink}
+                  />
+                )}
+                {item.id === 4 && (
+                  <DropdownMenuJournal
+                    links={item.links}
+                    allLabel={item.links?.[item.links.length - 1]?.label ?? ""}
+                  />
+                )}
+              </div>
+              {/*
+                Правая колонка открытой шапки — живая лента журнала во всю
+                высоту панели. Кнопки «стоп» нет: лента замирает под курсором.
+              */}
+              {news?.length ? <HeaderNews posts={news} label={newsLabel} /> : null}
             </div>
           </div>
         </NavigationMenuContent>

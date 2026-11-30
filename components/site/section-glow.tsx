@@ -3,7 +3,6 @@
 import { Hazeglow, type GradientConfig } from "hazeglow";
 import { useEffect, useRef, useState } from "react";
 
-import { dissolveEdge } from "@/lib/hazeglow-field";
 import { presetConfig, type HazeglowPreset } from "@/lib/hazeglow-presets";
 import { effectSizeFor, HAZEGLOW_CELL } from "@/lib/hazeglow-scale";
 import { cn } from "@/lib/utils";
@@ -12,8 +11,8 @@ import { cn } from "@/lib/utils";
  * Фоновый шейдер секции.
  *
  * Правила проекта (`project-design-system` §2):
- * - эффект живёт под контентом; край поля растворяет шейдер (`softness`),
- *   поэтому CSS-масок по краям нет;
+ * - эффект живёт под контентом, без резких границ; краски и мягкость
+ *   градиента не переписываются — блок просто растянут на всю секцию;
  * - ячейка крупная: 20–24 CSS px, а не «пиксель монитора»;
  * - оранжевый — последняя ступень палитры, поэтому работает акцентом;
  * - на страницах софта и ИТ-продуктов эффект `ascii`, на остальном сайте —
@@ -74,14 +73,14 @@ function buildConfig(
     effectSize,
     effectAmount: ascii ? 0.9 : 1,
   };
-  if (!colors) return dissolveEdge(builtIn, field);
+  if (!colors) return field ? { ...builtIn, ...field } : builtIn;
   // Присланный градиент применяется ровно так, как собран в редакторе: краски,
   // число ступеней, зерно, движение и база холста — из ссылки. Исключение одно:
   // размер клетки. В редакторе `effectSize` нормирован к 1080 px, поэтому на
   // короткой секции растр мельчает, а в первом экране остаётся крупным — один и
   // тот же бренд выглядел двумя разными текстурами. Клетка считается от размера
   // блока (`effectSizeFor`), чтобы dither был одинаковым по всему сайту.
-  return dissolveEdge({ ...colors, effectSize }, field);
+  return { ...colors, ...(field ?? {}), effectSize };
 }
 
 interface SectionGlowProps {
@@ -138,11 +137,6 @@ export function SectionGlow({
       )}
       style={{ opacity: intensity }}
     >
-      {/*
-        Маски по краям нет: кромку растворяет сам градиент (`softness` +
-        `warp`), а база холста равна тону страницы. Такой край не обрывается
-        линией и не зависит от геометрии блока.
-      */}
       <Hazeglow
         config={buildConfig(variant, effectSize, preset, field)}
         className="size-full"

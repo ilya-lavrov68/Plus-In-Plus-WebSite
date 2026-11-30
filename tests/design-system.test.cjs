@@ -640,12 +640,12 @@ test("Hazeglow: крупная ячейка, dither и ascii по типу ст�
   // Исключение — размер клетки: dither должен быть одинаковым везде.
   assert.match(
     section,
-    /if \(!colors\) return dissolveEdge\(builtIn, field\);/,
+    /if \(!colors\) return field \? \{ \.\.\.builtIn, \.\.\.field \} : builtIn;/,
     "без присланного градиента секция может задать форму поверх правил проекта",
   );
   assert.match(
     section,
-    /return dissolveEdge\(\{ \.\.\.colors, effectSize \}, field\);/,
+    /return \{ \.\.\.colors, \.\.\.\(field \?\? \{\}\), effectSize \};/,
     "пресет владельца применяется целиком, но клетка считается от размера блока",
   );
   assert.match(section, /palette: PALETTE/, "палитра вынесена в константу");
@@ -678,17 +678,13 @@ test("Hazeglow: крупная ячейка, dither и ascii по типу ст�
     "клетка общего фона тоже считается от размера окна — dither один на весь сайт",
   );
   assert.match(section, /#ffff01/, "фирменный жёлтый участвует как акцент");
-  // Растворение краёв — свойство шейдера, а не CSS-маска (решение владельца).
+  // Решение владельца: масок нет, но и краски с мягкостью владельца не
+  // переписываются — если нужно шире поле, растягивается сам блок.
   assert.doesNotMatch(section, /maskImage|mask-image/, "масок по краям секций нет");
-  assert.match(
+  assert.doesNotMatch(
     section,
-    /dissolveEdge\(/,
-    "кромку поля растворяет сам градиент: softness и база холста из токена",
-  );
-  assert.match(
-    read("lib/hazeglow-field.ts"),
-    /softness: Math\.max\(merged\.softness, FIELD_SOFTNESS\)/,
-    "мягкость кромки не опускается ниже ступени растворения",
+    /softness: Math\.max|dissolveEdge/,
+    "секция не подменяет мягкость присланного градиента",
   );
   assert.match(section, /motion: "flow"/, "фон секции анимирован");
   assert.equal(
@@ -723,11 +719,15 @@ test("Hazeglow: крупная ячейка, dither и ascii по типу ст�
   );
   assert.match(
     hover,
-    /if \(!patternConfig\) return null;/,
+    /if \(!config\) return null;/,
     "без присланного паттерна подсветка не рисуется",
   );
   assert.doesNotMatch(hover, /maskImage|mask-image/, "у подсветки нет маски по краям");
-  assert.match(hover, /dissolveEdge\(/, "край подсветки гасит сам градиент");
+  assert.doesNotMatch(
+    hover,
+    /dissolveEdge|softness: Math\.max/,
+    "паттерн подсветки применяется как прислан",
+  );
   const hoverAmounts = [...hover.matchAll(/effectAmount: ([\d.]+)/g)].map(
     (match) => Number(match[1]),
   );
@@ -994,4 +994,75 @@ test("шапки полос главной: один компонент и бе�
   assert.match(read("components/site/work-band.tsx"), /lg:col-span-5 lg:mt-20/);
   assert.match(read("components/site/journal-band.tsx"), /lg:col-span-3/);
   assert.match(read("components/site/closing-band.tsx"), /type-display-medium/);
+});
+
+test("клетка растра — стандарт 4 px на всех поверхностях", () => {
+  // Решение владельца: dither всегда рисуется клеткой 4 CSS px, кроме
+  // ascii-глифов на страницах софта — там единица измерения это глиф.
+  const scale = read("lib/hazeglow-scale.ts");
+  for (const key of ["section", "hero", "hover"]) {
+    assert.match(scale, new RegExp(`${key}: 4,`), `${key}: стандартная клетка 4 px`);
+  }
+
+  const files = filesUnder("components").filter((file) => /\.tsx$/.test(file));
+  for (const file of files) {
+    const source = read(file);
+    const cells = [...source.matchAll(/(?<!HAZEGLOW_)\bcell=\{?(\d+)\}?/g)]
+      .map((match) => match[1])
+      .filter((value) => value !== "4");
+    assert.deepEqual(cells, [], `${file}: крупная клетка вместо стандартной`);
+  }
+});
+
+test("админка: активная карточка заказа — эталон градиента", () => {
+  // Стиль снят с референса владельца и зафиксирован: фиолетовое поле hazeglow
+  // в неподвижном режиме, клетка 4 px, dither; тёмная плашка заметки внутри.
+  const list = read("components/admin/shell/list-column.tsx");
+  assert.match(list, /preset="violet"/, "поле активной карточки — фиолетовый пресет");
+  assert.match(list, /cell=\{HAZEGLOW_CELL\.section\}/, "клетка поля — стандартные 4 px");
+  assert.doesNotMatch(list, /linear-gradient|radial-gradient/, "градиент не собран руками в CSS");
+
+  const surface = read("components/ui/haze-surface.tsx");
+  const violet = surface.slice(surface.indexOf("violet:"), surface.indexOf("news:"));
+  assert.match(violet, /"#8b6bff"/, "фиолетовый акцент кабинета на месте");
+  assert.match(violet, /motion: "none"/, "поле неподвижно");
+  assert.match(violet, /effect: "dither"/, "фактура — dither, как на референсе");
+});
+
+test("шапка: новости живут в открытой mega menu, а не в строке навигации", () => {
+  const navbar = read("components/blocks/navbar10.tsx");
+  const news = read("components/site/header-news.tsx");
+
+  // Логотип не схлопывается в тесной строке.
+  assert.match(navbar, /max-h-9 w-fit shrink-0/, "логотип держит ширину в строке навигации");
+
+  // В строке шапки плашки нет — только в панели.
+  const headerRow = navbar.slice(navbar.indexOf("ml-auto"), navbar.indexOf("MobileNavigationMenu"));
+  assert.doesNotMatch(headerRow, /<HeaderNews/, "в строке навигации сниппета нет");
+  assert.match(
+    navbar,
+    /grid items-stretch gap-8 xl:grid-cols-\[minmax\(0,1fr\)_20rem\]/,
+    "панель разбита на раздел и колонку новостей",
+  );
+  assert.match(navbar, /news\?\.length \? <HeaderNews/, "сниппет стоит в открытой панели");
+  assert.match(navbar, /news=\{journal\}/, "в панель уходят те же материалы журнала");
+
+  // Сниппет: обложка сверху, текст снизу, таймер без кнопки остановки.
+  assert.match(news, /aspect-\[16\/10\]/, "обложка сниппета во всю ширину колонки");
+  assert.match(news, /DURATION = 7000/, "шаг таймера — 7 секунд");
+  assert.match(news, /animationPlayState: paused/, "наведение ставит ленту на паузу");
+  assert.doesNotMatch(news, /Остановить|stop/i, "кнопки остановки нет");
+  assert.match(news, /prefers-reduced-motion/, "редьюсед-моушн выключает автолистание");
+});
+
+test("дизайн-система: правила растра зафиксированы токеном", () => {
+  const tokens = read("packages/design-system/src/styles/tokens.css");
+  assert.match(tokens, /--pip-glow-cell: 4px/, "стандартная клетка растра объявлена в токенах");
+  assert.match(
+    tokens,
+    /--admin-tone-3/,
+    "правило поля подвала ссылается на синий кабинет",
+  );
+  // Прикладной код берёт клетку из шкалы, а не из магических чисел.
+  assert.match(read("lib/hazeglow-scale.ts"), /export const HAZEGLOW_CELL/, "шкала клетки живёт в одном месте");
 });

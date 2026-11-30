@@ -3,7 +3,6 @@
 import { Hazeglow } from "hazeglow";
 import { useEffect, useRef, useState } from "react";
 
-import { dissolveEdge } from "@/lib/hazeglow-field";
 import { hoverPatternFor } from "@/lib/hover-patterns";
 import { cn } from "@/lib/utils";
 
@@ -65,13 +64,10 @@ export function HoverGlow({ className, pattern, intensity = 0.4 }: HoverGlowProp
     };
   }, [allowed]);
 
-  const patternConfig = hoverPatternFor(pattern);
+  const config = hoverPatternFor(pattern);
   // Паттернов ещё нет — подсветка не рисуется: выдуманный паттерн хуже, чем
   // чистая поверхность.
-  if (!patternConfig) return null;
-  // Кромку гасит шейдер, а не маска: `softness` растворяет край кадра в тоне
-  // страницы, поэтому под курсором видна фактура, а не прямоугольник.
-  const config = dissolveEdge(patternConfig, { softness: 0.92 });
+  if (!config) return null;
 
   return (
     <span
