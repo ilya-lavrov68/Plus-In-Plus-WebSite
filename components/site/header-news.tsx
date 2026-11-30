@@ -19,12 +19,12 @@ import { cn } from "@/lib/utils";
  *
  * Правила (решение владельца):
  *   • таймер обязателен: материал меняется сам раз в 7 секунд;
- *   • клик по левой половине плашки — предыдущий материал, по правой —
- *     следующий, не дожидаясь таймера; после ручного переключения отсчёт
- *     начинается заново;
+ *   • клик по крайней левой трети плашки — предыдущий материал, по крайней
+ *     правой — следующий, не дожидаясь таймера; после ручного переключения
+ *     отсчёт начинается заново. Средняя треть — под текст и ссылку;
  *   • кнопки «стоп» нет — лента замирает, пока курсор или фокус на блоке;
  *   • при `prefers-reduced-motion` автолистание выключено, остаются ручные
- *     полоски и половины плашки;
+ *     полоски и крайние зоны;
  *   • фон — hazeglow в неподвижном режиме и в стандартной клетке 4 px.
  */
 const DURATION = 7000;
@@ -118,15 +118,15 @@ export function HeaderNews({
       </div>
 
       {/*
-        Половины плашки — зоны перелистывания. Лежат поверх содержимого, но под
-        ссылкой «Читать» и полосками: сама плашка больше не одна огромная
-        ссылка, поэтому клик по левой/правой части листает ленту.
+        Крайние трети плашки — зоны перелистывания. Узкие полосы у кромок, а не
+        половина карточки: середина остаётся под текст и ссылку «Читать», так
+        что случайный клик по содержанию не листает ленту.
       */}
       <button
         type="button"
         aria-label={`${label}: предыдущий материал`}
         onClick={() => go(-1)}
-        className="absolute top-0 bottom-[4.75rem] left-0 w-1/2 cursor-w-resize focus-visible:outline-solid focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
+        className="absolute top-0 bottom-[4.75rem] left-0 w-1/3 cursor-w-resize focus-visible:outline-solid focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
       >
         <ChevronLeft
           aria-hidden="true"
@@ -137,7 +137,7 @@ export function HeaderNews({
         type="button"
         aria-label={`${label}: следующий материал`}
         onClick={() => go(1)}
-        className="absolute top-0 right-0 bottom-[4.75rem] w-1/2 cursor-e-resize focus-visible:outline-solid focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
+        className="absolute top-0 right-0 bottom-[4.75rem] w-1/3 cursor-e-resize focus-visible:outline-solid focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
       >
         <ChevronRight
           aria-hidden="true"
