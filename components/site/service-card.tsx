@@ -56,7 +56,7 @@ export function ServiceCard({
   return (
     <Card
       className={cn(
-        "group flex h-full flex-col justify-between overflow-hidden transition-colors duration-200",
+        "group flex h-full flex-col justify-between overflow-hidden transition-colors duration-[var(--pip-motion-hover)]",
         // Наведение подсвечивает всю карточку: видно, что это один кликабельный блок,
         // а не набор отдельных подписей внутри.
         "hover:bg-white/[0.04]",

@@ -47,7 +47,7 @@ const Checkbox = React.forwardRef<HTMLButtonElement, CheckboxProps>(
         ref={ref}
         onClick={handleClick}
         className={cn(
-          "peer inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-sm bg-background transition-colors duration-200 focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:cursor-not-allowed disabled:opacity-50",
+          "peer inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-sm bg-background transition-colors duration-[var(--pip-motion-hover)] focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:cursor-not-allowed disabled:opacity-50",
           isChecked && " bg-foreground text-background",
           className
         )}

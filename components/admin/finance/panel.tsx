@@ -126,7 +126,7 @@ export function FinancePanel({
         </div>
       }
     >
-      <div className={pending ? "opacity-60 transition-opacity duration-200" : "transition-opacity duration-200"}>
+      <div className={pending ? "opacity-60 transition-opacity duration-[var(--pip-motion-hover)]" : "transition-opacity duration-[var(--pip-motion-hover)]"}>
         {payload.kind === "candles" ? (
           <CandleChart candles={payload.candles} labels={labels.candles} locale={locale} currency={currency} />
         ) : null}

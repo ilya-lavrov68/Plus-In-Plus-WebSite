@@ -45,7 +45,7 @@ NavigationMenuList.displayName = NavigationMenuPrimitive.List.displayName;
 const NavigationMenuItem = NavigationMenuPrimitive.Item;
 
 const navigationMenuTriggerStyle = cva(
-  "group inline-flex h-10 w-max items-center justify-center rounded-lg bg-transparent px-4 py-2 text-[0.9375rem] font-medium text-muted-foreground transition-colors duration-200 ease-out hover:bg-white/[0.06] hover:text-foreground focus:bg-white/[0.06] focus:text-foreground focus:outline-solid focus:outline-2 focus:outline-offset-2 focus:outline-ring disabled:pointer-events-none disabled:opacity-50 data-[state=open]:bg-white/[0.06] data-[state=open]:text-foreground"
+  "group inline-flex h-10 w-max items-center justify-center rounded-md bg-transparent px-4 py-2 text-[0.9375rem] font-medium text-muted-foreground transition-colors duration-[var(--pip-motion-hover)] ease-out hover:bg-white/[0.06] hover:text-foreground focus:bg-white/[0.06] focus:text-foreground focus:outline-solid focus:outline-2 focus:outline-offset-2 focus:outline-ring disabled:pointer-events-none disabled:opacity-50 data-[state=open]:bg-white/[0.06] data-[state=open]:text-foreground"
 );
 
 const NavigationMenuTrigger = React.forwardRef<
@@ -59,7 +59,7 @@ const NavigationMenuTrigger = React.forwardRef<
   >
     {children}{" "}
     <ChevronDown
-      className="relative top-[1px] ml-1.5 h-3.5 w-3.5 transition-transform duration-200 ease-out group-data-[state=open]:rotate-180"
+      className="relative top-[1px] ml-1.5 h-3.5 w-3.5 transition-transform duration-[var(--pip-motion-hover)] ease-out group-data-[state=open]:rotate-180"
       aria-hidden="true"
     />
   </NavigationMenuPrimitive.Trigger>
@@ -90,7 +90,7 @@ const NavigationMenuViewport = React.forwardRef<
   <div className={cn("absolute top-full left-0 flex w-full justify-center")}>
     <NavigationMenuPrimitive.Viewport
       className={cn(
-        "relative h-[var(--radix-navigation-menu-viewport-height)] w-full origin-top overflow-hidden bg-popover/85 text-popover-foreground backdrop-blur-2xl transition-[height,opacity] duration-200 ease-out data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:animate-in data-[state=open]:fade-in-0",
+        "relative h-[var(--radix-navigation-menu-viewport-height)] w-full origin-top overflow-hidden bg-popover/85 text-popover-foreground backdrop-blur-2xl transition-[height,opacity] duration-[var(--pip-motion-hover)] ease-out data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:animate-in data-[state=open]:fade-in-0",
         className
       )}
       ref={ref}

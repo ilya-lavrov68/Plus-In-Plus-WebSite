@@ -62,7 +62,7 @@ export function AdminNav({ groups, label }: { groups: AdminNavGroup[]; label: st
                         aria-current={active ? "page" : undefined}
                         className={cn(
                           // Пункт меню — кнопка без рамок: подложка и явные состояния.
-                          "flex min-h-11 items-center justify-center whitespace-nowrap rounded-xl px-4 text-sm transition-colors duration-200 lg:min-h-10 lg:w-full lg:justify-start lg:px-3",
+                          "flex min-h-11 items-center justify-center whitespace-nowrap rounded-xl px-4 text-sm transition-colors duration-[var(--pip-motion-hover)] lg:min-h-10 lg:w-full lg:justify-start lg:px-3",
                           "focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary",
                           active
                             ? "bg-surface-container-high font-medium text-signal"

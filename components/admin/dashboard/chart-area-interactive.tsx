@@ -57,7 +57,7 @@ export function ChartAreaInteractive({ data, labels }: { data: InteractiveChartP
               aria-pressed={days === range.days}
               onClick={() => setDays(range.days)}
               className={cn(
-                "rounded-full px-2.5 py-1 text-xs transition-colors duration-200",
+                "rounded-full px-2.5 py-1 text-xs transition-colors duration-[var(--pip-motion-hover)]",
                 "focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary",
                 days === range.days
                   ? "bg-white font-medium text-black"

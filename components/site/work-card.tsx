@@ -70,7 +70,7 @@ export function WorkCard({ item, openLabel, featured = false, className }: WorkC
           {openLabel}
           <ArrowUpRight
             aria-hidden="true"
-            className="size-4 text-muted-foreground transition-transform duration-200 ease-out group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-foreground"
+            className="size-4 text-muted-foreground transition-transform duration-[var(--pip-motion-hover)] ease-out group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-foreground"
           />
         </span>
       </div>

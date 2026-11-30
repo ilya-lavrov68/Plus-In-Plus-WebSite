@@ -89,7 +89,7 @@ const Feature314 = ({
             >
               <Link href={button.url}>
                 {button.text}
-                <ArrowUpRight className="size-4 transition-transform duration-200 ease-out group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                <ArrowUpRight className="size-4 transition-transform duration-[var(--pip-motion-hover)] ease-out group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
               </Link>
             </Button>
           </div>
@@ -100,7 +100,7 @@ const Feature314 = ({
                 key={card.title}
                 data-reveal=""
                 data-reveal-delay={index * 70}
-                className="glass-surface group col-span-1 rounded-xl border-0 bg-white/[0.065] p-4 [--pip-nest-gap:1rem] [--pip-radius-outer:var(--radius-xl)] transition-[background-color] duration-200 ease-out hover:bg-white/[0.09]"
+                className="glass-surface group col-span-1 rounded-xl border-0 bg-white/[0.065] p-4 [--pip-nest-gap:1rem] [--pip-radius-outer:var(--radius-xl)] transition-[background-color] duration-[var(--pip-motion-hover)] ease-out hover:bg-white/[0.09]"
               >
                 <Link
                   href={card.url}
@@ -121,7 +121,7 @@ const Feature314 = ({
                     )}
                     <Plus
                       size={20}
-                      className="absolute top-3 right-3 rounded-full bg-secondary p-0.5 transition-[transform,background-color,color] duration-200 ease-out group-hover:rotate-90 group-hover:bg-foreground group-hover:text-background"
+                      className="absolute top-3 right-3 rounded-full bg-secondary p-0.5 transition-[transform,background-color,color] duration-[var(--pip-motion-hover)] ease-out group-hover:rotate-90 group-hover:bg-foreground group-hover:text-background"
                     />
                   </div>
                   <div className="flex flex-col gap-4 px-1.5 pb-1.5">
@@ -157,7 +157,7 @@ const Feature314 = ({
                     <BrandMark className="h-7" />
                     <Plus
                       size={20}
-                      className="rounded-full bg-secondary p-0.5 transition-[transform,background-color,color] duration-200 ease-out group-hover:rotate-90 group-hover:bg-foreground group-hover:text-background"
+                      className="rounded-full bg-secondary p-0.5 transition-[transform,background-color,color] duration-[var(--pip-motion-hover)] ease-out group-hover:rotate-90 group-hover:bg-foreground group-hover:text-background"
                     />
                   </div>
                 </div>

@@ -144,7 +144,7 @@ test("загрузка — матрица «платформа × формат»
 });
 
 test("главная: первый экран с одной фразой и блок продукта из админки", () => {
-  const page = read("app/(site)/page.tsx");
+  const page = read("app/(site)/(home)/page.tsx");
   assert.match(page, /<HomeProduct\b/, "после первого экрана идёт продукт студии");
   assert.equal(page.includes("<BrandDirections />"), false, "направления бренда с главной убраны");
   assert.equal(page.includes("<Community />"), false, "партнёры переехали в подвал");

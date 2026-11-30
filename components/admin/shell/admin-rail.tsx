@@ -8,6 +8,8 @@ import {
   Bell,
   Boxes,
   CalendarDays,
+  CheckCheck,
+  Circle,
   ExternalLink,
   FileText,
   History,
@@ -54,6 +56,7 @@ const ICONS: Record<string, LucideIcon> = {
   "/admin": LayoutDashboard,
   "/admin/orders": ShoppingCart,
   "/admin/tasks": ListChecks,
+  "/admin/tasks?view=done": CheckCheck,
   "/admin/services": Boxes,
   "/admin/products": Package,
   "/admin/studio-products": Rocket,
@@ -71,6 +74,14 @@ const QUICK_CREATE = [
   { href: "/admin/products/new", label: "Продукт" },
   { href: "/admin/posts/new", label: "Запись" },
 ];
+
+/**
+ * Иконка пункта второй колонки. Пункт различается полной ссылкой (вид списка
+ * живёт в запросе), затем — разделом, и только потом общей точкой.
+ */
+function iconFor(href: string): LucideIcon {
+  return ICONS[href] ?? ICONS[href.split("?")[0]] ?? Circle;
+}
 
 function pathMatches(href: string, pathname: string) {
   const base = href.split("?")[0];
@@ -198,22 +209,29 @@ export function AdminRail({
                     onClick={() => setOpen(false)}
                     aria-current={isActive ? "page" : undefined}
                     className={cn(
-                      "flex min-h-9 cursor-pointer items-center gap-2 rounded-lg px-2.5 text-[13px] transition-colors duration-200",
+                      "flex min-h-9 cursor-pointer items-center gap-2 rounded-lg px-2.5 text-[13px] transition-colors duration-[var(--pip-motion-hover)]",
                       "focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary",
                       isActive
                         ? "bg-on-surface/10 font-medium text-white"
                         : "text-on-surface-variant hover:bg-on-surface/5 hover:text-white",
                     )}
                   >
-                    <span
-                      className={cn(
-                        "size-1.5 shrink-0 rounded-full",
-                        isActive
-                          ? "bg-[var(--admin-violet)]"
-                          : "bg-on-surface/20",
-                      )}
-                      aria-hidden="true"
-                    />
+                    {/*
+                      Иконка вместо точки: точка не говорила, куда ведёт пункт,
+                      а значок раздела читается до подписи — как в рельсе.
+                    */}
+                    {(() => {
+                      const Icon = iconFor(item.href);
+                      return (
+                        <Icon
+                          className={cn(
+                            "size-3.5 shrink-0 transition-colors duration-[var(--pip-motion-hover)]",
+                            isActive ? "text-[var(--admin-violet)]" : "text-on-surface-variant/70",
+                          )}
+                          aria-hidden="true"
+                        />
+                      );
+                    })()}
                     <span className="min-w-0 flex-1 truncate">
                       {item.label}
                     </span>
@@ -346,7 +364,7 @@ function SectionDock({
               aria-current={isActive ? "page" : undefined}
               onClick={onNavigate}
               className={cn(
-                "grid size-8 cursor-pointer place-items-center rounded-full transition-colors duration-200",
+                "grid size-8 cursor-pointer place-items-center rounded-full transition-colors duration-[var(--pip-motion-hover)]",
                 "focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary",
                 isActive
                   ? "admin-tile-active text-white"
@@ -388,7 +406,7 @@ export function AdminDock({
             aria-label={section.label}
             aria-current={isActive ? "page" : undefined}
             className={cn(
-              "grid size-10 cursor-pointer place-items-center rounded-full transition-colors duration-200",
+              "grid size-10 cursor-pointer place-items-center rounded-full transition-colors duration-[var(--pip-motion-hover)]",
               "focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary",
               isActive
                 ? "admin-tile-active text-white"
@@ -431,7 +449,7 @@ function QuickCreate({ hint }: { hint: string }) {
         aria-expanded={open}
         aria-haspopup="menu"
         onClick={() => setOpen((value) => !value)}
-        className="flex h-9 w-full cursor-pointer items-center gap-2 rounded-xl bg-[var(--admin-violet)] px-3 text-left text-[12px] font-medium text-white transition-opacity duration-200 hover:opacity-90 focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+        className="flex h-9 w-full cursor-pointer items-center gap-2 rounded-xl bg-[var(--admin-violet)] px-3 text-left text-[12px] font-medium text-white transition-opacity duration-[var(--pip-motion-hover)] hover:opacity-90 focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
       >
         <Plus className="size-3.5 shrink-0" aria-hidden="true" />
         <span className="min-w-0 flex-1 truncate">{hint}</span>

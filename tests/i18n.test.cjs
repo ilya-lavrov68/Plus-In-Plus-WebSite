@@ -168,7 +168,7 @@ test("blog empty states use the existing nested catalog messages", () => {
     assert.equal(typeof lookup(catalogs[locale], "blog.empty.title"), "string");
     assert.equal(typeof lookup(catalogs[locale], "blog.empty.description"), "string");
   }
-  for (const file of ["app/(site)/page.tsx", "app/(site)/blog/(index)/page.tsx", "app/(site)/services/[slug]/content.tsx"]) {
+  for (const file of ["app/(site)/(home)/page.tsx", "app/(site)/blog/(index)/page.tsx", "app/(site)/services/[slug]/content.tsx"]) {
     const source = fs.readFileSync(path.join(rootDir, file), "utf8");
     assert.ok(source.includes('empty.title'), `${file} must read blog.empty.title`);
     assert.ok(source.includes('empty.description'), `${file} must read blog.empty.description`);
@@ -249,7 +249,7 @@ test("шаблоны с подстановкой читаются из слов�
   const files = [
     "app/(site)/blog/(index)/page.tsx",
     "app/(site)/blog/[slug]/content.tsx",
-    "app/(site)/page.tsx",
+    "app/(site)/(home)/page.tsx",
     "app/(site)/services/[slug]/content.tsx",
   ];
   for (const file of files) {

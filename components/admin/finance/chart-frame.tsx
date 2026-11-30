@@ -46,7 +46,7 @@ export function RangeTabs({
           aria-pressed={value === option.value}
           onClick={() => onChange(option.value)}
           className={cn(
-            "rounded-md px-2.5 py-1 text-xs font-medium transition-colors duration-200",
+            "rounded-md px-2.5 py-1 text-xs font-medium transition-colors duration-[var(--pip-motion-hover)]",
             "focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary",
             value === option.value
               ? "bg-surface-container-highest text-on-surface"
@@ -115,7 +115,7 @@ export function ChartDataTable({
 }) {
   return (
     <details className="group rounded-xl bg-surface-container/60 px-3 py-2">
-      <summary className="cursor-pointer list-none text-xs font-medium text-on-surface-variant transition-colors duration-200 hover:text-on-surface focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
+      <summary className="cursor-pointer list-none text-xs font-medium text-on-surface-variant transition-colors duration-[var(--pip-motion-hover)] hover:text-on-surface focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
         {summary}
       </summary>
       <div className="mt-3 max-h-64 overflow-auto">

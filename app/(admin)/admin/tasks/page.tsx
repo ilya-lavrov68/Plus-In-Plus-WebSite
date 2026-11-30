@@ -150,7 +150,7 @@ export default async function AdminTasksPage({
   return (
     <div className="admin-sheet-split relative flex min-h-0 flex-1 flex-col">
       <div
-        className={`admin-sheet-space min-h-0 flex-1 overflow-y-auto px-4 py-4 transition-[padding] duration-200 sm:px-5 sm:py-5 ${
+        className={`admin-sheet-space min-h-0 flex-1 overflow-y-auto px-4 py-4 transition-[padding] duration-[var(--pip-motion-hover)] sm:px-5 sm:py-5 ${
           open ? "lg:pr-[21.5rem]" : ""
         }`}
       >

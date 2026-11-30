@@ -195,7 +195,7 @@ const Contact29 = ({
                       key={option.id}
                       type="button"
                       onClick={() => setSelectedTopic(option.id)}
-                      className={`flex flex-col items-start gap-3 rounded-xl p-6 text-left transition-colors duration-200 ease-out hover:bg-white/[0.05] ${
+                      className={`flex flex-col items-start gap-3 rounded-xl p-6 text-left transition-colors duration-[var(--pip-motion-hover)] ease-out hover:bg-white/[0.05] ${
                         selected
                           ? " bg-secondary"
                           : " bg-card/60"
@@ -226,7 +226,7 @@ const Contact29 = ({
                         key={option.id}
                         type="button"
                         onClick={() => setSelectedTopic(option.id)}
-                        className={`flex flex-col items-start gap-2 rounded-xl p-4 text-left transition-colors duration-200 ease-out hover:bg-white/[0.05] ${
+                        className={`flex flex-col items-start gap-2 rounded-xl p-4 text-left transition-colors duration-[var(--pip-motion-hover)] ease-out hover:bg-white/[0.05] ${
                           selected
                             ? " bg-secondary"
                             : " bg-card/45"
@@ -257,7 +257,7 @@ const Contact29 = ({
                   className="group"
                 >
                   {t("continue")}
-                  <ArrowRight className="size-4 transition-transform duration-200 ease-out group-hover:translate-x-1" />
+                  <ArrowRight className="size-4 transition-transform duration-[var(--pip-motion-hover)] ease-out group-hover:translate-x-1" />
                 </Button>
               </div>
             </motion.div>
@@ -277,9 +277,9 @@ const Contact29 = ({
                   <button
                     type="button"
                     onClick={() => setStep("select")}
-                    className="group inline-flex items-center gap-2 text-sm text-muted-foreground transition-colors duration-200 hover:text-foreground"
+                    className="group inline-flex items-center gap-2 text-sm text-muted-foreground transition-colors duration-[var(--pip-motion-hover)] hover:text-foreground"
                   >
-                    <ArrowLeft className="size-4 transition-transform duration-200 ease-out group-hover:-translate-x-1" />
+                    <ArrowLeft className="size-4 transition-transform duration-[var(--pip-motion-hover)] ease-out group-hover:-translate-x-1" />
                     {t("changeSelection")}
                   </button>
 

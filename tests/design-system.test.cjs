@@ -454,7 +454,7 @@ test("радиусы заданы иерархией, а вложенный уг
   const globals = styles();
 
   // Шкала: строго возрастает и покрывает все ступени, которыми пользуется UI.
-  const scale = ["xs", "sm", "md", "lg", "xl", "2xl", "3xl"].map((step) => {
+  const scale = ["xs", "sm", "md", "cta", "lg", "xl", "2xl", "3xl"].map((step) => {
     const match = globals.match(new RegExp(`--radius-${step}:\\s*(\\d+)px;`));
     assert.ok(match, `ступень --radius-${step} должна быть в px`);
     return Number(match[1]);
@@ -466,6 +466,17 @@ test("радиусы заданы иерархией, а вложенный уг
     );
   }
   assert.ok(scale.at(-1) >= 28, "крупные полотна получают свой радиус");
+
+  // Кнопки: 12 px в шапке и виджетах, 14 px у крупных CTA. Капсулы у кнопок нет.
+  const buttons = read("components/ui/button-variants.ts");
+  assert.match(buttons, /default: "h-10 rounded-md/, "обычные кнопки — 12 px");
+  assert.match(buttons, /sm: "h-9 rounded-md/, "кнопки шапки — 12 px");
+  assert.match(buttons, /lg: "h-12 rounded-cta/, "крупные CTA — 14 px");
+  assert.doesNotMatch(
+    buttons,
+    /rounded-full/,
+    "капсульное скругление кнопок убрано",
+  );
 
   // Вложенный угол: внутренний = внешний − отступ, с нижним клампом.
   assert.match(
@@ -640,14 +651,22 @@ test("Hazeglow: крупная ячейка, dither и ascii по типу ст�
   // Исключение — размер клетки: dither должен быть одинаковым везде.
   assert.match(
     section,
-    /return \{ \.\.\.merged, background: field\?\.background \?\? FIELD_BASE \};/,
+    /if \(!colors\) return field \? \{ \.\.\.builtIn, \.\.\.field \} : builtIn;/,
     "без присланного градиента секция может задать форму поверх правил проекта",
   );
   assert.match(
     section,
-    /background: field\?\.background \?\? FIELD_BASE,[\s\S]{0,40}effectSize,/,
+    /return \{ \.\.\.colors, \.\.\.\(field \?\? \{\}\), effectSize \};/,
     "пресет владельца применяется целиком, но клетка считается от размера блока",
   );
+  // Фон поля — из пресета. CSS-переменная в шейдер не уходит: WebGL не умеет
+  // читать var(), получал бы чёрный и растр вырождался в серую сетку.
+  assert.doesNotMatch(
+    section,
+    /background:\s*"var\(/,
+    "фон поля не подменяется CSS-переменной",
+  );
+  assert.doesNotMatch(section, /FIELD_BASE/, "обёртка базы холста удалена");
   assert.match(section, /palette: PALETTE/, "палитра вынесена в константу");
   assert.match(
     section,
@@ -1087,4 +1106,67 @@ test("дизайн-система: правила растра зафиксир�
   );
   // Прикладной код берёт клетку из шкалы, а не из магических чисел.
   assert.match(read("lib/hazeglow-scale.ts"), /export const HAZEGLOW_CELL/, "шкала клетки живёт в одном месте");
+});
+
+test("отклик интерфейса: короткие переходы состояний", () => {
+  const globals = styles();
+  // Смена hover/active у кнопок и ссылок — 120 ms: ещё анимация, но уже не
+  // задержка. Длинные ступени M3 остаются для раскрытия панелей и секций.
+  assert.match(globals, /--pip-motion-hover: 120ms/);
+
+  const slow = [];
+  for (const file of [...filesUnder("components"), ...filesUnder("app")]) {
+    if (file.endsWith(".css")) continue;
+    const source = read(file);
+    // Интерактивные элементы не должны переключать состояние за 200 мс и больше.
+    for (const match of source.matchAll(/(?:transition-colors|transition-\[background-color[^\]]*\])[^"`]*duration-(\d{3})/g)) {
+      if (Number(match[1]) > 150) slow.push(`${file}: ${match[0].slice(0, 60)}`);
+    }
+  }
+  assert.deepEqual(slow, [], "состояние кнопки переключается дольше 150 ms");
+});
+
+test("скелетоны закрывают переход на новую страницу", () => {
+  // Каждый самостоятельный маршрут получает скелетон: пользователь видит, что
+  // грузится новая страница, а не остаётся на старой.
+  for (const file of [
+    "app/(site)/(home)/loading.tsx",
+    "app/(site)/work/(index)/loading.tsx",
+    "app/(site)/services/(index)/loading.tsx",
+    "app/(site)/blog/(index)/loading.tsx",
+    "app/(site)/studio/loading.tsx",
+    "app/(site)/contact/loading.tsx",
+    "app/(site)/line-launcher/loading.tsx",
+    "app/(site)/line-launcher/changelog/loading.tsx",
+    "app/(site)/cart/loading.tsx",
+    "app/(site)/profile/loading.tsx",
+    "app/(admin)/admin/loading.tsx",
+  ]) {
+    assert.ok(fs.existsSync(path.join(root, file)), `нет скелетона: ${file}`);
+  }
+
+  // Скелетон не должен становиться предком динамических страниц: там своя
+  // семантика статуса (404 вместо оболочки 200).
+  for (const file of [
+    "app/loading.tsx",
+    "app/(site)/loading.tsx",
+    "app/(site)/blog/loading.tsx",
+    "app/(site)/blog/[slug]/loading.tsx",
+    "app/(site)/services/loading.tsx",
+    "app/(site)/services/[slug]/loading.tsx",
+    "app/(site)/work/loading.tsx",
+    "app/(site)/work/[slug]/loading.tsx",
+  ]) {
+    assert.equal(
+      fs.existsSync(path.join(root, file)),
+      false,
+      `граница загрузки накрыла динамический маршрут: ${file}`,
+    );
+  }
+
+  const adminLoading = read("app/(admin)/admin/loading.tsx");
+  assert.match(adminLoading, /AdminPageSkeleton/, "админка показывает скелетон рабочей области");
+
+  const page = read("app/(admin)/admin/page.tsx");
+  assert.doesNotMatch(page, /<Suspense/, "дашборд не собирается по частям");
 });

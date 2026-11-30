@@ -118,7 +118,7 @@ const Hero138 = ({
                         {primaryCta.label}
                         <ArrowRight
                           aria-hidden="true"
-                          className="transition-transform duration-200 ease-out group-hover/cta:translate-x-1"
+                          className="transition-transform duration-[var(--pip-motion-hover)] ease-out group-hover/cta:translate-x-1"
                         />
                       </Link>
                     </Button>

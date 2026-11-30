@@ -74,7 +74,7 @@ export function HoverGlow({ className, pattern, intensity = 0.4 }: HoverGlowProp
       ref={hostRef}
       aria-hidden="true"
       className={cn(
-        "pointer-events-none absolute inset-0 z-0 overflow-hidden opacity-0 transition-opacity duration-200 ease-out",
+        "pointer-events-none absolute inset-0 z-0 overflow-hidden opacity-0 transition-opacity duration-[var(--pip-motion-hover)] ease-out",
         active && "opacity-100",
         className,
       )}

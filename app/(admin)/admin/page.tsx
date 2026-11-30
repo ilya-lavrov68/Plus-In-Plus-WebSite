@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { Suspense } from "react";
 import { ArrowUpRight, RefreshCw, ShoppingCart } from "lucide-react";
 
 import { AdminSheet } from "@/components/admin/shell/admin-sheet";
@@ -9,7 +8,6 @@ import { ListColumn, type ListEntry } from "@/components/admin/shell/list-column
 import { ChartAreaInteractive } from "@/components/admin/dashboard/chart-area-interactive";
 import { DataTable, type DataTableRow } from "@/components/admin/dashboard/data-table";
 import { SectionCards, type SectionCardMetric } from "@/components/admin/dashboard/section-cards";
-import { ChartSkeleton } from "@/components/admin/finance/chart-frame";
 import {
   CandlesSection,
   CategoriesSection,
@@ -225,6 +223,22 @@ export default async function AdminOverviewPage() {
     tag: statusTag(order.status),
   }));
 
+  /*
+   * Финансовые блоки грузятся вместе со страницей, а не стримятся по одному.
+   * Раньше каждый блок ждал своих данных за собственной Suspense-обёрткой, и
+   * дашборд собирался на глазах: сначала KPI, потом сводка, потом графики.
+   * Один `Promise.all` отдаёт всё за раз — страница приходит целой, а ожидание
+   * закрывает скелетон (`loading.tsx`).
+   */
+  const [financeSummary, financeCandles, financePortfolio, financeChecks, financeCategories] =
+    await Promise.all([
+      FinanceSummaryStrip({ labels: t.finance, locale }),
+      CandlesSection({ labels: t.finance, locale }),
+      PortfolioSection({ labels: t.finance, locale, className: "xl:col-span-2" }),
+      ChecksSection({ labels: t.finance, locale }),
+      CategoriesSection({ labels: t.finance, locale }),
+    ]);
+
   return (
     <div className="flex min-h-0 flex-1 flex-col lg:h-[calc(100svh-1.25rem)] lg:flex-row lg:overflow-hidden">
       <ListColumn
@@ -294,27 +308,13 @@ export default async function AdminOverviewPage() {
           ) : null}
           {cards.length > 4 ? <SectionCards cards={cards.slice(4)} /> : null}
 
-      <Suspense
-        fallback={<ChartSkeleton title={t.finance.summaryTitle} hint={t.finance.loading} className="min-h-[220px]" />}
-      >
-        <FinanceSummaryStrip labels={t.finance} locale={locale} />
-      </Suspense>
+      {financeSummary}
 
-      <Suspense fallback={<ChartSkeleton title={t.finance.candles.title} hint={t.finance.loading} />}>
-        <CandlesSection labels={t.finance} locale={locale} />
-      </Suspense>
+      {financeCandles}
 
       <div className="grid gap-4 xl:grid-cols-3">
-        <Suspense
-          fallback={
-            <ChartSkeleton title={t.finance.portfolio.title} hint={t.finance.loading} className="xl:col-span-2" />
-          }
-        >
-          <PortfolioSection labels={t.finance} locale={locale} className="xl:col-span-2" />
-        </Suspense>
-        <Suspense fallback={<ChartSkeleton title={t.finance.checks.title} hint={t.finance.loading} />}>
-          <ChecksSection labels={t.finance} locale={locale} />
-        </Suspense>
+        {financePortfolio}
+        {financeChecks}
       </div>
 
       <DataTable
@@ -345,9 +345,7 @@ export default async function AdminOverviewPage() {
         }}
       />
 
-      <Suspense fallback={<ChartSkeleton title={t.finance.categories.title} hint={t.finance.loading} />}>
-        <CategoriesSection labels={t.finance} locale={locale} />
-      </Suspense>
+      {financeCategories}
 
       {isAdmin ? (
         <div className="grid gap-4 xl:grid-cols-3">

@@ -11,6 +11,8 @@ export function adminLabels(locale: RequestLocale) {
     brand: "Plus In Plus",
     shell: {
       title: ru ? "Админ-панель" : "Admin panel",
+      // Подпись скелетона: «Загрузка раздела» — что именно происходит.
+      loading: ru ? "Загрузка раздела" : "Loading section",
       nav: ru ? "Разделы админки" : "Admin sections",
       viewSite: ru ? "Открыть сайт" : "Open site",
       role: ru ? "Роль" : "Role",

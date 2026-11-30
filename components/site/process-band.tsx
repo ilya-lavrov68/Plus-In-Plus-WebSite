@@ -96,7 +96,7 @@ export function ProcessBand({ steps, art, hint }: Props) {
                 className={cn(
                   // Подсветка этапа — только цвет текста: заливки и рамки
                   // превратили бы строку в карточку.
-                  "-mx-3 flex flex-col gap-2 px-3 py-6 transition-colors duration-200 md:py-7",
+                  "-mx-3 flex flex-col gap-2 px-3 py-6 transition-colors duration-[var(--pip-motion-hover)] md:py-7",
                   selected ? "text-foreground" : "text-muted-foreground",
                 )}
               >

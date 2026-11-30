@@ -157,7 +157,7 @@ const Blog11 = ({
                         type="button"
                         onClick={() => setActiveCategory(category)}
                         aria-pressed={isActive}
-                        className={`relative w-fit pb-1 text-left text-xs font-medium tracking-wider uppercase transition-colors duration-200 ${
+                        className={`relative w-fit pb-1 text-left text-xs font-medium tracking-wider uppercase transition-colors duration-[var(--pip-motion-hover)] ${
                           isActive ? "text-foreground" : "text-muted-foreground hover:text-foreground"
                         }`}
                       >
@@ -167,7 +167,7 @@ const Blog11 = ({
                             страницу с блогом ради одной линии. */}
                         <span
                           aria-hidden="true"
-                          className={`pointer-events-none absolute inset-x-0 bottom-0 h-px bg-foreground transition-opacity duration-200 ease-out ${
+                          className={`pointer-events-none absolute inset-x-0 bottom-0 h-px bg-foreground transition-opacity duration-[var(--pip-motion-hover)] ease-out ${
                             isActive ? "opacity-100" : "opacity-0"
                           }`}
                         />
@@ -238,7 +238,7 @@ const Blog11 = ({
                   <article data-reveal="">
                     <Link
                       href={`/blog/${leadPost.slug}`}
-                      className="group grid overflow-hidden rounded-2xl bg-card transition-colors duration-200 focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring md:grid-cols-[1.15fr_1fr]"
+                      className="group grid overflow-hidden rounded-2xl bg-card transition-colors duration-[var(--pip-motion-hover)] focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring md:grid-cols-[1.15fr_1fr]"
                     >
                       <div className="relative aspect-[4/3] overflow-hidden bg-muted md:aspect-auto md:min-h-[19rem]">
                         <img
@@ -272,7 +272,7 @@ const Blog11 = ({
                             {readLabel}
                             <ArrowUpRight
                               aria-hidden="true"
-                              className="size-4 text-muted-foreground transition-[color,transform] duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-foreground"
+                              className="size-4 text-muted-foreground transition-[color,transform] duration-[var(--pip-motion-hover)] group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-foreground"
                             />
                           </span>
                         </div>
@@ -295,7 +295,7 @@ const Blog11 = ({
                     >
                       <Link
                         href={`/blog/${post.slug}`}
-                        className="group flex h-full flex-col overflow-hidden rounded-2xl bg-card transition-colors duration-200 focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
+                        className="group flex h-full flex-col overflow-hidden rounded-2xl bg-card transition-colors duration-[var(--pip-motion-hover)] focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
                       >
                         <div className="relative aspect-[4/3] overflow-hidden bg-muted">
                           <img
@@ -321,7 +321,7 @@ const Blog11 = ({
                             {readLabel}
                             <ArrowUpRight
                               aria-hidden="true"
-                              className="size-4 text-muted-foreground transition-[color,transform] duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-foreground"
+                              className="size-4 text-muted-foreground transition-[color,transform] duration-[var(--pip-motion-hover)] group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-foreground"
                             />
                           </span>
                         </div>

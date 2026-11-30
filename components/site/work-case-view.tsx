@@ -29,7 +29,7 @@ export async function WorkCaseView({ slug }: { slug: string }) {
       <article className="container section-y">
         <Link
           href="/work"
-          className="inline-flex items-center gap-2 text-sm text-muted-foreground transition-colors duration-200 hover:text-foreground focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+          className="inline-flex items-center gap-2 text-sm text-muted-foreground transition-colors duration-[var(--pip-motion-hover)] hover:text-foreground focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
         >
           <ArrowLeft aria-hidden="true" className="size-4" />
           {t("back")}

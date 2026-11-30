@@ -252,6 +252,7 @@
   --radius-xs: 4px;   /* метки, чипы = corner-extra-small */
   --radius-sm: 8px;   /* поля ввода, компактные контролы = corner-small */
   --radius-md: 12px;  /* кнопки, небольшие панели = corner-medium */
+  --radius-cta: 14px; /* крупные кнопки-CTA: мягче контролов, но не капсула */
   --radius-lg: 16px;  /* карточки, внутренние блоки = corner-large */
   --radius-xl: 20px;  /* крупные панели, поповеры = corner-large-increased */
   --radius-2xl: 28px; /* секции и медиа-рамки = corner-extra-large */
@@ -261,6 +262,12 @@
   --duration-250: 250ms;
   --duration-400: 400ms;
   --default-transition-duration: 200ms;
+  /*
+   * Отклик интерфейса. Смена hover/active у кнопок и ссылок должна читаться
+   * сразу: 120 ms — ещё анимация, но уже не задержка. Длинные переходы
+   * (раскрытие панелей, появление секций) живут на ступенях --md-sys-motion-*.
+   */
+  --pip-motion-hover: 120ms;
 
   --animate-fade-in-slide-down: fade-in-slide-down 0.24s cubic-bezier(0.22, 1, 0.36, 1) forwards;
   --animate-accordion-down: accordion-down 0.22s cubic-bezier(0.22, 1, 0.36, 1);

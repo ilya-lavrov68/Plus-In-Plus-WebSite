@@ -373,7 +373,7 @@ const Navbar10 = ({
             <Link
               href="/"
               onClick={() => setOpen(false)}
-              className="inline-flex max-h-9 w-fit shrink-0 items-center transition-opacity duration-200 hover:opacity-85"
+              className="inline-flex max-h-9 w-fit shrink-0 items-center transition-opacity duration-[var(--pip-motion-hover)] hover:opacity-85"
             >
               <HeaderWordmarkLogo />
             </Link>
@@ -429,7 +429,7 @@ const Navbar10 = ({
                         setAccountReturnFocusId("account-trigger");
                         setAccountOpen(true);
                       }}
-                      className="inline-flex items-center gap-2 rounded-full p-0.5 pr-3 text-xs font-medium text-foreground transition-colors duration-200 ease-out hover:bg-white/[0.06] focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                      className="inline-flex items-center gap-2 rounded-full p-0.5 pr-3 text-xs font-medium text-foreground transition-colors duration-[var(--pip-motion-hover)] ease-out hover:bg-white/[0.06] focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
                     >
                       <UserAvatar user={session.user} size={36} />
                       <span className="max-w-24 truncate">
@@ -441,7 +441,7 @@ const Navbar10 = ({
                   <Button size="sm" variant="ghost" asChild>
                     <Link href="/login" className="group">
                       {t("login")}
-                      <ChevronRight className="transition-transform duration-200 ease-out group-hover:translate-x-0.5" />
+                      <ChevronRight className="transition-transform duration-[var(--pip-motion-hover)] ease-out group-hover:translate-x-0.5" />
                     </Link>
                   </Button>
                 )}
@@ -618,7 +618,7 @@ const MegaMenuColumn = ({
             <li key={`${link.url}-${link.label}`}>
               <Link
                 href={link.url}
-                className="group/mega flex items-start gap-3 rounded-lg px-3 py-2.5 transition-colors duration-200 hover:bg-white/[0.06] focus-visible:outline-solid focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
+                className="group/mega flex items-start gap-3 rounded-lg px-3 py-2.5 transition-colors duration-[var(--pip-motion-hover)] hover:bg-white/[0.06] focus-visible:outline-solid focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
               >
                 {Icon ? (
                   <span className="mt-0.5 grid size-8 shrink-0 place-items-center rounded-md bg-white/[0.06] text-foreground/80">
@@ -667,7 +667,7 @@ const NavLink = forwardRef<HTMLAnchorElement, NavLinkProps>(
     const inner = (
       <>
         {link.icon && (
-          <div className="flex size-6 shrink-0 rounded-md transition-colors duration-200 group-hover/navlink:bg-accent">
+          <div className="flex size-6 shrink-0 rounded-md transition-colors duration-[var(--pip-motion-hover)] group-hover/navlink:bg-accent">
             <link.icon className="m-auto size-3.5" />
           </div>
         )}
@@ -692,7 +692,7 @@ const NavLink = forwardRef<HTMLAnchorElement, NavLinkProps>(
           onClick={onClick}
           onMouseEnter={onMouseEnter}
           onMouseLeave={onMouseLeave}
-          className="group/navlink flex w-full gap-2 transition-opacity duration-200"
+          className="group/navlink flex w-full gap-2 transition-opacity duration-[var(--pip-motion-hover)]"
         >
           {inner}
         </a>
@@ -706,7 +706,7 @@ const NavLink = forwardRef<HTMLAnchorElement, NavLinkProps>(
         onClick={onClick}
         onMouseEnter={onMouseEnter}
         onMouseLeave={onMouseLeave}
-        className="group/navlink flex w-full gap-2 transition-opacity duration-200"
+        className="group/navlink flex w-full gap-2 transition-opacity duration-[var(--pip-motion-hover)]"
       >
         {inner}
       </Link>

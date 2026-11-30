@@ -127,7 +127,7 @@ const Blogpost11 = ({
                         href={`/blog/${previousPost.slug}`}
                         className="group"
                       >
-                        <ArrowLeft className="size-4 transition-transform duration-200 ease-out group-hover:-translate-x-1" />
+                        <ArrowLeft className="size-4 transition-transform duration-[var(--pip-motion-hover)] ease-out group-hover:-translate-x-1" />
                         {previousLabel}
                       </Link>
                     </Button>
@@ -139,7 +139,7 @@ const Blogpost11 = ({
                     <Button variant="outline"asChild>
                       <Link href={`/blog/${nextPost.slug}`} className="group">
                         {nextLabel}
-                        <ArrowRight className="size-4 transition-transform duration-200 ease-out group-hover:translate-x-1" />
+                        <ArrowRight className="size-4 transition-transform duration-[var(--pip-motion-hover)] ease-out group-hover:translate-x-1" />
                       </Link>
                     </Button>
                   ) : (

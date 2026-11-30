@@ -138,7 +138,7 @@ export function HeaderNews({
       >
         <ChevronLeft
           aria-hidden="true"
-          className="absolute top-1/2 left-3 size-4 -translate-y-1/2 text-white/0 transition-colors duration-200 group-hover/news:text-white/70"
+          className="absolute top-1/2 left-3 size-4 -translate-y-1/2 text-white/0 transition-colors duration-[var(--pip-motion-hover)] group-hover/news:text-white/70"
         />
       </button>
       <button
@@ -149,7 +149,7 @@ export function HeaderNews({
       >
         <ChevronRight
           aria-hidden="true"
-          className="absolute top-1/2 right-3 size-4 -translate-y-1/2 text-white/0 transition-colors duration-200 group-hover/news:text-white/70"
+          className="absolute top-1/2 right-3 size-4 -translate-y-1/2 text-white/0 transition-colors duration-[var(--pip-motion-hover)] group-hover/news:text-white/70"
         />
       </button>
 
@@ -175,7 +175,7 @@ export function HeaderNews({
               aria-current={isActive ? "true" : undefined}
               onClick={() => setIndex(itemIndex)}
               className={cn(
-                "h-[3px] cursor-pointer overflow-hidden rounded-full transition-colors duration-200",
+                "h-[3px] cursor-pointer overflow-hidden rounded-full transition-colors duration-[var(--pip-motion-hover)]",
                 "focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
                 isActive ? "flex-[2] bg-white/30" : "flex-1 bg-white/20 hover:bg-white/35",
               )}
