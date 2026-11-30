@@ -59,6 +59,7 @@ export async function Navbar() {
       href: `/blog/${post.slug}`,
       image: post.image,
       meta: post.dateLabel,
+      excerpt: post.excerpt,
       fresh: isFreshPost(source[index].publishedAt ?? source[index].dateLabel),
     }));
   } catch {

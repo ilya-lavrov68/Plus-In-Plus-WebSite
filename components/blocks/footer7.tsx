@@ -3,6 +3,7 @@ import { Globe, Mail, Phone, Send, Video } from "lucide-react";
 
 import { FooterAccountLinks, type FooterAccountLabels } from "@/components/site/footer-account-links";
 import { HazeSurface } from "@/components/ui/haze-surface";
+import { HAZEGLOW_CELL } from "@/lib/hazeglow-scale";
 import { WordmarkLogo } from "@/components/site/logo";
 import { STUDIO_SERVICES, type CatalogServiceItem } from "@/lib/studio-catalog";
 
@@ -103,14 +104,20 @@ const Footer7 = ({
   ];
 
   return (
-    <footer className="relative isolate overflow-hidden bg-background pt-24 md:pt-28">
+    <footer className="relative isolate overflow-hidden bg-background pt-24 pb-36 md:pt-28 md:pb-44">
       {/*
-        Фирменное поле подвала: тот же растр, что в первом экране, только в
-        красках бренда. Оно неподвижно, реагирует на указатель и гаснет книзу
-        само — широкий `softness` растворяет кромку в тоне страницы, поэтому
-        ссылки и юридическая строка стоят на чистом фоне без CSS-маски.
+        Поле подвала живёт ниже всего интерактивного: под юридической строкой
+        оставлен воздух, и растр занимает только его — ссылки, колонки и
+        контакты читаются на чистом фоне, поле не мешает наводить и нажимать.
+        Краски — основные цвета сайта плюс холодный синий кабинета, клетка —
+        стандартные 4 px, как у остальных градиентов.
       */}
-      <HazeSurface preset="brand" cell={12} hover={0.55} className="-z-10" />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 bottom-0 -z-10 h-[9rem] overflow-hidden md:h-[11rem]"
+      >
+        <HazeSurface preset="brand" cell={HAZEGLOW_CELL.section} hover={0.4} />
+      </div>
 
       <div className="container relative z-10">
         <div className="flex flex-col justify-between gap-14 lg:flex-row lg:items-start lg:gap-16">

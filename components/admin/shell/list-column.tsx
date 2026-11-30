@@ -5,6 +5,7 @@ import Link from "next/link";
 import { Search } from "lucide-react";
 
 import { HazeSurface } from "@/components/ui/haze-surface";
+import { HAZEGLOW_CELL } from "@/lib/hazeglow-scale";
 import { cn } from "@/lib/utils";
 
 export interface ListEntry {
@@ -133,7 +134,7 @@ export function ListColumn({
                     {active ? (
                       <HazeSurface
                         preset="violet"
-                        cell={4}
+                        cell={HAZEGLOW_CELL.section}
                         className="-z-10 rounded-lg"
                       />
                     ) : null}

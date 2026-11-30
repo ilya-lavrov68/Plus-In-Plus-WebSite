@@ -3,8 +3,7 @@
 import { Hazeglow, type GradientConfig } from "hazeglow";
 import * as React from "react";
 
-import { dissolveEdge, FIELD_BASE, FIELD_SOFTNESS } from "@/lib/hazeglow-field";
-import { effectSizeFor } from "@/lib/hazeglow-scale";
+import { HAZEGLOW_CELL, effectSizeFor } from "@/lib/hazeglow-scale";
 import { cn } from "@/lib/utils";
 
 /**
@@ -16,9 +15,10 @@ import { cn } from "@/lib/utils";
  * и та же «краска» работает и как фон секции, и как заливка карточки.
  *
  * Наборы ниже — единственные разрешённые краски интерфейса:
- *   • `brand`   — фирменная линия подвала: лайм → оранжевый → фиолетовый;
- *   • `violet`  — выбранная карточка панели: фиолетовый на фиолетовом;
- *   • `news`    — сниппет новостей в шапке: холодная база и тёплый центр;
+ *   • `brand`   — поле подвала: цвета основных градиентов сайта плюс
+ *                 холодный синий админки (`--admin-tone-3`);
+ *   • `violet`  — выбранная карточка панели: эталон, снятый с референса;
+ *   • `news`    — сниппет новостей: холодная база и тёплый центр;
  *   • `slate`   — нейтральный медиа-слот: графит без цвета, чтобы пустое
  *                 место не спорило с содержанием.
  *
@@ -26,9 +26,8 @@ import { cn } from "@/lib/utils";
  * `hover` включает реакцию на указатель — она нужна подвалу и карточке
  * новостей, но не списку панели, где под курсором ссылки.
  *
- * Кромку поверхности растворяет сам шейдер (`softness` + шум `warp`), база
- * холста равна тону поверхности из дизайн-системы. CSS-масок нет: владелец
- * запретил растворять элементы маской.
+ * Краски и мягкость поверхностей не переписываются на лету: если нужно шире
+ * поле, растягивается сам блок, а не параметры градиента.
  */
 export type HazePreset = "brand" | "violet" | "news" | "slate";
 
@@ -37,17 +36,19 @@ const PRESETS: Record<HazePreset, GradientConfig> = {
     version: 1,
     seed: 17,
     shape: "band",
-    center: [0.5, 0.62],
-    size: [1.3, 0.95],
+    center: [0.5, 0.92],
+    size: [1.4, 0.6],
     roundness: 0.55,
-    softness: 0.96,
+    softness: 0.9,
     rotation: 0,
-    rampDirection: 0.75,
-    angle: 92,
-    warp: 0.22,
-    warpScale: 1.4,
-    palette: ["#0a0b0a", "#2c2c0c", "#7a7a06", "#ffff01", "#ff9d1f", "#ff5f01", "#9b2cff"],
-    background: "#08090b",
+    rampDirection: 0.8,
+    angle: 90,
+    warp: 0.18,
+    warpScale: 1.5,
+    // Краски основных градиентов сайта (#a0b2cf, #a9a39c, #f58220, #ea4f08) плюс
+    // холодный синий кабинета: одна сдержанная ось, без радуги.
+    palette: ["#b9c4d8", "#a0b2cf", "#a9a39c", "#f58220", "#ea4f08"],
+    background: "var(--pip-surface-dark, #110f10)",
     mesh: [],
     grain: 0.14,
     motion: "none",
@@ -56,7 +57,7 @@ const PRESETS: Record<HazePreset, GradientConfig> = {
     hover: 0,
     hoverMode: "pull",
     effect: "dither",
-    effectSize: 8,
+    effectSize: HAZEGLOW_CELL.section,
     effectAmount: 0.9,
   },
   violet: {
@@ -139,13 +140,6 @@ const PRESETS: Record<HazePreset, GradientConfig> = {
   },
 };
 
-/**
- * Поверхности «в открытом поле»: у них база совпадает с тоном страницы, чтобы
- * кромка холста гасла в фон. Закрытые поверхности (карточка, плашка новостей)
- * лежат в своей рамке, поэтому им база нужна своя — фирменная или холодная.
- */
-const OPEN_SURFACES: HazePreset[] = ["brand", "slate"];
-
 export interface HazeSurfaceProps {
   preset: HazePreset;
   /** Целевая клетка растра в CSS-пикселях: 3–6 для карточек, 8–12 для полей. */
@@ -204,17 +198,11 @@ export function HazeSurface({
   }, [cell]);
 
   const config = React.useMemo<GradientConfig>(
-    () =>
-      dissolveEdge(
-        { ...PRESETS[preset], effectSize: effectSize ?? PRESETS[preset].effectSize },
-        {
-          hover,
-          softness: Math.max(PRESETS[preset].softness, FIELD_SOFTNESS),
-          background: OPEN_SURFACES.includes(preset)
-            ? FIELD_BASE
-            : PRESETS[preset].background,
-        },
-      ),
+    () => ({
+      ...PRESETS[preset],
+      hover,
+      effectSize: effectSize ?? PRESETS[preset].effectSize,
+    }),
     [preset, hover, effectSize],
   );
 
@@ -239,7 +227,7 @@ export function HazeSurface({
         <span
           className="absolute inset-0 opacity-40"
           style={{
-            backgroundImage: `radial-gradient(120% 130% at 28% 18%, ${PRESETS[preset].palette[1]}, transparent 62%), radial-gradient(90% 90% at 82% 88%, ${PRESETS[preset].palette[PRESETS[preset].palette.length - 2]}, transparent 68%)`,
+            backgroundImage: `radial-gradient(120% 150% at 28% 118%, ${PRESETS[preset].palette[1]}, transparent 68%), radial-gradient(95% 130% at 84% 112%, ${PRESETS[preset].palette[PRESETS[preset].palette.length - 2]}, transparent 62%)`,
           }}
         />
       ) : null}
