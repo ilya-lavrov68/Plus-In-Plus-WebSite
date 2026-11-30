@@ -25,6 +25,7 @@ import {
   preloadAccountModal,
 } from "@/components/site/lazy-account-modal";
 import { CartIcon, useCartCount } from "@/components/site/cart-icon";
+import { HeaderNews } from "@/components/site/header-news";
 import { MediaPlaceholder } from "@/components/site/media-placeholder";
 import { LanguageSwitcher } from "@/components/site/language-switcher";
 import { MobileBottomNav } from "@/components/site/mobile-bottom-nav";
@@ -341,9 +342,9 @@ const Navbar10 = ({
           value={openSection}
           onValueChange={setOpenSection}
           onPointerLeave={closeSectionDeferred}
-          className="h-16 max-w-full after:absolute after:inset-0 after:z-40 after:block after:size-full after:bg-transparent after:content-[''] [&>div:last-child>div]:mt-0 [&>div:last-child>div]:rounded-none [&>div:last-child>div]:border-0 [&>div:last-child>div]:border-b-0"
+          className="h-16 max-w-full after:absolute after:inset-0 after:z-40 after:block after:size-full after:bg-transparent after:content-[''] [&>div:last-child>div]:mt-1.5 [&>div:last-child>div]:rounded-2xl [&>div:last-child>div]:border-0 [&>div:last-child>div]:border-b-0"
         >
-          <div className="container relative z-50 flex w-full items-center gap-4 lg:gap-10">
+          <div className="container relative z-50 flex w-full items-center gap-4 lg:gap-6 2xl:gap-10">
             <Link
               href="/"
               onClick={() => setOpen(false)}
@@ -369,6 +370,9 @@ const Navbar10 = ({
 
             <div className="ml-auto">
               <div className="hidden items-center gap-2.5 lg:flex">
+                {journal?.length ? (
+                  <HeaderNews posts={journal} label={t("journal")} />
+                ) : null}
                 <LanguageSwitcher />
                 {session?.user ? <CartIcon count={cartCount} /> : null}
                 <Button variant="primary" size="sm" asChild>
@@ -475,7 +479,7 @@ const DesktopMenuItem = ({
           {item.title}
           {item.badge ? <NavBadge>{item.badge}</NavBadge> : null}
         </NavigationMenuTrigger>
-        <NavigationMenuContent className="hidden !rounded-xl !border-0 !p-0 lg:block">
+        <NavigationMenuContent className="hidden !rounded-2xl !border-0 !p-0 lg:block">
           <div
             onPointerEnter={() => onPanelEnter?.(value)}
             onPointerLeave={onCloseDeferred}

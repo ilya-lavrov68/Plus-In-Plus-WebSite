@@ -4,6 +4,7 @@ import * as React from "react";
 import Link from "next/link";
 import { Search } from "lucide-react";
 
+import { HazeSurface } from "@/components/ui/haze-surface";
 import { cn } from "@/lib/utils";
 
 export interface ListEntry {
@@ -119,11 +120,23 @@ export function ListColumn({
                     href={entry.href}
                     aria-current={active ? "true" : undefined}
                     className={cn(
-                      "block cursor-pointer rounded-lg px-3 py-2.5 transition-all duration-200",
+                      "relative isolate block cursor-pointer overflow-hidden rounded-lg px-3 py-2.5 transition-all duration-200",
                       "focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary",
                       active ? "admin-card-hot" : "pip-glass-lift hover:brightness-110",
                     )}
                   >
+                    {/*
+                      Выбранная заявка — та же градиентная карточка, что на
+                      референсе: заливка из hazeglow (неподвижный режим), а на
+                      ней снизу плашка с заметкой менеджера.
+                    */}
+                    {active ? (
+                      <HazeSurface
+                        preset="violet"
+                        cell={4}
+                        className="-z-10 rounded-lg"
+                      />
+                    ) : null}
                     <div className="flex items-center gap-2">
                       <span
                         className={cn(

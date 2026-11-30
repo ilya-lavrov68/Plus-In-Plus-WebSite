@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import { redirect } from "next/navigation";
 import { NextIntlClientProvider } from "next-intl";
 
-import { AdminDock, AdminRail, type RailSection } from "@/components/admin/shell/admin-rail";
+import { AdminRail, type RailSection } from "@/components/admin/shell/admin-rail";
 import { adminLabels } from "@/components/admin/labels";
 import { ChunkRecovery } from "@/components/site/chunk-recovery";
 import { Providers } from "@/app/providers";
@@ -113,7 +113,7 @@ export default async function AdminLayout({ children }: { children: ReactNode })
       </head>
       <body className="admin-md min-h-screen bg-surface text-on-surface antialiased">
         <NextIntlClientProvider locale={locale} messages={getClientMessages(locale, "admin")}>
-          <Providers>
+          <Providers smoothScroll={false}>
             <ChunkRecovery />
             <a
               href="#admin-main"
@@ -129,15 +129,16 @@ export default async function AdminLayout({ children }: { children: ReactNode })
                 navLabel={t.shell.title}
                 quickCreateHint={t.shell.quickCreate}
                 toggleLabel={t.shell.toggle}
+                dockLabel={t.shell.dock}
               />
               <main
                 id="admin-main"
                 className="admin-workspace min-h-[calc(100svh-1.25rem)] flex-1"
+                data-lenis-prevent=""
               >
                 {children}
               </main>
             </div>
-            <AdminDock sections={sections} label={t.shell.dock} />
           </Providers>
         </NextIntlClientProvider>
       </body>

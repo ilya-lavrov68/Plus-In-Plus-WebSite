@@ -1,3 +1,4 @@
+import { HazeSurface } from "@/components/ui/haze-surface";
 import { BrandMark } from "@/components/site/logo";
 import { cn } from "@/lib/utils";
 
@@ -7,8 +8,10 @@ interface MediaPlaceholderProps {
 }
 
 /**
- * Neutral media slot used until the studio uploads its own artwork.
- * It intentionally contains no fabricated interface, photography, or glow.
+ * Нейтральный медиа-слот, пока студия не загрузила свою съёмку.
+ * Фактуру рисует hazeglow (`slate`): графитовый растр dither без цвета и
+ * движения, поэтому пустое место не спорит с содержанием полосы. Ручной
+ * CSS-точечной сетки больше нет — она читалась как «ужас из точек».
  */
 export function MediaPlaceholder({
   className,
@@ -18,10 +21,11 @@ export function MediaPlaceholder({
     <div
       aria-hidden="true"
       className={cn(
-        "dither-field relative flex w-full items-center justify-center overflow-hidden",
+        "relative isolate flex w-full items-center justify-center overflow-hidden bg-[var(--pip-surface-dark,#0b0b0d)]",
         className,
       )}
     >
+      <HazeSurface preset="slate" cell={10} className="-z-10" />
       <BrandMark
         className={cn("h-12 w-auto opacity-30", markClassName)}
       />

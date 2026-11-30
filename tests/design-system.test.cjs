@@ -361,10 +361,18 @@ test("плавающие панели остаются стеклянными", 
     /\.admin-md \.admin-rail \{[\s\S]{0,200}outline:/,
     "у рельса нет декоративной обводки: плоскости различаются тоном",
   );
-  assert.match(
+  // Градиент в проекте рисует только hazeglow: у выбранной карточки заливка
+  // приходит из HazeSurface, а в CSS остаётся лишь цвет текста и подложка.
+  assert.doesNotMatch(
     globals,
     /\.admin-md \.admin-card-hot \{[\s\S]{0,160}linear-gradient/,
-    "выбранная карточка залита градиентом референса",
+    "выбранная карточка не заливается CSS-градиентом",
+  );
+  const listColumn = read("components/admin/shell/list-column.tsx");
+  assert.match(
+    listColumn,
+    /HazeSurface[\s\S]{0,80}preset="violet"/,
+    "выбранная карточка залита поверхностью hazeglow",
   );
 
   const navbar = read("components/blocks/navbar10.tsx");
@@ -632,12 +640,12 @@ test("Hazeglow: крупная ячейка, dither и ascii по типу ст�
   // Исключение — размер клетки: dither должен быть одинаковым везде.
   assert.match(
     section,
-    /if \(!colors\) return field \? \{ \.\.\.builtIn, \.\.\.field \} : builtIn;/,
+    /if \(!colors\) return dissolveEdge\(builtIn, field\);/,
     "без присланного градиента секция может задать форму поверх правил проекта",
   );
   assert.match(
     section,
-    /return \{ \.\.\.colors, \.\.\.\(field \?\? \{\}\), effectSize \};/,
+    /return dissolveEdge\(\{ \.\.\.colors, effectSize \}, field\);/,
     "пресет владельца применяется целиком, но клетка считается от размера блока",
   );
   assert.match(section, /palette: PALETTE/, "палитра вынесена в константу");
@@ -670,11 +678,17 @@ test("Hazeglow: крупная ячейка, dither и ascii по типу ст�
     "клетка общего фона тоже считается от размера окна — dither один на весь сайт",
   );
   assert.match(section, /#ffff01/, "фирменный жёлтый участвует как акцент");
-  assert.match(section, /maskImage/, "маска по краям объявлена");
+  // Растворение краёв — свойство шейдера, а не CSS-маска (решение владельца).
+  assert.doesNotMatch(section, /maskImage|mask-image/, "масок по краям секций нет");
   assert.match(
     section,
-    /mask && !hasPreset/,
-    "присланный градиент не обрезается маской",
+    /dissolveEdge\(/,
+    "кромку поля растворяет сам градиент: softness и база холста из токена",
+  );
+  assert.match(
+    read("lib/hazeglow-field.ts"),
+    /softness: Math\.max\(merged\.softness, FIELD_SOFTNESS\)/,
+    "мягкость кромки не опускается ниже ступени растворения",
   );
   assert.match(section, /motion: "flow"/, "фон секции анимирован");
   assert.equal(
@@ -709,10 +723,11 @@ test("Hazeglow: крупная ячейка, dither и ascii по типу ст�
   );
   assert.match(
     hover,
-    /if \(!config\) return null;/,
+    /if \(!patternConfig\) return null;/,
     "без присланного паттерна подсветка не рисуется",
   );
-  assert.match(hover, /maskImage/, "у подсветки тоже есть маска по краям");
+  assert.doesNotMatch(hover, /maskImage|mask-image/, "у подсветки нет маски по краям");
+  assert.match(hover, /dissolveEdge\(/, "край подсветки гасит сам градиент");
   const hoverAmounts = [...hover.matchAll(/effectAmount: ([\d.]+)/g)].map(
     (match) => Number(match[1]),
   );
@@ -725,7 +740,7 @@ test("Hazeglow: крупная ячейка, dither и ascii по типу ст�
 
   assert.match(
     read("components/blocks/hero138.tsx"),
-    /<SectionGlow[\s\S]{0,120}variant="dither"[\s\S]{0,120}preset="hero"/,
+    /<SectionGlow[\s\S]{0,400}variant="dither"[\s\S]{0,400}preset="hero"/,
     "первый экран получает свой dither-фон секции",
   );
   const launcher = read("components/site/line-launcher-view.tsx");
@@ -900,8 +915,15 @@ test("M3: семантические токены формы, движения �
   assert.match(hero, /type-display/, "первый экран использует роль display");
   assert.match(
     hero,
-    /min-h-\[calc\(100svh-4\.5rem\)\]/,
+    /min-h-\[calc\(100svh-13rem\)\][\s\S]{0,80}lg:min-h-\[calc\(100svh-10rem\)\]/,
     "первый экран занимает окно целиком с учётом нижней панели",
+  );
+  // Плашка фактов вынесена за секцию: она висит ниже кромки первого экрана,
+  // а поле растра уходит под неё с запасом растворения.
+  assert.match(
+    hero,
+    /facts\.length[\s\S]{0,80}container[\s\S]{0,80}-mt-12/,
+    "плашка фактов стоит отдельным слоем под секцией",
   );
   assert.match(
     hero,

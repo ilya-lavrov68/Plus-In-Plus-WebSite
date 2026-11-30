@@ -63,10 +63,15 @@ export default async function AdminOrdersPage({
     id: item.id,
     title: item.customer || t.overview.emptyCustomer,
     meta: dateTime.format(new Date(item.createdAt)),
-    snippet: `#${item.orderNumber.replace(/^PIP-\d{4}-/, "")}`,
+    // Вторая строка карточки — то, что написал клиент: номер ушёл в плашку.
+    snippet: item.description || `#${item.orderNumber}`,
     badge: money.format(item.total),
     initials: entryInitials(item.customer, item.email),
     href: `/admin/orders?order=${item.id}${filter ? `&status=${filter}` : ""}`,
+    inset: {
+      label: item.note ? t.orders.note : t.orders.orderNumber,
+      text: item.note || `#${item.orderNumber}`,
+    },
     tag: { label: statusLabel(item.status), tone: item.status === "paid" || item.status === "completed" ? "mint" : item.status === "cancelled" || item.status === "refunded" ? "soft" : "violet" },
   }));
 

@@ -725,32 +725,32 @@ test("подвал: гость видит вход и регистрацию, к
   assert.equal(loginLinks, 0, "у вошедшего нет ссылки на вход в подвале");
 });
 
-test("подвал: дизер-рисунок статичный, без анимации и картинок", () => {
-  const dither = fs
-    .readFileSync(path.resolve(__dirname, "../components/site/footer-dither.tsx"), "utf8")
-    .replace(/\/\*[\s\S]*?\*\//g, "")
-    .replace(/\/\/.*$/gm, "");
-  assert.match(dither, /<svg/, "рисунок — вектор, а не фото");
-  assert.match(dither, /pattern/, "фактура — дизер-паттерн");
-  assert.match(dither, /linearGradient/, "волна цветная, а не серая");
-  assert.ok(
-    (dither.match(/<stop /g) || []).length >= 4,
-    "в градиенте несколько цветовых остановок: жёлтый, оранжевый, магента, фиолетовый",
+test("подвал: фирменное поле рисует hazeglow, а не CSS-градиент", () => {
+  // Поле подвала — тот же WebGL-растр, что в первом экране (hazeglow), в
+  // красках бренда: неподвижный, реагирует на курсор, растворяется к ссылкам.
+  assert.equal(
+    fs.existsSync(path.resolve(__dirname, "../components/site/footer-dither.tsx")),
+    false,
+    "самодельный SVG-растр подвала удалён",
   );
-  // Неровность силуэта: три полосы с разными фазой, размахом и плотностью растра.
-  assert.ok(
-    (dither.match(/seed:/g) || []).length >= 3,
-    "волна из трёх несовпадающих полос, а не из одинаковых лент",
-  );
-  assert.match(dither, /Math\.sin/, "силуэт строится суммой синусов — рисунок не повторяется");
-  assert.doesNotMatch(dither, /<animate|@keyframes|requestAnimationFrame|motion\./, "рисунок не анимируется");
-  assert.doesNotMatch(dither, /<image|useEffect|canvas/, "нет растровых подложек и канваса");
 
   const footer = fs.readFileSync(
     path.resolve(__dirname, "../components/blocks/footer7.tsx"),
     "utf8",
   );
-  assert.match(footer, /FooterDither/, "полоса растра стоит в подвале");
+  assert.match(footer, /<HazeSurface[\s\S]{0,80}preset="brand"/, "поле подвала — брендовый пресет hazeglow");
+  assert.match(footer, /hover=\{0\.\d+\}/, "поле отвечает на указатель");
+  assert.doesNotMatch(footer, /mask-image|maskImage/, "растворение к функциональной части — не маской");
+  assert.match(footer, /preset="brand"/, "поле подвала гаснет кромкой шейдера");
+  assert.doesNotMatch(footer, /<svg|<image|canvas/, "нет ручных векторов и растровых подложек");
+  assert.doesNotMatch(footer, /animate-|@keyframes|FooterDither/, "рисунок не анимируется");
+
+  const surface = fs.readFileSync(
+    path.resolve(__dirname, "../components/ui/haze-surface.tsx"),
+    "utf8",
+  );
+  assert.match(surface, /motion: "none"/, "поле подвала и первого экрана неподвижно");
+  assert.match(surface, /brand:/, "пресет бренда описан в палитре поля");
 });
 
 test("hero: скользящей линии-разделителя нет", () => {
