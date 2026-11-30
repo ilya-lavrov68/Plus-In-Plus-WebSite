@@ -283,7 +283,8 @@ export async function logAdminAction(input: {
     | "story"
     | "user"
     | "setting"
-    | "media";
+    | "media"
+    | "task";
   entityId: string;
   title: string;
   actorId: string | null;

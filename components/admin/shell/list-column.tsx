@@ -119,16 +119,16 @@ export function ListColumn({
                     href={entry.href}
                     aria-current={active ? "true" : undefined}
                     className={cn(
-                      "block cursor-pointer rounded-md px-3 py-2.5 transition-colors duration-200",
+                      "block cursor-pointer rounded-lg px-3 py-2.5 transition-all duration-200",
                       "focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary",
-                      active ? "admin-card-hot" : "bg-on-surface/4 hover:bg-on-surface/7",
+                      active ? "admin-card-hot" : "pip-glass-lift hover:brightness-110",
                     )}
                   >
                     <div className="flex items-center gap-2">
                       <span
                         className={cn(
-                          "grid size-6 shrink-0 place-items-center rounded-full text-[10px] font-medium uppercase",
-                          active ? "bg-white/25 text-white" : "bg-on-surface/10 text-on-surface-variant",
+                          "grid size-7 shrink-0 place-items-center rounded-full text-[10px] font-medium uppercase",
+                          active ? "bg-white/25 text-white" : "bg-on-surface/12 text-white/80",
                         )}
                         aria-hidden="true"
                       >

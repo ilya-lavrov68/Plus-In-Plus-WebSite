@@ -54,6 +54,19 @@
   backdrop-filter: blur(var(--pip-glass-blur)) saturate(var(--pip-glass-saturate));
 }
 
+/*
+ * Поднятое стекло — второй материал системы.
+ *
+ * Тон светлее базового: карточка лежит поверх стеклянной панели и должна
+ * отличаться от неё не рамкой, а ступенью тона. Плотность та же, что у
+ * рабочей панели: blur-бюджет экрана не растёт.
+ */
+.pip-glass-lift {
+  background-color: rgb(var(--pip-glass-tint-lift) / var(--pip-glass-alpha-lift));
+  -webkit-backdrop-filter: blur(var(--pip-glass-blur)) saturate(var(--pip-glass-saturate));
+  backdrop-filter: blur(var(--pip-glass-blur)) saturate(var(--pip-glass-saturate));
+}
+
 /* Компактный чип на стекле: подписи поверх поля, кнопки-переключатели. */
 .pip-glass-chip {
   display: inline-flex;

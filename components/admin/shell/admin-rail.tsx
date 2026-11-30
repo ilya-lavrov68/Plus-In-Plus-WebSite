@@ -2,16 +2,18 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
 import {
   Activity,
+  Bell,
   Boxes,
-  ChevronDown,
+  CalendarDays,
   ExternalLink,
   FileText,
   History,
   Images,
   LayoutDashboard,
+  ListChecks,
   LogOut,
   Menu,
   Package,
@@ -45,11 +47,13 @@ export interface RailSection {
 const ICONS: Record<string, LucideIcon> = {
   overview: LayoutDashboard,
   orders: ShoppingCart,
+  tasks: CalendarDays,
   catalog: Boxes,
   content: FileText,
   system: Settings,
   "/admin": LayoutDashboard,
   "/admin/orders": ShoppingCart,
+  "/admin/tasks": ListChecks,
   "/admin/services": Boxes,
   "/admin/products": Package,
   "/admin/studio-products": Rocket,
@@ -62,6 +66,7 @@ const ICONS: Record<string, LucideIcon> = {
 };
 
 const QUICK_CREATE = [
+  { href: "/admin/tasks", label: "Задача" },
   { href: "/admin/services/new", label: "Услуга" },
   { href: "/admin/products/new", label: "Продукт" },
   { href: "/admin/posts/new", label: "Запись" },
@@ -69,26 +74,47 @@ const QUICK_CREATE = [
 
 function pathMatches(href: string, pathname: string) {
   const base = href.split("?")[0];
-  return href === "/admin" ? pathname === "/admin" : pathname === base || pathname.startsWith(`${base}/`);
+  return href === "/admin"
+    ? pathname === "/admin"
+    : pathname === base || pathname.startsWith(`${base}/`);
+}
+
+/**
+ * Ссылка с параметрами активна только при точном совпадении вида списка:
+ * «Календарь» и «Выполненные» живут на одной странице, их различает запрос.
+ */
+function hrefMatches(href: string, pathname: string, search: string) {
+  if (!href.includes("?")) return pathMatches(href, pathname);
+  return (
+    `${pathname}?${search}` === href ||
+    `${pathname}?${search}`.startsWith(`${href}&`)
+  );
 }
 
 /** Активный раздел ищем по его страницам, а не только по главной ссылке. */
 function useActiveSection(sections: RailSection[]) {
   const pathname = usePathname();
+  const search = useSearchParams().toString();
   const active =
     sections.find(
       (section) =>
-        pathMatches(section.href, pathname) || section.items.some((item) => pathMatches(item.href, pathname)),
+        hrefMatches(section.href, pathname, search) ||
+        section.items.some((item) => hrefMatches(item.href, pathname, search)),
     ) ?? sections[0];
-  return { pathname, active };
+  // Активный подраздел: сначала ссылки с запросом (они точнее), затем обычные.
+  const activeItemHref =
+    active.items.find((item) => item.href.includes("?") && hrefMatches(item.href, pathname, search))?.href ??
+    active.items.find((item) => hrefMatches(item.href, pathname, search))?.href;
+  return { pathname, search, active, activeItemHref };
 }
 
 /**
- * Иконный рельс — меню главных разделов, как иконки папок на референсе.
+ * Боковая панель — внутренние разделы выбранной группы, как списки писем на
+ * референсе.
  *
- * Подписей здесь нет: название раздела всплывает подсказкой и озвучивается
- * скринридером. Внутренние разделы выбранной группы показывает соседняя
- * колонка `AdminSidebar`, поэтому рельс остаётся узким.
+ * Главные разделы живут в нижнем доке, поэтому здесь только подписи: заголовок
+ * группы, её страницы со счётчиками. Панель стеклянная — она лежит поверх
+ * рабочего поля, а не рядом с ним.
  */
 export function AdminRail({
   sections,
@@ -105,77 +131,119 @@ export function AdminRail({
   quickCreateHint: string;
   toggleLabel: string;
 }) {
-  const { pathname, active } = useActiveSection(sections);
+  const { active, activeItemHref } = useActiveSection(sections);
   const [open, setOpen] = React.useState(false);
-  const initials = (user.email.split("@")[0] ?? "PIP").slice(0, 2).toUpperCase();
+  const initials = (user.email.split("@")[0] ?? "PIP")
+    .slice(0, 2)
+    .toUpperCase();
+  const items = active?.items ?? [];
 
-  const rail = (
+  const body = (
     <>
-      <Link
-        href="/admin"
-        aria-label={navLabel}
-        title={navLabel}
-        className="mt-3 grid h-9 place-items-center rounded-xl px-2 focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
-      >
+      <div className="flex items-center gap-2 px-4 pt-4">
         <img
           src="/assets/logos/lnpip.svg"
           alt=""
           aria-hidden="true"
           width={54}
           height={42}
-          className="h-3.5 w-auto select-none"
+          className="h-3.5 w-auto shrink-0 select-none"
         />
-      </Link>
+        <span className="min-w-0 flex-1 truncate text-[12px] text-on-surface-variant">
+          {navLabel}
+        </span>
+        <button
+          type="button"
+          aria-label={toggleLabel}
+          onClick={() => setOpen(false)}
+          className="grid size-8 place-items-center rounded-xl bg-on-surface/6 text-on-surface-variant transition-colors hover:text-white lg:hidden"
+        >
+          <X className="size-4" aria-hidden="true" />
+        </button>
+      </div>
 
-      <div className="mt-3 flex flex-col items-center gap-1.5">
+      <div className="mt-4 flex items-center gap-1.5 px-4">
+        <span className="admin-tile" aria-hidden="true" title={user.roleLabel}>
+          <Bell className="size-4" />
+        </span>
         <QuickCreate hint={quickCreateHint} />
       </div>
 
-      <nav aria-label={navLabel} className="mt-4 flex min-h-0 flex-1 flex-col items-center gap-1 overflow-y-auto">
-        {sections.map((section) => {
-          const Icon = ICONS[section.key] ?? LayoutDashboard;
-          const isActive = section.key === active?.key;
-          return (
-            <Link
-              key={section.key}
-              href={section.href}
-              title={section.label}
-              aria-label={section.label}
-              aria-current={isActive ? "page" : undefined}
-              className={cn(
-                "grid size-9 cursor-pointer place-items-center rounded-xl transition-colors duration-200",
-                "focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary",
-                isActive
-                  ? "admin-tile-active text-white"
-                  : "text-on-surface-variant hover:bg-on-surface/8 hover:text-white",
-              )}
-            >
-              <Icon className="size-4" aria-hidden="true" />
-            </Link>
-          );
-        })}
+      <div className="mt-5 flex items-center justify-between gap-2 px-4">
+        <h2 className="min-w-0 truncate text-[13px] font-medium text-white">
+          {active?.label}
+        </h2>
+      </div>
+
+      <nav
+        aria-label={active?.label ?? navLabel}
+        className="mt-1.5 min-h-0 flex-1 overflow-y-auto px-2 pb-3"
+      >
+        {items.length === 0 ? (
+          <p className="px-2.5 py-2 text-[12px] text-on-surface-variant/70">
+            {active?.label}
+          </p>
+        ) : (
+          <ul className="flex flex-col gap-0.5">
+            {items.map((item) => {
+              const isActive = item.href === activeItemHref;
+              return (
+                <li key={item.href}>
+                  <Link
+                    href={item.href}
+                    onClick={() => setOpen(false)}
+                    aria-current={isActive ? "page" : undefined}
+                    className={cn(
+                      "flex min-h-9 cursor-pointer items-center gap-2 rounded-lg px-2.5 text-[13px] transition-colors duration-200",
+                      "focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary",
+                      isActive
+                        ? "bg-on-surface/10 font-medium text-white"
+                        : "text-on-surface-variant hover:bg-on-surface/5 hover:text-white",
+                    )}
+                  >
+                    <span
+                      className={cn(
+                        "size-1.5 shrink-0 rounded-full",
+                        isActive
+                          ? "bg-[var(--admin-violet)]"
+                          : "bg-on-surface/20",
+                      )}
+                      aria-hidden="true"
+                    />
+                    <span className="min-w-0 flex-1 truncate">
+                      {item.label}
+                    </span>
+                    {typeof item.count === "number" && item.count > 0 ? (
+                      <span className="shrink-0 text-[11px] tabular-nums text-on-surface-variant">
+                        {item.count}
+                      </span>
+                    ) : null}
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        )}
       </nav>
 
-      <div className="mt-auto flex flex-col items-center gap-1 pb-3">
+      <div className="mt-auto flex items-center gap-2 px-3 pb-16">
         <Link
           href="/"
-          title={viewSite}
-          aria-label={viewSite}
-          className="grid size-9 place-items-center rounded-xl text-on-surface-variant transition-colors hover:bg-on-surface/8 hover:text-white focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+          className="flex min-h-9 min-w-0 flex-1 items-center gap-2 rounded-lg px-2 text-[12px] text-on-surface-variant transition-colors hover:bg-on-surface/5 hover:text-white focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
         >
-          <ExternalLink className="size-4" aria-hidden="true" />
+          <ExternalLink className="size-3.5 shrink-0" aria-hidden="true" />
+          <span className="truncate">{viewSite}</span>
         </Link>
         <span
-          className="grid size-8 place-items-center rounded-full bg-on-surface/10 text-[10px] font-medium text-white"
+          className="grid size-7 shrink-0 place-items-center rounded-full bg-on-surface/10 text-[10px] font-medium text-white"
           title={`${user.email} · ${user.roleLabel}`}
         >
           {initials}
         </span>
         <Link
           href="/logout"
-          title={user.roleLabel}
           aria-label={user.roleLabel}
-          className="grid size-8 place-items-center rounded-xl text-on-surface-variant transition-colors hover:bg-on-surface/8 hover:text-white focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+          className="grid size-7 shrink-0 place-items-center rounded-xl text-on-surface-variant transition-colors hover:bg-on-surface/8 hover:text-white focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
         >
           <LogOut className="size-3.5" aria-hidden="true" />
         </Link>
@@ -195,13 +263,19 @@ export function AdminRail({
           <Menu className="size-4" aria-hidden="true" />
           {active?.label ?? navLabel}
         </button>
-        <Link href="/" className="ml-auto rounded-full bg-on-surface/8 px-3 py-2 text-xs text-on-surface-variant">
+        <Link
+          href="/"
+          className="ml-auto rounded-full bg-on-surface/8 px-3 py-2 text-xs text-on-surface-variant"
+        >
           {viewSite}
         </Link>
       </div>
 
-      <aside className="admin-rail hidden lg:flex" aria-label={navLabel}>
-        {rail}
+      <aside
+        className="admin-sidebar pip-glass hidden lg:flex"
+        aria-label={navLabel}
+      >
+        {body}
       </aside>
 
       {open ? (
@@ -212,67 +286,8 @@ export function AdminRail({
             className="absolute inset-0 bg-black/60"
             onClick={() => setOpen(false)}
           />
-          <aside className="admin-drawer relative z-10 m-2 flex max-h-[calc(100svh-1rem)] w-[17rem] flex-col overflow-hidden backdrop-blur-2xl backdrop-saturate-150">
-            <div className="flex items-center justify-between px-4 pt-4">
-              <img
-                src="/assets/logos/lnpip.svg"
-                alt=""
-                aria-hidden="true"
-                width={54}
-                height={42}
-                className="h-3.5 w-auto select-none"
-              />
-              <button
-                type="button"
-                aria-label={toggleLabel}
-                onClick={() => setOpen(false)}
-                className="grid size-8 place-items-center rounded-xl bg-on-surface/6 text-on-surface-variant"
-              >
-                <X className="size-4" aria-hidden="true" />
-              </button>
-            </div>
-            <div className="mt-3 min-h-0 flex-1 overflow-y-auto px-2.5 pb-4">
-              {sections.map((section) => (
-                <div key={section.key} className="mt-3 first:mt-0">
-                  <p className="px-2.5 pb-1 text-[10px] font-medium tracking-[0.14em] text-on-surface-variant/70 uppercase">
-                    {section.label}
-                  </p>
-                  <ul className="flex flex-col gap-0.5">
-                    {(section.items.length ? section.items : [{ href: section.href, label: section.label }]).map(
-                      (item) => {
-                        const Icon = ICONS[section.key] ?? LayoutDashboard;
-                        const isActive = pathMatches(item.href, pathname);
-                        return (
-                          <li key={item.href}>
-                            <Link
-                              href={item.href}
-                              onClick={() => setOpen(false)}
-                              aria-current={isActive ? "page" : undefined}
-                              className={cn(
-                                "flex min-h-10 items-center gap-2.5 rounded-xl px-2 py-1.5 text-[13px] transition-colors",
-                                isActive
-                                  ? "bg-on-surface/10 font-medium text-white"
-                                  : "text-on-surface-variant hover:bg-on-surface/6 hover:text-white",
-                              )}
-                            >
-                              <span className={cn("admin-tile size-7 rounded-lg", isActive && "admin-tile-active")}>
-                                <Icon className="size-3.5" aria-hidden="true" />
-                              </span>
-                              <span className="min-w-0 flex-1 truncate">{item.label}</span>
-                              {typeof item.count === "number" && item.count > 0 ? (
-                                <span className="shrink-0 text-[11px] tabular-nums text-on-surface-variant">
-                                  {item.count}
-                                </span>
-                              ) : null}
-                            </Link>
-                          </li>
-                        );
-                      },
-                    )}
-                  </ul>
-                </div>
-              ))}
-            </div>
+          <aside className="admin-sidebar pip-glass-strong relative z-10 m-2 flex w-[17rem] flex-col overflow-hidden">
+            {body}
           </aside>
         </div>
       ) : null}
@@ -281,59 +296,57 @@ export function AdminRail({
 }
 
 /**
- * Колонка внутренних разделов выбранной группы.
- *
- * Заголовок — название группы, ниже её страницы с подписями и счётчиками.
- * Так главные разделы живут иконками, а подробности — текстом.
+ * Нижний док — главные разделы на стеклянной поверхности, как док на
+ * референсе. Стоит над панелью, поэтому у него свой, более плотный тон.
  */
-export function AdminSidebar({ sections }: { sections: RailSection[] }) {
-  const { pathname, active } = useActiveSection(sections);
-  // Колонка нужна только там, где у раздела есть внутренние страницы. Одиночный
-  // раздел (обзор, заказы) отдаёт ширину списку и рабочей области.
-  if (!active || active.items.length < 2) return null;
-  const items = active.items;
+export function AdminDock({
+  sections,
+  label,
+}: {
+  sections: RailSection[];
+  label: string;
+}) {
+  const { active } = useActiveSection(sections);
 
   return (
-    <aside className="admin-sidebar hidden lg:flex" aria-label={active.label}>
-      <div className="flex items-center gap-2 px-4 pt-4">
-        <h2 className="min-w-0 flex-1 truncate text-[13px] font-medium text-white">{active.label}</h2>
-        <ChevronDown className="size-3.5 shrink-0 text-on-surface-variant" aria-hidden="true" />
-      </div>
-
-      <ul className="mt-2 flex min-h-0 flex-1 flex-col gap-0.5 overflow-y-auto px-2 pb-3">
-        {items.map((item) => {
-          const isActive = pathMatches(item.href, pathname);
-          return (
-            <li key={item.href}>
-              <Link
-                href={item.href}
-                aria-current={isActive ? "page" : undefined}
-                className={cn(
-                  "flex min-h-9 cursor-pointer items-center gap-2 rounded-lg px-2.5 text-[13px] transition-colors duration-200",
-                  "focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary",
-                  isActive
-                    ? "bg-on-surface/8 font-medium text-white"
-                    : "text-on-surface-variant hover:bg-on-surface/5 hover:text-white",
-                )}
-              >
-                <span
-                  className={cn("size-1.5 shrink-0 rounded-full", isActive ? "bg-[var(--admin-violet)]" : "bg-on-surface/20")}
-                  aria-hidden="true"
-                />
-                <span className="min-w-0 flex-1 truncate">{item.label}</span>
-                {typeof item.count === "number" && item.count > 0 ? (
-                  <span className="shrink-0 text-[11px] tabular-nums text-on-surface-variant">{item.count}</span>
-                ) : null}
-              </Link>
-            </li>
-          );
-        })}
-      </ul>
-    </aside>
+    <nav
+      aria-label={label}
+      className="admin-dock pip-glass-strong fixed bottom-4 left-4 z-40 flex items-center gap-1 rounded-full p-1.5 max-lg:left-1/2 max-lg:-translate-x-1/2"
+    >
+      {sections.map((section) => {
+        const Icon = ICONS[section.key] ?? LayoutDashboard;
+        const isActive = section.key === active?.key;
+        return (
+          <React.Fragment key={section.key}>
+            {section.key === "system" ? (
+              <span
+                className="mx-0.5 h-5 w-px shrink-0 bg-on-surface/12"
+                aria-hidden="true"
+              />
+            ) : null}
+            <Link
+              href={section.href}
+              title={section.label}
+              aria-label={section.label}
+              aria-current={isActive ? "page" : undefined}
+              className={cn(
+                "grid size-10 cursor-pointer place-items-center rounded-full transition-colors duration-200",
+                "focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary",
+                isActive
+                  ? "admin-tile-active text-white"
+                  : "text-on-surface-variant hover:bg-on-surface/10 hover:text-white",
+              )}
+            >
+              <Icon className="size-[17px]" aria-hidden="true" />
+            </Link>
+          </React.Fragment>
+        );
+      })}
+    </nav>
   );
 }
 
-/** Быстрое создание: меню над рельсом, как «перо» на референсе. */
+/** Быстрое создание: меню от кнопки в сайдбаре. */
 function QuickCreate({ hint }: { hint: string }) {
   const [open, setOpen] = React.useState(false);
   const rootRef = React.useRef<HTMLDivElement>(null);
@@ -355,22 +368,21 @@ function QuickCreate({ hint }: { hint: string }) {
   }, [open]);
 
   return (
-    <div ref={rootRef} className="relative">
+    <div ref={rootRef} className="relative min-w-0 flex-1">
       <button
         type="button"
         aria-expanded={open}
         aria-haspopup="menu"
-        aria-label={hint}
-        title={hint}
         onClick={() => setOpen((value) => !value)}
-        className="grid size-9 cursor-pointer place-items-center rounded-xl bg-[var(--admin-violet)] text-white transition-opacity duration-200 hover:opacity-90 focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+        className="flex h-9 w-full cursor-pointer items-center gap-2 rounded-xl bg-[var(--admin-violet)] px-3 text-left text-[12px] font-medium text-white transition-opacity duration-200 hover:opacity-90 focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
       >
-        <Plus className="size-4" aria-hidden="true" />
+        <Plus className="size-3.5 shrink-0" aria-hidden="true" />
+        <span className="min-w-0 flex-1 truncate">{hint}</span>
       </button>
       {open ? (
         <div
           role="menu"
-          className="admin-menu absolute top-0 left-[calc(100%+0.5rem)] z-50 w-44 p-1.5 backdrop-blur-2xl backdrop-saturate-150"
+          className="admin-menu pip-glass-strong absolute top-[calc(100%+0.375rem)] left-0 z-50 w-full p-1.5"
         >
           {QUICK_CREATE.map((item) => (
             <Link

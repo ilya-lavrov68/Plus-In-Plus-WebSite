@@ -23,6 +23,7 @@ export function adminLabels(locale: RequestLocale) {
         system: ru ? "Система" : "System",
       },
       quickCreate: ru ? "Быстрое создание" : "Quick create",
+      dock: ru ? "Главные разделы" : "Main sections",
       quickCreateHint: ru ? "Создать запись в разделе" : "Create an entry",
       newService: ru ? "Новая услуга" : "New service",
       newProduct: ru ? "Новый товар" : "New product",
@@ -201,6 +202,7 @@ export function adminLabels(locale: RequestLocale) {
       settings: ru ? "Настройки" : "Settings",
       story: ru ? "История" : "Story",
       media: ru ? "Медиатека" : "Media",
+      tasks: ru ? "Задачи" : "Tasks",
     },
     roles: {
       FOUNDER: ru ? "Основатель" : "Founder",
@@ -219,6 +221,11 @@ export function adminLabels(locale: RequestLocale) {
       completed: ru ? "Завершён" : "Completed",
       cancelled: ru ? "Отменён" : "Cancelled",
       refunded: ru ? "Возврат" : "Refunded",
+      new: ru ? "Новая заявка" : "New request",
+      quoted: ru ? "Расчёт отправлен" : "Quoted",
+      won: ru ? "Согласован" : "Won",
+      lost: ru ? "Отказ" : "Lost",
+      cart: ru ? "Корзина" : "Cart",
     } as Record<string, string>,
     overview: {
       title: ru ? "Рабочий обзор" : "Operations overview",
@@ -285,6 +292,53 @@ export function adminLabels(locale: RequestLocale) {
       editLink: ru ? "Изменить" : "Edit",
       create: ru ? "Создать" : "Create",
     },
+    tasks: {
+      title: ru ? "Задачи команды" : "Team tasks",
+      subtitle: ru
+        ? "Сроки, исполнители и статусы: календарь на месяц, задачи без даты — ниже."
+        : "Due dates, assignees and statuses: a month calendar, undated tasks below.",
+      today: ru ? "Сегодня" : "Today",
+      prevMonth: ru ? "Предыдущий месяц" : "Previous month",
+      nextMonth: ru ? "Следующий месяц" : "Next month",
+      empty: ru ? "Задач нет" : "No tasks",
+      undated: ru ? "Без срока" : "No due date",
+      newTask: ru ? "Новая задача" : "New task",
+      sheetCreate: ru ? "Новая задача" : "New task",
+      sheetEdit: ru ? "Задача" : "Task",
+      hintCreate: ru ? "Поставьте срок и исполнителя" : "Set a due date and an assignee",
+      hintEdit: ru ? "Измените поля и сохраните" : "Change the fields and save",
+      form: {
+        title: ru ? "Название" : "Title",
+        note: ru ? "Описание" : "Description",
+        assignee: ru ? "Исполнитель" : "Assignee",
+        priority: ru ? "Приоритет" : "Priority",
+        status: ru ? "Статус" : "Status",
+        date: ru ? "Срок" : "Due date",
+      },
+      statuses: {
+        todo: ru ? "К выполнению" : "To do",
+        doing: ru ? "В работе" : "In progress",
+        done: ru ? "Готово" : "Done",
+      },
+      priorities: {
+        low: ru ? "Низкий" : "Low",
+        normal: ru ? "Обычный" : "Normal",
+        high: ru ? "Срочно" : "Urgent",
+      },
+      unassigned: ru ? "Без исполнителя" : "Unassigned",
+      cancel: ru ? "Отмена" : "Cancel",
+      save: ru ? "Сохранить" : "Save",
+      create: ru ? "Создать" : "Create",
+      remove: ru ? "Удалить" : "Delete",
+      calendar: ru ? "Календарь" : "Calendar",
+      done: ru ? "Выполненные" : "Completed",
+      open: ru ? "Открыть" : "Open",
+      allDone: ru ? "Готово" : "Done",
+      weekdays: ru
+        ? ["Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Вс"]
+        : ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
+      count: ru ? "Задач" : "Tasks",
+    },
     orders: {
       title: ru ? "Заказы" : "Orders",
       subtitle: ru ? "Все заявки и заказы, кроме корзин." : "All requests and orders, excluding carts.",
@@ -300,6 +354,19 @@ export function adminLabels(locale: RequestLocale) {
       number: ru ? "Номер" : "Number",
       copied: ru ? "Скопировано" : "Copied",
       quickHint: ru ? "Быстрые действия с заявкой" : "Quick actions for this order",
+      replyTitle: ru ? "Письмо клиенту" : "Email the customer",
+      replySubject: ru ? "Тема" : "Subject",
+      replySubjectPrefix: ru ? "Заказ" : "Order",
+      replyTo: ru ? "Кому" : "To",
+      replyBody: ru ? "Текст письма" : "Message",
+      replyPlaceholder: ru
+        ? "Поздоровайтесь и ответьте по делу: что делаем, когда и сколько стоит."
+        : "Say hello and answer the question: what happens next, when and what it costs.",
+      replyOpen: ru ? "Открыть в почте" : "Open in mail",
+      replySave: ru ? "В историю" : "Save",
+      replySaved: ru ? "Сохранено в историю" : "Saved to history",
+      replyHistory: ru ? "Прошлые ответы" : "Previous replies",
+      replyNoAddress: ru ? "у клиента нет адреса" : "no address on file",
       note: ru ? "Заметка" : "Note",
       notePlaceholder: ru
         ? "Что важно помнить по этому заказу"

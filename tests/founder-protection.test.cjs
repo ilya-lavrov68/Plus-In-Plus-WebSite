@@ -67,6 +67,8 @@ test("role and block changes exist only in the server runbook, never in the pane
     "settings",
     "story",
     "media",
+    // Задачи команды — новая поверхность панели: пишет только в team_tasks.
+    "tasks",
   ]);
   const actionFiles = fs.readdirSync(path.join(root, "app", "(admin)", "admin"))
     .map((name) => ({ name, file: path.join(root, "app", "(admin)", "admin", name, "actions.ts") }))
