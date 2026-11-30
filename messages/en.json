@@ -110,7 +110,11 @@
     "startProject": "Start a project",
     "products": "Products",
     "newBadge": "New",
-    "journalAll": "All articles"
+    "journalAll": "All articles",
+    "menuSections": "Sections",
+    "read": "Read",
+    "prevPost": "previous article",
+    "nextPost": "next article"
   },
   "announcement": {
     "message": "Plus In Plus — A next-generation design studio",

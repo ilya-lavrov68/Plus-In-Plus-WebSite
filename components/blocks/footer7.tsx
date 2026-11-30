@@ -2,8 +2,6 @@ import Link from "next/link";
 import { Globe, Mail, Phone, Send, Video } from "lucide-react";
 
 import { FooterAccountLinks, type FooterAccountLabels } from "@/components/site/footer-account-links";
-import { HazeSurface } from "@/components/ui/haze-surface";
-import { HAZEGLOW_CELL } from "@/lib/hazeglow-scale";
 import { WordmarkLogo } from "@/components/site/logo";
 import { STUDIO_SERVICES, type CatalogServiceItem } from "@/lib/studio-catalog";
 
@@ -104,21 +102,12 @@ const Footer7 = ({
   ];
 
   return (
-    <footer className="relative isolate overflow-hidden bg-background pt-24 pb-36 md:pt-28 md:pb-44">
-      {/*
-        Поле подвала живёт ниже всего интерактивного: под юридической строкой
-        оставлен воздух, и растр занимает только его — ссылки, колонки и
-        контакты читаются на чистом фоне, поле не мешает наводить и нажимать.
-        Краски — основные цвета сайта плюс холодный синий кабинета, клетка —
-        стандартные 4 px, как у остальных градиентов.
-      */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 bottom-0 -z-10 h-[9rem] overflow-hidden md:h-[11rem]"
-      >
-        <HazeSurface preset="brand" cell={HAZEGLOW_CELL.section} hover={0.4} />
-      </div>
-
+    /*
+      Футер — стеклянная панель во всю ширину, а не отдельная полоса фона:
+      скругление только сверху, тон стекла из дизайн-системы. Поле хвоста
+      страницы просвечивает сквозь него и продолжается до самого низа.
+    */
+    <footer className="pip-glass relative isolate overflow-hidden rounded-t-[var(--md-sys-shape-corner-extra-large)] rounded-b-none pt-20 pb-10 md:pt-24 md:pb-12">
       <div className="container relative z-10">
         <div className="flex flex-col justify-between gap-14 lg:flex-row lg:items-start lg:gap-16">
           <div className="flex max-w-xs flex-col gap-5">

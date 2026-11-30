@@ -42,11 +42,19 @@ export interface HeaderNewsPost {
 export function HeaderNews({
   posts,
   label,
+  readLabel = "Read",
+  prevLabel = "Previous article",
+  nextLabel = "Next article",
   className,
 }: {
   posts: HeaderNewsPost[];
   /** Подпись раздела: «Журнал». */
   label: string;
+  /** Подпись ссылки под тизером — из словаря интерфейса. */
+  readLabel?: string;
+  /** Подсказки зон перелистывания — тоже из словаря, чтобы шапка не мешала языки. */
+  prevLabel?: string;
+  nextLabel?: string;
   className?: string;
 }) {
   const [index, setIndex] = useState(0);
@@ -119,12 +127,12 @@ export function HeaderNews({
 
       {/*
         Крайние трети плашки — зоны перелистывания. Узкие полосы у кромок, а не
-        половина карточки: середина остаётся под текст и ссылку «Читать», так
+        половина карточки: середина остаётся под текст и ссылку чтения, так
         что случайный клик по содержанию не листает ленту.
       */}
       <button
         type="button"
-        aria-label={`${label}: предыдущий материал`}
+        aria-label={`${label}: ${prevLabel}`}
         onClick={() => go(-1)}
         className="absolute top-0 bottom-[4.75rem] left-0 w-1/3 cursor-w-resize focus-visible:outline-solid focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
       >
@@ -135,7 +143,7 @@ export function HeaderNews({
       </button>
       <button
         type="button"
-        aria-label={`${label}: следующий материал`}
+        aria-label={`${label}: ${nextLabel}`}
         onClick={() => go(1)}
         className="absolute top-0 right-0 bottom-[4.75rem] w-1/3 cursor-e-resize focus-visible:outline-solid focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
       >
@@ -151,7 +159,7 @@ export function HeaderNews({
           className="inline-flex w-fit items-center gap-1.5 text-[12px] text-white/80 transition-colors hover:text-white focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
           aria-label={`${label}: ${post.title}`}
         >
-          Читать
+          {readLabel}
           <ArrowUpRight className="size-3.5" aria-hidden="true" />
         </Link>
       </div>

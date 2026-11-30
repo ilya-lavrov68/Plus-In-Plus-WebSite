@@ -2,6 +2,8 @@ import type { Metadata, Viewport } from "next";
 import { NextIntlClientProvider } from "next-intl";
 
 import { Navbar } from "@/components/site/navbar";
+import { ClosingBand } from "@/components/site/closing-band";
+import { PageTailGlow } from "@/components/site/page-tail";
 import { Footer } from "@/components/site/footer";
 import { ChunkRecovery } from "@/components/site/chunk-recovery";
 import { CookieBanner } from "@/components/site/cookie-banner";
@@ -56,7 +58,10 @@ export default async function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const locale = await getRequestLocale();
+  const [locale, tHome] = await Promise.all([
+    getRequestLocale(),
+    getRequestTranslations("home"),
+  ]);
 
   return (
     <html lang={locale} data-locale={locale} className="dark" data-scroll-behavior="smooth">
@@ -91,7 +96,15 @@ export default async function RootLayout({
             <ChunkRecovery />
             <Navbar />
             <main className="flex-1 pt-20">{children}</main>
-            <Footer />
+            <div className="relative isolate">
+              {/*
+                Одно поле на весь хвост: финальная полоса, футер и нижняя
+                кромка документа лежат на одном холсте.
+              */}
+              <PageTailGlow className="-z-10" />
+              <ClosingBand section={tHome("sectionContact")} />
+              <Footer />
+            </div>
             {/* Уведомление о cookie: один раз, пока посетитель не сделает выбор. */}
             <CookieBanner />
           </Providers>

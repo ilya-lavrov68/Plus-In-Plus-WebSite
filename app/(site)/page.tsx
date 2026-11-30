@@ -1,4 +1,3 @@
-import { ClosingBand } from "@/components/site/closing-band";
 import { Hero } from "@/components/site/hero";
 import { HomeProduct } from "@/components/site/home-product";
 import { JournalBand } from "@/components/site/journal-band";
@@ -59,7 +58,6 @@ export default async function HomePage() {
         emptyDescription={tBlog("empty.description")}
         section={tHome("sectionJournal")}
       />
-      <ClosingBand section={tHome("sectionContact")} />
     </>
   );
 }

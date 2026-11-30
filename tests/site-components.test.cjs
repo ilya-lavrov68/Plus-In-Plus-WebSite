@@ -504,7 +504,14 @@ test("ClosingBand: финал без отдельной плашки, один �
   );
   assert.match(source, /id="contact"/);
   assert.match(source, /section-y relative/);
-  assert.match(source, /preset="cta"/, "свет берётся из пресета студии");
+  // Поле финальной полосы теперь общее на хвост страницы: она сама его не рисует.
+  assert.doesNotMatch(source, /SectionGlow|HazeSurface/, "полоса не рисует собственный фон");
+  const tail = fs.readFileSync(
+    path.resolve(__dirname, "../components/site/page-tail.tsx"),
+    "utf8",
+  );
+  assert.match(tail, /preset="cta"/, "свет хвоста берётся из пресета студии");
+  assert.match(tail, /SectionGlow/, "хвост рисует одно поле hazeglow");
   assert.doesNotMatch(source, /field=|maskImage/, "секция не подменяет фон владельца");
   assert.match(source, /type-display-medium/, "финал набран ролью display — как концовка");
   assert.match(source, /hero\("startProject"\)/, "одна акцентная кнопка — бриф");
@@ -576,16 +583,18 @@ test("Navbar10 and Footer7 render all required navigation items and footer colum
     path.resolve(__dirname, "../components/blocks/navbar10.tsx"),
     "utf8"
   );
-  assert.match(navbarSource, /className="size-full object-contain"/);
+  // Логотип шапки — единый письменный знак из общего компонента, а не картинка
+  // с самодельными классами.
+  assert.match(navbarSource, /<HeaderWordmarkLogo \/>/, "в шапке фирменный письменный логотип");
   assert.doesNotMatch(
     navbarSource,
     /shadow-(?:sm|md|lg|xl|2xl|\[)/,
     "The header must not add decorative shadows",
   );
   assert.equal(
-    (navbarSource.match(/glass-surface/g) || []).length,
-    3,
-    "The header must retain its three intentional glass surfaces without shadow overrides",
+    (navbarSource.match(/pip-glass-rail/g) || []).length,
+    1,
+    "The header keeps a single glass rail behind the bar and adds no shadow overrides",
   );
   assert.match(
     navbarSource,
@@ -738,28 +747,24 @@ test("подвал: фирменное поле рисует hazeglow, а не C
     path.resolve(__dirname, "../components/blocks/footer7.tsx"),
     "utf8",
   );
-  assert.match(footer, /<HazeSurface[\s\S]{0,80}preset="brand"/, "поле подвала — брендовый пресет hazeglow");
-  assert.match(footer, /hover=\{0\.\d+\}/, "поле отвечает на указатель");
+  assert.match(footer, /pip-glass/, "футер — стеклянная панель поверх поля");
+  assert.match(
+    footer,
+    /rounded-t-\[var\(--md-sys-shape-corner-extra-large\)\] rounded-b-none/,
+    "скругление только сверху: панель прижата к низу документа",
+  );
+  const tailField = fs.readFileSync(
+    path.resolve(__dirname, "../components/site/page-tail.tsx"),
+    "utf8",
+  );
+  assert.match(tailField, /preset="cta"/, "поле хвоста — пресет студии");
+  assert.match(tailField, /HAZEGLOW_CELL\.section/, "клетка поля — стандартные 4 px");
   assert.doesNotMatch(footer, /mask-image|maskImage/, "поле не обрезается маской");
   assert.doesNotMatch(footer, /<svg|<image|canvas/, "нет ручных векторов и растровых подложек");
   assert.doesNotMatch(footer, /animate-|@keyframes|FooterDither/, "рисунок не анимируется");
-  // Поле — полоса ниже всего интерактивного: под юридической строкой воздух,
-  // и растр занимает только его.
-  assert.match(
-    footer,
-    /absolute inset-x-0 bottom-0[^"]*h-\[9rem\][^"]*md:h-\[11rem\]/,
-    "градиент живёт в нижней полосе футера",
-  );
-  assert.match(
-    footer,
-    /pt-24 pb-36 md:pt-28 md:pb-44/,
-    "под юридической строкой оставлено место под поле, а не поверх ссылок",
-  );
-  assert.match(
-    footer,
-    /cell=\{HAZEGLOW_CELL\.section\}/,
-    "клетка поля — стандартные 4 px из шкалы дизайн-системы",
-  );
+  // Поле больше не живёт в подвале: оно общее на хвост страницы и уходит
+  // под стеклянную панель до нижней кромки документа.
+  assert.doesNotMatch(footer, /bottom-0 -z-10 h-\[/, "в подвале нет отдельной полосы поля");
 
   const surface = fs.readFileSync(
     path.resolve(__dirname, "../components/ui/haze-surface.tsx"),

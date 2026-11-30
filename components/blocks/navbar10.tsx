@@ -4,9 +4,14 @@ import Link from "next/link";
 import { useSession } from "next-auth/react";
 import { useLocale, useTranslations } from "next-intl";
 import {
+  Briefcase,
   ChevronRight,
+  Layers,
   LayoutDashboard,
+  MessageSquare,
+  Newspaper,
   Rocket,
+  Users,
   X,
   type LucideIcon,
 } from "lucide-react";
@@ -26,7 +31,6 @@ import {
 } from "@/components/site/lazy-account-modal";
 import { CartIcon, useCartCount } from "@/components/site/cart-icon";
 import { HeaderNews } from "@/components/site/header-news";
-import { MediaPlaceholder } from "@/components/site/media-placeholder";
 import { LanguageSwitcher } from "@/components/site/language-switcher";
 import { MobileBottomNav } from "@/components/site/mobile-bottom-nav";
 import { HeaderWordmarkLogo } from "@/components/site/logo";
@@ -38,8 +42,6 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from "@/components/ui/accordion";
-import { AspectRatio } from "@/components/ui/aspect-ratio";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
   NavigationMenu,
@@ -50,7 +52,6 @@ import {
   NavigationMenuTrigger,
   navigationMenuTriggerStyle,
 } from "@/components/ui/navigation-menu";
-import { Separator } from "@/components/ui/separator";
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
 
 export interface MenuLink {
@@ -100,9 +101,16 @@ type DesktopMenuItemProps = {
   onCloseDeferred?: () => void;
   item: MenuItem;
   index: number;
-  /** Свежие материалы журнала: правая колонка каждой открытой панели. */
+  /** Свежие материалы журнала: единственная карточка справа в мега-панели. */
   news?: NavbarJournalPost[];
   newsLabel?: string;
+  /** Подписи сниппета: «Читать» и зоны перелистывания. */
+  newsRead?: string;
+  newsPrev?: string;
+  newsNext?: string;
+  /** Разделы сайта для второй колонки панели. */
+  sections?: MenuLink[];
+  sectionLabel?: string;
 };
 
 interface MobileNavigationMenuProps {
@@ -256,6 +264,18 @@ const Navbar10 = ({
     );
   }, [t, locale, products, journal]);
 
+  // Вторая колонка мега-панели: разделы сайта, а не повтор пунктов шапки.
+  const menuSections = useMemo<MenuLink[]>(
+    () => [
+      { label: t("work"), url: "/work", icon: Briefcase },
+      { label: t("services"), url: "/services", icon: Layers },
+      { label: t("studio"), url: "/studio", icon: Users },
+      { label: t("journal"), url: "/blog", icon: Newspaper },
+      { label: t("contact"), url: "/contact", icon: MessageSquare },
+    ],
+    [t],
+  );
+
   useEffect(() => {
     const handleResize = () => {
       if (window.innerWidth >= MOBILE_BREAKPOINT) {
@@ -370,6 +390,11 @@ const Navbar10 = ({
                     onCloseDeferred={closeSectionDeferred}
                     news={journal}
                     newsLabel={t("journal")}
+                    newsRead={t("read")}
+                    newsPrev={t("prevPost")}
+                    newsNext={t("nextPost")}
+                    sections={menuSections}
+                    sectionLabel={t("menuSections")}
                   />
                 ))}
               </NavigationMenuList>
@@ -472,8 +497,16 @@ const DesktopMenuItem = ({
   onCloseDeferred,
   news,
   newsLabel = DEFAULT_NAVIGATION_LABELS.journal,
+  newsRead,
+  newsPrev,
+  newsNext,
+  sections = [],
+  sectionLabel = "Разделы",
 }: DesktopMenuItemProps) => {
-  if (item.links || item.featuredLinks || item.groupLinks) {
+  // Одна мега-панель на весь сайт: её открывает только каталог продуктов.
+  // Остальные пункты — обычные ссылки, поэтому нет пяти полупустых панелей,
+  // которые открывали бы одно и то же.
+  if (item.id === MEGA_MENU_ITEM_ID) {
     const value = `${index}`;
     return (
       <NavigationMenuItem
@@ -492,33 +525,26 @@ const DesktopMenuItem = ({
             className="w-dvw animate-[fade-in-slide-down_0.24s_cubic-bezier(0.22,1,0.36,1)_forwards] px-8 pt-6 pb-12"
           >
             <div className="container grid items-stretch gap-8 xl:grid-cols-[minmax(0,1fr)_20rem]">
-              <div className="min-w-0">
-                {item.id === 5 && <DropdownMenuProducts links={item.links} />}
-                {item.id === 1 && <DropdownMenu1 links={item.links} />}
-                {item.id === 2 && (
-                  <DropdownMenu2
-                    featuredLinks={item.featuredLinks}
-                    links={item.links}
-                  />
-                )}
-                {item.id === 3 && (
-                  <DropdownMenu3
-                    groupLinks={item.groupLinks}
-                    imageLink={item.imageLink}
-                  />
-                )}
-                {item.id === 4 && (
-                  <DropdownMenuJournal
-                    links={item.links}
-                    allLabel={item.links?.[item.links.length - 1]?.label ?? ""}
-                  />
-                )}
+              <div className="grid gap-8 sm:grid-cols-2">
+                <MegaMenuColumn
+                  title={item.title}
+                  links={item.links}
+                />
+                <MegaMenuColumn
+                  title={sectionLabel}
+                  links={sections}
+                  compact
+                />
               </div>
-              {/*
-                Правая колонка открытой шапки — живая лента журнала во всю
-                высоту панели. Кнопки «стоп» нет: лента замирает под курсором.
-              */}
-              {news?.length ? <HeaderNews posts={news} label={newsLabel} /> : null}
+              {news?.length ? (
+                <HeaderNews
+                  posts={news}
+                  label={newsLabel}
+                  readLabel={newsRead}
+                  prevLabel={newsPrev}
+                  nextLabel={newsNext}
+                />
+              ) : null}
             </div>
           </div>
         </NavigationMenuContent>
@@ -531,9 +557,10 @@ const DesktopMenuItem = ({
       <NavigationMenuLink
         href={item.url}
         onPointerEnter={() => onOpen?.("")}
-        className={`${navigationMenuTriggerStyle()} h-fit cursor-pointer bg-transparent font-normal text-foreground/75 hover:text-foreground`}
+        className={`${navigationMenuTriggerStyle()} h-fit cursor-pointer gap-2 bg-transparent font-normal text-foreground/75 hover:text-foreground`}
       >
         {item.title}
+        {item.badge ? <NavBadge>{item.badge}</NavBadge> : null}
       </NavigationMenuLink>
     </NavigationMenuItem>
   );
@@ -544,6 +571,84 @@ const DesktopMenuItem = ({
  * Убран из шапки статус продукта, но метка «Новое» у журнала осталась —
  * она сообщает факт (свежий материал), а не украшает название.
  */
+/**
+ * Единственная мега-панель сайта.
+ *
+ * Решение владельца: не пять полупустых панелей, которые открывают одно и то
+ * же, а одна панель на весь сайт — каталог продуктов и разделы в двух
+ * колонках, справа одна карточка новостей. Открывает её каталог продуктов;
+ * остальные пункты шапки ведут на свои страницы напрямую.
+ */
+const MEGA_MENU_ITEM_ID = 5;
+
+/** Иконка раздела по адресу: строки панели читаются как список, а не абзац. */
+const SECTION_ICONS: Record<string, LucideIcon> = {
+  "/work": Briefcase,
+  "/services": Layers,
+  "/studio": Users,
+  "/blog": Newspaper,
+  "/contact": MessageSquare,
+};
+
+/**
+ * Колонка мега-панели: подпись раздела и строки «иконка — название — пояснение».
+ * Такой список растёт сам: строки приходят из каталога и словаря, разметку
+ * править не нужно.
+ */
+const MegaMenuColumn = ({
+  title,
+  links,
+  compact = false,
+}: {
+  title: string;
+  links?: MenuLink[];
+  compact?: boolean;
+}) => {
+  if (!links?.length) return null;
+
+  return (
+    <div className={compact ? "flex flex-col gap-4 py-2" : "flex flex-col gap-4 py-2"}>
+      <p className="font-mono text-[11px] tracking-[0.14em] text-muted-foreground uppercase">
+        {title}
+      </p>
+      <ul className="flex flex-col gap-0.5">
+        {links.map((link) => {
+          const Icon = link.icon ?? SECTION_ICONS[link.url];
+          return (
+            <li key={`${link.url}-${link.label}`}>
+              <Link
+                href={link.url}
+                className="group/mega flex items-start gap-3 rounded-lg px-3 py-2.5 transition-colors duration-200 hover:bg-white/[0.06] focus-visible:outline-solid focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
+              >
+                {Icon ? (
+                  <span className="mt-0.5 grid size-8 shrink-0 place-items-center rounded-md bg-white/[0.06] text-foreground/80">
+                    <Icon aria-hidden="true" className="size-4" />
+                  </span>
+                ) : null}
+                <span className="min-w-0">
+                  <span className="flex flex-wrap items-baseline gap-x-2">
+                    <span className="text-[15px] leading-snug font-medium text-foreground">
+                      {link.label}
+                    </span>
+                    {link.badge ? (
+                      <span className="text-[11px] text-muted-foreground">{link.badge}</span>
+                    ) : null}
+                  </span>
+                  {link.description ? (
+                    <span className="mt-1 block text-[13px] leading-snug text-muted-foreground">
+                      {link.description}
+                    </span>
+                  ) : null}
+                </span>
+              </Link>
+            </li>
+          );
+        })}
+      </ul>
+    </div>
+  );
+};
+
 const NavBadge = ({ children }: { children: React.ReactNode }) => (
   <span className="rounded-full bg-signal px-2 py-[3px] text-[11px] leading-none font-medium text-primary-foreground">
     {children}
@@ -557,339 +662,6 @@ const NavBadge = ({ children }: { children: React.ReactNode }) => (
  * не строки, а карточки. Свежая статья видна сразу из шапки — не нужно
  * спускаться к полосе журнала на главной.
  */
-const DropdownMenuJournal = ({ links, allLabel }: { links?: MenuLink[]; allLabel?: string }) => {
-  if (!links?.length) return null;
-  const posts = links.slice(0, 3);
-
-  return (
-    <div className="flex flex-col gap-8 py-2">
-      <ul className="grid grid-cols-3 gap-6">
-        {posts.map((link) => (
-          <li key={link.url}>
-            <Link
-              href={link.url}
-              className="group/journal flex h-full flex-col gap-4 bg-white/[0.04] p-3 transition-colors duration-200 hover:bg-white/[0.08] focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-            >
-              <span className="block aspect-[16/10] w-full overflow-hidden bg-white/[0.06]">
-                {link.image ? (
-                  <img
-                    src={link.image}
-                    alt=""
-                    className="size-full object-cover transition-transform duration-300 ease-out group-hover/journal:scale-[1.02]"
-                  />
-                ) : (
-                  <MediaPlaceholder className="size-full" />
-                )}
-              </span>
-              <span className="flex min-w-0 flex-col gap-2 px-1 pb-1">
-                {link.description ? (
-                  <span className="font-mono text-[11px] tracking-wide text-muted-foreground uppercase">
-                    {link.description}
-                  </span>
-                ) : null}
-                <span className="text-[15px] leading-snug font-medium text-foreground">{link.label}</span>
-              </span>
-            </Link>
-          </li>
-        ))}
-      </ul>
-      <Link
-        href="/blog"
-        className="group/all inline-flex w-fit items-center gap-2 text-sm text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
-      >
-        {allLabel}
-        <ChevronRight className="size-3.5 transition-transform duration-200 ease-out group-hover/all:translate-x-0.5" />
-      </Link>
-    </div>
-  );
-};
-
-/**
- * Каталог продуктов: строки «имя — версия — назначение».
- *
- * Ближайший аналог — меню Products у JetBrains: список, который растёт
- * построчно вместе с реестром `lib/products.ts`, без правки разметки.
- */
-const DropdownMenuProducts = ({ links }: { links?: MenuLink[] }) => {
-  if (!links?.length) return null;
-
-  return (
-    <ul className="grid w-full max-w-2xl grid-cols-1 gap-x-8 py-2 sm:grid-cols-2">
-      {links.map((link) => (
-        <li key={link.url}>
-          <Link
-            href={link.url}
-            className="group/product flex items-start gap-4 px-3 py-4 transition-colors duration-200 hover:bg-white/[0.05] focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-          >
-            <span className="mt-0.5 flex size-10 shrink-0 items-center justify-center bg-white/[0.06]">
-              {link.icon ? (
-                <link.icon aria-hidden="true" className="size-4" />
-              ) : null}
-            </span>
-            <span className="min-w-0">
-              <span className="flex flex-wrap items-baseline gap-x-2">
-                <span className="font-medium">{link.label}</span>
-                {link.badge ? (
-                  <span className="text-xs text-muted-foreground">
-                    {link.badge}
-                  </span>
-                ) : null}
-              </span>
-              <span className="mt-1 block text-sm leading-[1.6] text-muted-foreground">
-                {link.description}
-              </span>
-            </span>
-          </Link>
-        </li>
-      ))}
-    </ul>
-  );
-};
-
-const DropdownMenu1 = ({ links }: { links?: MenuLink[] }) => {
-  const linksRef = useRef<HTMLAnchorElement[]>([]);
-  const imageRefs = useRef<HTMLDivElement[]>([]);
-
-  const updateImageClasses = (activeIndex: number) => {
-    imageRefs.current.forEach((img, i) => {
-      if (!img) return;
-      const isActive = i === activeIndex;
-
-      img.classList.toggle("opacity-100", isActive);
-      img.classList.toggle("translate-y-0", isActive);
-      img.classList.toggle("opacity-0", !isActive);
-      img.classList.toggle("translate-y-12", !isActive);
-      img.classList.toggle("z-10", isActive);
-    });
-  };
-
-  const handleMouseEnter =
-    (index: number) => (event: React.MouseEvent<HTMLAnchorElement>) => {
-      linksRef.current.forEach((link) => {
-        if (link && link !== event.currentTarget) {
-          link.classList.add("opacity-50");
-        }
-      });
-
-      updateImageClasses(index);
-    };
-
-  const handleMouseLeave = () => {
-    linksRef.current.forEach((link) => {
-      link?.classList.remove("opacity-50");
-    });
-
-    updateImageClasses(0);
-  };
-
-  if (!links) return null;
-
-  return (
-    <div className="grid grid-cols-2 gap-8">
-      <ul className="grid grid-cols-2 gap-8">
-        {links.map((link, index) => (
-          <li key={`default-nav-link-${index}`}>
-            <NavLink
-              link={link}
-              onMouseEnter={handleMouseEnter(index)}
-              onMouseLeave={handleMouseLeave}
-              ref={(el) => {
-                if (el) linksRef.current[index] = el;
-              }}
-            />
-          </li>
-        ))}
-      </ul>
-      <div className="glass-surface relative !h-[16rem] w-full overflow-hidden rounded-2xl bg-white/[0.05]">
-        {links.map((link, index) => (
-          <div
-            key={`default-nav-link-img-${index}`}
-            ref={(el) => {
-              if (el) imageRefs.current[index] = el;
-            }}
-            className={`absolute top-12 left-12 aspect-video w-[40rem] overflow-hidden rounded-xl transition-[transform,opacity] duration-300 ease-out will-change-[transform,opacity] ${
-              index === 0
-                ? "z-10 translate-y-0 opacity-100"
-                : "pointer-events-none z-0 translate-y-12 opacity-0"
-            }`}
-          >
-            {link.image ? (
-              <img
-                src={link.image}
-                alt={link.label || ""}
-                className="size-full object-cover object-left-top"
-              />
-            ) : (
-              <MediaPlaceholder className="size-full" />
-            )}
-          </div>
-        ))}
-      </div>
-    </div>
-  );
-};
-
-const DropdownMenu2 = ({
-  links,
-  featuredLinks,
-}: {
-  links?: MenuLink[];
-  featuredLinks?: MenuLink[];
-}) => {
-  return (
-    <div>
-      <div className="flex gap-8 pb-8">
-        {featuredLinks &&
-          featuredLinks.map((link, index) => (
-            <FeaturedLink key={`desktop-featured-link-${index}`} link={link} />
-          ))}
-      </div>
-      <Separator />
-      <div className="grid grid-cols-4 pt-8">
-        {links &&
-          links.map((link, index) => (
-            <NavLink key={`default-nav-link-${index}`} link={link} />
-          ))}
-      </div>
-    </div>
-  );
-};
-
-const DropdownMenu3 = ({
-  groupLinks,
-  imageLink,
-}: {
-  groupLinks?: MenuGroup[];
-  imageLink?: MenuLink;
-}) => {
-  return (
-    <div className="grid grid-cols-2 gap-8">
-      <GroupLinks groupLinks={groupLinks} />
-      <FeaturedImageLink link={imageLink} />
-    </div>
-  );
-};
-
-const GroupLinks = ({ groupLinks }: { groupLinks?: MenuGroup[] }) => {
-  const linksRef = useRef<HTMLAnchorElement[]>([]);
-
-  const handleMouseEnter =
-    () => (event: React.MouseEvent<HTMLAnchorElement>) => {
-      linksRef.current.forEach((link) => {
-        if (link && link !== event.currentTarget) {
-          link.classList.add("opacity-50");
-        }
-      });
-    };
-
-  const handleMouseLeave = () => {
-    linksRef.current.forEach((link) => {
-      link?.classList.remove("opacity-50");
-    });
-  };
-
-  if (!groupLinks) return null;
-
-  let linkIndex = 0;
-  return (
-    <div className="grid grid-cols-2 gap-8">
-      {groupLinks.map((group, index1) => (
-        <div key={`group-link-${index1}`}>
-          <div className="mb-4 text-xs text-muted-foreground">
-            {group.title}
-          </div>
-          <ul className="flex flex-col gap-6">
-            {group.links.map((link, index2) => {
-              const index = linkIndex++;
-              return (
-                <li key={`group-link-${index1}-${index2}`}>
-                  <NavLink
-                    link={link}
-                    onMouseEnter={handleMouseEnter()}
-                    onMouseLeave={handleMouseLeave}
-                    ref={(el) => {
-                      if (el) linksRef.current[index] = el;
-                    }}
-                  />
-                </li>
-              );
-            })}
-          </ul>
-        </div>
-      ))}
-    </div>
-  );
-};
-
-const FeaturedImageLink = ({ link }: { link?: MenuLink }) => {
-  const tCommon = useTranslations("common");
-  if (!link) return null;
-
-  return (
-    <div className="hidden lg:block">
-      <Link href={link.url} className="group block w-full max-w-[36.875rem]">
-        <AspectRatio
-          ratio={1.77245509}
-          className="glass-surface overflow-hidden rounded-2xl bg-white/[0.05]"
-        >
-          <div className="size-full">
-            <Badge className="absolute top-2 left-2">{tCommon("new")}</Badge>
-            <div className="flex w-full flex-col items-center justify-center gap-6 pt-8">
-              <div className="text-2xl font-semibold">{link.label}</div>
-              <div className="w-[80%]">
-                <AspectRatio
-                  ratio={1.5}
-                  className="overflow-hidden rounded-xl bg-slate-950/25"
-                >
-                  {link.image ? (
-                    <img
-                      src={link.image}
-                      alt={link.label || ""}
-                      className="size-full object-contain"
-                    />
-                  ) : (
-                    <MediaPlaceholder className="size-full" />
-                  )}
-                </AspectRatio>
-              </div>
-            </div>
-          </div>
-        </AspectRatio>
-      </Link>
-    </div>
-  );
-};
-
-const FeaturedLink = ({ link }: { link: MenuLink }) => {
-  return (
-    <a
-      href={link.url}
-      target={link.external ? "_blank" : undefined}
-      rel={link.external ? "noopener noreferrer" : undefined}
-      className="glass-surface group relative flex w-full overflow-hidden rounded-2xl bg-white/[0.055] px-8 py-7"
-    >
-      <div className="relative z-10 flex w-full items-center gap-6">
-        <div className="flex size-12 shrink-0 rounded-lg bg-background">
-          {link.icon && (
-            <link.icon className="m-auto size-5 stroke-foreground" />
-          )}
-        </div>
-        <div className="flex flex-col gap-2">
-          <div className="text-lg font-semibold text-white">{link.label}</div>
-          <div className="font-medium text-white/80">{link.description}</div>
-        </div>
-      </div>
-      {link.background && (
-        <img
-          src={link.background}
-          alt={link.label || ""}
-          className="absolute top-0 left-0 size-full object-cover object-left-top opacity-75 brightness-50 transition-opacity duration-300 ease-out group-hover:opacity-95"
-        />
-      )}
-    </a>
-  );
-};
-
 const NavLink = forwardRef<HTMLAnchorElement, NavLinkProps>(
   ({ link, onClick, onMouseEnter, onMouseLeave }, ref) => {
     const inner = (

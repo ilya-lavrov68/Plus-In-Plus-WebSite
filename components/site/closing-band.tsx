@@ -1,9 +1,7 @@
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 
-import { SectionGlow } from "@/components/site/section-glow";
 import { Button } from "@/components/ui/button";
-import { HAZEGLOW_CELL } from "@/lib/hazeglow-scale";
 import { getRequestTranslations } from "@/lib/server-i18n";
 
 /**
@@ -13,9 +11,10 @@ import { getRequestTranslations } from "@/lib/server-i18n";
  * действия справа. Крупный заголовок — единственный громкий элемент: дальше
  * одна акцентная кнопка и тихая ссылка на продукт, как на первом экране.
  *
- * Dither под полосой — подпись бренда, поэтому маски нет: поле не глушится, а
- * текст и кнопки живут на собственной полупрозрачной подложке (`pip-glass` из дизайн-системы),
- * так что контраст не зависит от яркости растра.
+ * Поле рисует хвост страницы (`components/site/page-tail.tsx`): одно полотно
+ * от этой полосы до низа документа, включая футер. Текст и кнопки живут на
+ * собственной стеклянной подложке (`pip-glass` из дизайн-системы), поэтому
+ * контраст не зависит от яркости растра.
  */
 export async function ClosingBand({ section }: { section: string }) {
   const [t, hero] = await Promise.all([
@@ -30,13 +29,6 @@ export async function ClosingBand({ section }: { section: string }) {
       data-section-label={section}
       className="section-y relative isolate overflow-hidden"
     >
-      <SectionGlow
-        variant="dither"
-        preset="cta"
-        cell={HAZEGLOW_CELL.section}
-        intensity={0.5}
-      />
-
       <div className="pip-glass container relative z-10 rounded-lg px-6 py-8 md:px-10 md:py-12">
         {/*
           Финальное утверждение набрано роли `display-medium`: это самый

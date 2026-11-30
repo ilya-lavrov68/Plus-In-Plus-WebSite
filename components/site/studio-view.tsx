@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 
-import { CtaSection } from "@/components/site/cta-section";
 import { ProcessSteps, type ProcessStep } from "@/components/site/process-steps";
 import { Story } from "@/components/site/story";
 import { Button } from "@/components/ui/button";
@@ -120,7 +119,6 @@ export async function StudioView() {
         </div>
       </section>
 
-      <CtaSection />
     </div>
   );
 }
