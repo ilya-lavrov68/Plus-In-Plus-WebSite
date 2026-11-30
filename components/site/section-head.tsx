@@ -17,10 +17,10 @@ interface SectionHeadProps {
 /**
  * Шапка полосы главной.
  *
- * Одна грамматика на все секции: имя раздела, прочерчивающаяся линия, крупное
- * утверждение слева и лид справа. Номеров полос нет: служебные «05», «06»,
- * «07» читались как грязь на чистом поле и ничего не сообщали посетителю.
- * Шапка держит ритм страницы, а содержимое полос ниже каждый раз другое.
+ * Одна грамматика на все секции: крупное утверждение слева и лид справа.
+ * Служебной строки «МЕТКА — линия» нет: прочерк и номер читались как орнамент
+ * и спорили с полем растра. Имя раздела остаётся в разметке для скринридеров и
+ * тестов, но не рисуется.
  */
 export function SectionHead({
   label,
@@ -31,26 +31,17 @@ export function SectionHead({
   className,
 }: SectionHeadProps) {
   return (
-    <div className={cn(className)}>
-      <div className="flex items-center gap-4">
-        <span className="type-label text-[var(--md-sys-color-on-surface-variant)]">
-          {label}
-        </span>
-        <span
-          aria-hidden="true"
-          className="rule-draw h-px flex-1 bg-[var(--md-sys-color-outline-variant)]"
-        />
-        {meta ? (
-          <div className="type-label hidden shrink-0 text-[var(--md-sys-color-on-surface-variant)] md:block">
-            {meta}
-          </div>
-        ) : null}
-      </div>
-
-      <div className="mt-8 grid gap-x-12 gap-y-5 lg:grid-cols-12 lg:items-end">
-        <h2 data-reveal="" className="type-headline text-balance lg:col-span-8">
-          {heading}
-        </h2>
+    <div className={cn(className)} data-section-label={label}>
+      <span className="sr-only">{label}</span>
+      <div className="grid gap-x-12 gap-y-5 lg:grid-cols-12 lg:items-end">
+        <div className="lg:col-span-8">
+          <h2 data-reveal="" className="type-headline text-balance">
+            {heading}
+          </h2>
+          {meta ? (
+            <div className="type-label mt-3 text-[var(--md-sys-color-on-surface-variant)]">{meta}</div>
+          ) : null}
+        </div>
 
         {lead || action ? (
           <div

@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Globe, Mail, Phone, Send, Video } from "lucide-react";
 
 import { FooterAccountLinks, type FooterAccountLabels } from "@/components/site/footer-account-links";
-import { FooterDither } from "@/components/site/footer-dither";
+import { HazeSurface } from "@/components/ui/haze-surface";
 import { WordmarkLogo } from "@/components/site/logo";
 import { STUDIO_SERVICES, type CatalogServiceItem } from "@/lib/studio-catalog";
 
@@ -103,8 +103,21 @@ const Footer7 = ({
   ];
 
   return (
-    <footer className="overflow-hidden bg-background pt-24 md:pt-28">
-      <div className="container">
+    <footer className="relative isolate overflow-hidden bg-background pt-24 md:pt-28">
+      {/*
+        Фирменное поле подвала: тот же растр, что в первом экране, только в
+        красках бренда. Оно неподвижно, реагирует на указатель и прогрессивно
+        растворяется книзу — ссылки и юридическая строка остаются на чистом
+        фоне, растр не спорит с текстом.
+      */}
+      <HazeSurface
+        preset="brand"
+        cell={12}
+        hover={0.55}
+        className="-z-10 [mask-image:linear-gradient(to_bottom,transparent_0%,black_10%,black_44%,rgb(0_0_0/0.5)_62%,transparent_80%)]"
+      />
+
+      <div className="container relative z-10">
         <div className="flex flex-col justify-between gap-14 lg:flex-row lg:items-start lg:gap-16">
           <div className="flex max-w-xs flex-col gap-5">
             <Link
@@ -199,11 +212,6 @@ const Footer7 = ({
         </div>
       </div>
 
-      {/*
-        Полоса растра под подвалом: статичный рисунок-«холмы», тот же приём,
-        что у Ironclad, но фирменной дизер-фактурой. Анимации нет.
-      */}
-      <FooterDither className="mt-16 block h-[240px] w-full md:mt-24 md:h-[340px]" />
     </footer>
   );
 };

@@ -21,6 +21,8 @@ export interface AdminOrderRow {
   email: string;
   /** Заметка менеджера к заказу: поле формы в шторке. */
   note: string;
+  /** Что просит клиент: первая строка карточки в колонке. */
+  description: string;
 }
 
 export interface AdminServiceRow {
@@ -112,7 +114,7 @@ export async function getOrders(options: { limit?: number; status?: string } = {
   const rows = await queryPayloadRows<Record<string, unknown>>(
     `select o.id, coalesce(o.order_number, o.number, substr(o.id, 1, 8)) order_number,
             o.status, o.total, o.currency, coalesce(o.created_at, o.updated_at) created_at,
-            coalesce(o.manager_note, '') note,
+            coalesce(o.manager_note, '') note, coalesce(o.description, '') description,
             a.email, trim(coalesce(a.first_name, '') || ' ' || coalesce(a.last_name, '')) customer
      from orders o
      left join accounts a on a.id = o.user_id_id
@@ -132,6 +134,7 @@ export async function getOrders(options: { limit?: number; status?: string } = {
     customer: text(row.customer),
     email: text(row.email),
     note: text(row.note),
+    description: text(row.description),
   }));
 }
 

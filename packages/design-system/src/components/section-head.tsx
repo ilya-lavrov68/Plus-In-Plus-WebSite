@@ -15,9 +15,10 @@ export interface SectionHeadProps {
 /**
  * Шапка полосы — ритм длинной страницы.
  *
- * Имя раздела даёт счёт, крупное утверждение — акцент, лид — объяснение.
- * Служебных номеров полос («05», «06») в системе нет: они читались как грязь
- * на чистом поле и ничего не сообщали читателю.
+ * Крупное утверждение — акцент, лид — объяснение. Метка раздела и волосяная
+ * линия из шапки убраны: «УСЛУГИ —————» читалось как орнамент, а не как
+ * навигация. Имя раздела остаётся в `data-section-label` и скрытой подписи для
+ * скринридеров, но не рисуется.
  */
 export function SectionHead({
   label,
@@ -27,12 +28,9 @@ export function SectionHead({
   className,
 }: SectionHeadProps) {
   return (
-    <div className={cn("pip-section-head", className)}>
+    <div className={cn("pip-section-head", className)} data-section-label={label}>
+      <span className="pip-visually-hidden">{label}</span>
       <div className="pip-section-head__title">
-        <div className="pip-section-head__rail">
-          <span className="pip-section-head__label">{label}</span>
-          <span className="pip-rule" aria-hidden="true" />
-        </div>
         <h2 className="pip-type-headline">{title}</h2>
       </div>
 

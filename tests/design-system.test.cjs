@@ -361,10 +361,18 @@ test("плавающие панели остаются стеклянными", 
     /\.admin-md \.admin-rail \{[\s\S]{0,200}outline:/,
     "у рельса нет декоративной обводки: плоскости различаются тоном",
   );
-  assert.match(
+  // Градиент в проекте рисует только hazeglow: у выбранной карточки заливка
+  // приходит из HazeSurface, а в CSS остаётся лишь цвет текста и подложка.
+  assert.doesNotMatch(
     globals,
     /\.admin-md \.admin-card-hot \{[\s\S]{0,160}linear-gradient/,
-    "выбранная карточка залита градиентом референса",
+    "выбранная карточка не заливается CSS-градиентом",
+  );
+  const listColumn = read("components/admin/shell/list-column.tsx");
+  assert.match(
+    listColumn,
+    /HazeSurface[\s\S]{0,80}preset="violet"/,
+    "выбранная карточка залита поверхностью hazeglow",
   );
 
   const navbar = read("components/blocks/navbar10.tsx");
@@ -725,7 +733,7 @@ test("Hazeglow: крупная ячейка, dither и ascii по типу ст�
 
   assert.match(
     read("components/blocks/hero138.tsx"),
-    /<SectionGlow[\s\S]{0,120}variant="dither"[\s\S]{0,120}preset="hero"/,
+    /<SectionGlow[\s\S]{0,400}variant="dither"[\s\S]{0,400}preset="hero"/,
     "первый экран получает свой dither-фон секции",
   );
   const launcher = read("components/site/line-launcher-view.tsx");
@@ -900,8 +908,15 @@ test("M3: семантические токены формы, движения �
   assert.match(hero, /type-display/, "первый экран использует роль display");
   assert.match(
     hero,
-    /min-h-\[calc\(100svh-4\.5rem\)\]/,
+    /min-h-\[calc\(100svh-13rem\)\][\s\S]{0,80}lg:min-h-\[calc\(100svh-10rem\)\]/,
     "первый экран занимает окно целиком с учётом нижней панели",
+  );
+  // Плашка фактов вынесена за секцию: она висит ниже кромки первого экрана,
+  // а поле растра уходит под неё с запасом растворения.
+  assert.match(
+    hero,
+    /facts\.length[\s\S]{0,80}container[\s\S]{0,80}-mt-12/,
+    "плашка фактов стоит отдельным слоем под секцией",
   );
   assert.match(
     hero,

@@ -368,6 +368,7 @@ export function adminLabels(locale: RequestLocale) {
       replyHistory: ru ? "Прошлые ответы" : "Previous replies",
       replyNoAddress: ru ? "у клиента нет адреса" : "no address on file",
       note: ru ? "Заметка" : "Note",
+      orderNumber: ru ? "Заказ" : "Order",
       notePlaceholder: ru
         ? "Что важно помнить по этому заказу"
         : "What matters about this order",

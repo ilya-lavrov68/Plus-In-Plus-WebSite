@@ -24,7 +24,12 @@ export async function ClosingBand({ section }: { section: string }) {
   ]);
 
   return (
-    <section id="contact" className="section-y relative isolate overflow-hidden">
+    <section
+      id="contact"
+      aria-label={section}
+      data-section-label={section}
+      className="section-y relative isolate overflow-hidden"
+    >
       <SectionGlow
         variant="dither"
         preset="cta"
@@ -35,24 +40,12 @@ export async function ClosingBand({ section }: { section: string }) {
       />
 
       <div className="pip-glass container relative z-10 rounded-lg px-6 py-8 md:px-10 md:py-12">
-        {/* Последняя полоса — тот же счёт, что у остальных: 07 из шести полос. */}
-        <div className="flex items-center gap-4">
-          <span className="type-label tabular-nums text-signal">07</span>
-          <span className="type-label text-[var(--md-sys-color-on-surface-variant)]">
-            {section}
-          </span>
-          <span
-            aria-hidden="true"
-            className="rule-draw h-px flex-1 bg-[var(--md-sys-color-outline-variant)]"
-          />
-        </div>
-
         {/*
           Финальное утверждение набрано роли `display-medium`: это самый
           крупный текст после знака на первом экране, поэтому полоса читается
           как концовка, а не как ещё одна секция с заголовком.
         */}
-        <h2 className="type-display-medium mt-10 max-w-5xl text-balance">
+        <h2 className="type-display-medium max-w-5xl text-balance">
           {t("ctaTitle")}
         </h2>
 

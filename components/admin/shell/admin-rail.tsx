@@ -123,6 +123,7 @@ export function AdminRail({
   navLabel,
   quickCreateHint,
   toggleLabel,
+  dockLabel,
 }: {
   sections: RailSection[];
   user: { email: string; roleLabel: string };
@@ -130,6 +131,8 @@ export function AdminRail({
   navLabel: string;
   quickCreateHint: string;
   toggleLabel: string;
+  /** Подпись группы главных разделов внутри панели. */
+  dockLabel: string;
 }) {
   const { active, activeItemHref } = useActiveSection(sections);
   const [open, setOpen] = React.useState(false);
@@ -177,7 +180,8 @@ export function AdminRail({
 
       <nav
         aria-label={active?.label ?? navLabel}
-        className="mt-1.5 min-h-0 flex-1 overflow-y-auto px-2 pb-3"
+        className="pip-scroll mt-1.5 min-h-0 flex-1 overflow-y-auto px-2 pb-2"
+        data-lenis-prevent=""
       >
         {items.length === 0 ? (
           <p className="px-2.5 py-2 text-[12px] text-on-surface-variant/70">
@@ -226,7 +230,19 @@ export function AdminRail({
         )}
       </nav>
 
-      <div className="mt-auto flex items-center gap-2 px-3 pb-16">
+      {/*
+        Главные разделы. Раньше док висел отдельной пилюлей поверх окна — это
+        читалось как второй объект навигации. Теперь он живёт в той же панели,
+        что и внутренние разделы: одна стеклянная поверхность, один объект.
+      */}
+      <SectionDock
+        sections={sections}
+        activeKey={active?.key}
+        label={dockLabel}
+        onNavigate={() => setOpen(false)}
+      />
+
+      <div className="mt-2 flex items-center gap-2 px-3 pb-3">
         <Link
           href="/"
           className="flex min-h-9 min-w-0 flex-1 items-center gap-2 rounded-lg px-2 text-[12px] text-on-surface-variant transition-colors hover:bg-on-surface/5 hover:text-white focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
@@ -278,6 +294,8 @@ export function AdminRail({
         {body}
       </aside>
 
+      <AdminDock sections={sections} label={dockLabel} />
+
       {open ? (
         <div className="fixed inset-0 z-50 flex lg:hidden">
           <button
@@ -296,9 +314,55 @@ export function AdminRail({
 }
 
 /**
- * Нижний док — главные разделы на стеклянной поверхности, как док на
- * референсе. Стоит над панелью, поэтому у него свой, более плотный тон.
+ * Главные разделы.
+ *
+ * Внутри панели это тихая вставка на подложке: иконки без подписей, активная —
+ * фиолетовая плитка. На телефоне та же группа живёт отдельной пилюлей внизу
+ * экрана — панель там спрятана в шторку, и до разделов нужен быстрый доступ.
  */
+function SectionDock({
+  sections,
+  activeKey,
+  label,
+  onNavigate,
+}: {
+  sections: RailSection[];
+  activeKey?: string;
+  label: string;
+  onNavigate?: () => void;
+}) {
+  return (
+    <nav aria-label={label} className="mt-1 px-3">
+      <div className="flex items-center justify-center gap-0.5 rounded-full bg-on-surface/6 p-1">
+        {sections.map((section) => {
+          const Icon = ICONS[section.key] ?? LayoutDashboard;
+          const isActive = section.key === activeKey;
+          return (
+            <Link
+              key={section.key}
+              href={section.href}
+              title={section.label}
+              aria-label={section.label}
+              aria-current={isActive ? "page" : undefined}
+              onClick={onNavigate}
+              className={cn(
+                "grid size-8 cursor-pointer place-items-center rounded-full transition-colors duration-200",
+                "focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary",
+                isActive
+                  ? "admin-tile-active text-white"
+                  : "text-on-surface-variant hover:bg-on-surface/10 hover:text-white",
+              )}
+            >
+              <Icon className="size-4" aria-hidden="true" />
+            </Link>
+          );
+        })}
+      </div>
+    </nav>
+  );
+}
+
+/** Мобильная пилюля тех же разделов: панель на телефоне закрыта. */
 export function AdminDock({
   sections,
   label,
@@ -311,35 +375,28 @@ export function AdminDock({
   return (
     <nav
       aria-label={label}
-      className="admin-dock pip-glass-strong fixed bottom-4 left-4 z-40 flex items-center gap-1 rounded-full p-1.5 max-lg:left-1/2 max-lg:-translate-x-1/2"
+      className="admin-dock pip-glass-strong fixed bottom-4 left-1/2 z-40 flex -translate-x-1/2 items-center gap-1 rounded-full p-1.5 lg:hidden"
     >
       {sections.map((section) => {
         const Icon = ICONS[section.key] ?? LayoutDashboard;
         const isActive = section.key === active?.key;
         return (
-          <React.Fragment key={section.key}>
-            {section.key === "system" ? (
-              <span
-                className="mx-0.5 h-5 w-px shrink-0 bg-on-surface/12"
-                aria-hidden="true"
-              />
-            ) : null}
-            <Link
-              href={section.href}
-              title={section.label}
-              aria-label={section.label}
-              aria-current={isActive ? "page" : undefined}
-              className={cn(
-                "grid size-10 cursor-pointer place-items-center rounded-full transition-colors duration-200",
-                "focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary",
-                isActive
-                  ? "admin-tile-active text-white"
-                  : "text-on-surface-variant hover:bg-on-surface/10 hover:text-white",
-              )}
-            >
-              <Icon className="size-[17px]" aria-hidden="true" />
-            </Link>
-          </React.Fragment>
+          <Link
+            key={section.key}
+            href={section.href}
+            title={section.label}
+            aria-label={section.label}
+            aria-current={isActive ? "page" : undefined}
+            className={cn(
+              "grid size-10 cursor-pointer place-items-center rounded-full transition-colors duration-200",
+              "focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary",
+              isActive
+                ? "admin-tile-active text-white"
+                : "text-on-surface-variant hover:bg-on-surface/10 hover:text-white",
+            )}
+          >
+            <Icon className="size-[17px]" aria-hidden="true" />
+          </Link>
         );
       })}
     </nav>

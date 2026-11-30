@@ -3,6 +3,7 @@
 import { SessionProvider } from "next-auth/react";
 
 import { PageViewTracker } from "@/components/site/page-view-tracker";
+import { Scrollbars } from "@/components/site/motion/scrollbars";
 import { ScrollExperience } from "@/components/site/motion/scroll-experience";
 import { SessionRefresh } from "@/components/site/session-refresh";
 import { Toaster } from "@/components/ui/toast";
@@ -18,10 +19,22 @@ import { Toaster } from "@/components/ui/toast";
  * (15 минут) обновляет `SessionRefresh`, сессия перепроверяется при возврате
  * фокуса на вкладку, а лишний запрос каждые 5 минут только грел сеть.
  */
-export function Providers({ children }: { children: React.ReactNode }) {
+export function Providers({
+  children,
+  smoothScroll = true,
+}: {
+  children: React.ReactNode;
+  /**
+   * Плавная прокрутка Lenis. В панели она выключена: там прокручиваются
+   * внутренние колонки, а Lenis перехватывает колесо на окне — колесо в
+   * админке просто перестаёт работать.
+   */
+  smoothScroll?: boolean;
+}) {
   return (
     <SessionProvider refetchOnWindowFocus refetchInterval={0} refetchWhenOffline={false}>
-      <ScrollExperience />
+      {smoothScroll ? <ScrollExperience /> : null}
+      <Scrollbars />
       <PageViewTracker />
       <SessionRefresh />
       {children}

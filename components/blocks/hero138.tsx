@@ -58,81 +58,85 @@ const Hero138 = ({
   className,
 }: Hero138Props) => {
   return (
-    <section
-      className={cn(
-        // Поле заходит под стеклянную шапку: под ней сразу растр, без чёрной
-        // полосы и без нарисованной линии. Отступ main компенсируется здесь.
-        "motion-section relative isolate -mt-20 flex min-h-[calc(100svh-4.5rem)] flex-col overflow-hidden pt-20 lg:min-h-[calc(100svh+1rem)]",
-        className,
-      )}
-    >
-      {/* Поле владельца — как в редакторе: применяется целиком. */}
-      <SectionGlow
-        className="-z-20"
-        variant="dither"
-        preset="hero"
-        cell={HAZEGLOW_CELL.hero}
-        mask={false}
-        canvasFromPreset
-        intensity={0.55}
-      />
-
-      <div className="container relative z-10 flex flex-1 flex-col pt-8 pb-6 md:pt-12 md:pb-0">
+    <>
+      <section
+        className={cn(
+          // Поле заходит под стеклянную шапку: под ней сразу растр, без чёрной
+          // полосы и без нарисованной линии. Отступ main компенсируется здесь.
+          "motion-section relative isolate -mt-20 flex min-h-[calc(100svh-13rem)] flex-col pt-20 lg:min-h-[calc(100svh-10rem)]",
+          className,
+        )}
+      >
         {/*
-          Знак — восемь колонок, лид и действие — четыре. Вместо центрированной
-          колонки получается разворот: крупное слева, тихое справа на его
-          базовой линии.
+          Поле выходит за нижнюю кромку первого экрана: под плашкой фактов
+          остаётся воздух, а не обрез растра. Растворение делает маска — дизер
+          уходит в фон, как в подвале.
         */}
-        {/*
-          Панель прижата к содержимому: поле остаётся видно вокруг, а не
-          превращается в фон под огромной карточкой.
-        */}
-        <div className="flex flex-1 flex-col justify-center py-6 md:py-8">
-        <div className="pip-glass grid gap-y-8 rounded-lg p-6 md:p-8 lg:grid-cols-12 lg:gap-x-12 lg:p-10">
-          <div className="lg:col-span-8">
-            <h1 className="type-display">
-              <DecryptText
-                text={headingPrimary}
-                trigger="mount"
-                seed={5}
-                className="block"
-              />
-            </h1>
-          </div>
+        <SectionGlow
+          className="-z-20 -bottom-24 [mask-image:linear-gradient(to_bottom,#000_0%,#000_72%,rgba(0,0,0,0.62)_86%,transparent_100%)]"
+          variant="dither"
+          preset="hero"
+          cell={HAZEGLOW_CELL.hero}
+          mask={false}
+          canvasFromPreset
+          intensity={0.55}
+        />
 
-          <div className="flex flex-col items-start gap-6 lg:col-span-4">
-            {lead ? (
-              <p
-                data-reveal=""
-                data-reveal-delay={160}
-                className="type-body max-w-md text-[var(--md-sys-color-on-surface-variant)] md:text-lg"
-              >
-                {lead}
-              </p>
-            ) : null}
-
-            {primaryCta ? (
-              <div data-reveal="" data-reveal-delay={240}>
-                <Button size="lg" asChild>
-                  <Link href={primaryCta.href}>
-                    {primaryCta.label}
-                    <ArrowRight
-                      aria-hidden="true"
-                      className="transition-transform duration-200 ease-out group-hover/cta:translate-x-1"
-                    />
-                  </Link>
-                </Button>
+        <div className="container relative z-10 flex flex-1 flex-col pt-8 pb-16 md:pt-12 md:pb-20">
+          {/*
+            Знак — восемь колонок, лид и действие — четыре. Вместо
+            центрированной колонки получается разворот: крупное слева, тихое
+            справа на его базовой линии.
+          */}
+          <div className="flex flex-1 flex-col justify-center py-6 md:py-8">
+            <div className="pip-glass grid gap-y-8 rounded-lg p-6 md:p-8 lg:grid-cols-12 lg:gap-x-12 lg:p-10">
+              <div className="lg:col-span-8">
+                <h1 className="type-display">
+                  <DecryptText
+                    text={headingPrimary}
+                    trigger="mount"
+                    seed={5}
+                    className="block"
+                  />
+                </h1>
               </div>
-            ) : null}
+
+              <div className="flex flex-col items-start gap-6 lg:col-span-4">
+                {lead ? (
+                  <p
+                    data-reveal=""
+                    data-reveal-delay={160}
+                    className="type-body max-w-md text-[var(--md-sys-color-on-surface-variant)] md:text-lg"
+                  >
+                    {lead}
+                  </p>
+                ) : null}
+
+                {primaryCta ? (
+                  <div data-reveal="" data-reveal-delay={240}>
+                    <Button size="lg" asChild>
+                      <Link href={primaryCta.href}>
+                        {primaryCta.label}
+                        <ArrowRight
+                          aria-hidden="true"
+                          className="transition-transform duration-200 ease-out group-hover/cta:translate-x-1"
+                        />
+                      </Link>
+                    </Button>
+                  </div>
+                ) : null}
+              </div>
+            </div>
           </div>
         </div>
-        </div>
+      </section>
 
-        {/*
-          Указатель и лента стоят на одной подложке: поле остаётся цветным, а
-          текст получает ровный контраст без маски, которая глушила бы растр.
-        */}
-        {facts.length ? (
+      {/*
+        Плашка фактов живёт уже вне первого экрана: она наполовину уходит за
+        его кромку на растр, а под ней остаётся расстояние до конца поля.
+      */}
+      {facts.length ? (
+        <div className="container relative z-10 -mt-12 md:-mt-16">
           <div className="pip-glass rounded-lg px-5 py-4 md:px-6 md:py-5">
             <dl className="grid gap-y-5 sm:grid-cols-3 sm:gap-x-8">
               {facts.map((fact, index) => (
@@ -152,9 +156,9 @@ const Hero138 = ({
               ))}
             </dl>
           </div>
-        ) : null}
-      </div>
-    </section>
+        </div>
+      ) : null}
+    </>
   );
 };
 

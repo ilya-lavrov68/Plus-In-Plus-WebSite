@@ -1,0 +1,63 @@
+/*
+ * ─────────────────────────────────────────────────────────────────────────────
+ * @pip/design-system · полосы прокрутки
+ *
+ * Один материал для сайта и панели: узкий роллер, который появляется на время
+ * прокрутки и уходит в простой. Раньше каждый контейнер оставлял системную
+ * полосу, и она спорила с тёмным интерфейсом.
+ *
+ * Видимостью управляет атрибут `data-scrolling` на <html>: его ставит
+ * `Scrollbars` на время прокрутки (см. components/site/motion/scrollbars.tsx).
+ * Без JS полоса остаётся видимой — прокрутка не должна становиться загадкой.
+ *
+ * Цвет: нейтральный белый на покое, фирменный фиолетовый при наведении на
+ * сам роллер. Размеры кратны 4 px, чтобы полоса не «плыла» на ретине.
+ * ─────────────────────────────────────────────────────────────────────────────
+ */
+
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  border-radius: 999px;
+  background-color: rgb(255 255 255 / 16%);
+}
+
+html[data-scrolling] ::-webkit-scrollbar-thumb {
+  background-color: rgb(255 255 255 / 28%);
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background-color: rgb(167 139 250 / 70%);
+}
+
+::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+html {
+  scrollbar-width: thin;
+  scrollbar-color: rgb(255 255 255 / 18%) transparent;
+}
+
+html[data-scrolling] {
+  scrollbar-color: rgb(255 255 255 / 30%) transparent;
+}
+
+/* Контейнер со своей прокруткой: колесо не уезжает на страницу под ним. */
+.pip-scroll {
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-scrolling] ::-webkit-scrollbar-thumb {
+    background-color: rgb(255 255 255 / 24%);
+  }
+}
