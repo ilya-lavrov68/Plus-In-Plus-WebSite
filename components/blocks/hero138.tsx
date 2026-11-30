@@ -63,17 +63,18 @@ const Hero138 = ({
         className={cn(
           // Поле заходит под стеклянную шапку: под ней сразу растр, без чёрной
           // полосы и без нарисованной линии. Отступ main компенсируется здесь.
-          "motion-section relative isolate -mt-20 flex min-h-[calc(100svh-13rem)] flex-col pt-20 lg:min-h-[calc(100svh-10rem)]",
+          "motion-section relative isolate -mt-20 flex min-h-[calc(100svh-4.5rem)] flex-col pt-20 lg:min-h-[calc(100svh+1rem)]",
           className,
         )}
       >
         {/*
-          Поле выходит за нижнюю кромку первого экрана: под плашкой фактов
-          остаётся воздух, а не обрез растра. Кромку растворяет сам градиент —
-          широкий `softness` и шум силуэта (`warp`), маски нет.
+          Поле уходит далеко за нижнюю кромку первого экрана — под плашку
+          фактов и дальше, поэтому растр не обрывается на глазах. База холста
+          равна тону страницы (`SectionGlow`), так что кромка не читается
+          линией; краски и мягкость градиента при этом не меняются.
         */}
         <SectionGlow
-          className="-z-20 -bottom-24"
+          className="-z-20 -bottom-72"
           variant="dither"
           preset="hero"
           cell={HAZEGLOW_CELL.hero}
@@ -130,11 +131,12 @@ const Hero138 = ({
       </section>
 
       {/*
-        Плашка фактов живёт уже вне первого экрана: она наполовину уходит за
-        его кромку на растр, а под ней остаётся расстояние до конца поля.
+        Плашка фактов стоит за изначальной зоной первого экрана: пользователь
+        видит её только после прокрутки, а не поверх знака. Между кромкой
+        секции и плашкой остаётся воздух — растр продолжается под ней.
       */}
       {facts.length ? (
-        <div className="container relative z-10 -mt-12 md:-mt-16">
+        <div className="container relative z-10 mt-6 md:mt-10">
           <div className="pip-glass rounded-lg px-5 py-4 md:px-6 md:py-5">
             <dl className="grid gap-y-5 sm:grid-cols-3 sm:gap-x-8">
               {facts.map((fact, index) => (

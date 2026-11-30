@@ -3,7 +3,6 @@ import { notFound } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 
 import { MediaPlaceholder } from "@/components/site/media-placeholder";
-import { CtaSection } from "@/components/site/cta-section";
 import { Button } from "@/components/ui/button";
 import { hasPublicAsset } from "@/lib/asset-exists";
 import { getRequestLocale } from "@/lib/request-locale";
@@ -143,7 +142,6 @@ export async function WorkCaseView({ slug }: { slug: string }) {
         ) : null}
       </article>
 
-      <CtaSection />
     </div>
   );
 }

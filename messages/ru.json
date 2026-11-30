@@ -110,7 +110,11 @@
     "startProject": "Обсудить проект",
     "products": "Продукты",
     "newBadge": "Новое",
-    "journalAll": "Все материалы"
+    "journalAll": "Все материалы",
+    "menuSections": "Разделы",
+    "read": "Читать",
+    "prevPost": "предыдущий материал",
+    "nextPost": "следующий материал"
   },
   "announcement": {
     "message": "Plus In Plus — дизайн-студия нового поколения",

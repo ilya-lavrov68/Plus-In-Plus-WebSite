@@ -640,12 +640,12 @@ test("Hazeglow: крупная ячейка, dither и ascii по типу ст�
   // Исключение — размер клетки: dither должен быть одинаковым везде.
   assert.match(
     section,
-    /if \(!colors\) return field \? \{ \.\.\.builtIn, \.\.\.field \} : builtIn;/,
+    /return \{ \.\.\.merged, background: field\?\.background \?\? FIELD_BASE \};/,
     "без присланного градиента секция может задать форму поверх правил проекта",
   );
   assert.match(
     section,
-    /return \{ \.\.\.colors, \.\.\.\(field \?\? \{\}\), effectSize \};/,
+    /background: field\?\.background \?\? FIELD_BASE,[\s\S]{0,40}effectSize,/,
     "пресет владельца применяется целиком, но клетка считается от размера блока",
   );
   assert.match(section, /palette: PALETTE/, "палитра вынесена в константу");
@@ -915,15 +915,15 @@ test("M3: семантические токены формы, движения �
   assert.match(hero, /type-display/, "первый экран использует роль display");
   assert.match(
     hero,
-    /min-h-\[calc\(100svh-13rem\)\][\s\S]{0,80}lg:min-h-\[calc\(100svh-10rem\)\]/,
+    /min-h-\[calc\(100svh-4\.5rem\)\][\s\S]{0,80}lg:min-h-\[calc\(100svh\+1rem\)\]/,
     "первый экран занимает окно целиком с учётом нижней панели",
   );
   // Плашка фактов вынесена за секцию: она висит ниже кромки первого экрана,
   // а поле растра уходит под неё с запасом растворения.
   assert.match(
     hero,
-    /facts\.length[\s\S]{0,80}container[\s\S]{0,80}-mt-12/,
-    "плашка фактов стоит отдельным слоем под секцией",
+    /facts\.length[\s\S]{0,80}container[\s\S]{0,80}mt-6/,
+    "плашка фактов стоит за первым экраном, а не поверх него",
   );
   assert.match(
     hero,
@@ -1044,7 +1044,7 @@ test("шапка: новости живут в открытой mega menu, а н
     /grid items-stretch gap-8 xl:grid-cols-\[minmax\(0,1fr\)_20rem\]/,
     "панель разбита на раздел и колонку новостей",
   );
-  assert.match(navbar, /news\?\.length \? <HeaderNews/, "сниппет стоит в открытой панели");
+  assert.match(navbar, /news\?\.length \?[\s\S]{0,20}<HeaderNews/, "сниппет стоит в открытой панели");
   assert.match(navbar, /news=\{journal\}/, "в панель уходят те же материалы журнала");
 
   // Сниппет: обложка сверху, текст снизу, таймер без кнопки остановки.
@@ -1055,8 +1055,15 @@ test("шапка: новости живут в открытой mega menu, а н
   assert.match(news, /prefers-reduced-motion/, "редьюсед-моушн выключает автолистание");
 
   // Таймер обязателен, но крайние трети плашки листают ленту сразу.
-  assert.match(news, /предыдущий материал/, "левая зона — предыдущий материал");
-  assert.match(news, /следующий материал/, "правая зона — следующий материал");
+  assert.match(news, /prevLabel/, "левая зона подписана для скринридера");
+  assert.match(news, /nextLabel/, "правая зона подписана для скринридера");
+  // Подписи приходят из словаря: в английской версии нет русских слов.
+  const enHeader = JSON.parse(
+    fs.readFileSync(path.resolve(__dirname, "../messages/en.json"), "utf8"),
+  ).header;
+  assert.equal(enHeader.read, "Read");
+  assert.equal(enHeader.prevPost, "previous article");
+  assert.equal(enHeader.nextPost, "next article");
   assert.equal(
     (news.match(/w-1\/3/g) ?? []).length,
     2,

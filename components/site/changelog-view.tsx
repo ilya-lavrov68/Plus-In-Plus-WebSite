@@ -2,7 +2,6 @@ import Link from "next/link";
 import { ArrowLeft, ExternalLink } from "lucide-react";
 
 import { ChangelogExplorer } from "@/components/site/changelog-explorer";
-import { CtaSection } from "@/components/site/cta-section";
 import { formatChangelogDate } from "@/lib/changelog-format";
 import { getChangelog } from "@/lib/changelog";
 import { getRequestLocale } from "@/lib/request-locale";
@@ -113,7 +112,6 @@ export async function ChangelogView() {
         )}
       </section>
 
-      <CtaSection />
     </div>
   );
 }
