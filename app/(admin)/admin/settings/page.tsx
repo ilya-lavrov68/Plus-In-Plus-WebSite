@@ -41,11 +41,14 @@ export default async function AdminSettingsPage({
   const founder = await requireFounder();
   if (!founder) redirect("/admin");
 
-  const [query, locale] = await Promise.all([searchParams, getRequestLocale()]);
+  const [query, locale, stored] = await Promise.all([
+    searchParams,
+    getRequestLocale(),
+    listSiteSettings(null),
+  ]);
   const t = adminLabels(locale);
   const settingsLabels = t.settings;
 
-  const stored = await listSiteSettings(null);
   const savedCount = query.saved !== undefined ? Number(query.saved) : null;
   const errorCode = typeof query.error === "string" && query.error ? query.error : null;
   const errorField = typeof query.field === "string" && query.field ? query.field : null;

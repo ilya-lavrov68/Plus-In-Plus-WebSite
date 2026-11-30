@@ -51,15 +51,16 @@ export default async function AdminPostPage({
   const [{ id }, query, locale] = await Promise.all([params, searchParams, getRequestLocale()]);
   const t = adminLabels(locale);
 
-  const post = await row<PostRow>(
-    `select id, title, slug, excerpt, content, read_time, source_url, is_published, is_featured,
-       published_at, cover_image
-     from posts where id = ?`,
-    [id],
-  );
+  const [post, gallery] = await Promise.all([
+    row<PostRow>(
+      `select id, title, slug, excerpt, content, read_time, source_url, is_published, is_featured,
+         published_at, cover_image
+       from posts where id = ?`,
+      [id],
+    ),
+    listGallery(id),
+  ]);
   if (!post) notFound();
-
-  const gallery = await listGallery(id);
 
   const canEdit = Boolean(staff?.isAdmin);
   const error = typeof query.error === "string" && query.error ? query.error : null;

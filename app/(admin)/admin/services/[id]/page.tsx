@@ -50,15 +50,16 @@ export default async function AdminServicePage({
   const staff = await requireStaff();
   const [{ id }, query, locale] = await Promise.all([params, searchParams, getRequestLocale()]);
   const t = adminLabels(locale);
-  const service = await row<ServiceRow>(
-    `select id, title, slug, category, short_desc, full_desc, base_price, price_type,
-       is_published, is_active, sort_order, cover_image
-     from services where id = ?`,
-    [id],
-  );
+  const [service, activeOrders] = await Promise.all([
+    row<ServiceRow>(
+      `select id, title, slug, category, short_desc, full_desc, base_price, price_type,
+         is_published, is_active, sort_order, cover_image
+       from services where id = ?`,
+      [id],
+    ),
+    countActiveServiceOrders(id),
+  ]);
   if (!service) notFound();
-
-  const activeOrders = await countActiveServiceOrders(id);
   const pricingLocked = activeOrders > 0 && !staff?.isFounder;
   const canEdit = Boolean(staff?.isAdmin);
   const error = typeof query.error === "string" && query.error ? query.error : null;

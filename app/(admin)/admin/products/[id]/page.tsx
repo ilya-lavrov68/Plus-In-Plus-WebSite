@@ -44,13 +44,18 @@ export default async function AdminProductPage({
   searchParams: Promise<{ error?: string; saved?: string }>;
 }) {
   const staff = await requireStaff();
-  const [{ id }, query, locale] = await Promise.all([params, searchParams, getRequestLocale()]);
+  const [, query, locale, product] = await Promise.all([
+    params,
+    searchParams,
+    getRequestLocale(),
+    params.then(({ id: productId }) =>
+      row<ProductRow>(
+        `select id, name, slug, description, price, stock, category, is_active, cover_image from products where id = ?`,
+        [productId],
+      ),
+    ),
+  ]);
   const t = adminLabels(locale);
-
-  const product = await row<ProductRow>(
-    `select id, name, slug, description, price, stock, category, is_active, cover_image from products where id = ?`,
-    [id],
-  );
   if (!product) notFound();
 
   const canEdit = Boolean(staff?.isAdmin);

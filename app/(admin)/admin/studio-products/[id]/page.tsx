@@ -36,12 +36,12 @@ export default async function EditStudioProductPage({
   const staff = await requireStaff();
   if (!staff?.isAdmin) redirect("/admin/studio-products");
 
-  const [{ id }, query, locale] = await Promise.all([
+  const [, query, locale, product] = await Promise.all([
     params,
     searchParams,
     getRequestLocale(),
+    params.then(({ id: productId }) => getStudioProductById(productId).catch(() => null)),
   ]);
-  const product = await getStudioProductById(id).catch(() => null);
   if (!product) notFound();
 
   const t = adminLabels(locale);

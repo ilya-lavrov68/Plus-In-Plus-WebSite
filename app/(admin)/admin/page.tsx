@@ -42,13 +42,17 @@ const dayKey = (offset: number) => new Date(Date.now() - offset * DAY_MS).toISOS
 const inRange = (date: string, fromOffset: number, toOffset: number) => date >= dayKey(fromOffset) && date <= dayKey(toOffset);
 
 export default async function AdminOverviewPage() {
+  /*
+   * Сессия уже прочитана layout'ом и обёрнута в `cache()` — этот вызов ничего
+   * не стоит. Дальше один загрузочный шаг: локаль и все запросы страницы уходят
+   * одновременно, а не по очереди, как раньше.
+   */
   const staff = await requireStaff();
-  const locale = await getRequestLocale();
-  const t = adminLabels(locale);
   const isAdmin = Boolean(staff?.isAdmin);
 
-  const [orderStats, traffic, daily, topPages, sources, devices, recentOrders, counts, revenue, activity, statusCounts] =
+  const [locale, orderStats, traffic, daily, topPages, sources, devices, recentOrders, counts, revenue, activity, statusCounts] =
     await Promise.all([
+      getRequestLocale(),
       getOrderStats(),
       isAdmin ? getTrafficSummary(30) : null,
       isAdmin ? getDailySeries(30) : null,
@@ -63,6 +67,8 @@ export default async function AdminOverviewPage() {
       isAdmin ? getActivity(6) : null,
       getOrderStatusCounts(),
     ]);
+
+  const t = adminLabels(locale);
 
   const money = new Intl.NumberFormat(locale === "ru" ? "ru-RU" : "en-GB", {
     style: "currency",

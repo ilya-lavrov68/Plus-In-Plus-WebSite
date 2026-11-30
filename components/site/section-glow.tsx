@@ -99,13 +99,8 @@ interface SectionGlowProps {
   field?: Partial<GradientConfig>;
 }
 
-/**
- * Эталонная сторона поля и предел увеличения клетки. На поле меньше эталона
- * растр остаётся стандартным (4 px), на растянутом — крупнеет не более чем в
- * 1,75 раза: рисунок должен читаться как та же текстура, а не как новый эффект.
- */
+/** Сторона поля по умолчанию: с неё считается `effectSize`, пока размер неизвестен. */
 const REFERENCE_SIDE = 720;
-const MAX_CELL_SCALE = 1.75;
 
 export function SectionGlow({
   className,
@@ -125,19 +120,11 @@ export function SectionGlow({
     const measure = () => {
       const rect = host.getBoundingClientRect();
       const minSide = Math.min(rect.width, rect.height) || REFERENCE_SIDE;
-      /*
-       * Клетка растёт вместе с полем.
-       *
-       * Когда поле просто растягивают (первый экран, хвост страницы), растр
-       * обязан увеличиться вместе с ним: иначе рисунок остаётся прежнего
-       * масштаба, а площадь под ним растёт — и dither начинает читаться серой
-       * сеткой пикселей. Масштаб считается от эталонной стороны, краски и
-       * мягкость при этом не меняются — меняется только размер клетки.
-       */
-      const scale = Math.min(MAX_CELL_SCALE, Math.max(1, minSide / REFERENCE_SIDE));
-      const targetCell = cell * scale;
-      setEffectSize(effectSizeFor(minSide, targetCell));
-      host.style.setProperty("--pip-glow-cell", `${targetCell}px`);
+      // Клетка всегда квадратная и всегда стандартная: 4 CSS px. Увеличенное
+      // поле не должно «растягивать» растр — масштаб задаёт форму градиента
+      // (`center`/`size`), а не размер пикселя.
+      setEffectSize(effectSizeFor(minSide, cell));
+      host.style.setProperty("--pip-glow-cell", `${cell}px`);
     };
 
     measure();

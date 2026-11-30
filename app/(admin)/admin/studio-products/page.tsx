@@ -28,25 +28,38 @@ import { toggleStudioProductPublishedAction } from "./actions";
  * Таблица отвечает на три вопроса: что опубликовано, откуда тянется история
  * версий и где посмотреть страницу. Публикация — одна кнопка в строке.
  */
+/**
+ * Таблица обычно создаётся сама (lib/studio-products-schema.ts). Ошибка тут
+ * означает базу только на чтение — показываем текст, а не стектрейс.
+ */
+async function readStudioProducts() {
+  try {
+    return { products: await listStudioProducts(), schemaError: null as string | null };
+  } catch (error) {
+    return {
+      products: [] as Awaited<ReturnType<typeof listStudioProducts>>,
+      schemaError: error instanceof Error ? error.message : "Не удалось прочитать продукты.",
+    };
+  }
+}
+
 export default async function AdminStudioProductsPage({
   searchParams,
 }: {
   searchParams: Promise<{ ok?: string }>;
 }) {
   const staff = await requireStaff();
-  const [locale, query] = await Promise.all([getRequestLocale(), searchParams]);
+
+  // Список читается в общем ожидании страницы, чтобы не было второй задержки.
+  const [locale, query, read] = await Promise.all([
+    getRequestLocale(),
+    searchParams,
+    readStudioProducts(),
+  ]);
   const t = adminLabels(locale);
   const copy = t.studioProduct;
-
-  // Таблица обычно создаётся сама (lib/studio-products-schema.ts). Ошибка тут
-  // означает базу только на чтение — показываем текст, а не стектрейс.
-  let products: Awaited<ReturnType<typeof listStudioProducts>> = [];
-  let schemaError: string | null = null;
-  try {
-    products = await listStudioProducts();
-  } catch (error) {
-    schemaError = error instanceof Error ? error.message : "Не удалось прочитать продукты.";
-  }
+  const products = read.products;
+  const schemaError = read.schemaError;
 
   return (
     <div className="admin-page">

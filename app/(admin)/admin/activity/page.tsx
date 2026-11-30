@@ -12,9 +12,8 @@ export default async function AdminActivityPage() {
   if (!staff) redirect("/login?next=/admin");
   if (!staff.isAdmin) redirect("/admin");
 
-  const locale = await getRequestLocale();
+  const [locale, entries] = await Promise.all([getRequestLocale(), getActivity(60)]);
   const t = adminLabels(locale);
-  const entries = await getActivity(60);
   const dateTime = new Intl.DateTimeFormat(locale === "ru" ? "ru-RU" : "en-GB", {
     dateStyle: "short",
     timeStyle: "short",

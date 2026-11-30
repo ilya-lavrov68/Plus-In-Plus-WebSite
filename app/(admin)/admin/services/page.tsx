@@ -9,9 +9,8 @@ import { getRequestLocale } from "@/lib/request-locale";
 
 export default async function AdminServicesPage() {
   const staff = await requireStaff();
-  const locale = await getRequestLocale();
+  const [locale, services] = await Promise.all([getRequestLocale(), getServices()]);
   const t = adminLabels(locale);
-  const services = await getServices();
   const money = new Intl.NumberFormat(locale === "ru" ? "ru-RU" : "en-GB", {
     style: "currency",
     currency: "RUB",

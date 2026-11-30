@@ -9,9 +9,8 @@ import { getRequestLocale } from "@/lib/request-locale";
 
 export default async function AdminPostsPage() {
   const staff = await requireStaff();
-  const locale = await getRequestLocale();
+  const [locale, posts] = await Promise.all([getRequestLocale(), getPosts()]);
   const t = adminLabels(locale);
-  const posts = await getPosts();
   const date = new Intl.DateTimeFormat(locale === "ru" ? "ru-RU" : "en-GB", { dateStyle: "medium" });
 
   return (

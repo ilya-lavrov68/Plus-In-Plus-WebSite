@@ -12,9 +12,9 @@ export default async function AdminAccountsPage() {
   if (!staff) redirect("/login?next=/admin");
   if (!staff.isAdmin) redirect("/admin");
 
-  const locale = await getRequestLocale();
+  // Локаль и данные — одним ожиданием: у раздела один загрузочный шаг.
+  const [locale, accounts] = await Promise.all([getRequestLocale(), getAccounts(100)]);
   const t = adminLabels(locale);
-  const accounts = await getAccounts(100);
   const date = new Intl.DateTimeFormat(locale === "ru" ? "ru-RU" : "en-GB", { dateStyle: "medium" });
 
   return (
