@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowUpRight, Newspaper } from "lucide-react";
+import { ArrowUpRight, ChevronLeft, ChevronRight, Newspaper } from "lucide-react";
 import { useEffect, useState } from "react";
 
 import { MediaPlaceholder } from "@/components/site/media-placeholder";
@@ -18,9 +18,13 @@ import { cn } from "@/lib/utils";
  * заголовок и тизер, внизу — полоски-таймер.
  *
  * Правила (решение владельца):
+ *   • таймер обязателен: материал меняется сам раз в 7 секунд;
+ *   • клик по левой половине плашки — предыдущий материал, по правой —
+ *     следующий, не дожидаясь таймера; после ручного переключения отсчёт
+ *     начинается заново;
  *   • кнопки «стоп» нет — лента замирает, пока курсор или фокус на блоке;
  *   • при `prefers-reduced-motion` автолистание выключено, остаются ручные
- *     полоски;
+ *     полоски и половины плашки;
  *   • фон — hazeglow в неподвижном режиме и в стандартной клетке 4 px.
  */
 const DURATION = 7000;
@@ -59,15 +63,20 @@ export function HeaderNews({
   }, []);
 
   if (posts.length === 0) return null;
-  const active = index % posts.length;
+  const count = posts.length;
+  const active = index % count;
   const post = posts[active];
-  const showProgress = autoplay && posts.length > 1;
+  const showProgress = autoplay && count > 1;
+
+  // Ручное переключение сбрасывает отсчёт: полоска прогресса стартует заново,
+  // потому что анимация привязана к номеру материала.
+  const go = (step: number) => setIndex((value) => (value + step + count) % count);
 
   return (
     <aside
       aria-label={label}
       className={cn(
-        "relative isolate hidden h-full min-h-[21rem] w-full overflow-hidden rounded-2xl xl:block",
+        "group/news relative isolate hidden h-full min-h-[22rem] w-full flex-col overflow-hidden rounded-2xl xl:flex",
         className,
       )}
       onPointerEnter={() => setPaused(true)}
@@ -77,49 +86,77 @@ export function HeaderNews({
     >
       <HazeSurface preset="news" cell={HAZEGLOW_CELL.section} hover={0.45} className="-z-10" />
 
-      <Link
-        href={post.href}
-        className="flex h-full w-full flex-col focus-visible:outline-solid focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
-        aria-label={`${label}: ${post.title}`}
-      >
-        {/* Обложка: 16:10, тот же пропорциональный шаг, что у карточек журнала. */}
-        <span className="relative block aspect-[16/10] w-full overflow-hidden bg-white/[0.06]">
-          {post.image ? (
-            <img src={post.image} alt="" className="size-full object-cover" />
-          ) : (
-            <MediaPlaceholder className="size-full" />
-          )}
-        </span>
+      {/* Обложка: 16:10, тот же пропорциональный шаг, что у карточек журнала. */}
+      <span className="relative block aspect-[16/10] w-full overflow-hidden bg-white/[0.06]">
+        {post.image ? (
+          <img src={post.image} alt="" className="size-full object-cover" />
+        ) : (
+          <MediaPlaceholder className="size-full" />
+        )}
+      </span>
 
-        <span className="flex min-w-0 flex-1 flex-col gap-2.5 p-5 pb-9">
-          <span className="flex items-center gap-2 text-[10px] font-medium tracking-[0.12em] text-white/70 uppercase">
-            <span className="grid size-6 shrink-0 place-items-center rounded-full bg-white/15 text-white">
-              <Newspaper className="size-3" aria-hidden="true" />
-            </span>
-            {label}
-            {post.meta ? (
-              <span className="truncate normal-case tracking-normal text-white/55">· {post.meta}</span>
-            ) : null}
+      <div className="flex min-h-0 min-w-0 flex-1 flex-col gap-2.5 overflow-hidden p-5 pb-3">
+        <div className="flex items-center gap-2 text-[10px] font-medium tracking-[0.12em] text-white/70 uppercase">
+          <span className="grid size-6 shrink-0 place-items-center rounded-full bg-white/15 text-white">
+            <Newspaper className="size-3" aria-hidden="true" />
           </span>
-
-          <span className="text-[17px] leading-snug font-medium text-balance text-white">
-            {post.title}
-          </span>
-
-          {post.excerpt ? (
-            <span className="line-clamp-3 text-[13px] leading-relaxed text-white/65">
-              {post.excerpt}
-            </span>
+          {label}
+          {post.meta ? (
+            <span className="truncate normal-case tracking-normal text-white/55">· {post.meta}</span>
           ) : null}
+        </div>
 
-          <span className="mt-auto inline-flex items-center gap-1.5 pt-2 text-[12px] text-white/80">
-            {label}
-            <ArrowUpRight className="size-3.5" aria-hidden="true" />
-          </span>
-        </span>
-      </Link>
+        <p className="text-[17px] leading-snug font-medium text-balance text-white">
+          {post.title}
+        </p>
 
-      <div className="pointer-events-auto absolute inset-x-5 bottom-4 flex items-center gap-1">
+        {post.excerpt ? (
+          <p className="line-clamp-3 text-[13px] leading-relaxed text-white/65">
+            {post.excerpt}
+          </p>
+        ) : null}
+      </div>
+
+      {/*
+        Половины плашки — зоны перелистывания. Лежат поверх содержимого, но под
+        ссылкой «Читать» и полосками: сама плашка больше не одна огромная
+        ссылка, поэтому клик по левой/правой части листает ленту.
+      */}
+      <button
+        type="button"
+        aria-label={`${label}: предыдущий материал`}
+        onClick={() => go(-1)}
+        className="absolute top-0 bottom-[4.75rem] left-0 w-1/2 cursor-w-resize focus-visible:outline-solid focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
+      >
+        <ChevronLeft
+          aria-hidden="true"
+          className="absolute top-1/2 left-3 size-4 -translate-y-1/2 text-white/0 transition-colors duration-200 group-hover/news:text-white/70"
+        />
+      </button>
+      <button
+        type="button"
+        aria-label={`${label}: следующий материал`}
+        onClick={() => go(1)}
+        className="absolute top-0 right-0 bottom-[4.75rem] w-1/2 cursor-e-resize focus-visible:outline-solid focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
+      >
+        <ChevronRight
+          aria-hidden="true"
+          className="absolute top-1/2 right-3 size-4 -translate-y-1/2 text-white/0 transition-colors duration-200 group-hover/news:text-white/70"
+        />
+      </button>
+
+      <div className="relative z-10 flex items-center justify-between gap-3 px-5">
+        <Link
+          href={post.href}
+          className="inline-flex w-fit items-center gap-1.5 text-[12px] text-white/80 transition-colors hover:text-white focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+          aria-label={`${label}: ${post.title}`}
+        >
+          Читать
+          <ArrowUpRight className="size-3.5" aria-hidden="true" />
+        </Link>
+      </div>
+
+      <div className="relative z-10 mt-2.5 flex items-center gap-1 px-5 pb-4">
         {posts.map((item, itemIndex) => {
           const isActive = itemIndex === active;
           return (
@@ -143,7 +180,7 @@ export function HeaderNews({
                     animation: `header-news-progress ${DURATION}ms linear forwards`,
                     animationPlayState: paused ? "paused" : "running",
                   }}
-                  onAnimationEnd={() => setIndex((value) => (value + 1) % posts.length)}
+                  onAnimationEnd={() => setIndex((value) => (value + 1) % count)}
                 />
               ) : isActive ? (
                 <span className="block h-full w-full rounded-full bg-white/70" />

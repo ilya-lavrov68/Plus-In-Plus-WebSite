@@ -743,11 +743,17 @@ test("подвал: фирменное поле рисует hazeglow, а не C
   assert.doesNotMatch(footer, /mask-image|maskImage/, "поле не обрезается маской");
   assert.doesNotMatch(footer, /<svg|<image|canvas/, "нет ручных векторов и растровых подложек");
   assert.doesNotMatch(footer, /animate-|@keyframes|FooterDither/, "рисунок не анимируется");
-  // Поле — полоса у нижней кромки, а не заливка всего футера.
+  // Поле — полоса ниже всего интерактивного: под юридической строкой воздух,
+  // и растр занимает только его.
   assert.match(
     footer,
-    /absolute inset-x-0 bottom-0[^"]*h-\[15rem\]/,
-    "градиент живёт снизу футера, а не под всей высотой",
+    /absolute inset-x-0 bottom-0[^"]*h-\[9rem\][^"]*md:h-\[11rem\]/,
+    "градиент живёт в нижней полосе футера",
+  );
+  assert.match(
+    footer,
+    /pt-24 pb-36 md:pt-28 md:pb-44/,
+    "под юридической строкой оставлено место под поле, а не поверх ссылок",
   );
   assert.match(
     footer,
