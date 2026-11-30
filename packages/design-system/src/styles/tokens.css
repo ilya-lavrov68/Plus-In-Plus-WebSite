@@ -61,6 +61,10 @@
   --pip-glass-blur: 24px;
   --pip-glass-saturate: 1.1;
   --pip-glass-fallback-alpha: 0.94; /* без backdrop-filter */
+  /* Поднятое стекло: карточки и композеры поверх панелей — тон светлее,
+     чтобы слой читался как отдельный предмет, а не как часть панели. */
+  --pip-glass-tint-lift: 38 39 46;
+  --pip-glass-alpha-lift: 0.62;
   --pip-glass-hairline: rgb(255 255 255 / 0.14);
 
   /* ── 3. Формы: канонические ступени M3 плюс expressive ──────────────────── */

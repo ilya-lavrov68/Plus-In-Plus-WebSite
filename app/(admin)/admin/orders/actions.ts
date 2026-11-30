@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 
 import { logAdminAction, saveOrderNote } from "@/lib/admin-queries";
+import { saveOrderMessage } from "@/lib/order-messages";
 import { requireAdmin } from "@/lib/admin-session";
 import { ORDER_STATUSES } from "@/lib/order-status";
 import { OrderRuleError, changeOrderStatus } from "@/lib/order-guards";
@@ -46,4 +47,34 @@ export async function updateOrderStatus(formData: FormData): Promise<void> {
 
   revalidatePath("/admin/orders");
   revalidatePath("/admin");
+}
+
+/**
+ * Ответ клиенту: письмо сохраняется в истории заявки.
+ *
+ * Отправляет его почтовый клиент менеджера — своего SMTP у студии нет, и
+ * админка не делает вид, что письмо ушло.
+ */
+export async function saveOrderReply(formData: FormData): Promise<void> {
+  const admin = await requireAdmin();
+  if (!admin) return;
+  const orderId = String(formData.get("orderId") ?? "");
+  const body = String(formData.get("body") ?? "");
+  if (!orderId || !body.trim()) return;
+
+  await saveOrderMessage({
+    orderId,
+    recipient: String(formData.get("recipient") ?? ""),
+    subject: String(formData.get("subject") ?? ""),
+    body,
+    actorId: admin.id,
+  });
+  await logAdminAction({
+    action: "order.reply_saved",
+    entityType: "order",
+    entityId: orderId,
+    title: "Ответ клиенту сохранён",
+    actorId: admin.id,
+  });
+  revalidatePath("/admin/orders");
 }

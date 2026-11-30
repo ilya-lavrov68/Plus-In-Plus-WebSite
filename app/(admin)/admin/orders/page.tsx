@@ -4,16 +4,18 @@ import { ArrowUpRight, ChevronDown, Mail, Phone, Receipt, RefreshCw, User } from
 import { AdminChip, AdminPageHeader } from "@/components/admin/ui";
 import { AdminSheet } from "@/components/admin/shell/admin-sheet";
 import { CopyTile } from "@/components/admin/shell/copy-tile";
+import { OrderReply } from "@/components/admin/shell/order-reply";
 import { entryInitials } from "@/components/admin/shell/initials";
 import { ListColumn, type ListEntry, type ListTab } from "@/components/admin/shell/list-column";
 import { adminLabels } from "@/components/admin/labels";
 import { getOrders, getOrderStatusCounts } from "@/lib/admin-queries";
+import { listOrderMessages } from "@/lib/order-messages";
 import { requireStaff } from "@/lib/admin-session";
 import { ORDER_TRANSITIONS } from "@/lib/order-guards";
 import { ORDER_STATUSES } from "@/lib/order-status";
 import { getRequestLocale } from "@/lib/request-locale";
 
-import { updateOrderStatus } from "./actions";
+import { saveOrderReply, updateOrderStatus } from "./actions";
 
 /**
  * Заказы в языке «тёмной почты»: слева список заявок, в центре — выбранная,
@@ -48,6 +50,7 @@ export default async function AdminOrdersPage({
   const statusLabel = (value: string) => t.statuses[value] ?? value;
 
   const selected = orders.find((item) => item.id === orderParam) ?? orders[0];
+  const messages = selected ? await listOrderMessages(selected.id) : [];
 
   const tabs: ListTab[] = [
     { id: "all", label: t.dashboard.table.tabsAll, href: "/admin/orders" },
@@ -330,6 +333,26 @@ export default async function AdminOrdersPage({
                 </div>
               )}
 
+
+              <OrderReply
+                action={saveOrderReply}
+                orderId={selected.id}
+                recipient={selected.email}
+                defaultSubject={`${t.orders.replySubjectPrefix} ${selected.orderNumber}`}
+                history={messages}
+                locale={locale === "ru" ? "ru-RU" : "en-GB"}
+                labels={{
+                  title: t.orders.replyTitle,
+                  to: t.orders.replyTo,
+                  subject: t.orders.replySubject,
+                  body: t.orders.replyBody,
+                  open: t.orders.replyOpen,
+                  save: t.orders.replySave,
+                  placeholder: t.orders.replyPlaceholder,
+                  history: t.orders.replySaved,
+                  empty: t.orders.replyNoAddress,
+                }}
+              />
 
             </div>
           </AdminSheet>

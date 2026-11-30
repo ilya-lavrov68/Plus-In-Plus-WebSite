@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import { redirect } from "next/navigation";
 import { NextIntlClientProvider } from "next-intl";
 
-import { AdminRail, AdminSidebar, type RailSection } from "@/components/admin/shell/admin-rail";
+import { AdminDock, AdminRail, type RailSection } from "@/components/admin/shell/admin-rail";
 import { adminLabels } from "@/components/admin/labels";
 import { ChunkRecovery } from "@/components/site/chunk-recovery";
 import { Providers } from "@/app/providers";
@@ -57,6 +57,15 @@ export default async function AdminLayout({ children }: { children: ReactNode })
       // Внутренних разделов у заказов нет: фильтры живут сегментами над списком,
       // поэтому колонка с подписями здесь не нужна и не отнимает ширину.
       items: [],
+    },
+    {
+      key: "tasks",
+      label: t.nav.tasks,
+      href: "/admin/tasks",
+      items: [
+        { href: "/admin/tasks", label: t.tasks.calendar },
+        { href: "/admin/tasks?view=done", label: t.tasks.done },
+      ],
     },
     {
       key: "catalog",
@@ -121,7 +130,6 @@ export default async function AdminLayout({ children }: { children: ReactNode })
                 quickCreateHint={t.shell.quickCreate}
                 toggleLabel={t.shell.toggle}
               />
-              <AdminSidebar sections={sections} />
               <main
                 id="admin-main"
                 className="admin-workspace min-h-[calc(100svh-1.25rem)] flex-1"
@@ -129,6 +137,7 @@ export default async function AdminLayout({ children }: { children: ReactNode })
                 {children}
               </main>
             </div>
+            <AdminDock sections={sections} label={t.shell.dock} />
           </Providers>
         </NextIntlClientProvider>
       </body>

@@ -660,8 +660,8 @@
     --admin-rail: #0c0d10;
     --admin-workspace: #0a0b0e;
     --admin-sidebar: #101114;
-    --admin-column: #141417;
-    --admin-card: #1a1b1f;
+    --admin-column: #16171b;
+    --admin-card: #1f2026;
     --admin-card-raised: #1d1d20;
     --admin-sheet: #141416;
     --admin-hairline: rgb(255 255 255 / 7%);
@@ -731,24 +731,27 @@
     background-color: var(--admin-canvas);
   }
 
-  .admin-md .admin-rail {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    width: 4.5rem;
+  /* Боковая панель внутренних разделов: стекло из дизайн-системы, полная
+     высота окна, как колонка писем на референсе. */
+  .admin-md .admin-sidebar {
+    width: 13.5rem;
     flex-shrink: 0;
+    flex-direction: column;
     border-radius: 1.625rem;
-    background-color: var(--admin-rail);
   }
 
-  /* Колонка внутренних разделов выбранной группы. */
-  .admin-md .admin-sidebar {
-    width: 12.5rem;
-    flex-shrink: 0;
-    align-self: flex-start;
-    flex-direction: column;
-    border-radius: 1.375rem;
-    background-color: var(--admin-sidebar);
+  /* Нижний док главных разделов: пилюля на стекле. */
+  .admin-md .admin-dock {
+    border-radius: 999px;
+  }
+
+  /* Док стоит над рабочей областью: на телефоне он перекрывает низ страницы. */
+  @media (max-width: 63.999rem) {
+    /* Док стоит поверх страницы: оставляем под него место и отступ под
+       плавающую кнопку шторки. */
+    .admin-md .admin-workspace {
+      padding-bottom: 6.75rem;
+    }
   }
 
   /* Окно на широком экране — как почтовый клиент: каркас занимает ровно
@@ -824,7 +827,7 @@
    * выбора, поэтому фон остаётся спокойным.
    */
   .admin-md .admin-card-hot {
-    background-image: linear-gradient(145deg, #f97316 0%, #c2447f 42%, #6d3cf0 100%);
+    background-image: linear-gradient(150deg, #7b5cf5 0%, #5b3ad6 48%, #3b2a8f 100%);
     color: #fff7f2;
   }
 
@@ -1033,7 +1036,6 @@
      стекла остаются плотными — им нужен контраст. */
   .admin-md .admin-sheet {
     border-radius: 1.25rem;
-    background-color: rgb(23 24 28 / 78%);
     transition:
       opacity 220ms cubic-bezier(0.2, 0, 0, 1),
       transform 220ms cubic-bezier(0.2, 0, 0, 1);
@@ -1042,7 +1044,6 @@
   .admin-md .admin-menu,
   .admin-md .admin-drawer {
     border-radius: 1.25rem;
-    background-color: rgb(23 24 28 / 82%);
   }
 
   .admin-md .admin-sheet[data-open="false"] {
