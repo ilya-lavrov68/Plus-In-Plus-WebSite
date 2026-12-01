@@ -474,3 +474,32 @@ test("фаза 5: у каждой админской кнопки есть со�
   assert.match(read("app/(admin)/admin/studio-products/page.tsx"), /<AdminSubmit[\s\S]{0,120}busy=\{t\.common\.saving\}/, "публикация продукта показывает ожидание");
   assert.match(read("app/(admin)/admin/tasks/page.tsx"), /<AdminSubmit[\s\S]{0,120}busy=\{t\.tasks\.saving\}/, "удаление задачи показывает ожидание");
 });
+
+test("фаза 5: пустые состояния объясняют себя", () => {
+  const empty = read("components/admin/shell/empty-state.tsx");
+  assert.match(empty, /export function AdminEmpty/, "есть блок пустого состояния");
+  assert.match(empty, /export function AdminTableEmpty/, "есть строка для таблиц");
+
+  for (const file of [
+    "app/(admin)/admin/accounts/page.tsx",
+    "app/(admin)/admin/activity/page.tsx",
+    "app/(admin)/admin/studio-products/page.tsx",
+    "app/(admin)/admin/products/page.tsx",
+    "app/(admin)/admin/posts/page.tsx",
+    "app/(admin)/admin/services/page.tsx",
+    "app/(admin)/admin/media/page.tsx",
+  ]) {
+    assert.match(read(file), /AdminTableEmpty|AdminEmpty/, `${file}: пустое состояние вместо голого текста`);
+  }
+  // У пустого экрана есть подсказка, а не только «ничего нет».
+  assert.match(read("app/(admin)/admin/accounts/page.tsx"), /hint=\{t\.accounts\.emptyHint\}/, "аккаунты подсказывают, откуда берутся");
+  assert.match(read("app/(admin)/admin/activity/page.tsx"), /hint=\{t\.activity\.emptyHint\}/, "журнал объясняет, что в него попадает");
+});
+
+test("выход из кабинета — действие, а не ссылка на несуществующую страницу", () => {
+  const rail = read("components/admin/shell/admin-rail.tsx");
+  assert.ok(!rail.includes('href="/logout"'), "ссылки на /logout больше нет");
+  assert.match(rail, /const result = await logout\(\)/, "выход идёт через серверный экшен");
+  assert.match(rail, /router\.replace\("\/login"\)/, "после выхода человек попадает на вход");
+  assert.match(rail, /aria-busy=\{loggingOut\}/, "кнопка сообщает, что сессия закрывается");
+});

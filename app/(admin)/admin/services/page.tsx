@@ -3,6 +3,7 @@ import Link from "next/link";
 import { adminLabels } from "@/components/admin/labels";
 import { ServiceForm, type ServiceFormRow } from "@/components/admin/services/service-form";
 import { AdminSheet } from "@/components/admin/shell/admin-sheet";
+import { AdminTableEmpty } from "@/components/admin/shell/empty-state";
 import { TablePager, TableSearch, TableTabs } from "@/components/admin/shell/table-tools";
 import { AdminChip, AdminPageHeader, AdminStatus, adminFilledButtonClass } from "@/components/admin/ui";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
@@ -190,11 +191,11 @@ export default async function AdminServicesPage({
           </TableHeader>
           <TableBody>
             {services.rows.length === 0 ? (
-              <TableRow>
-                <TableCell colSpan={6} className="text-on-surface-variant">
-                  {q ? t.table.notFound : t.table.empty}
-                </TableCell>
-              </TableRow>
+              <AdminTableEmpty
+                colSpan={6}
+                title={q ? t.table.notFound : t.table.empty}
+                hint={q ? undefined : t.table.emptyHint}
+              />
             ) : (
               services.rows.map((service) => (
                 <TableRow key={service.id}>

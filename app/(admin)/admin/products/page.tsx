@@ -3,6 +3,7 @@ import Link from "next/link";
 import { adminLabels } from "@/components/admin/labels";
 import { ProductForm, type ProductFormRow } from "@/components/admin/products/product-form";
 import { AdminSheet } from "@/components/admin/shell/admin-sheet";
+import { AdminTableEmpty } from "@/components/admin/shell/empty-state";
 import { TablePager, TableSearch, TableTabs } from "@/components/admin/shell/table-tools";
 import { AdminStatus, AdminChip, AdminPageHeader, adminFilledButtonClass } from "@/components/admin/ui";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
@@ -186,11 +187,11 @@ export default async function AdminProductsPage({
           </TableHeader>
           <TableBody>
             {products.rows.length === 0 ? (
-              <TableRow>
-                <TableCell colSpan={6} className="text-on-surface-variant">
-                  {q ? t.table.notFound : t.table.empty}
-                </TableCell>
-              </TableRow>
+              <AdminTableEmpty
+                colSpan={6}
+                title={q ? t.table.notFound : t.table.empty}
+                hint={q ? undefined : t.table.emptyHint}
+              />
             ) : (
               products.rows.map((product) => (
                 <TableRow key={product.id}>

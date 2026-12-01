@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 
 import { adminLabels } from "@/components/admin/labels";
+import { AdminTableEmpty } from "@/components/admin/shell/empty-state";
 import { AdminChip, AdminPageHeader } from "@/components/admin/ui";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { getAccounts } from "@/lib/admin-queries";
@@ -32,11 +33,7 @@ export default async function AdminAccountsPage() {
         </TableHeader>
         <TableBody>
           {accounts.length === 0 ? (
-            <TableRow>
-              <TableCell colSpan={5} className="text-on-surface-variant">
-                {t.table.empty}
-              </TableCell>
-            </TableRow>
+            <AdminTableEmpty colSpan={5} title={t.accounts.empty} hint={t.accounts.emptyHint} />
           ) : (
             accounts.map((account) => (
               <TableRow key={account.id}>

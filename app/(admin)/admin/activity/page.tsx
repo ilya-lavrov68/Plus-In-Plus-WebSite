@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 
 import { adminLabels } from "@/components/admin/labels";
+import { AdminTableEmpty } from "@/components/admin/shell/empty-state";
 import { AdminChip, AdminPageHeader } from "@/components/admin/ui";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { getActivity } from "@/lib/admin-queries";
@@ -33,11 +34,7 @@ export default async function AdminActivityPage() {
         </TableHeader>
         <TableBody>
           {entries.length === 0 ? (
-            <TableRow>
-              <TableCell colSpan={4} className="text-on-surface-variant">
-                {t.table.empty}
-              </TableCell>
-            </TableRow>
+            <AdminTableEmpty colSpan={4} title={t.activity.empty} hint={t.activity.emptyHint} />
           ) : (
             entries.map((entry) => (
               <TableRow key={entry.id}>

@@ -2,6 +2,7 @@ import { AdminForm, AdminSubmit } from "@/components/admin/pending";
 import Link from "next/link";
 
 import { adminLabels } from "@/components/admin/labels";
+import { AdminTableEmpty } from "@/components/admin/shell/empty-state";
 import {
   AdminChip,
   AdminPageHeader,
@@ -94,11 +95,7 @@ export default async function AdminStudioProductsPage({
         </TableHeader>
         <TableBody>
           {products.length === 0 ? (
-            <TableRow>
-              <TableCell colSpan={5} className="text-on-surface-variant">
-                {copy.create}
-              </TableCell>
-            </TableRow>
+            <AdminTableEmpty colSpan={5} title={copy.empty} hint={copy.emptyHint} />
           ) : (
             products.map((product) => (
               <TableRow key={product.id}>

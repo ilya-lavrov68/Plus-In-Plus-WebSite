@@ -8,6 +8,7 @@ import {
   type PostFormRow,
 } from "@/components/admin/posts/post-form";
 import { AdminSheet } from "@/components/admin/shell/admin-sheet";
+import { AdminTableEmpty } from "@/components/admin/shell/empty-state";
 import { AdminStatus, AdminChip, AdminPageHeader, adminFilledButtonClass } from "@/components/admin/ui";
 import { TablePager, TableSearch, TableTabs } from "@/components/admin/shell/table-tools";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
@@ -187,11 +188,11 @@ export default async function AdminPostsPage({
         </TableHeader>
         <TableBody>
           {posts.rows.length === 0 ? (
-            <TableRow>
-              <TableCell colSpan={5} className="text-on-surface-variant">
-                {q ? t.table.notFound : t.table.empty}
-              </TableCell>
-            </TableRow>
+            <AdminTableEmpty
+              colSpan={5}
+              title={q ? t.table.notFound : t.table.empty}
+              hint={q ? undefined : t.table.emptyHint}
+            />
           ) : (
             posts.rows.map((post) => (
               <TableRow key={post.id}>

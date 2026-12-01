@@ -310,6 +310,9 @@ export function adminLabels(locale: RequestLocale) {
       action: ru ? "Действие" : "Action",
       entity: ru ? "Объект" : "Entity",
       empty: ru ? "Записей нет" : "No records",
+      emptyHint: ru
+        ? "Измените запрос или фильтр — либо создайте первую запись."
+        : "Change the query or filter — or create the first record.",
       notFound: ru ? "Ничего не найдено — измените запрос или фильтр." : "Nothing found — change the query or the filter.",
       draft: ru ? "Черновики" : "Drafts",
       all: ru ? "Все" : "All",
@@ -481,6 +484,9 @@ export function adminLabels(locale: RequestLocale) {
         ? "Загруженные изображения. Удалить можно только файл, на который не ссылается ни одна услуга, товар или материал."
         : "Uploaded images. Only files that no service, product or post references can be deleted.",
       empty: ru ? "Файлов пока нет." : "No files yet.",
+      emptyHint: ru
+        ? "Изображения появляются здесь после загрузки в карточке услуги, товара или материала."
+        : "Images land here once they are uploaded in a service, product or post.",
       files: ru ? "Файлов: {count}" : "Files: {count}",
       kind: ru ? "Раздел" : "Section",
       size: ru ? "Размер" : "Size",
@@ -681,6 +687,10 @@ export function adminLabels(locale: RequestLocale) {
       published: ru ? "Опубликован" : "Published",
       sortOrder: ru ? "Порядок в меню" : "Menu order",
       create: ru ? "Новый продукт" : "New product",
+      empty: ru ? "Продуктов студии пока нет." : "No studio products yet.",
+      emptyHint: ru
+        ? "Продукт студии — это отдельная страница с описанием, версией и журналом изменений."
+        : "A studio product is its own page with a description, version and changelog.",
       saved: ru ? "Продукт сохранён." : "Product saved.",
       readOnly: ru ? "Публиковать продукты может только администратор." : "Only an admin can publish products.",
       delete: ru ? "Удалить продукт" : "Delete product",
@@ -702,8 +712,20 @@ export function adminLabels(locale: RequestLocale) {
       createHint: ru ? "Заголовок и текст: slug и дата подставятся." : "Title and text: slug and date fill in by themselves.",
       notFound: ru ? "Материал не найден — возможно, его удалили." : "Post not found — it may have been deleted.",
     },
-    accounts: { title: ru ? "Аккаунты" : "Accounts", subtitle: ru ? "Пользователи и роли." : "Users and roles." },
-    activity: { title: ru ? "Активность" : "Activity", subtitle: ru ? "Журнал действий." : "Action log." },
+    accounts: {
+      title: ru ? "Аккаунты" : "Accounts",
+      subtitle: ru ? "Пользователи и роли." : "Users and roles.",
+      empty: ru ? "Аккаунтов пока нет." : "No accounts yet.",
+      emptyHint: ru ? "Новые аккаунты появляются после регистрации на сайте." : "Accounts appear here after sign-up on the site.",
+    },
+    activity: {
+      title: ru ? "Активность" : "Activity",
+      subtitle: ru ? "Журнал действий." : "Action log.",
+      empty: ru ? "Журнал пуст." : "The log is empty.",
+      emptyHint: ru
+        ? "Сюда попадают изменения каталога, заказов и настроек — пока их не было."
+        : "Catalog, order and settings changes land here — there have been none yet.",
+    },
   };
 }
 

@@ -2,6 +2,7 @@ import { AdminForm, AdminSubmit } from "@/components/admin/pending";
 import { redirect } from "next/navigation";
 
 import { adminLabels } from "@/components/admin/labels";
+import { AdminEmpty } from "@/components/admin/shell/empty-state";
 import { TableSearch } from "@/components/admin/shell/table-tools";
 import { AdminPageHeader, AdminStatus } from "@/components/admin/ui";
 import { requireStaff } from "@/lib/admin-session";
@@ -108,7 +109,10 @@ export default async function AdminMediaPage({
       </div>
 
       {items.length === 0 ? (
-        <p className="text-sm text-on-surface-variant">{q ? t.media.notFound : t.media.empty}</p>
+        <AdminEmpty
+          title={q ? t.media.notFound : t.media.empty}
+          hint={q ? undefined : t.media.emptyHint}
+        />
       ) : (
         <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
           {items.map((item) => (

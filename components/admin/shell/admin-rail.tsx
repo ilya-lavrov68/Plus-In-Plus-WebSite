@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { usePathname, useSearchParams } from "next/navigation";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import {
   Activity,
   Boxes,
@@ -31,6 +31,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 
+import { logout } from "@/app/actions/auth";
 import { AdminCommandTrigger } from "@/components/admin/shell/command-menu";
 import { cn } from "@/lib/utils";
 
@@ -182,7 +183,25 @@ export function AdminRail({
   dockLabel?: string;
 }) {
   const { active, activeItemHref } = useActiveSection(sections);
+  const router = useRouter();
   const [open, setOpen] = React.useState(false);
+  /*
+   * Выход — серверный экшен, а не ссылка: страницы /logout нет, и переход по
+   * такой ссылке упирался в 404 (а предзагрузка ещё и сыпала ошибками в
+   * консоль). Кнопка не должна жать дважды, пока сессия закрывается.
+   */
+  const [loggingOut, setLoggingOut] = React.useState(false);
+  const handleLogout = async () => {
+    if (loggingOut) return;
+    setLoggingOut(true);
+    const result = await logout();
+    if (!result.ok) {
+      setLoggingOut(false);
+      return;
+    }
+    router.replace("/login");
+    router.refresh();
+  };
   // Раскрытая группа: по умолчанию та, в которой находится посетитель. При
   // переходе группа открывается сама — состояние выводится из пути, а не
   // синхронизируется эффектом.
@@ -381,13 +400,17 @@ export function AdminRail({
         >
           {initials}
         </span>
-        <Link
-          href="/logout"
+        <button
+          type="button"
+          onClick={handleLogout}
+          disabled={loggingOut}
+          aria-busy={loggingOut}
           aria-label={user.roleLabel}
-          className="grid size-7 shrink-0 place-items-center rounded-[var(--radius-sm)] text-on-surface-variant transition-colors hover:bg-white/[0.08] hover:text-on-surface focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+          title={user.roleLabel}
+          className="grid size-7 shrink-0 place-items-center rounded-[var(--radius-sm)] text-on-surface-variant transition-colors hover:bg-white/[0.08] hover:text-on-surface focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:opacity-50"
         >
           <LogOut className="size-3.5" aria-hidden="true" />
-        </Link>
+        </button>
       </div>
     </>
   );
