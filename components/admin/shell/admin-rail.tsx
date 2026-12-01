@@ -30,6 +30,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 
+import { AdminCommandTrigger } from "@/components/admin/shell/command-menu";
 import { cn } from "@/lib/utils";
 
 export interface RailItem {
@@ -162,6 +163,7 @@ export function AdminRail({
   quickCreateHint,
   toggleLabel,
   collapseLabel,
+  searchLabel,
   dockLabel,
 }: {
   sections: RailSection[];
@@ -172,6 +174,8 @@ export function AdminRail({
   toggleLabel: string;
   /** Подпись кнопки «свернуть панель». */
   collapseLabel: string;
+  /** Подпись кнопки поиска: она открывает командную палитру. */
+  searchLabel: string;
   /** Подпись группы в подвале панели: у простого сайдбара она не нужна. */
   dockLabel?: string;
 }) {
@@ -229,6 +233,10 @@ export function AdminRail({
       </div>
 
       <div className="mt-3 px-3">
+        <AdminCommandTrigger label={searchLabel} />
+      </div>
+
+      <div className="mt-1.5 px-3">
         <QuickCreate hint={quickCreateHint} />
       </div>
 

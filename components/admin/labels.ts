@@ -39,6 +39,13 @@ export function adminLabels(locale: RequestLocale) {
         system: ru ? "Система" : "System",
       },
       quickCreate: ru ? "Быстрое создание" : "Quick create",
+      // Командная палитра: поиск, переход и создание с клавиатуры.
+      search: ru ? "Поиск или переход" : "Search or jump to",
+      searchLabel: ru ? "Команды кабинета" : "Admin commands",
+      searchPlaceholder: ru ? "Раздел, запись или адрес…" : "Section, record or path…",
+      searchEmpty: ru ? "Ничего не найдено" : "Nothing found",
+      searchJump: ru ? "Перейти" : "Go to",
+      searchCreate: ru ? "Создать" : "Create",
       dock: ru ? "Главные разделы" : "Main sections",
       quickCreateHint: ru ? "Создать запись в разделе" : "Create an entry",
       newService: ru ? "Новая услуга" : "New service",
