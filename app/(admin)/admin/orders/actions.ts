@@ -83,3 +83,45 @@ export async function saveOrderReply(formData: FormData): Promise<void> {
   });
   revalidatePath("/admin/orders");
 }
+
+/**
+ * Массовый переход статуса из очереди.
+ *
+ * Экшен один и тот же для пачки: правила жизненного цикла проверяются на
+ * каждом заказе отдельно, поэтому недопустимый переход пропускается, а не
+ * ломает всю пачку. Каждое удачное изменение попадает в журнал — история
+ * заказа остаётся полной, как и при одиночном переходе.
+ */
+export async function bulkOrderStatus(formData: FormData): Promise<void> {
+  const admin = await requireAdmin();
+  if (!admin) return;
+
+  const ids = formData
+    .getAll("orderIds")
+    .map((value) => String(value))
+    .filter(Boolean);
+  const status = String(formData.get("nextStatus") ?? "");
+  if (ids.length === 0 || !(ORDER_STATUSES as readonly string[]).includes(status)) return;
+
+  for (const orderId of ids) {
+    try {
+      await changeOrderStatus({ orderId, status, actor: { id: admin.id, role: admin.role } });
+    } catch (error) {
+      if (error instanceof OrderRuleError) {
+        console.warn(`[admin] bulk transition skipped for ${orderId}: ${error.message}`);
+        continue;
+      }
+      throw error;
+    }
+    await logAdminAction({
+      action: "order.status_changed",
+      entityType: "order",
+      entityId: orderId,
+      title: status,
+      actorId: admin.id,
+    });
+  }
+
+  revalidatePath("/admin/orders");
+  revalidatePath("/admin");
+}

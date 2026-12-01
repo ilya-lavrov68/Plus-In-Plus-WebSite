@@ -17,7 +17,7 @@ import { ORDER_TRANSITIONS } from "@/lib/order-guards";
 import { ORDER_STATUSES } from "@/lib/order-status";
 import { getRequestLocale } from "@/lib/request-locale";
 
-import { saveOrderReply, updateOrderStatus } from "./actions";
+import { bulkOrderStatus, saveOrderReply, updateOrderStatus } from "./actions";
 
 /**
  * Заказы в языке «тёмной почты»: слева список заявок, в центре — выбранная,
@@ -112,6 +112,25 @@ export default async function AdminOrdersPage({
         entries={entries}
         activeId={selected?.id}
         emptyLabel={t.table.empty}
+        bulk={
+          canEdit
+            ? {
+                action: bulkOrderStatus,
+                // Только переходы, которые правила разрешают из большинства
+                // открытых статусов. «В работу» и «Выполнен» требуют оплаты,
+                // поэтому пачкой они почти всегда пропускались бы.
+                options: [
+                  { value: "negotiating", label: t.orders.bulkTake },
+                  { value: "cancelled", label: t.orders.bulkCancel },
+                ],
+                summary: t.orders.bulkSelected,
+                clear: t.orders.bulkClear,
+                busy: t.common.saving,
+                selectLabel: t.orders.bulkSelect,
+                hint: t.orders.bulkHint,
+              }
+            : undefined
+        }
       />
 
       <div className="admin-sheet-split relative flex min-w-0 flex-1 flex-col xl:flex-row">

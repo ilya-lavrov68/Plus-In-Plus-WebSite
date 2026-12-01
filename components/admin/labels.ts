@@ -407,6 +407,15 @@ export function adminLabels(locale: RequestLocale) {
       deadline: ru ? "Срок" : "Due date",
       noDeadline: ru ? "срок не указан" : "no due date",
       noDescription: ru ? "Клиент не описал задачу." : "The client left no description.",
+      // Массовые действия в очереди заказов.
+      bulkTake: ru ? "В работу" : "Take on",
+      bulkCancel: ru ? "Отменить" : "Cancel",
+      bulkSelected: ru ? "Выбрано" : "Selected",
+      bulkClear: ru ? "Сбросить" : "Clear",
+      bulkSelect: ru ? "Отметить заказ" : "Select order",
+      bulkHint: ru
+        ? "Недопустимые переходы пропускаются: правила статусов главнее."
+        : "Invalid transitions are skipped: status rules win.",
     },
     services: { title: ru ? "Услуги" : "Services", subtitle: ru ? "Каталог услуг и цены." : "Service catalog and pricing." },
     service: {

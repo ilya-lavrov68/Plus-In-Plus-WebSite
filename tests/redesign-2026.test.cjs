@@ -284,3 +284,24 @@ test("заказы: история шагов и рабочая кнопка «�
     "состояние формы переносится на кнопку через :has()",
   );
 });
+
+test("очередь заказов: массовые действия с честными правилами", () => {
+  const list = read("components/admin/shell/list-column.tsx");
+  const page = read("app/(admin)/admin/orders/page.tsx");
+  const actions = read("app/(admin)/admin/orders/actions.ts");
+
+  // Отметка строк и подвал действий появляются только при выборе.
+  assert.match(list, /export interface ListBulk/, "массовые действия описаны типом");
+  assert.match(list, /selected\.length > 0/, "подвал не занимает место, пока ничего не отмечено");
+  assert.match(list, /name="orderIds"/, "отмеченные заказы уходят в форму скрытыми полями");
+  assert.match(list, /<AdminSubmit/, "кнопки пачки показывают ожидание");
+
+  // Пачка использует те же правила статусов: недопустимый переход пропускается.
+  assert.match(actions, /export async function bulkOrderStatus/, "есть серверный экшен пачки");
+  assert.match(actions, /for \(const orderId of ids\)/, "каждый заказ обрабатывается отдельно");
+  assert.match(actions, /OrderRuleError[\s\S]{0,120}continue/, "недопустимый переход не ломает пачку");
+  assert.match(page, /action: bulkOrderStatus/, "страница подключает экшен к колонке");
+  assert.match(page, /value: "negotiating"/, "«в работу» — переход, разрешённый из открытых статусов");
+  assert.match(page, /value: "cancelled"/, "«отменить» рядом");
+  assert.doesNotMatch(page, /value: "in_progress", label: t\.orders\.bulk/, "платный переход не предлагается пачкой");
+});
