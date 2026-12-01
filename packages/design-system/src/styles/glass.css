@@ -184,8 +184,8 @@ html[data-scrolling="1"] .pip-glass-lift {
   transform: translateY(-4px);
   transition:
     opacity 120ms var(--pip-motion-hover),
-    transform 140ms var(--pip-motion-hover),
-    visibility 0s linear 140ms;
+    transform 180ms var(--pip-motion-jelly),
+    visibility 0s linear 180ms;
 }
 
 .pip-mega[data-open="true"] {
@@ -194,7 +194,7 @@ html[data-scrolling="1"] .pip-glass-lift {
   transform: none;
   transition:
     opacity 120ms var(--pip-motion-hover),
-    transform 140ms var(--pip-motion-hover),
+    transform 180ms var(--pip-motion-jelly),
     visibility 0s;
 }
 
@@ -204,4 +204,68 @@ html[data-scrolling="1"] .pip-glass-lift {
     transform: none;
     transition: none;
   }
+}
+
+/*
+ * Вгибание кромки — отдельная полоса под шапкой, а не маска на всей шапке.
+ *
+ * Раньше вгиб вырезался маской из слоя шапки: при открытии меню перекрашивалась
+ * и пересобиралась вся поверхность, отсюда и «мигание», и ощущение маски
+ * поверх шапки. Теперь шапка не трогается вовсе. Под её кромкой живёт полоса
+ * высотой в радиус вгиба, а в ней — два «наплыва»: квадраты тона панели с одним
+ * скруглённым нижним углом. Квадрат с таким углом — это ровно площадь над
+ * вогнутой дугой, поэтому кромка заворачивает вниз без масок и без круговых
+ * градиентов.
+ *
+ * Полоса растёт от нуля до радиуса по пружинной кривой: вгиб «прилипает» к
+ * появляющемуся листу, слегка перелетает и садится на место — как желе.
+ */
+.pip-notch {
+  --pip-notch-depth: 14px;
+  height: 0;
+  transition: height 260ms var(--pip-motion-jelly);
+}
+
+.pip-notch[data-open="true"] {
+  height: var(--pip-notch-depth);
+}
+
+.pip-notch-flare {
+  position: absolute;
+  top: 0;
+  height: 100%;
+  width: var(--pip-notch-depth);
+  background-color: var(--pip-elevated);
+}
+
+/* Левый наплыв заканчивается ровно на краю панели. */
+.pip-notch-flare-left {
+  left: calc(var(--pip-notch-left, 0px) - var(--pip-notch-depth));
+  border-bottom-left-radius: var(--pip-notch-depth);
+}
+
+/* Правый — зеркально, от правого края панели. */
+.pip-notch-flare-right {
+  right: calc(var(--pip-notch-right, 0px) - var(--pip-notch-depth));
+  border-bottom-right-radius: var(--pip-notch-depth);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pip-notch {
+    transition: none;
+  }
+}
+
+/*
+ * Молочная вуаль поверх света.
+ *
+ * Второй слой из референса: он не рисует краску, а размывает то, что под ним, и
+ * чуть подмешивает тон холста. Поэтому шейдер читается мягким пятном, а не
+ * набором цветных полос, и текст поверх остаётся читаемым. Слой живёт только
+ * внутри GlowLayer и не касается шапки: у неё своя, плоская поверхность.
+ */
+.pip-glow-veil {
+  background-color: rgb(var(--pip-glass-tint) / 0.18);
+  -webkit-backdrop-filter: blur(56px) saturate(125%);
+  backdrop-filter: blur(56px) saturate(125%);
 }

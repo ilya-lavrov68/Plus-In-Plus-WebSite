@@ -132,11 +132,22 @@ test("мега-панель — лист под шапкой с быстрым �
   assert.match(navbar, /inert=\{!megaOpen\}/, "закрытый лист не ловит фокус и указатель");
   assert.match(navbar, /rounded-b-\[var\(--radius-lg\)\]/, "скруглён только низ листа");
 
-  // Вгибание кромки снято вместе с масками: это был тот же круговой CSS.
+  // Вгибание кромки вернулось, но как отдельная полоса под шапкой, а не как
+  // маска на всей её поверхности: шапка при открытии не пересобирается.
+  assert.match(navbar, /data-notch=""/, "полоса вгиба — своя деталь шапки");
+  assert.match(navbar, /pip-notch-flare-left/, "левый наплыв кромки");
+  assert.match(navbar, /pip-notch-flare-right/, "правый наплыв кромки");
+  assert.match(navbar, /--pip-notch-left/, "левый край листа измеряется");
+  assert.match(navbar, /--pip-notch-right/, "правый край листа измеряется");
   assert.doesNotMatch(
     navbar,
-    /NOTCH_RADIUS|maskSize|maskPosition|maskComposite|maskImage/,
-    "вгибание кромки удалено",
+    /maskSize|maskPosition|maskComposite|maskImage/,
+    "масок на шапке нет: вгиб нарисован геометрией",
+  );
+  assert.match(
+    read("packages/design-system/src/styles/glass.css"),
+    /\.pip-notch \{\n  --pip-notch-depth: 14px;\n  height: 0;\n  transition: height 260ms var\(--pip-motion-jelly\)/,
+    "полоса растёт по пружинной кривой — вгиб «прилипает» к листу",
   );
 
   // Шапка отличается от закрытой тоном, но не высотой: страница не прыгает.
@@ -166,9 +177,9 @@ test("мега-панель — лист под шапкой с быстрым �
 
   // Появление быстрое: 120 мс на проявление, 140 мс на сдвиг в 4 px.
   assert.match(glass, /\.pip-mega \{[\s\S]{0,260}opacity 120ms/, "проявление — 120 мс");
-  assert.match(glass, /\.pip-mega \{[\s\S]{0,320}transform 140ms/, "сдвиг — 140 мс");
+  assert.match(glass, /\.pip-mega \{[\s\S]{0,360}transform 180ms var\(--pip-motion-jelly\)/, "сдвиг — 180 мс на пружине");
   assert.match(glass, /\.pip-mega \{[\s\S]{0,160}transform: translateY\(-4px\)/, "лист въезжает на 4 px");
-  assert.match(glass, /visibility 0s linear 140ms/, "закрытый лист выключается после анимации");
+  assert.match(glass, /visibility 0s linear 180ms/, "закрытый лист выключается после анимации");
   assert.match(
     glass,
     /prefers-reduced-motion: reduce[\s\S]{0,200}\.pip-mega/,

@@ -136,6 +136,12 @@ export function GlowLayer({
           className="absolute inset-0 bg-[linear-gradient(160deg,var(--pip-elevated)_0%,var(--pip-canvas)_55%)]"
         />
       )}
+      {/*
+        Вуаль поверх света: прозрачный слой с размытием. Он не рисует краску, а
+        растворяет то, что под ним, поэтому шейдер читается мягким пятном, а не
+        набором цветных полос. Высота слоя — та же, что у света.
+      */}
+      <span aria-hidden="true" data-glow-veil="" className="pip-glow-veil pointer-events-none absolute inset-0" />
     </div>
   );
 }

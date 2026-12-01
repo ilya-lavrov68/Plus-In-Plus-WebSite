@@ -19,8 +19,10 @@ import {
 import {
   forwardRef,
   Fragment,
+  type CSSProperties,
   type MouseEventHandler,
   useEffect,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -198,6 +200,13 @@ export function buildNavigation(
 
 const MOBILE_BREAKPOINT = 1024;
 
+/**
+ * Замер кромки нужен до первой отрисовки, но на сервере layout-эффекта нет.
+ * Поэтому берём layout-эффект в браузере и обычный на сервере — без предупреждений
+ * React и без кадра, где наплывы стоят не на месте.
+ */
+const useIsomorphicLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
+
 const Navbar10 = ({
   products,
   journal,
@@ -259,6 +268,11 @@ const Navbar10 = ({
   }, []);
 
   const megaOpen = openSection === MEGA_VALUE;
+  // Кромка вгиба считается от краёв листа: наплывы должны стоять вплотную к
+  // панели, иначе «прилипание» читается как случайные уголки.
+  const sheetRef = useRef<HTMLDivElement | null>(null);
+  const notchRef = useRef<HTMLDivElement | null>(null);
+  const [notch, setNotch] = useState<{ left: number; right: number } | null>(null);
   const megaItem = useMemo(
     () => navigation.find((item) => item.id === MEGA_MENU_ITEM_ID),
     [navigation],
@@ -308,6 +322,32 @@ const Navbar10 = ({
     };
   }, []);
 
+  /**
+   * Края листа в координатах окна.
+   *
+   * Меряем в момент открытия и на ресайз: панель выровнена по контейнеру, и
+   * при смене ширины окна её края уезжают. Пока меню закрыто, замер не нужен —
+   * полоса вгиба всё равно высотой ноль.
+   */
+  useIsomorphicLayoutEffect(() => {
+    if (!megaOpen) return;
+    const measure = () => {
+      const sheet = sheetRef.current?.getBoundingClientRect();
+      const strip = notchRef.current?.getBoundingClientRect();
+      if (!sheet || !strip) return;
+      // Считаем в координатах самой полосы, а не окна: полоса живёт в том же
+      // контейнере, что и лист, поэтому ширина прокрутки и отступы не влияют —
+      // наплывы всегда садятся ровно на края панели.
+      setNotch({
+        left: Math.round(sheet.left - strip.left),
+        right: Math.round(strip.right - sheet.right),
+      });
+    };
+    measure();
+    window.addEventListener("resize", measure);
+    return () => window.removeEventListener("resize", measure);
+  }, [megaOpen]);
+
   const dashboardHref =
     session?.user?.role === "FOUNDER" || session?.user?.role === "ADMIN"
       ? "/admin/dashboard"
@@ -336,6 +376,27 @@ const Navbar10 = ({
             data-lifted={megaOpen ? "true" : "false"}
             className="pip-header-hairline pointer-events-none absolute inset-x-0 top-16 h-px bg-white/[0.08]"
           />
+          {/*
+            Кромка вгибается вниз двумя наплывами у краёв листа. Это отдельная
+            полоса под шапкой: сама шапка не маскируется и не перекрашивается
+            при открытии, поэтому «маска поверх всей шапки» больше не нужна.
+          */}
+          <div
+            aria-hidden="true"
+            data-open={megaOpen ? "true" : "false"}
+            data-notch=""
+            ref={notchRef}
+            className="pip-notch pointer-events-none absolute inset-x-0 top-16 z-20 hidden overflow-hidden lg:block"
+            style={
+              {
+                "--pip-notch-left": `${notch?.left ?? 0}px`,
+                "--pip-notch-right": `${notch?.right ?? 0}px`,
+              } as CSSProperties
+            }
+          >
+            <span className="pip-notch-flare pip-notch-flare-left" />
+            <span className="pip-notch-flare pip-notch-flare-right" />
+          </div>
           {/*
             Пустая зона под шапкой: пока меню открыто, она закрывает его от
             указателя. Наведение и нажатие мимо панели убирают меню сразу —
@@ -481,7 +542,10 @@ const Navbar10 = ({
           onPointerLeave={closeSectionDeferred}
         >
           <div className="container">
-            <div className="overflow-hidden rounded-b-[var(--radius-lg)] bg-[var(--pip-elevated)]">
+            <div
+              ref={sheetRef}
+              className="overflow-hidden rounded-b-[var(--radius-lg)] bg-[var(--pip-elevated)]"
+            >
               {/*
                 Три равные колонки: продукт, разделы, журнал. В равной сетке
                 колонки читаются как оглавление, а не как «список и сирота».

@@ -899,6 +899,16 @@ test("hazeglow живёт в одном слое и не рисует растр
 
   // Если шейдер недоступен (нет WebGL2), библиотека сообщает об этом, и на
   // месте света остаётся ровная тональная подложка — без кругов.
+  // Вуаль: прозрачный слой с размытием поверх света — свет читается мягким
+  // пятном, а не полосами.
+  assert.match(glow, /data-glow-veil/, "поверх света лежит вуаль");
+  assert.match(glow, /pip-glow-veil/, "вуаль — материал системы, а не локальный стиль");
+  const veil = styles();
+  assert.match(
+    veil,
+    /\.pip-glow-veil \{[^}]*backdrop-filter: blur\(56px\)/,
+    "вуаль размывает то, что под ней",
+  );
   assert.match(glow, /onUnsupported=\{[^}]*setSupported\(false\)/, "слой слушает отказ библиотеки");
   assert.match(glow, /data-glow-fallback/, "подложка помечена отдельно");
   assert.doesNotMatch(glow, /radial-gradient|conic-gradient/, "подложка без круговых градиентов");
