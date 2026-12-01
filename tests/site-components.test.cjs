@@ -1101,16 +1101,22 @@ test("Blog11 and Blogpost11 render We're Up and Running with all 4 verbatim sect
     listView.root.findAllByType("img").every((image) => /object-cover/.test(image.props.className)),
     "обложки кадрируются по 4:3, а не вписываются с полями",
   );
-  assert.ok(
-    listView.root.findAllByProps({ className: "relative aspect-[4/3] overflow-hidden bg-[var(--pip-canvas)]" }).length > 0,
-    "контейнер обложки держит соотношение 4:3",
+  // Пока владелец не загрузил превью, кадра в карточке нет вовсе: ни
+  // заглушки, ни наборной обложки. Загруженный файл держит пропорции 4:3.
+  const blogSource = fs.readFileSync(
+    path.resolve(__dirname, "../components/blocks/blog11.tsx"),
+    "utf8",
   );
-  // Пока владелец не загрузил кадр, вместо одинаковой серой плоскости —
-  // наборная обложка с тоном рубрики: разметка, а не повторяющийся растр.
   assert.match(
-    fs.readFileSync(path.resolve(__dirname, "../components/blocks/blog11.tsx"), "utf8"),
-    /POST_COVER_PLACEHOLDER[\s\S]{0,400}JournalCover/,
-    "плейсхолдер обложки заменён наборной обложкой",
+    blogSource,
+    /function hasCover\(image\?: string\) \{\s*return Boolean\(image\) && image !== POST_COVER_PLACEHOLDER;/,
+    "заглушка не считается обложкой",
+  );
+  assert.doesNotMatch(blogSource, /JournalCover|radial-gradient|linear-gradient/, "своих обложек и градиентов нет");
+  assert.match(
+    blogSource,
+    /hasCover\(leadPost\.image\) && "md:grid-cols-\[1\.15fr_1fr\]"/,
+    "без обложки текст главного материала занимает всю ширину",
   );
   assert.ok(postView.root.findAllByType("img").every((image) => /object-contain/.test(image.props.className)));
   const postText = textOf(postView.root);
@@ -1182,8 +1188,9 @@ test("Blog11 renders its localized empty state and translated category labels", 
   assert.match(emptyText, /Пока нет статей/);
   assert.match(emptyText, /Скоро опубликуем первую статью/);
   const categoryText = textOf(categoryView.root);
-  // Рубрика стоит и в наборе фильтров, и на обложке материала.
-  assert.equal(categoryText.split("Дизайн").length - 1, 3);
+  // Рубрика стоит в наборе фильтров и в подписи материала — обложки-заглушки
+  // больше нет, поэтому третьего вхождения не остаётся.
+  assert.equal(categoryText.split("Дизайн").length - 1, 2);
   act(() => {
     emptyView.unmount();
     categoryView.unmount();

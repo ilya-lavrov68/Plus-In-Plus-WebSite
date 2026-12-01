@@ -586,7 +586,8 @@ const Navbar10 = ({
                     <HeaderNews
                       posts={journal}
                       label={t("journal")}
-                      readLabel={t("read")}
+                      allHref="/blog"
+                      allLabel={t("journalAll")}
                       onNavigate={() => setOpenSection("")}
                     />
                   ) : null}

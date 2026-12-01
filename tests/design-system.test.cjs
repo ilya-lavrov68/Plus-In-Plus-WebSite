@@ -925,6 +925,45 @@ test("активная карточка админки отличается то
   );
 });
 
+test("шапка: форма и порядок пунктов зафиксированы", () => {
+  const navbar = read("components/blocks/navbar10.tsx");
+
+  // Форма: одна строка 4 rem, слой поверхности тянется на 14 px под вгиб.
+  assert.match(navbar, /className="container relative z-50 flex h-16 items-center/, "строка шапки — 4 rem");
+  assert.match(navbar, /h-\[calc\(4rem\+14px\)\] \[--pip-header-height:4rem\]/, "слой поверхности по высоте шапки");
+  assert.match(navbar, /top-16 h-px bg-white\/\[0\.08\]/, "волосяная линия кромки на 4 rem");
+
+  // Расположение: логотип, затем меню, затем действия справа. Порядок в
+  // разметке — это и есть расположение; тест ловит случайную перестановку.
+  const logo = navbar.indexOf("<HeaderWordmarkLogo />");
+  const nav = navbar.indexOf('<nav aria-label={tc("mobileMainNavigation")}');
+  const controls = navbar.indexOf('className="ml-auto"');
+  assert.ok(logo > 0 && nav > logo && controls > nav, "логотип → меню → действия справа");
+  assert.match(navbar, /<Button variant="primary" size="sm" asChild>\s*<Link href="\/contact">/, "бриф — главная кнопка шапки");
+  assert.match(navbar, /<div className="hidden items-center gap-2\.5 lg:flex">/, "действия собраны в одну группу");
+
+  // Пункты и порядок: продукты — выпадающий раздел, дальше работы, услуги,
+  // студия, журнал. Это то, что владелец попросил зафиксировать.
+  const order = [
+    "title: merged.products",
+    'title: merged.work, url: "/work"',
+    'title: merged.services, url: "/services"',
+    'title: merged.studio, url: "/studio"',
+    "title: merged.journal",
+  ].map((needle) => navbar.indexOf(needle));
+  assert.ok(
+    order.every((index, position) => index > 0 && (position === 0 || index > order[position - 1])),
+    "пять пунктов в утверждённом порядке: продукты, работы, услуги, студия, журнал",
+  );
+  assert.match(navbar, /badge: journal\?\.some\(\(post\) => post\.fresh\)/, "метка «Новое» — только у свежего журнала");
+  // Продукты приходят из админки, реестр — подстраховка чистой установки.
+  assert.match(
+    navbar,
+    /const productLinks: MenuLink\[\] = products\?\.length[\s\S]{0,400}: PRODUCTS\.map/,
+    "опубликованные продукты заменяют реестр в том же пункте",
+  );
+});
+
 test("шапка: новости живут в открытой mega menu, а не в строке навигации", () => {
   const navbar = read("components/blocks/navbar10.tsx");
   const news = read("components/site/header-news.tsx");
@@ -943,12 +982,18 @@ test("шапка: новости живут в открытой mega menu, а н
   assert.match(navbar, /journal\?\.length \?[\s\S]{0,80}<HeaderNews/, "сниппет стоит в открытой панели");
   assert.match(navbar, /posts=\{journal\}/, "в панель уходят те же материалы журнала");
 
-  // Сниппет: тихий список с миниатюрами, без таймера и автолистания.
-  assert.match(news, /divide-y/, "материалы разделены волосяными линиями");
-  assert.match(news, /slice\(0, 3\)/, "в сниппете не больше трёх материалов");
+  // Виджет журнала: подпись со ссылкой на весь журнал, свежий материал и две
+  // тихие строки. Ни таймера, ни автолистания, ни заглушек вместо превью.
+  assert.match(news, /divide-y/, "строки разделены волосяными линиями");
+  assert.match(news, /const \[lead, \.\.\.rest\] = posts\.slice\(0, 3\)/, "в виджете не больше трёх материалов");
   assert.doesNotMatch(news, /setInterval|animationPlayState|DURATION/, "автолистания нет");
-  assert.doesNotMatch(news, /HazeSurface|hazeglow/, "у сниппета нет анимированного поля");
+  assert.doesNotMatch(news, /HazeSurface|hazeglow/, "у виджета нет анимированного поля");
   assert.match(news, /aria-label/, "блок подписан для скринридера");
+  assert.match(news, /rounded-lg bg-white\/\[0\.035\]/, "виджет стоит на тоне поверхности");
+  assert.doesNotMatch(news, /MediaPlaceholder|radial-gradient|linear-gradient/, "заглушек и своих градиентов нет");
+  assert.match(news, /lead\.image \?/, "превью рисуется только при загруженном файле");
+  assert.match(news, /allHref = "\/blog"/, "ссылка на весь журнал по умолчанию ведёт в архив");
+  assert.match(news, /lead\.fresh[\s\S]{0,200}bg-\[var\(--pip-accent-signal\)\]/, "свежий материал помечен акцентной точкой");
 
   // Ссылка ведёт на материал и закрывает панель: ручного листания больше нет.
   assert.match(news, /onNavigate/, "переход из сниппета закрывает панель");

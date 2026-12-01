@@ -153,12 +153,13 @@ test("мега-панель — продолжение шапки, по шири
   assert.match(glass, /\.pip-header-hairline\[data-lifted="true"\] \{[\s\S]{0,40}opacity: 0/, "линия гаснет");
 });
 
-test("сниппет в шапке — спокойный список без автолистания", () => {
+test("виджет журнала в шапке — спокойный блок без автолистания", () => {
   const news = read("components/site/header-news.tsx");
   assert.doesNotMatch(news, /setInterval|DURATION|animationPlayState/, "автолистания нет");
-  assert.doesNotMatch(news, /HazeSurface|hazeglow/, "у сниппета нет анимированного поля");
-  assert.match(news, /divide-y/, "материалы разделены волосяными линиями");
+  assert.doesNotMatch(news, /HazeSurface|hazeglow/, "у виджета нет анимированного поля");
+  assert.match(news, /divide-y/, "строки разделены волосяными линиями");
   assert.match(news, /slice\(0, 3\)/, "показывается не больше трёх материалов");
+  assert.doesNotMatch(news, /MediaPlaceholder/, "заглушки вместо превью нет");
 });
 
 test("подвал стоит везде, а «Расскажите о задаче» — не на продукте", () => {
