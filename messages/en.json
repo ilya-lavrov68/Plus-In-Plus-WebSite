@@ -404,7 +404,16 @@
     "largeDesigns": "Large designs",
     "description": "Plus In Plus is a design studio: identity, websites, signage and outdoor media. We also develop our own product, Line Launcher.",
     "product": "Line Launcher",
-    "changelog": "Release history"
+    "changelog": "Release history",
+    "columns": {
+      "product": "Product",
+      "studio": "Studio",
+      "resources": "Resources",
+      "legal": "Legal"
+    },
+    "copyrightLine": "© {year} Plus In Plus. All rights reserved.",
+    "backToTop": "Back to top",
+    "downloadApp": "Download"
   },
   "auth": {
     "login": "Log in",

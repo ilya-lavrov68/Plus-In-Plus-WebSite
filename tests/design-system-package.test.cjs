@@ -59,12 +59,17 @@ test("компоненты не тянут Next, next-intl и роутер: па
 
 test("токены: примитивы, семантика и пятнадцать ролей M3 на месте", () => {
   for (const token of [
-    "--pip-accent-signal: #f4e4b8",
+    "--pip-accent-signal: #dcf4ca",
     "--pip-accent-neutral: #eeeeee",
+    "--pip-pistachio: #dcf4ca",
     "--pip-butter-cream: #f4e4b8",
     "--pip-soft-ink: #23201b",
-    "--pip-surface-dark: #110f10",
-    "--pip-ink-light: #23201b",
+    "--pip-ink-on-accent: #10140d",
+    "--pip-canvas: #000000",
+    "--pip-surface-dark: #0a0a0a",
+    "--pip-elevated: #141414",
+    "--pip-panel: #1a1a1a",
+    "--pip-ink-light: #10140d",
     "--md-sys-color-primary: var(--pip-accent-signal)",
     "--md-sys-color-surface-container-high",
     "--md-sys-shape-corner-large: 16px",

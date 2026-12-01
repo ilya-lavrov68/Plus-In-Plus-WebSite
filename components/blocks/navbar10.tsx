@@ -464,7 +464,7 @@ const Navbar10 = ({
                             "inline-flex h-9 items-center gap-1.5 rounded-[var(--radius-md)] px-3 text-[13px] font-medium transition-colors duration-[var(--pip-motion-hover)]",
                             "focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
                             expanded
-                              ? "bg-[var(--pip-butter-cream)] text-[var(--pip-soft-ink)]"
+                              ? "bg-[var(--pip-accent-signal)] text-[var(--pip-ink-on-accent)]"
                               : "text-foreground/75 hover:bg-white/[0.06] hover:text-foreground",
                           )}
                         >

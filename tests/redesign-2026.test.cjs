@@ -16,18 +16,25 @@ const tokens = read("packages/design-system/src/styles/tokens.css");
 const globals = read("styles/globals.css");
 const glass = read("packages/design-system/src/styles/glass.css");
 
-test("Butter Cream — акцент, Soft Ink — текст на нём", () => {
-  assert.match(tokens, /--pip-butter-cream: #f4e4b8/, "акцент объявлен примитивом");
-  assert.match(tokens, /--pip-soft-ink: #23201b/, "Soft Ink объявлен примитивом");
-  assert.match(tokens, /--pip-accent-signal: #f4e4b8/, "сигнал сайта — кремовый");
-  assert.match(tokens, /--pip-ink-light: #23201b/, "текст на акценте — Soft Ink");
-  assert.match(tokens, /--pip-accent-signal-strong: #e9d69d/, "наведение — ступень крема");
+test("акцент — фисташковый, Butter Cream остаётся знаком", () => {
+  // Решение владельца: акцент берём у Liner (#DCF4CA), крем остаётся тоном
+  // знака и градиентов.
+  assert.match(tokens, /--pip-pistachio: #dcf4ca/, "акцент объявлен примитивом");
+  assert.match(tokens, /--pip-pistachio-strong: #c4e8a8/, "наведение — ступень фисташки");
+  assert.match(tokens, /--pip-ink-on-accent: #10140d/, "текст на акценте — тёмный");
+  assert.match(tokens, /--pip-accent-signal: #dcf4ca/, "сигнал сайта — фисташковый");
+  assert.match(tokens, /--pip-accent-signal-strong: #c4e8a8/, "сигнал при наведении");
+  assert.match(tokens, /--pip-ink-light: #10140d/, "текст на акценте — тот же тёмный");
+  assert.match(tokens, /--pip-butter-cream: #f4e4b8/, "крем остался примитивом знака");
+  assert.match(tokens, /--pip-canvas: #000000/, "холст — чистый чёрный, как у Liner");
+  assert.match(tokens, /--pip-elevated: #141414/, "поднятая поверхность — #141414");
+  assert.match(tokens, /--pip-panel: #1a1a1a/, "панель — #1A1A1A");
   assert.doesNotMatch(tokens, /#ffff01/i, "кислотного жёлтого в системе больше нет");
 
   // Роли приложения читают акцент, а не своё значение.
-  assert.match(globals, /--ring: 43 70% 84%/, "фокусное кольцо кремовое");
-  assert.match(globals, /--md-primary: var\(--pip-butter-cream\)/, "акцент кабинета — тот же крем");
-  assert.match(globals, /--md-on-primary: var\(--pip-soft-ink\)/, "текст на акценте кабинета — Soft Ink");
+  assert.match(globals, /--ring: 95 58% 87%/, "фокусное кольцо фисташковое");
+  assert.match(globals, /--md-primary: var\(--pip-accent-signal\)/, "акцент кабинета — тот же сигнал");
+  assert.match(globals, /--md-on-primary: var\(--pip-soft-ink\)/, "текст на акценте кабинета тёмный");
 });
 
 test("форма: капсул в интерфейсе нет, капсула осталась только аватару", () => {
@@ -88,7 +95,7 @@ test("площадь градиента уменьшена в 1.5 раза, кл
 
 test("жёлтый и белый в градиентах заменены кремовым и пустотой", () => {
   const scale = read("lib/hazeglow-scale.ts");
-  assert.match(scale, /"#ffff01": "#f4e4b8"/, "жёлтая ступень стала кремовой");
+  assert.match(scale, /"#ffff01": "#dcf4ca"/, "жёлтая ступень стала фисташковой");
   assert.match(scale, /"#ffffff": "#110f10"/, "белое стало пустотой — тоном поверхности");
 
   const section = read("components/site/section-glow.tsx");
@@ -135,11 +142,9 @@ test("сниппет в шапке — спокойный список без а
   assert.match(news, /slice\(0, 3\)/, "показывается не больше трёх материалов");
 });
 
-test("подвал в стекле есть везде, а «Расскажите о задаче» — не на продукте", () => {
+test("подвал стоит везде, а «Расскажите о задаче» — не на продукте", () => {
   const layout = read("app/(site)/layout.tsx");
-  const footer = read("components/blocks/footer7.tsx");
 
-  assert.match(footer, /pip-glass/, "подвал — стеклянная панель");
   assert.match(layout, /<Footer \/>/, "подвал стоит на всех страницах");
   assert.match(
     layout,

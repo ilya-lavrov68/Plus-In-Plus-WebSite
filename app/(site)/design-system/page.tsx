@@ -50,7 +50,7 @@ const SURFACES = [
   { token: "surface-container-high", value: "#1C1A1B" },
   { token: "surface-container-highest", value: "#242122" },
   { token: "surface", value: "#110F10" },
-  { token: "primary", value: "#F4E4B8" },
+  { token: "primary", value: "#DCF4CA" },
 ];
 
 const TYPE_SCALE = [

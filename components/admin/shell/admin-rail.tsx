@@ -210,7 +210,7 @@ export function AdminRail({
                       aria-hidden="true"
                       className={cn(
                         "size-4 shrink-0",
-                        isActiveSection ? "text-[var(--pip-butter-cream)]" : "text-on-surface-variant/70",
+                        isActiveSection ? "text-[var(--pip-accent-signal)]" : "text-on-surface-variant/70",
                       )}
                     />
                     <span className="min-w-0 flex-1 truncate">{section.label}</span>
@@ -238,7 +238,7 @@ export function AdminRail({
                     aria-hidden="true"
                     className={cn(
                       "size-4 shrink-0",
-                      isActiveSection ? "text-[var(--pip-butter-cream)]" : "text-on-surface-variant/70",
+                      isActiveSection ? "text-[var(--pip-accent-signal)]" : "text-on-surface-variant/70",
                     )}
                   />
                   <span className="min-w-0 flex-1 truncate">{section.label}</span>
@@ -282,7 +282,7 @@ export function AdminRail({
                               aria-hidden="true"
                               className={cn(
                                 "size-3.5 shrink-0",
-                                isActive ? "text-[var(--pip-butter-cream)]" : "text-on-surface-variant/60",
+                                isActive ? "text-[var(--pip-accent-signal)]" : "text-on-surface-variant/60",
                               )}
                             />
                             <span className="min-w-0 flex-1 truncate">{item.label}</span>

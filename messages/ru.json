@@ -404,7 +404,16 @@
     "largeDesigns": "Крупноформатный дизайн",
     "description": "Plus In Plus — дизайн-студия: айдентика, сайты, вывески и наружная реклама. Развиваем собственный продукт Line Launcher.",
     "product": "Line Launcher",
-    "changelog": "История версий"
+    "changelog": "История версий",
+    "columns": {
+      "product": "Продукт",
+      "studio": "Студия",
+      "resources": "Материалы",
+      "legal": "Правовая информация"
+    },
+    "copyrightLine": "© {year} Plus In Plus. Все права защищены.",
+    "backToTop": "Наверх",
+    "downloadApp": "Скачать"
   },
   "auth": {
     "login": "Войти",

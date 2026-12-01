@@ -162,7 +162,7 @@ export const WORK_CASES: WorkCase[] = [
           "Собственная айдентика — это тоже работа, которую можно показать. Мы собрали её как систему: знак, четыре цвета, один гротеск и правила, по которым они живут на вывеске, в интерфейсе и в печати.",
         facts: [
           { label: "Роль", value: "Айдентика и дизайн-система" },
-          { label: "Палитра", value: "#EEEEEE | #F4E4B8 | #110F10 | #2B292A" },
+          { label: "Палитра", value: "#EEEEEE | #DCF4CA | #110F10 | #2B292A" },
           { label: "Знак", value: "Плюс в сетке 6×6" },
           { label: "Носители", value: "Сайт, документы, вывеска" },
         ],
@@ -198,7 +198,7 @@ export const WORK_CASES: WorkCase[] = [
           "Our own identity is work we can show. We built it as a system: one mark, four colours, one grotesque and the rules that let them live on a sign, in an interface and in print.",
         facts: [
           { label: "Role", value: "Identity and design system" },
-          { label: "Palette", value: "#EEEEEE | #F4E4B8 | #110F10 | #2B292A" },
+          { label: "Palette", value: "#EEEEEE | #DCF4CA | #110F10 | #2B292A" },
           { label: "Mark", value: "A plus on a 6×6 grid" },
           { label: "Surfaces", value: "Website, documents, signage" },
         ],

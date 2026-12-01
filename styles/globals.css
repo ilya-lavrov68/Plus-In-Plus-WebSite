@@ -538,15 +538,17 @@
 @layer base {
   :root,
   .dark {
-    --background: 330 6.3% 6.3%;
-    --foreground: 0 0% 93.3%;
-    --card: 330 2% 10.6%;
-    --card-foreground: 0 0% 93.3%;
-    --popover: 330 5% 9%;
+    /* Холст — чистый чёрный, как у Liner: поверхности отличаются ступенью
+     * тона, а не серым фоном страницы. */
+    --background: 0 0% 0%;
+    --foreground: 0 0% 100%;
+    --card: 0 0% 4%;
+    --card-foreground: 0 0% 100%;
+    --popover: 0 0% 8%;
     --popover-foreground: 0 0% 93.3%;
-    /* Фирменный акцент Plus In Plus: Butter Cream #F4E4B8, текст на нём —
-     * Soft Ink #23201B. Им работают заливка главного действия, текст-сигнал
-     * и фокус. */
+    /* Акцент Plus In Plus: фисташковый #DCF4CA с тёмным текстом #10140D
+     * (язык Liner). Им работают заливка главного действия, текст-сигнал и
+     * фокус. Butter Cream остался тоном знака и градиентов. */
     --primary: var(--pip-action);
     --primary-foreground: var(--pip-action-ink);
     /* Подложка кнопки при наведении: тёмно-серый, поверх него — кремовый текст. */
@@ -563,7 +565,7 @@
     --destructive-text: 0 85% 68%;
     --border: 0 0% 15.5%;
     --input: 0 0% 15.5%;
-    --ring: 43 70% 84%; /* Butter Cream #F4E4B8 */
+    --ring: 95 58% 87%; /* фисташковый акцент #DCF4CA */
     --radius: 12px;
 
     --mobile-bottom-nav-height: 4.5rem;
@@ -620,7 +622,7 @@
      * `on-*` чуть приглушены относительно белого: белый на чёрном утомляет
      * при долгой работе.
      */
-    --md-primary: var(--pip-butter-cream);
+    --md-primary: var(--pip-accent-signal);
     --md-on-primary: var(--pip-soft-ink);
     --md-primary-container: #3b3423;
     --md-on-primary-container: #f7ecc9;
@@ -659,9 +661,9 @@
     --md-inverse-on-surface: #1b1c21;
 
     /* Фиолетовый — единственный цветной акцент навигации и фокуса. */
-    --md-signal: var(--pip-butter-cream);
+    --md-signal: var(--pip-accent-signal);
     --hover-surface: #212329;
-    --pip-signal: var(--pip-butter-cream);
+    --pip-signal: var(--pip-accent-signal);
     --pip-violet: #b9c4d8;
 
     /*
@@ -681,15 +683,15 @@
     --admin-hairline-strong: rgb(255 255 255 / 13%);
     /* Акцент панели — тот же Butter Cream, что и на сайте: один бренд,
        один цвет действия. Фиолетовый ушёл вместе с «круглой» темой. */
-    --admin-violet: var(--pip-butter-cream);
+    --admin-violet: var(--pip-accent-signal);
     --admin-violet-soft: rgb(244 228 184 / 18%);
-    --admin-lime: var(--pip-butter-cream);
+    --admin-lime: var(--pip-accent-signal);
     --admin-lime-ink: var(--pip-soft-ink);
     --admin-mint: #b9c4d8;
     --admin-orange: #f97316;
 
     /* Ряды данных: фиолетовый и холодный синий. */
-    --admin-tone-1: var(--pip-butter-cream);
+    --admin-tone-1: var(--pip-accent-signal);
     --admin-tone-2: #d9c79a;
     --admin-tone-3: #b9c4d8;
     --admin-tone-4: #e9dcc0;

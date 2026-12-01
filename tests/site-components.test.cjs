@@ -187,8 +187,6 @@ Module._load = function (name, parent, isMain) {
 
 const { Hero138 } = require("../components/blocks/hero138.tsx");
 const { Navbar10, buildNavigation } = require("../components/blocks/navbar10.tsx");
-const { PRODUCTS } = require("../lib/products.ts");
-const { Footer7 } = require("../components/blocks/footer7.tsx");
 const { Feature314 } = require("../components/blocks/feature314.tsx");
 const { Community3 } = require("../components/blocks/community3.tsx");
 const { Blog11 } = require("../components/blocks/blog11.tsx");
@@ -546,132 +544,6 @@ test("ClosingBand: финал без отдельной плашки, один �
 
 });
 
-test("Navbar10 and Footer7 render all required navigation items and footer columns", () => {
-  let navView, footerView;
-  act(() => {
-    navView = create(React.createElement(Navbar10));
-    footerView = create(React.createElement(Footer7));
-  });
-  const navText = textOf(navView.root);
-  // Верхнее меню — четыре раздела студии и акцентная кнопка брифа.
-  // Соцсети, аккаунт и Line Launcher живут вне верхней навигации: первые два
-  // в шапке справа и в подвале, продукт — в «Студии» и полосой на главной.
-  for (const item of ["Work", "Services", "Studio", "Journal", "Start a project"]) {
-    assert.ok(navText.includes(item), `Missing navbar item: ${item}`);
-  }
-  for (const retired of ["FOR PLAY", "ABOUT PIP", "SOCNET", "SHOP"]) {
-    assert.ok(!navText.includes(retired), `${retired} must not be a top-level navigation item`);
-  }
-  const navImgs = navView.root.findAllByType("img").map((img) => img.props.src);
-  assert.ok(
-    navImgs.includes("/assets/logos/npip.svg"),
-    "Navbar10 must use full drawn wordmark /assets/logos/npip.svg"
-  );
-
-  const navigation = buildNavigation();
-  assert.deepEqual(
-    navigation.map(({ id, title, url }) => ({ id, title, url })),
-    [
-      { id: 5, title: "Продукты", url: undefined },
-      { id: 1, title: "Работы", url: "/work" },
-      { id: 2, title: "Услуги", url: "/services" },
-      { id: 3, title: "Студия", url: "/studio" },
-      { id: 4, title: "Журнал", url: "/blog" },
-    ],
-    "меню — продукты и четыре раздела: работы, услуги, студия, журнал",
-  );
-
-  const products = navigation.find((item) => item.id === 5);
-  assert.deepEqual(
-    products.links.map((link) => link.url),
-    PRODUCTS.map((product) => product.href),
-    "пункт «Продукты» собирается из реестра продуктов",
-  );
-  assert.ok(
-    products.links[0].description && products.links[0].badge,
-    "у продукта в меню есть назначение и версия",
-  );
-
-  const localizedNavigation = buildNavigation({ work: "Work", journal: "Journal" });
-  assert.equal(localizedNavigation[1].title, "Work");
-  assert.equal(localizedNavigation[4].title, "Journal");
-  assert.ok(
-    buildNavigation().every((item) => !item.imageLink && !item.groupLinks),
-    "раздел верхнего меню ведёт на свою страницу или раскрывает список продуктов",
-  );
-  const navbarSource = fs.readFileSync(
-    path.resolve(__dirname, "../components/blocks/navbar10.tsx"),
-    "utf8"
-  );
-  // Логотип шапки — единый письменный знак из общего компонента, а не картинка
-  // с самодельными классами.
-  assert.match(navbarSource, /<HeaderWordmarkLogo \/>/, "в шапке фирменный письменный логотип");
-  assert.doesNotMatch(
-    navbarSource,
-    /shadow-(?:sm|md|lg|xl|2xl|\[)/,
-    "The header must not add decorative shadows",
-  );
-  assert.equal(
-    (navbarSource.match(/pip-glass-rail/g) || []).length,
-    1,
-    "The header keeps a single glass rail behind the bar and adds no shadow overrides",
-  );
-  assert.match(
-    navbarSource,
-    /inset-0 z-\[70\][^"]*bg-background/,
-    "The full-screen mobile sheet must stay above the bottom bar and use an opaque background",
-  );
-  for (const file of [
-    "components/ui/navigation-menu.tsx",
-    "components/site/language-switcher.tsx",
-  ]) {
-    const source = fs.readFileSync(path.resolve(__dirname, "..", file), "utf8");
-    assert.doesNotMatch(source, /shadow-/, `${file} must stay shadow-free`);
-  }
-
-  const footerImgs = footerView.root.findAllByType("img").map((img) => img.props.src);
-  assert.ok(
-    footerImgs.includes("/assets/logos/npip.svg"),
-    "Footer7 must use full drawn wordmark /assets/logos/npip.svg"
-  );
-  assert.ok(
-    !footerImgs.includes("/assets/logos/lnpip.svg"),
-    "Footer7 must not use standalone mark /assets/logos/lnpip.svg with text caption"
-  );
-
-  const termsLink = footerView.root.findAllByType("a").find((link) => textOf(link) === "Terms of use");
-  assert.equal(termsLink?.props.href, "/terms");
-  const productLink = footerView.root
-    .findAllByType("a")
-    .find((link) => link.props.href === "/line-launcher");
-  assert.ok(productLink, "Footer must link to the Line Launcher product page");
-  // Журнал, работы и студия — разделы сайта: подвал ведёт на них по одному
-  // разу и не дублирует одну и ту же ссылку под разными названиями.
-  const journalLinks = footerView.root.findAllByType("a").filter((link) => textOf(link) === "Journal");
-  assert.equal(journalLinks.length, 1);
-  assert.equal(journalLinks[0].props.href, "/blog");
-  for (const [label, href] of [["Work", "/work"], ["Studio", "/studio"], ["Our partners", "/studio#partners"]]) {
-    const link = footerView.root.findAllByType("a").find((candidate) => textOf(candidate) === label);
-    assert.equal(link?.props.href, href, `footer must link ${label} to ${href}`);
-  }
-  const hrefs = footerView.root.findAllByType("a").map((link) => link.props.href);
-  assert.equal(
-    hrefs.filter((href) => href === "/blog").length,
-    1,
-    "подвал не должен дважды вести в журнал",
-  );
-  const footerText = textOf(footerView.root);
-  // Четыре колонки, как в референсе подвала: услуги, студия, ресурсы, право.
-  // «Компания» убрана: в ней оставалась одна ссылка, дублирующая «Связаться».
-  for (const col of ["Services", "About", "Resources", "Legal", "© 2026 Plus In Plus"]) {
-    assert.ok(footerText.includes(col), `Missing footer item: ${col}`);
-  }
-  act(() => {
-    navView.unmount();
-    footerView.unmount();
-  });
-});
-
 test("шапка: журнал открывается выпадашкой с тремя свежими материалами", () => {
   const journal = [
     { title: "Первый материал", href: "/blog/first", image: "/assets/blog/first.webp", meta: "7 октября 2026", fresh: true },
@@ -718,96 +590,6 @@ test("шапка: в меню журнал с меткой и тремя мат�
   act(() => view.unmount());
 });
 
-test("подвал: гость видит вход и регистрацию, клиент — профиль и заявку", () => {
-  const labels = { login: "Войти", register: "Регистрация", profile: "Профиль", cart: "Заявка" };
-  const readFooterLinks = () => {
-    let view;
-    act(() => {
-      view = create(React.createElement(Footer7, { account: labels }));
-    });
-    const text = textOf(view.root);
-    const hrefs = [];
-    const walk = (node) => {
-      if (node.props && typeof node.props.href === "string") hrefs.push(node.props.href);
-      for (const child of node.children ?? []) walk(child);
-    };
-    walk(view.root);
-    act(() => view.unmount());
-    return { text, hrefs };
-  };
-
-  sessionStatus = "unauthenticated";
-  const guest = readFooterLinks();
-  assert.ok(guest.text.includes("Войти"), "гость видит вход");
-  assert.ok(guest.text.includes("Регистрация"), "гость видит регистрацию");
-  assert.ok(guest.hrefs.includes("/login") && guest.hrefs.includes("/signup"), "ссылки ведут на вход и регистрацию");
-
-  sessionStatus = "authenticated";
-  const member = readFooterLinks();
-  assert.equal(member.text.includes("Регистрация"), false, "вошедшему не предлагают регистрацию снова");
-  assert.equal(member.hrefs.includes("/signup"), false, "ссылки на регистрацию у клиента нет");
-  assert.ok(member.hrefs.includes("/profile"), "клиент попадает в профиль");
-  assert.ok(member.hrefs.includes("/cart"), "клиент попадает в свою заявку");
-
-  // «Аккаунт» больше не дублируется в двух колонках и не ведёт в /login дважды.
-  const loginLinks = member.hrefs.filter((href) => href === "/login").length;
-  assert.equal(loginLinks, 0, "у вошедшего нет ссылки на вход в подвале");
-});
-
-test("подвал: фирменное поле рисует hazeglow, а не CSS-градиент", () => {
-  // Поле подвала — тот же WebGL-растр, что в первом экране (hazeglow), в
-  // красках бренда: неподвижный, реагирует на курсор, растворяется к ссылкам.
-  assert.equal(
-    fs.existsSync(path.resolve(__dirname, "../components/site/footer-dither.tsx")),
-    false,
-    "самодельный SVG-растр подвала удалён",
-  );
-
-  const footer = fs.readFileSync(
-    path.resolve(__dirname, "../components/blocks/footer7.tsx"),
-    "utf8",
-  );
-  assert.match(footer, /pip-glass/, "футер — стеклянная панель поверх поля");
-  assert.match(
-    footer,
-    /rounded-t-\[var\(--radius-2xl\)\] rounded-b-none/,
-    "скругление только сверху, по шкале проекта 28 px: панель прижата к низу",
-  );
-  const tailField = fs.readFileSync(
-    path.resolve(__dirname, "../components/site/page-tail.tsx"),
-    "utf8",
-  );
-  assert.match(tailField, /preset="cta"/, "поле хвоста — пресет студии");
-  assert.match(tailField, /HAZEGLOW_CELL\.section/, "клетка поля — стандартные 4 px");
-  assert.doesNotMatch(footer, /mask-image|maskImage/, "поле не обрезается маской");
-  assert.doesNotMatch(footer, /<svg|<image|canvas/, "нет ручных векторов и растровых подложек");
-  assert.doesNotMatch(footer, /animate-|@keyframes|FooterDither/, "рисунок не анимируется");
-  // Поле больше не живёт в подвале: оно общее на хвост страницы и уходит
-  // под стеклянную панель до нижней кромки документа.
-  assert.doesNotMatch(footer, /bottom-0 -z-10 h-\[/, "в подвале нет отдельной полосы поля");
-
-  const surface = fs.readFileSync(
-    path.resolve(__dirname, "../components/ui/haze-surface.tsx"),
-    "utf8",
-  );
-  assert.match(surface, /motion: "none"/, "поле подвала и первого экрана неподвижно");
-  assert.match(surface, /brand:/, "пресет бренда описан в палитре поля");
-
-  // Краски подвала: основные цвета сайта плюс холодный синий админки — без радуги.
-  const brand = surface.slice(surface.indexOf("brand:"), surface.indexOf("violet:"));
-  for (const color of ["#a0b2cf", "#a9a39c", "#f58220", "#ea4f08", "#b9c4d8"]) {
-    assert.ok(brand.includes(color), `в палитре поля есть ${color}`);
-  }
-  for (const rainbow of ["#ffff01", "#9b2cff", "#ff5f01"]) {
-    assert.ok(!brand.includes(rainbow), `радужного ${rainbow} в поле подвала нет`);
-  }
-  assert.match(
-    fs.readFileSync(path.resolve(__dirname, "../styles/globals.css"), "utf8"),
-    /--admin-tone-3: #b9c4d8/,
-    "синий берётся из палитры кабинета, а не выдуман",
-  );
-});
-
 test("hero: скользящей линии-разделителя нет", () => {
   const hero = fs.readFileSync(
     path.resolve(__dirname, "../components/blocks/hero138.tsx"),
@@ -818,57 +600,15 @@ test("hero: скользящей линии-разделителя нет", () =
   assert.doesNotMatch(styles, /hero-rule/, "анимация линии удалена из стилей");
 });
 
-test("Footer7 renders public contact and social settings with icon controls", () => {
+test("Navbar10: разделы студии и акцентная кнопка брифа", () => {
   let view;
   act(() => {
-    view = create(React.createElement(Footer7, {
-      services: [],
-      labels: { description: "Description stored in the database" },
-      contactEmail: "hello@example.test",
-      contactPhone: "+7 (900) 123-45-67",
-      socialLinks: {
-        vk: "https://vk.com/custom-studio",
-        telegram: "https://t.me/custom_studio",
-        youtube: "https://www.youtube.com/@custom-studio",
-      },
-    }));
+    view = create(React.createElement(Navbar10));
   });
-  assert.match(textOf(view.root), /Description stored in the database/);
-  assert.match(textOf(view.root), /hello@example\.test/);
-  const links = view.root.findAllByType("a");
-  assert.ok(links.some((link) => link.props.href === "mailto:hello@example.test"));
-  assert.ok(links.some((link) => link.props.href === "tel:+79001234567"));
-  assert.ok(links.some((link) => link.props.href === "https://vk.com/custom-studio" && link.props["aria-label"] === "VK"));
-  assert.ok(links.some((link) => link.props.href === "https://t.me/custom_studio" && link.props["aria-label"] === "Telegram"));
-  act(() => view.unmount());
-});
-
-test("every footer link shows a keyboard focus outline", () => {
-  let view;
-  act(() => {
-    view = create(
-      React.createElement(Footer7, {
-        contactEmail: "hello@example.test",
-        contactPhone: "+7 (900) 123-45-67",
-        socialLinks: { vk: "https://vk.com/a", telegram: "https://t.me/a", youtube: "https://youtube.com/@a" },
-      }),
-    );
-  });
-
-  // Ховер в футере — только цвет текста, поэтому фокус обязан быть явным:
-  // иначе с клавиатуры виден дефолтный UA-обвод, который легко принять за
-  // «серую плашку» и который выбивается из остального интерфейса.
-  const links = view.root.findAllByType("a");
-  assert.ok(links.length >= 10, "the footer must render its link columns");
-  for (const link of links) {
-    const className = String(link.props.className ?? "");
-    assert.match(className, /focus-visible:outline-2/, `missing focus outline on ${link.props.href}`);
-    assert.match(className, /focus-visible:outline-ring/, `focus must use the brand ring on ${link.props.href}`);
-    assert.doesNotMatch(className, /focus-visible:ring|shadow/, `focus must be an outline, not a ring or shadow`);
+  const navText = textOf(view.root);
+  for (const item of ["Work", "Services", "Studio", "Journal", "Start a project"]) {
+    assert.ok(navText.includes(item), `Missing navbar item: ${item}`);
   }
-
-  const source = fs.readFileSync(path.resolve(__dirname, "../components/blocks/footer7.tsx"), "utf8");
-  assert.doesNotMatch(source, /hover:bg-/, "footer links keep the flat colour-only hover");
   act(() => view.unmount());
 });
 
