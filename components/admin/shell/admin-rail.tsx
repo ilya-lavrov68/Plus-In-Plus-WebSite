@@ -5,10 +5,10 @@ import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import {
   Activity,
-  Bell,
   Boxes,
   CalendarDays,
   CheckCheck,
+  ChevronDown,
   Circle,
   ExternalLink,
   FileText,
@@ -75,10 +75,7 @@ const QUICK_CREATE = [
   { href: "/admin/posts/new", label: "Запись" },
 ];
 
-/**
- * Иконка пункта второй колонки. Пункт различается полной ссылкой (вид списка
- * живёт в запросе), затем — разделом, и только потом общей точкой.
- */
+/** Иконка пункта: сначала полная ссылка, затем раздел, и только потом точка. */
 function iconFor(href: string): LucideIcon {
   return ICONS[href] ?? ICONS[href.split("?")[0]] ?? Circle;
 }
@@ -112,7 +109,6 @@ function useActiveSection(sections: RailSection[]) {
         hrefMatches(section.href, pathname, search) ||
         section.items.some((item) => hrefMatches(item.href, pathname, search)),
     ) ?? sections[0];
-  // Активный подраздел: сначала ссылки с запросом (они точнее), затем обычные.
   const activeItemHref =
     active.items.find((item) => item.href.includes("?") && hrefMatches(item.href, pathname, search))?.href ??
     active.items.find((item) => hrefMatches(item.href, pathname, search))?.href;
@@ -120,12 +116,13 @@ function useActiveSection(sections: RailSection[]) {
 }
 
 /**
- * Боковая панель — внутренние разделы выбранной группы, как списки писем на
- * референсе.
+ * Боковая навигация кабинета.
  *
- * Главные разделы живут в нижнем доке, поэтому здесь только подписи: заголовок
- * группы, её страницы со счётчиками. Панель стеклянная — она лежит поверх
- * рабочего поля, а не рядом с ним.
+ * Решение владельца: не иконный рельс с отдельной колонкой, а обычный сайдбар.
+ * Разделы сгруппированы кнопками-дропдаунами («Каталог», «Контент», «Система»):
+ * клик раскрывает страницы группы прямо в панели, активная группа раскрыта
+ * всегда. Так в панели видно структуру целиком и не нужно держать два уровня
+ * навигации одновременно.
  */
 export function AdminRail({
   sections,
@@ -142,19 +139,21 @@ export function AdminRail({
   navLabel: string;
   quickCreateHint: string;
   toggleLabel: string;
-  /** Подпись группы главных разделов внутри панели. */
-  dockLabel: string;
+  /** Подпись группы в подвале панели: у простого сайдбара она не нужна. */
+  dockLabel?: string;
 }) {
   const { active, activeItemHref } = useActiveSection(sections);
   const [open, setOpen] = React.useState(false);
-  const initials = (user.email.split("@")[0] ?? "PIP")
-    .slice(0, 2)
-    .toUpperCase();
-  const items = active?.items ?? [];
+  // Раскрытая группа: по умолчанию та, в которой находится посетитель. При
+  // переходе группа открывается сама — состояние выводится из пути, а не
+  // синхронизируется эффектом.
+  const [manualKey, setManualKey] = React.useState<string | null>(null);
+  const expandedKey = manualKey === null ? (active?.key ?? "") : manualKey;
+  const initials = (user.email.split("@")[0] ?? "PIP").slice(0, 2).toUpperCase();
 
   const body = (
     <>
-      <div className="flex items-center gap-2 px-4 pt-4">
+      <div className="flex items-center gap-2 px-3 pt-3">
         <img
           src="/assets/logos/lnpip.svg"
           alt=""
@@ -170,106 +169,151 @@ export function AdminRail({
           type="button"
           aria-label={toggleLabel}
           onClick={() => setOpen(false)}
-          className="grid size-8 place-items-center rounded-xl bg-on-surface/6 text-on-surface-variant transition-colors hover:text-white lg:hidden"
+          className="grid size-8 place-items-center rounded-[var(--radius-sm)] text-on-surface-variant transition-colors hover:bg-white/[0.06] hover:text-on-surface lg:hidden"
         >
           <X className="size-4" aria-hidden="true" />
         </button>
       </div>
 
-      <div className="mt-4 flex items-center gap-1.5 px-4">
-        <span className="admin-tile" aria-hidden="true" title={user.roleLabel}>
-          <Bell className="size-4" />
-        </span>
+      <div className="mt-3 px-3">
         <QuickCreate hint={quickCreateHint} />
       </div>
 
-      <div className="mt-5 flex items-center justify-between gap-2 px-4">
-        <h2 className="min-w-0 truncate text-[13px] font-medium text-white">
-          {active?.label}
-        </h2>
-      </div>
-
       <nav
-        aria-label={active?.label ?? navLabel}
-        className="pip-scroll mt-1.5 min-h-0 flex-1 overflow-y-auto px-2 pb-2"
+        aria-label={navLabel}
+        className="pip-scroll mt-3 min-h-0 flex-1 overflow-y-auto px-2 pb-2"
         data-lenis-prevent=""
       >
-        {items.length === 0 ? (
-          <p className="px-2.5 py-2 text-[12px] text-on-surface-variant/70">
-            {active?.label}
-          </p>
-        ) : (
-          <ul className="flex flex-col gap-0.5">
-            {items.map((item) => {
-              const isActive = item.href === activeItemHref;
+        <ul className="flex flex-col gap-0.5">
+          {sections.map((section) => {
+            const Icon = ICONS[section.key] ?? LayoutDashboard;
+            const isActiveSection = section.key === active?.key;
+            const isExpanded = expandedKey === section.key && section.items.length > 0;
+            const total = section.items.reduce((sum, item) => sum + (item.count ?? 0), 0);
+
+            if (section.items.length === 0) {
               return (
-                <li key={item.href}>
+                <li key={section.key}>
                   <Link
-                    href={item.href}
+                    href={section.href}
                     onClick={() => setOpen(false)}
-                    aria-current={isActive ? "page" : undefined}
+                    aria-current={isActiveSection ? "page" : undefined}
                     className={cn(
-                      "flex min-h-9 cursor-pointer items-center gap-2 rounded-lg px-2.5 text-[13px] transition-colors duration-[var(--pip-motion-hover)]",
-                      "focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary",
-                      isActive
-                        ? "bg-on-surface/10 font-medium text-white"
-                        : "text-on-surface-variant hover:bg-on-surface/5 hover:text-white",
+                      "flex min-h-9 items-center gap-2.5 rounded-[var(--radius-md)] px-2.5 text-[13px] transition-colors duration-[var(--pip-motion-hover)]",
+                      "focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
+                      isActiveSection
+                        ? "bg-white/[0.08] font-medium text-on-surface"
+                        : "text-on-surface-variant hover:bg-white/[0.05] hover:text-on-surface",
                     )}
                   >
-                    {/*
-                      Иконка вместо точки: точка не говорила, куда ведёт пункт,
-                      а значок раздела читается до подписи — как в рельсе.
-                    */}
-                    {(() => {
-                      const Icon = iconFor(item.href);
-                      return (
-                        <Icon
-                          className={cn(
-                            "size-3.5 shrink-0 transition-colors duration-[var(--pip-motion-hover)]",
-                            isActive ? "text-[var(--admin-violet)]" : "text-on-surface-variant/70",
-                          )}
-                          aria-hidden="true"
-                        />
-                      );
-                    })()}
-                    <span className="min-w-0 flex-1 truncate">
-                      {item.label}
-                    </span>
-                    {typeof item.count === "number" && item.count > 0 ? (
-                      <span className="shrink-0 text-[11px] tabular-nums text-on-surface-variant">
-                        {item.count}
-                      </span>
-                    ) : null}
+                    <Icon
+                      aria-hidden="true"
+                      className={cn(
+                        "size-4 shrink-0",
+                        isActiveSection ? "text-[var(--pip-butter-cream)]" : "text-on-surface-variant/70",
+                      )}
+                    />
+                    <span className="min-w-0 flex-1 truncate">{section.label}</span>
                   </Link>
                 </li>
               );
-            })}
-          </ul>
-        )}
+            }
+
+            return (
+              <li key={section.key}>
+                <button
+                  type="button"
+                  aria-expanded={isExpanded}
+                  aria-controls={`admin-group-${section.key}`}
+                  onClick={() => setManualKey(isExpanded ? "" : section.key)}
+                  className={cn(
+                    "flex min-h-9 w-full cursor-pointer items-center gap-2.5 rounded-[var(--radius-md)] px-2.5 text-left text-[13px] transition-colors duration-[var(--pip-motion-hover)]",
+                    "focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
+                    isActiveSection
+                      ? "font-medium text-on-surface"
+                      : "text-on-surface-variant hover:bg-white/[0.05] hover:text-on-surface",
+                  )}
+                >
+                  <Icon
+                    aria-hidden="true"
+                    className={cn(
+                      "size-4 shrink-0",
+                      isActiveSection ? "text-[var(--pip-butter-cream)]" : "text-on-surface-variant/70",
+                    )}
+                  />
+                  <span className="min-w-0 flex-1 truncate">{section.label}</span>
+                  {total > 0 ? (
+                    <span className="shrink-0 text-[11px] tabular-nums text-on-surface-variant">
+                      {total}
+                    </span>
+                  ) : null}
+                  <ChevronDown
+                    aria-hidden="true"
+                    className={cn(
+                      "size-3.5 shrink-0 text-on-surface-variant/70 transition-transform duration-[var(--pip-motion-hover)]",
+                      isExpanded && "rotate-180",
+                    )}
+                  />
+                </button>
+
+                {isExpanded ? (
+                  <ul
+                    id={`admin-group-${section.key}`}
+                    className="mt-0.5 mb-1 ml-[1.35rem] flex flex-col gap-0.5 pl-1.5"
+                  >
+                    {section.items.map((item) => {
+                      const ItemIcon = iconFor(item.href);
+                      const isActive = item.href === activeItemHref;
+                      return (
+                        <li key={item.href}>
+                          <Link
+                            href={item.href}
+                            onClick={() => setOpen(false)}
+                            aria-current={isActive ? "page" : undefined}
+                            className={cn(
+                              "flex min-h-8 items-center gap-2 rounded-[var(--radius-sm)] px-2 text-[12.5px] transition-colors duration-[var(--pip-motion-hover)]",
+                              "focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
+                              isActive
+                                ? "bg-white/[0.08] font-medium text-on-surface"
+                                : "text-on-surface-variant hover:bg-white/[0.05] hover:text-on-surface",
+                            )}
+                          >
+                            <ItemIcon
+                              aria-hidden="true"
+                              className={cn(
+                                "size-3.5 shrink-0",
+                                isActive ? "text-[var(--pip-butter-cream)]" : "text-on-surface-variant/60",
+                              )}
+                            />
+                            <span className="min-w-0 flex-1 truncate">{item.label}</span>
+                            {typeof item.count === "number" && item.count > 0 ? (
+                              <span className="shrink-0 text-[11px] tabular-nums text-on-surface-variant">
+                                {item.count}
+                              </span>
+                            ) : null}
+                          </Link>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                ) : null}
+              </li>
+            );
+          })}
+        </ul>
+        <span className="sr-only">{dockLabel}</span>
       </nav>
 
-      {/*
-        Главные разделы. Раньше док висел отдельной пилюлей поверх окна — это
-        читалось как второй объект навигации. Теперь он живёт в той же панели,
-        что и внутренние разделы: одна стеклянная поверхность, один объект.
-      */}
-      <SectionDock
-        sections={sections}
-        activeKey={active?.key}
-        label={dockLabel}
-        onNavigate={() => setOpen(false)}
-      />
-
-      <div className="mt-2 flex items-center gap-2 px-3 pb-3">
+      <div className="mt-auto flex items-center gap-2 px-2 py-2">
         <Link
           href="/"
-          className="flex min-h-9 min-w-0 flex-1 items-center gap-2 rounded-lg px-2 text-[12px] text-on-surface-variant transition-colors hover:bg-on-surface/5 hover:text-white focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+          className="flex min-h-9 min-w-0 flex-1 items-center gap-2 rounded-[var(--radius-md)] px-2 text-[12px] text-on-surface-variant transition-colors hover:bg-white/[0.05] hover:text-on-surface focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
         >
           <ExternalLink className="size-3.5 shrink-0" aria-hidden="true" />
           <span className="truncate">{viewSite}</span>
         </Link>
         <span
-          className="grid size-7 shrink-0 place-items-center rounded-full bg-on-surface/10 text-[10px] font-medium text-white"
+          className="grid size-7 shrink-0 place-items-center rounded-[var(--md-sys-shape-corner-avatar)] bg-white/[0.08] text-[10px] font-medium text-on-surface"
           title={`${user.email} · ${user.roleLabel}`}
         >
           {initials}
@@ -277,7 +321,7 @@ export function AdminRail({
         <Link
           href="/logout"
           aria-label={user.roleLabel}
-          className="grid size-7 shrink-0 place-items-center rounded-xl text-on-surface-variant transition-colors hover:bg-on-surface/8 hover:text-white focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+          className="grid size-7 shrink-0 place-items-center rounded-[var(--radius-sm)] text-on-surface-variant transition-colors hover:bg-white/[0.08] hover:text-on-surface focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
         >
           <LogOut className="size-3.5" aria-hidden="true" />
         </Link>
@@ -287,32 +331,28 @@ export function AdminRail({
 
   return (
     <>
-      {/* Мобильная полоса: навигация живёт в шторке. */}
+      {/* На телефоне панель живёт в шторке: та же навигация, без второго дока. */}
       <div className="flex items-center gap-2 px-3 py-2 lg:hidden">
         <button
           type="button"
+          id="admin-menu-trigger"
           onClick={() => setOpen(true)}
-          className="flex items-center gap-2 rounded-full bg-on-surface/8 px-3 py-2 text-xs text-white focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+          className="flex items-center gap-2 rounded-[var(--radius-md)] bg-white/[0.08] px-3 py-2 text-xs text-on-surface focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
         >
           <Menu className="size-4" aria-hidden="true" />
           {active?.label ?? navLabel}
         </button>
         <Link
           href="/"
-          className="ml-auto rounded-full bg-on-surface/8 px-3 py-2 text-xs text-on-surface-variant"
+          className="ml-auto rounded-[var(--radius-md)] bg-white/[0.08] px-3 py-2 text-xs text-on-surface-variant"
         >
           {viewSite}
         </Link>
       </div>
 
-      <aside
-        className="admin-sidebar pip-glass hidden lg:flex"
-        aria-label={navLabel}
-      >
+      <aside className="admin-sidebar pip-glass hidden lg:flex" aria-label={navLabel}>
         {body}
       </aside>
-
-      <AdminDock sections={sections} label={dockLabel} />
 
       {open ? (
         <div className="fixed inset-0 z-50 flex lg:hidden">
@@ -328,96 +368,6 @@ export function AdminRail({
         </div>
       ) : null}
     </>
-  );
-}
-
-/**
- * Главные разделы.
- *
- * Внутри панели это тихая вставка на подложке: иконки без подписей, активная —
- * фиолетовая плитка. На телефоне та же группа живёт отдельной пилюлей внизу
- * экрана — панель там спрятана в шторку, и до разделов нужен быстрый доступ.
- */
-function SectionDock({
-  sections,
-  activeKey,
-  label,
-  onNavigate,
-}: {
-  sections: RailSection[];
-  activeKey?: string;
-  label: string;
-  onNavigate?: () => void;
-}) {
-  return (
-    <nav aria-label={label} className="mt-1 px-3">
-      <div className="flex items-center justify-center gap-0.5 rounded-full bg-on-surface/6 p-1">
-        {sections.map((section) => {
-          const Icon = ICONS[section.key] ?? LayoutDashboard;
-          const isActive = section.key === activeKey;
-          return (
-            <Link
-              key={section.key}
-              href={section.href}
-              title={section.label}
-              aria-label={section.label}
-              aria-current={isActive ? "page" : undefined}
-              onClick={onNavigate}
-              className={cn(
-                "grid size-8 cursor-pointer place-items-center rounded-full transition-colors duration-[var(--pip-motion-hover)]",
-                "focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary",
-                isActive
-                  ? "admin-tile-active text-white"
-                  : "text-on-surface-variant hover:bg-on-surface/10 hover:text-white",
-              )}
-            >
-              <Icon className="size-4" aria-hidden="true" />
-            </Link>
-          );
-        })}
-      </div>
-    </nav>
-  );
-}
-
-/** Мобильная пилюля тех же разделов: панель на телефоне закрыта. */
-export function AdminDock({
-  sections,
-  label,
-}: {
-  sections: RailSection[];
-  label: string;
-}) {
-  const { active } = useActiveSection(sections);
-
-  return (
-    <nav
-      aria-label={label}
-      className="admin-dock pip-glass-strong fixed bottom-4 left-1/2 z-40 flex -translate-x-1/2 items-center gap-1 rounded-full p-1.5 lg:hidden"
-    >
-      {sections.map((section) => {
-        const Icon = ICONS[section.key] ?? LayoutDashboard;
-        const isActive = section.key === active?.key;
-        return (
-          <Link
-            key={section.key}
-            href={section.href}
-            title={section.label}
-            aria-label={section.label}
-            aria-current={isActive ? "page" : undefined}
-            className={cn(
-              "grid size-10 cursor-pointer place-items-center rounded-full transition-colors duration-[var(--pip-motion-hover)]",
-              "focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary",
-              isActive
-                ? "admin-tile-active text-white"
-                : "text-on-surface-variant hover:bg-on-surface/10 hover:text-white",
-            )}
-          >
-            <Icon className="size-[17px]" aria-hidden="true" />
-          </Link>
-        );
-      })}
-    </nav>
   );
 }
 
@@ -443,16 +393,20 @@ function QuickCreate({ hint }: { hint: string }) {
   }, [open]);
 
   return (
-    <div ref={rootRef} className="relative min-w-0 flex-1">
+    <div ref={rootRef} className="relative">
       <button
         type="button"
         aria-expanded={open}
         aria-haspopup="menu"
         onClick={() => setOpen((value) => !value)}
-        className="flex h-9 w-full cursor-pointer items-center gap-2 rounded-xl bg-[var(--admin-violet)] px-3 text-left text-[12px] font-medium text-white transition-opacity duration-[var(--pip-motion-hover)] hover:opacity-90 focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+        className="flex h-9 w-full cursor-pointer items-center gap-2 rounded-[var(--radius-md)] bg-primary px-3 text-left text-[12px] font-medium text-primary-foreground transition-colors duration-[var(--pip-motion-hover)] hover:bg-brand-signal-strong focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
       >
         <Plus className="size-3.5 shrink-0" aria-hidden="true" />
         <span className="min-w-0 flex-1 truncate">{hint}</span>
+        <ChevronDown
+          aria-hidden="true"
+          className={cn("size-3.5 shrink-0 transition-transform", open && "rotate-180")}
+        />
       </button>
       {open ? (
         <div
@@ -465,7 +419,7 @@ function QuickCreate({ hint }: { hint: string }) {
               href={item.href}
               role="menuitem"
               onClick={() => setOpen(false)}
-              className="flex cursor-pointer items-center gap-2 rounded-lg px-2.5 py-2 text-[13px] text-on-surface-variant transition-colors hover:bg-white/8 hover:text-white focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+              className="flex cursor-pointer items-center gap-2 rounded-[var(--radius-sm)] px-2.5 py-2 text-[13px] text-on-surface-variant transition-colors hover:bg-white/[0.06] hover:text-on-surface focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
             >
               <Plus className="size-3.5" aria-hidden="true" />
               {item.label}

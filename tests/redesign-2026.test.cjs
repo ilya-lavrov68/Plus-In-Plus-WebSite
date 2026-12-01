@@ -1,0 +1,159 @@
+const assert = require("node:assert/strict");
+const { test } = require("node:test");
+const fs = require("node:fs");
+const path = require("node:path");
+
+/**
+ * Решения владельца из итерации «Butter Cream»: акцент, форма, площадь
+ * градиента, шапка с мега-панелью, подвал на страницах продукта, спокойная
+ * прокрутка и сайдбар кабинета с группами-дропдаунами.
+ */
+
+const root = path.join(__dirname, "..");
+const read = (file) => fs.readFileSync(path.join(root, file), "utf8");
+
+const tokens = read("packages/design-system/src/styles/tokens.css");
+const globals = read("styles/globals.css");
+const glass = read("packages/design-system/src/styles/glass.css");
+
+test("Butter Cream — акцент, Soft Ink — текст на нём", () => {
+  assert.match(tokens, /--pip-butter-cream: #f4e4b8/, "акцент объявлен примитивом");
+  assert.match(tokens, /--pip-soft-ink: #23201b/, "Soft Ink объявлен примитивом");
+  assert.match(tokens, /--pip-accent-signal: #f4e4b8/, "сигнал сайта — кремовый");
+  assert.match(tokens, /--pip-ink-light: #23201b/, "текст на акценте — Soft Ink");
+  assert.match(tokens, /--pip-accent-signal-strong: #e9d69d/, "наведение — ступень крема");
+  assert.doesNotMatch(tokens, /#ffff01/i, "кислотного жёлтого в системе больше нет");
+
+  // Роли приложения читают акцент, а не своё значение.
+  assert.match(globals, /--ring: 43 70% 84%/, "фокусное кольцо кремовое");
+  assert.match(globals, /--md-primary: var\(--pip-butter-cream\)/, "акцент кабинета — тот же крем");
+  assert.match(globals, /--md-on-primary: var\(--pip-soft-ink\)/, "текст на акценте кабинета — Soft Ink");
+});
+
+test("форма: капсул в интерфейсе нет, капсула осталась только аватару", () => {
+  assert.match(tokens, /--md-sys-shape-corner-avatar: 999px/, "капсула вынесена отдельным именем");
+  const adminBlock = globals.slice(globals.indexOf(".admin-md {"));
+  assert.doesNotMatch(adminBlock, /border-radius: 999px/, "в кабинете нет пилюль");
+  assert.doesNotMatch(adminBlock, /border-radius: 1\.625rem/, "у панелей больше нет «мягких» 26 px");
+
+  const components = read("packages/design-system/src/styles/components.css");
+  assert.doesNotMatch(components, /\.pip-badge \{[^}]*corner-full/, "метка — не таблетка");
+});
+
+test("площадь градиента уменьшена в 1.5 раза, клетка остаётся 4 px", () => {
+  const scale = read("lib/hazeglow-scale.ts");
+  assert.match(scale, /HAZEGLOW_FIELD_SCALE = 2 \/ 3/, "форма занимает 2/3 прежней площади");
+  assert.match(scale, /export function fieldRules/, "правило применяется одной функцией");
+
+  for (const file of [
+    "components/site/section-glow.tsx",
+    "components/site/page-glow.tsx",
+    "components/ui/haze-surface.tsx",
+    "components/site/hover-glow.tsx",
+  ]) {
+    assert.match(read(file), /fieldRules\(/, `${file}: правила поля применены`);
+  }
+
+  // Клетка не тронута: решение владельца — «не пиксели, а градиент».
+  assert.match(scale, /section: 4,/, "клетка фона по-прежнему 4 px");
+  assert.match(scale, /hero: 4,/, "клетка первого экрана по-прежнему 4 px");
+});
+
+test("жёлтый и белый в градиентах заменены кремовым и пустотой", () => {
+  const scale = read("lib/hazeglow-scale.ts");
+  assert.match(scale, /"#ffff01": "#f4e4b8"/, "жёлтая ступень стала кремовой");
+  assert.match(scale, /"#ffffff": "#110f10"/, "белое стало пустотой — тоном поверхности");
+
+  const section = read("components/site/section-glow.tsx");
+  assert.match(section, /#f4e4b8/, "палитра полосы заканчивается кремом");
+  assert.doesNotMatch(section, /#ffff01/, "жёлтого в палитре нет");
+});
+
+test("мега-панель — продолжение шапки, по ширине контента, с вгибом кромки", () => {
+  const navbar = read("components/blocks/navbar10.tsx");
+
+  // Панель живёт в той же секции, что и шапка, а не в отдельном портале.
+  assert.match(navbar, /const megaOpen = openSection === MEGA_VALUE/, "панель открывается состоянием шапки");
+  assert.doesNotMatch(navbar, /NavigationMenuContent|NavigationMenuViewport/, "Radix-портал больше не используется");
+  assert.match(
+    navbar,
+    /id="header-mega-panel"[\s\S]{0,400}className="container"/,
+    "панель выровнена по ширине контента",
+  );
+  assert.doesNotMatch(navbar, /w-dvw/, "панель больше не на всю ширину окна");
+
+  // Вгибание: кромка шапки заворачивает вниз линзами у краёв панели.
+  assert.match(navbar, /rounded-t-none rounded-b-\[var\(--radius-xl\)\]/, "верх панели прижат к шапке без скругления");
+  assert.match(navbar, /const NOTCH_RADIUS = 14/, "радиус вгибания задан один раз");
+  assert.match(navbar, /getBoundingClientRect\(\)/, "кромка считается от положения панели");
+  assert.match(navbar, /maskSize = `100% \$\{HEADER_HEIGHT\}/, "маска оставляет шапку целиком");
+  assert.match(navbar, /maskPosition = `0 0, \$\{left - radius\}px/, "линза стоит вплотную к левому краю панели");
+  assert.match(navbar, /maskComposite = "add"/, "линзы добавляются к стеклу шапки, а не вырезают его");
+  assert.match(navbar, /h-\[calc\(4rem\+14px\)\]/, "слой стекла тянется ниже шапки на радиус вгибания");
+});
+
+test("сниппет в шапке — спокойный список без автолистания", () => {
+  const news = read("components/site/header-news.tsx");
+  assert.doesNotMatch(news, /setInterval|DURATION|animationPlayState/, "автолистания нет");
+  assert.doesNotMatch(news, /HazeSurface|hazeglow/, "у сниппета нет анимированного поля");
+  assert.match(news, /divide-y/, "материалы разделены волосяными линиями");
+  assert.match(news, /slice\(0, 3\)/, "показывается не больше трёх материалов");
+});
+
+test("подвал в стекле есть везде, а «Расскажите о задаче» — не на продукте", () => {
+  const layout = read("app/(site)/layout.tsx");
+  const footer = read("components/blocks/footer7.tsx");
+
+  assert.match(footer, /pip-glass/, "подвал — стеклянная панель");
+  assert.match(layout, /<Footer \/>/, "подвал стоит на всех страницах");
+  assert.match(
+    layout,
+    /const isProductPage =\s*pathname === "\/line-launcher"/,
+    "страницы продукта определены по адресу",
+  );
+  assert.match(
+    layout,
+    /isProductPage \? null : <ClosingBand/,
+    "полоса «Расскажите о задаче» на продукте не рендерится",
+  );
+  assert.match(read("lib/request-pathname.ts"), /x-pip-pathname/, "адрес приходит из прокси");
+  assert.match(read("proxy.ts"), /headers\.set\("x-pip-pathname", pathname\)/, "прокси кладёт адрес в заголовок");
+});
+
+test("прокрутка не мигает: стекло теряет blur только на время движения", () => {
+  const scroll = read("components/site/motion/scroll-glass.tsx");
+  assert.match(scroll, /dataset\.scrolling = "1"/, "движение помечается на <html>");
+  assert.match(scroll, /\{ passive: true \}/, "слушатель прокрутки пассивный");
+  assert.match(scroll, /140/, "пометка снимается после остановки");
+
+  assert.match(
+    glass,
+    /html\[data-scrolling="1"\] \.pip-glass-rail[\s\S]{0,120}backdrop-filter: none/,
+    "во время прокрутки размытие выключено",
+  );
+  assert.match(glass, /transform: translateZ\(0\)/, "стекло живёт на своём слое");
+  assert.match(read("app/providers.tsx"), /<ScrollGlass \/>/, "наблюдатель подключён на сайте");
+});
+
+test("кабинет: простой сайдбар с группами-дропдаунами", () => {
+  const rail = read("components/admin/shell/admin-rail.tsx");
+
+  assert.match(rail, /aria-expanded=\{isExpanded\}/, "группа — кнопка-дропдаун");
+  assert.match(rail, /aria-controls=\{`admin-group-\$\{section.key\}`\}/, "раскрытая группа связана с кнопкой");
+  assert.match(rail, /const expandedKey = manualKey === null/, "активная группа раскрыта по умолчанию");
+  assert.doesNotMatch(rail, /SectionDock|AdminDock/, "иконного дока и второй колонки больше нет");
+  assert.match(rail, /aria-current=\{isActiveSection \? "page"/, "активный раздел помечен для скринридера");
+
+  const layout = read("app/(admin)/admin/layout.tsx");
+  assert.match(layout, /<AdminRail/, "панель собирается одним сайдбаром");
+  assert.doesNotMatch(layout, /dockLabel=\{/, "подпись дока больше не передаётся");
+});
+
+test("витрина работ: крупный кадр и миниатюры вместо лестницы", () => {
+  const showcase = read("components/site/work-showcase.tsx");
+  assert.match(showcase, /aria-pressed/, "выбор работы доступен скринридеру");
+  assert.match(showcase, /setActiveIndex/, "витрина переключает крупный кадр");
+  assert.match(showcase, /h-auto w-full/, "кадр не обрезается");
+  assert.doesNotMatch(showcase, /lg:col-span-7|lg:mt-20/, "лестницы из карточек больше нет");
+  assert.match(read("components/site/work-band.tsx"), /<WorkShowcase/, "полоса отдаёт витрину отдельному компоненту");
+});

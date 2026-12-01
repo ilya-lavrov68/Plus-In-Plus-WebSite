@@ -50,7 +50,7 @@ const SURFACES = [
   { token: "surface-container-high", value: "#1C1A1B" },
   { token: "surface-container-highest", value: "#242122" },
   { token: "surface", value: "#110F10" },
-  { token: "primary", value: "#FFFF01" },
+  { token: "primary", value: "#F4E4B8" },
 ];
 
 const TYPE_SCALE = [
@@ -160,16 +160,22 @@ export default async function DesignSystemPage() {
           ))}
         </div>
 
-        <div className="mt-14 grid gap-6 md:grid-cols-4">
-          {[4, 8, 12, 16, 28].map((radius) => (
-            <div key={radius} className="flex flex-col gap-2">
+        <div className="mt-14 grid gap-6 md:grid-cols-5">
+          {[
+            { value: 4, note: "клетка / raster" },
+            { value: 8, note: "поле / field" },
+            { value: 12, note: "панель / panel" },
+            { value: 14, note: "действие / action" },
+            { value: 16, note: "карточка / card" },
+          ].map((radius) => (
+            <div key={radius.value} className="flex flex-col gap-2">
               <span
                 aria-hidden="true"
                 className="block h-16 bg-[var(--md-sys-color-surface-container-high)]"
-                style={{ borderRadius: radius }}
+                style={{ borderRadius: radius.value }}
               />
               <span className="pip-type-label-small text-[var(--md-sys-color-on-surface-variant)]">
-                corner · {radius}
+                corner · {radius.value} · {radius.note}
               </span>
             </div>
           ))}

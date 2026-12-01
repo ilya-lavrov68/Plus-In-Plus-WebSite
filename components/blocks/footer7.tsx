@@ -107,7 +107,7 @@ const Footer7 = ({
       скругление только сверху, тон стекла из дизайн-системы. Поле хвоста
       страницы просвечивает сквозь него и продолжается до самого низа.
     */
-    <footer className="pip-glass relative isolate overflow-hidden rounded-t-[var(--md-sys-shape-corner-extra-large)] rounded-b-none pt-20 pb-10 md:pt-24 md:pb-12">
+    <footer className="pip-glass relative isolate overflow-hidden rounded-t-[var(--radius-2xl)] rounded-b-none pt-20 pb-10 md:pt-24 md:pb-12">
       <div className="container relative z-10">
         <div className="flex flex-col justify-between gap-14 lg:flex-row lg:items-start lg:gap-16">
           <div className="flex max-w-xs flex-col gap-5">

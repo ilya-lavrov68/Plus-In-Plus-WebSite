@@ -8,14 +8,14 @@
 
 Три уровня, как в навыке:
 
-1. **Примитивы** — утверждённые владельцем значения бренда: жёлтый `#FFFF01`,
+1. **Примитивы** — утверждённые владельцем значения бренда: Butter Cream `#F4E4B8`, Soft Ink `#23201B`,
    нейтральный `#EEEEEE`, тёмная поверхность `#110F10`, серый `#2B292A`.
 2. **Семантика** — роли: `--pip-surface`, `--pip-ink`, `--pip-ink-muted`,
    `--pip-action`, `--pip-line`.
 3. **Система M3** — `--md-sys-color-*`, `--md-sys-shape-corner-*`,
    `--md-sys-typescale-*`, `--md-sys-motion-*`, `--md-sys-spacing-*`.
 
-Ошибка: писать в разметке `#ffff01`, `border-radius: 12px`,
+Ошибка: писать в разметке `#f4e4b8`, `border-radius: 12px`,
 `transition: 0.3s ease`. Правильно: `var(--md-sys-color-primary)`,
 `var(--md-sys-shape-corner-medium)`, `var(--md-sys-motion-duration-medium2)`.
 

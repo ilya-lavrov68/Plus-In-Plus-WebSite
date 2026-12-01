@@ -18,6 +18,20 @@
  * ─────────────────────────────────────────────────────────────────────────────
  */
 
+/*
+ * Стекло живёт на собственном композиторском слое: без этого Chrome
+ * пересобирает размытие вместе с соседними элементами, и при прокрутке
+ * поверх анимированного поля по кромкам пробегают вспышки.
+ */
+.pip-glass,
+.pip-glass-strong,
+.pip-glass-quiet,
+.pip-glass-rail,
+.pip-glass-lift {
+  transform: translateZ(0);
+  will-change: backdrop-filter;
+}
+
 .pip-glass,
 .pip-glass-strong,
 .pip-glass-quiet {
@@ -103,4 +117,27 @@
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
   }
+}
+
+/*
+ * Прокрутка: размытие временно выключается.
+ *
+ * `data-scrolling` ставит `components/site/motion/scroll-glass.tsx`. Пока
+ * страница едет, под стеклом перерисовывается WebGL-поле, и каждый кадр
+ * заново считался бы blur — это и давало рывки и мигание кромок. Плотный тон
+ * без размытия выглядит так же спокойно, но не стоит ни одного лишнего кадра.
+ * Через 140 мс после остановки стекло возвращается к обычному рецепту.
+ */
+html[data-scrolling="1"] .pip-glass,
+html[data-scrolling="1"] .pip-glass-strong,
+html[data-scrolling="1"] .pip-glass-quiet,
+html[data-scrolling="1"] .pip-glass-lift,
+html[data-scrolling="1"] .pip-glass-rail {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  background-color: rgb(var(--pip-glass-tint) / 0.94);
+}
+
+html[data-scrolling="1"] .pip-glass-lift {
+  background-color: rgb(var(--pip-glass-tint-lift) / 0.94);
 }

@@ -261,8 +261,9 @@ test("меню шапки — нейтральный текст без чипо�
     false,
     "у шапки нет второго, локального рецепта стекла",
   );
-  assert.ok(
-    navbar.includes("text-foreground/75 hover:text-foreground"),
+  assert.match(
+    navbar,
+    /text-foreground\/75[^"]*hover:text-foreground/,
     "пункты меню — спокойный текст",
   );
   assert.ok(
@@ -331,8 +332,12 @@ test("интерактивные элементы показывают, что �
   assert.ok(adminRail.includes("cursor-pointer"), "пункт рельса выглядит кликабельным");
   assert.ok(adminRail.includes("aria-current"), "активный раздел помечен для скринридера");
   assert.ok(
-    adminRail.includes("admin-tile-active"),
-    "активный раздел залит акцентом, а не только текстом",
+    adminRail.includes("bg-white/[0.08]"),
+    "активный пункт отличается подложкой, а не обводкой",
+  );
+  assert.ok(
+    adminRail.includes("--pip-butter-cream"),
+    "иконка активного пункта берёт акцент бренда",
   );
 
   const serviceCard = read("components/site/service-card.tsx");
@@ -378,7 +383,7 @@ test("плавающие панели остаются стеклянными", 
   const navbar = read("components/blocks/navbar10.tsx");
   assert.match(
     navbar,
-    /className="h-16 max-w-full/,
+    /flex h-16 items-center/,
     "шапка сайта плотная и низкая, как у продуктовых сайтов",
   );
   assert.match(globals, /site-header-glass/, "утилита стекла остаётся в теме");
@@ -439,8 +444,8 @@ test("палитра проходит контраст на всех парах 
   );
   assert.match(
     globals,
-    /--ring: 60 100% 50%/,
-    "focus-обводка — фирменный жёлтый",
+    /--ring: 43 70% 84%/,
+    "focus-обводка — Butter Cream",
   );
   // Админка остаётся нейтральной: в ней акцента бренда нет.
   assert.doesNotMatch(
@@ -509,7 +514,7 @@ test("радиусы заданы иерархией, а вложенный уг
   const offenders = [];
   for (const file of [...filesUnder("components"), ...filesUnder("app")]) {
     if (file.endsWith(".css")) continue;
-    for (const match of read(file).matchAll(/rounded-\[[^\]]+\]/g)) {
+    for (const match of read(file).matchAll(/rounded-\[(?!var\(--radius-|var\(--md-sys-shape-corner-avatar\))[^\]]+\]/g)) {
       offenders.push(`${file}: ${match[0]}`);
     }
   }
@@ -693,10 +698,10 @@ test("Hazeglow: крупная ячейка, dither и ascii по типу ст�
   );
   assert.match(
     pageGlow,
-    /const config: GradientConfig = \{ \.\.\.base, effectSize \};/,
-    "клетка общего фона тоже считается от размера окна — dither один на весь сайт",
+    /fieldRules\(\{ \.\.\.base, effectSize \}\)/,
+    "клетка и форма общего фона проходят через правила поля",
   );
-  assert.match(section, /#ffff01/, "фирменный жёлтый участвует как акцент");
+  assert.match(section, /#f4e4b8/, "Butter Cream — акцентная ступень палитры");
   // Решение владельца: масок нет, но и краски с мягкостью владельца не
   // переписываются — если нужно шире поле, растягивается сам блок.
   assert.doesNotMatch(section, /maskImage|mask-image/, "масок по краям секций нет");
@@ -960,7 +965,7 @@ test("M3: семантические токены формы, движения �
   // Карточки — на семантической роли поверхности, без теней.
   for (const file of [
     "components/site/services-band.tsx",
-    "components/site/work-band.tsx",
+    "components/site/work-showcase.tsx",
     "components/site/journal-band.tsx",
   ]) {
     const source = read(file);
@@ -1010,7 +1015,11 @@ test("шапки полос главной: один компонент и бе�
 
   // Тела полос не повторяют друг друга: у каждой свой приём композиции.
   assert.match(read("components/site/services-band.tsx"), /lg:col-span-3 lg:mt-24/);
-  assert.match(read("components/site/work-band.tsx"), /lg:col-span-5 lg:mt-20/);
+  assert.match(
+    read("components/site/work-showcase.tsx"),
+    /surface-container-high/,
+    "витрина работ держит роль поверхности M3",
+  );
   assert.match(read("components/site/journal-band.tsx"), /lg:col-span-3/);
   assert.match(read("components/site/closing-band.tsx"), /type-display-medium/);
 });
@@ -1060,22 +1069,21 @@ test("шапка: новости живут в открытой mega menu, а н
   assert.doesNotMatch(headerRow, /<HeaderNews/, "в строке навигации сниппета нет");
   assert.match(
     navbar,
-    /grid items-stretch gap-8 xl:grid-cols-\[minmax\(0,1fr\)_20rem\]/,
+    /xl:grid-cols-\[minmax\(0,1fr\)_17rem\]/,
     "панель разбита на раздел и колонку новостей",
   );
-  assert.match(navbar, /news\?\.length \?[\s\S]{0,20}<HeaderNews/, "сниппет стоит в открытой панели");
-  assert.match(navbar, /news=\{journal\}/, "в панель уходят те же материалы журнала");
+  assert.match(navbar, /journal\?\.length \?[\s\S]{0,80}<HeaderNews/, "сниппет стоит в открытой панели");
+  assert.match(navbar, /posts=\{journal\}/, "в панель уходят те же материалы журнала");
 
-  // Сниппет: обложка сверху, текст снизу, таймер без кнопки остановки.
-  assert.match(news, /aspect-\[16\/10\]/, "обложка сниппета во всю ширину колонки");
-  assert.match(news, /DURATION = 7000/, "шаг таймера — 7 секунд");
-  assert.match(news, /animationPlayState: paused/, "наведение ставит ленту на паузу");
-  assert.doesNotMatch(news, /Остановить|stop/i, "кнопки остановки нет");
-  assert.match(news, /prefers-reduced-motion/, "редьюсед-моушн выключает автолистание");
+  // Сниппет: тихий список с миниатюрами, без таймера и автолистания.
+  assert.match(news, /divide-y/, "материалы разделены волосяными линиями");
+  assert.match(news, /slice\(0, 3\)/, "в сниппете не больше трёх материалов");
+  assert.doesNotMatch(news, /setInterval|animationPlayState|DURATION/, "автолистания нет");
+  assert.doesNotMatch(news, /HazeSurface|hazeglow/, "у сниппета нет анимированного поля");
+  assert.match(news, /aria-label/, "блок подписан для скринридера");
 
-  // Таймер обязателен, но крайние трети плашки листают ленту сразу.
-  assert.match(news, /prevLabel/, "левая зона подписана для скринридера");
-  assert.match(news, /nextLabel/, "правая зона подписана для скринридера");
+  // Ссылка ведёт на материал и закрывает панель: ручного листания больше нет.
+  assert.match(news, /onNavigate/, "переход из сниппета закрывает панель");
   // Подписи приходят из словаря: в английской версии нет русских слов.
   const enHeader = JSON.parse(
     fs.readFileSync(path.resolve(__dirname, "../messages/en.json"), "utf8"),
@@ -1084,15 +1092,9 @@ test("шапка: новости живут в открытой mega menu, а н
   assert.equal(enHeader.prevPost, "previous article");
   assert.equal(enHeader.nextPost, "next article");
   assert.equal(
-    (news.match(/w-1\/3/g) ?? []).length,
-    2,
-    "зоны перелистывания узкие: по трети на каждую кромку",
-  );
-  assert.match(news, /const go = \(step: number\)/, "ручное перелистывание сбрасывает отсчёт");
-  assert.equal(
-    (news.match(/<button/g) ?? []).length >= 2,
-    true,
-    "половины плашки — это кнопки, а не декоративные зоны",
+    (news.match(/<button/g) ?? []).length,
+    0,
+    "декоративных зон-переключателей в сниппете нет",
   );
 });
 

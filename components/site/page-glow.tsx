@@ -4,7 +4,7 @@ import { Hazeglow, type GradientConfig } from "hazeglow";
 import { useEffect, useState } from "react";
 
 import { linkConfig, presetConfig, type HazeglowPreset } from "@/lib/hazeglow-presets";
-import { effectSizeFor, HAZEGLOW_CELL } from "@/lib/hazeglow-scale";
+import { effectSizeFor, fieldRules, HAZEGLOW_CELL } from "@/lib/hazeglow-scale";
 import { cn } from "@/lib/utils";
 
 /**
@@ -79,7 +79,7 @@ export function PageGlow({
     angle: 90,
     warp: 0.6,
     warpScale: 1,
-    palette: ["#110f10", "#2b292a", "#ffff01"],
+    palette: ["#110f10", "#2b292a", "#f4e4b8"],
     background: "#110f10",
     mesh: [],
     grain: 0.02,
@@ -92,7 +92,7 @@ export function PageGlow({
     effectSize,
     effectAmount: variant === "ascii" ? 0.85 : 1,
   };
-  const config: GradientConfig = { ...base, effectSize };
+  const config: GradientConfig = fieldRules({ ...base, effectSize });
 
   return (
     <div

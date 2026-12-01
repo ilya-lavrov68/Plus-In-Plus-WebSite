@@ -391,8 +391,16 @@ test("WorkBand: работы карточками, кадр целиком и н
   const links = view.root.findAllByType("a").map((link) => link.props.href);
   assert.deepEqual(
     links,
-    ["/work", "/work/line-launcher", "/work/plus-in-plus-brand", "/work/studio-website"],
-    "три кейса и тихая ссылка в раздел",
+    ["/work", "/work/line-launcher"],
+    "витрина показывает выбранную работу и тихую ссылку в раздел",
+  );
+  // Остальные работы — миниатюры-кнопки: одно нажатие меняет крупный кадр.
+  const thumbs = view.root.findAllByType("button");
+  assert.ok(thumbs.length >= 3, "миниатюры переключают работу");
+  assert.equal(
+    thumbs.filter((button) => button.props["aria-pressed"] === true).length,
+    1,
+    "выбранная миниатюра помечена aria-pressed",
   );
 
   // Мок-кадры удалены: владелец загрузит свои. Пока файла нет — заглушка,
@@ -402,19 +410,29 @@ test("WorkBand: работы карточками, кадр целиком и н
     /\/assets\/(line-launcher|work)\//.test(String(image.props.src)),
   );
   assert.deepEqual(mockFrames, [], "кадров-моков в полосе нет: владелец загрузит свои");
-  assert.equal(view.root.findAllByType("h3").length, 3, "три названия работ");
+  assert.equal(view.root.findAllByType("h3").length, 1, "у витрины одно название — выбранной работы");
   assert.equal(view.root.findAllByType("h2").length, 1, "одно утверждение на полосу");
 
   const source = fs.readFileSync(
     path.resolve(__dirname, "../components/site/work-band.tsx"),
     "utf8",
   );
-  assert.doesNotMatch(source, /line-clamp|truncate/, "описания кейсов не обрезаются");
-  assert.match(source, /surface-container-high/, "карточка держит роль поверхности M3");
-  assert.match(source, /lg:col-span-7/, "первая работа шире: вес, а не три равных");
-  assert.match(source, /lg:col-span-5 lg:mt-20/, "вторая свисает ниже — лестница");
-  assert.match(source, /lg:col-start-2/, "третья сдвинута влево — лестница, а не строка");
+  assert.match(source, /WorkShowcase/, "полоса отдаёт витрину отдельному компоненту");
   assert.doesNotMatch(source, /shadow/, "теней нет");
+
+  // Сама витрина: один крупный кадр и полоса миниатюр, без обрезки описаний.
+  const showcase = fs.readFileSync(
+    path.resolve(__dirname, "../components/site/work-showcase.tsx"),
+    "utf8",
+  );
+  assert.match(showcase, /surface-container-high/, "витрина держит роль поверхности M3");
+  assert.match(showcase, /h-auto w-full/, "кадр показан целиком, в своих пропорциях");
+  assert.match(showcase, /aria-pressed/, "выбор миниатюры доступен скринридеру");
+  // Обрезаться может только подпись миниатюры (две строки в узкой плитке);
+  // описание выбранной работы показывается целиком.
+  const summaryBlock = showcase.slice(showcase.indexOf("{active.summary}") - 240, showcase.indexOf("{active.summary}"));
+  assert.doesNotMatch(summaryBlock, /line-clamp/, "описание работы не обрезается");
+  assert.doesNotMatch(showcase, /shadow/, "теней нет");
   act(() => view.unmount());
 });
 
@@ -750,8 +768,8 @@ test("подвал: фирменное поле рисует hazeglow, а не C
   assert.match(footer, /pip-glass/, "футер — стеклянная панель поверх поля");
   assert.match(
     footer,
-    /rounded-t-\[var\(--md-sys-shape-corner-extra-large\)\] rounded-b-none/,
-    "скругление только сверху: панель прижата к низу документа",
+    /rounded-t-\[var\(--radius-2xl\)\] rounded-b-none/,
+    "скругление только сверху, по шкале проекта 28 px: панель прижата к низу",
   );
   const tailField = fs.readFileSync(
     path.resolve(__dirname, "../components/site/page-tail.tsx"),
@@ -2217,23 +2235,14 @@ test("меню шапки не закрывается при выходе кур
     "utf8",
   );
 
-  // Панель живёт в Viewport, вне пункта меню: если закрывать по pointerleave
-  // пункта, меню захлопывается по пути к содержимому.
-  const item = navbar.slice(
-    navbar.indexOf("<NavigationMenuItem\n        key={`desktop-menu-item-${index}`}"),
-  );
-  const itemTag = item.slice(0, item.indexOf(">"));
-  assert.equal(
-    /onPointerLeave/.test(itemTag),
-    false,
-    "выход из триггера не должен закрывать меню",
-  );
-
-  assert.match(navbar, /onPointerEnter=\{\(\) => onOpen\?\.\(value\)\}/, "наведение открывает раздел");
+  // Панель живёт в той же секции, что и шапка, но вне строки навигации:
+  // закрытие отложено, поэтому курсор успевает дойти до содержимого.
+  assert.match(navbar, /onPointerEnter=\{\(\) => openSectionOnHover\(MEGA_VALUE\)\}/, "наведение открывает раздел");
   assert.match(
     navbar,
-    /onPointerEnter=\{\(\) => onPanelEnter\?\.\(value\)\}/,
+    /onPointerEnter=\{\(\) => keepSectionOpen\(MEGA_VALUE\)\}/,
     "вход в панель отменяет отложенное закрытие",
   );
   assert.match(navbar, /}, 260\);/, "закрытие откладывается на 260 мс");
+  assert.match(navbar, /onPointerLeave=\{closeSectionDeferred\}/, "уход с триггера закрывает с задержкой");
 });

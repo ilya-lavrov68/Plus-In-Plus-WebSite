@@ -129,7 +129,6 @@ export default async function AdminLayout({ children }: { children: ReactNode })
                 navLabel={t.shell.title}
                 quickCreateHint={t.shell.quickCreate}
                 toggleLabel={t.shell.toggle}
-                dockLabel={t.shell.dock}
               />
               <main
                 id="admin-main"

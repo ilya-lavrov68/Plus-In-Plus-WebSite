@@ -3,6 +3,7 @@
 import { Hazeglow } from "hazeglow";
 import { useEffect, useRef, useState } from "react";
 
+import { fieldRules } from "@/lib/hazeglow-scale";
 import { hoverPatternFor } from "@/lib/hover-patterns";
 import { cn } from "@/lib/utils";
 
@@ -64,7 +65,8 @@ export function HoverGlow({ className, pattern, intensity = 0.4 }: HoverGlowProp
     };
   }, [allowed]);
 
-  const config = hoverPatternFor(pattern);
+  const presetConfig = hoverPatternFor(pattern);
+  const config = presetConfig ? fieldRules(presetConfig) : null;
   // Паттернов ещё нет — подсветка не рисуется: выдуманный паттерн хуже, чем
   // чистая поверхность.
   if (!config) return null;

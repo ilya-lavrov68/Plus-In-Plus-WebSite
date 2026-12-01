@@ -1,3 +1,5 @@
+import type { GradientConfig } from "hazeglow";
+
 /**
  * Пересчёт размера ячейки Hazeglow в CSS-пиксели.
  *
@@ -26,4 +28,51 @@ export function effectSizeFor(minSideCss: number, targetCss: number): number {
   const side = Math.max(160, Math.min(2048, minSideCss));
   const raw = Math.round((targetCss * 1080) / side);
   return Math.min(64, Math.max(2, raw));
+}
+
+/**
+ * Площадь градиента: владелец попросил уменьшить её в 1.5 раза.
+ *
+ * Речь именно о форме: dither-клетка остаётся 4 CSS px и квадратной, а вот
+ * сама форма занимает в полтора раза меньше поля — вокруг остаётся пустая
+ * поверхность, и растр перестаёт читаться «большим массивом» шума.
+ */
+export const HAZEGLOW_FIELD_SCALE = 2 / 3;
+
+/** Цвета, которые заменяются при сборке поля. */
+const FIELD_COLORS: Record<string, string> = {
+  // Кислотный жёлтый ушёл: последняя ступень градиента — Butter Cream.
+  "#ffff01": "#f4e4b8",
+  "#e2e200": "#e9d69d",
+  "#ffef00": "#f4e4b8",
+  "#ffff00": "#f4e4b8",
+  "#fff200": "#f4e4b8",
+  // Белое в градиенте — не заливка, а пустота: тон поверхности.
+  "#ffffff": "#110f10",
+  "#fff": "#110f10",
+  "#fefefe": "#110f10",
+  "#eeeeee": "#e9dcc0",
+};
+
+const hexKey = (value: string) => value.trim().toLowerCase();
+
+/** Ступень формы в допустимом диапазоне библиотеки (0…1.5). */
+function scaleSide(value: number): number {
+  return Math.min(1.5, Math.max(0, Math.round(value * HAZEGLOW_FIELD_SCALE * 1000) / 1000));
+}
+
+/**
+ * Правила поля поверх любого конфига — присланного владельцем или из пресета.
+ *
+ * Здесь только две вещи, и обе — решения владельца: форма занимает в 1.5 раза
+ * меньше площади, а жёлтый/белый заменяются кремовым и тоном поверхности.
+ * Клетка, мягкость, движение и краски в остальном не трогаются.
+ */
+export function fieldRules(config: GradientConfig): GradientConfig {
+  return {
+    ...config,
+    size: [scaleSide(config.size[0]), scaleSide(config.size[1])],
+    palette: config.palette.map((color) => FIELD_COLORS[hexKey(color)] ?? color),
+    mesh: config.mesh.map(([x, y, color]) => [x, y, FIELD_COLORS[hexKey(color)] ?? color] as [number, number, string]),
+  };
 }

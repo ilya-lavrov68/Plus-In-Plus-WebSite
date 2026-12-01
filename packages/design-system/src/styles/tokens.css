@@ -25,11 +25,26 @@
   color-scheme: dark;
 
   /* ── 1. Примитивы бренда ────────────────────────────────────────────────── */
+  /*
+   * Butter Cream — единственный акцент бренда. Тёплый сливочный тон вместо
+   * прежнего кислотного жёлтого: им работают заливка главного действия,
+   * метки, фокус и последняя ступень градиентов. Текст на акценте — Soft Ink,
+   * поэтому пара читается как «крем и графит», а не «неон на чёрном».
+   */
+  --pip-butter-cream: #f4e4b8;
+  /* Наведение: тот же тон ступенью плотнее, без смены оттенка. */
+  --pip-butter-cream-strong: #e9d69d;
+  /* Soft Ink — текст на кремовом и на светлых поверхностях. */
+  --pip-soft-ink: #23201b;
+
   --pip-accent-neutral: #eeeeee;
   --pip-accent-neutral-strong: #e2e2e2;
-  --pip-accent-signal: #ffff01;
-  --pip-accent-signal-strong: #e2e200;
-  --pip-ink-light: #0e1015;
+  /* Значения продублированы литералами намеренно: палитра — утверждённые
+     владельцем hex-значения, а не цепочка ссылок, которую нельзя проверить
+     контраст-тестом. Имена `butter-cream`/`soft-ink` — те же цвета. */
+  --pip-accent-signal: #f4e4b8;
+  --pip-accent-signal-strong: #e9d69d;
+  --pip-ink-light: #23201b;
   --pip-ink-dark: #eeeeee;
   --pip-surface-dark: #110f10;
   --pip-surface-gray: #2b292a;
@@ -89,7 +104,14 @@
   --md-sys-shape-corner-extra-large: 28px;
   --md-sys-shape-corner-extra-large-increased: 32px;
   --md-sys-shape-corner-extra-extra-large: 48px;
-  --md-sys-shape-corner-full: 999px;
+  /*
+   * Капсула осталась только для аватаров и точек-индикаторов: владелец
+   * отказался от пилюль в интерфейсе, поэтому кнопки, метки и панели
+   * держатся ступеней small…large. Значение вынесено отдельным именем, чтобы
+   * поиск `corner-full` в разметке сразу показывал исключения.
+   */
+  --md-sys-shape-corner-avatar: 999px;
+  --md-sys-shape-corner-full: var(--md-sys-shape-corner-avatar);
 
   /* ── 4. Слои состояний ───────────────────────────────────────────────────── */
   --md-sys-state-hover-opacity: 0.08;
@@ -202,8 +224,8 @@
   /* ── 8. Цветовые роли M3 (тёмная схема) ─────────────────────────────────── */
   --md-sys-color-primary: var(--pip-accent-signal);
   --md-sys-color-on-primary: var(--pip-ink-light);
-  --md-sys-color-primary-container: #3d3a00;
-  --md-sys-color-on-primary-container: #ffffb0;
+  --md-sys-color-primary-container: #3b3423;
+  --md-sys-color-on-primary-container: #f7ecc9;
   --md-sys-color-secondary: var(--pip-accent-neutral);
   --md-sys-color-on-secondary: var(--pip-ink-light);
   --md-sys-color-secondary-container: #2b292a;

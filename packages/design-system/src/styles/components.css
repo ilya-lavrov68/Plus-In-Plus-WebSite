@@ -166,7 +166,7 @@
   gap: var(--md-sys-spacing-1);
   min-height: 24px;
   padding-inline: var(--md-sys-spacing-2);
-  border-radius: var(--md-sys-shape-corner-full);
+  border-radius: var(--md-sys-shape-corner-small);
   background-color: var(--md-sys-color-surface-container-highest);
   color: var(--md-sys-color-on-surface-variant);
   font-size: var(--md-sys-typescale-label-small-size);
@@ -191,7 +191,7 @@
   display: inline-flex;
   align-items: center;
   padding: 2px var(--md-sys-spacing-2);
-  border-radius: var(--md-sys-shape-corner-full);
+  border-radius: var(--md-sys-shape-corner-small);
   background-color: var(--md-sys-color-primary);
   color: var(--md-sys-color-on-primary);
   font-size: 11px;

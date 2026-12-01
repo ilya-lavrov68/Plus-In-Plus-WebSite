@@ -4,7 +4,7 @@ import { Hazeglow, type GradientConfig } from "hazeglow";
 import { useEffect, useRef, useState } from "react";
 
 import { presetConfig, type HazeglowPreset } from "@/lib/hazeglow-presets";
-import { effectSizeFor, HAZEGLOW_CELL } from "@/lib/hazeglow-scale";
+import { effectSizeFor, fieldRules, HAZEGLOW_CELL } from "@/lib/hazeglow-scale";
 import { cn } from "@/lib/utils";
 
 /**
@@ -21,20 +21,21 @@ import { cn } from "@/lib/utils";
 type SectionGlowVariant = "dither" | "ascii";
 
 /**
- * Ряд из семи ступеней по одной оранжевой оси.
+ * Ряд из семи ступеней по одной кремовой оси: от тона поверхности до
+ * Butter Cream.
  *
- * Скачок оттенка между ступенями (серый → жёлтый) при крупной ячейке давал
- * фиолетово-бирюзовые точки: каналы квантовались независимо. Один тон, семь
- * шагов по светлоте — и растр остаётся жёлтым при любом размере клетки.
+ * Скачок оттенка между ступенями при крупной ячейке давал цветные точки:
+ * каналы квантовались независимо. Один тёплый тон, семь шагов по светлоте —
+ * и растр остаётся кремовым при любом размере клетки.
  */
 const PALETTE = [
   "#110f10",
-  "#1a1a10",
-  "#26260f",
-  "#3a3a0e",
-  "#575708",
-  "#8a8a05",
-  "#ffff01",
+  "#1b1712",
+  "#262017",
+  "#3a3123",
+  "#5c5038",
+  "#9c8a62",
+  "#f4e4b8",
 ];
 
 function buildConfig(
@@ -144,7 +145,7 @@ export function SectionGlow({
       style={{ opacity: intensity }}
     >
       <Hazeglow
-        config={buildConfig(variant, effectSize, preset, field)}
+        config={fieldRules(buildConfig(variant, effectSize, preset, field))}
         className="size-full"
       />
     </div>

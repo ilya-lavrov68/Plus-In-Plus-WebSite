@@ -3,7 +3,7 @@
 import { Hazeglow, type GradientConfig } from "hazeglow";
 import * as React from "react";
 
-import { HAZEGLOW_CELL, effectSizeFor } from "@/lib/hazeglow-scale";
+import { fieldRules, HAZEGLOW_CELL, effectSizeFor } from "@/lib/hazeglow-scale";
 import { cn } from "@/lib/utils";
 
 /**
@@ -198,11 +198,12 @@ export function HazeSurface({
   }, [cell]);
 
   const config = React.useMemo<GradientConfig>(
-    () => ({
-      ...PRESETS[preset],
-      hover,
-      effectSize: effectSize ?? PRESETS[preset].effectSize,
-    }),
+    () =>
+      fieldRules({
+        ...PRESETS[preset],
+        hover,
+        effectSize: effectSize ?? PRESETS[preset].effectSize,
+      }),
     [preset, hover, effectSize],
   );
 

@@ -3,6 +3,7 @@ import { NextIntlClientProvider } from "next-intl";
 
 import { Navbar } from "@/components/site/navbar";
 import { ClosingBand } from "@/components/site/closing-band";
+import { requestPathname } from "@/lib/request-pathname";
 import { PageTailGlow } from "@/components/site/page-tail";
 import { Footer } from "@/components/site/footer";
 import { ChunkRecovery } from "@/components/site/chunk-recovery";
@@ -58,10 +59,21 @@ export default async function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const [locale, tHome] = await Promise.all([
+  const [locale, tHome, pathname] = await Promise.all([
     getRequestLocale(),
     getRequestTranslations("home"),
+    requestPathname(),
   ]);
+
+  /*
+   * Страницы продукта заканчиваются футером: финальная полоса «Расскажите о
+   * задаче» — приглашение для клиентов студии, а на странице софта она
+   * перебивает кнопку загрузки. Решение владельца: на продукте её нет.
+   */
+  const isProductPage =
+    pathname === "/line-launcher" ||
+    pathname.startsWith("/line-launcher/") ||
+    pathname.startsWith("/products/");
 
   return (
     <html lang={locale} data-locale={locale} className="dark" data-scroll-behavior="smooth">
@@ -98,11 +110,12 @@ export default async function RootLayout({
             <main className="flex-1 pt-20">{children}</main>
             <div className="relative isolate">
               {/*
-                Одно поле на весь хвост: финальная полоса, футер и нижняя
-                кромка документа лежат на одном холсте.
+                Хвост страницы: одно поле под финальной полосой и подвалом.
+                Подвал лежит на нём стеклянной панелью — на всех страницах, в
+                том числе там, где полосы «Расскажите о задаче» нет.
               */}
               <PageTailGlow className="-z-10" />
-              <ClosingBand section={tHome("sectionContact")} />
+              {isProductPage ? null : <ClosingBand section={tHome("sectionContact")} />}
               <Footer />
             </div>
             {/* Уведомление о cookie: один раз, пока посетитель не сделает выбор. */}

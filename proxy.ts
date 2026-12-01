@@ -64,7 +64,8 @@ function securityContext() {
 function requestHeaders(
   request: { headers?: HeadersInit },
   policy: string | null,
-  locale?: string
+  locale?: string,
+  pathname?: string
 ): Headers {
   const headers = new Headers(request.headers ?? undefined);
   if (policy) headers.set("content-security-policy", policy);
@@ -72,6 +73,9 @@ function requestHeaders(
     headers.set("x-pip-locale", locale);
     headers.set("X-NEXT-INTL-LOCALE", locale);
   }
+  // Адрес запроса внутри приложения: layout решает по нему, показывать ли
+  // финальную полосу «Расскажите о задаче».
+  if (pathname) headers.set("x-pip-pathname", pathname);
   return headers;
 }
 
@@ -192,7 +196,7 @@ export async function proxy(
 
     const locale = preferredLocale(request);
     const response = NextResponse.next({
-      request: { headers: requestHeaders(request, context.policy, locale) },
+      request: { headers: requestHeaders(request, context.policy, locale, pathname) },
     });
     carryOver(decision, response);
     return secure(response, context);
@@ -201,7 +205,7 @@ export async function proxy(
   if (pathname === "/api" || pathname.startsWith("/api/")) {
     return secure(
       NextResponse.next({
-        request: { headers: requestHeaders(request, context.policy) },
+        request: { headers: requestHeaders(request, context.policy, undefined, pathname) },
       }),
       context
     );
@@ -209,7 +213,7 @@ export async function proxy(
   if (pathname === "/_next" || pathname.startsWith("/_next/")) {
     return secure(
       NextResponse.next({
-        request: { headers: requestHeaders(request, context.policy) },
+        request: { headers: requestHeaders(request, context.policy, undefined, pathname) },
       }),
       context
     );
@@ -221,7 +225,7 @@ export async function proxy(
       ? request.nextUrl.clone()
       : new URL(request.url);
     rewriteUrl.pathname = pathname || "/";
-    const headers = requestHeaders(request, context.policy, locale);
+    const headers = requestHeaders(request, context.policy, locale, pathname);
     return secure(NextResponse.rewrite(rewriteUrl, { request: { headers } }), context);
   }
 
@@ -230,7 +234,7 @@ export async function proxy(
     ? request.nextUrl.clone()
     : new URL(request.url);
   rewriteUrl.pathname = internalPath;
-  const headers = requestHeaders(request, context.policy, segment);
+  const headers = requestHeaders(request, context.policy, segment, pathname);
   const response = secure(
     NextResponse.rewrite(rewriteUrl, { request: { headers } }),
     context
