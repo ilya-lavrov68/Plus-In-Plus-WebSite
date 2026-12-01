@@ -678,14 +678,14 @@
     --md-on-error-container: #f4cdca;
 
     /* Поверхности: шаг заметный, панели не сливаются с холстом. */
-    --md-surface-dim: #060708;
-    --md-surface: #08090b;
-    --md-surface-bright: #3a3a42;
-    --md-surface-container-lowest: #0b0c0e;
-    --md-surface-container-low: #121316;
-    --md-surface-container: #17181c;
-    --md-surface-container-high: #1d1e23;
-    --md-surface-container-highest: #24252b;
+    --md-surface-dim: #000000;
+    --md-surface: #0a0a0a;
+    --md-surface-bright: #2a2a2a;
+    --md-surface-container-lowest: #000000;
+    --md-surface-container-low: #0a0a0a;
+    --md-surface-container: #101010;
+    --md-surface-container-high: #141414;
+    --md-surface-container-highest: #1a1a1a;
     --md-on-surface: #cfcfd9;
     --md-on-surface-variant: #9a9aa6;
     --md-outline: #5a5a66;
@@ -704,16 +704,16 @@
      * Холст, рельс, рабочая область, карточка, шторка. Теней нет: глубину
      * держат шаг тона и волосяная кромка 1px.
      */
-    --admin-canvas: #08090b;
-    --admin-rail: #0c0d10;
-    --admin-workspace: #0a0b0e;
-    --admin-sidebar: #101114;
-    --admin-column: #16171b;
-    --admin-card: #1f2026;
-    --admin-card-raised: #1d1d20;
-    --admin-sheet: #141416;
-    --admin-hairline: rgb(255 255 255 / 7%);
-    --admin-hairline-strong: rgb(255 255 255 / 13%);
+    --admin-canvas: #000000;
+    --admin-rail: #0a0a0a;
+    --admin-workspace: #0a0a0a;
+    --admin-sidebar: #0a0a0a;
+    --admin-column: #101010;
+    --admin-card: #141414;
+    --admin-card-raised: #141414;
+    --admin-sheet: #141414;
+    --admin-hairline: rgb(255 255 255 / 8%);
+    --admin-hairline-strong: rgb(255 255 255 / 14%);
     /* Акцент панели — тот же Butter Cream, что и на сайте: один бренд,
        один цвет действия. Фиолетовый ушёл вместе с «круглой» темой. */
     --admin-violet: var(--pip-accent-signal);
@@ -857,68 +857,75 @@
     grid-template-columns: minmax(0, 1fr);
   }
 
+  /*
+   * Ряд цифр: колонки подстраиваются под ширину рабочей области, а не окна.
+   * В панели открыты колонка-список и шторка, поэтому на 1440px под карточки
+   * остаётся ~530px: жёсткие четыре колонки обрезали подписи, а auto-fit сам
+   * даёт 4 в ряд на широком дашборде и 2 — когда места мало.
+   */
   @media (min-width: 48rem) {
     .admin-md .admin-kpi {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
     }
   }
 
-  .admin-md .admin-sheet-split:has(> .admin-sheet[data-open="true"]) .admin-kpi {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  /* Карточка письма/заказа: тон вместо кромки, скругление 12px. */
+  /* Карточка панели: плоскость #141414 и волосяная кромка 1px. */
   .admin-md .admin-card {
     border-radius: 0.75rem;
     background-color: var(--admin-card);
+    /* Кромка — outline внутри элемента: тени в панели запрещены, а рамка
+       добавляла бы 1px к размеру и сдвигала сетку. */
+    outline: 1px solid var(--admin-hairline);
+    outline-offset: -1px;
   }
 
   /*
-   * Выбранная карточка — тёплый градиент референса (оранжевый → малиновый →
-   * фиолетовый). Это единственное место, где цвет заливки несёт смысл
-   * выбора, поэтому фон остаётся спокойным.
+   * Выбранная запись — не карточка с заливкой, а тон акцента 8% и полоска
+   * 2px слева (её рисует разметка). Такой выбор читается в списке из строк и
+   * не превращает одну запись в отдельный блок.
    */
   .admin-md .admin-card-hot {
-    /* Заливку даёт hazeglow (components/ui/haze-surface.tsx), здесь только
-       текст: у выбранной карточки он всегда белый. */
-    color: #fff7f2;
-    background-color: rgb(124 92 255 / 32%);
+    color: #fff;
+    background-color: rgb(220 244 202 / 8%);
   }
 
-  /* Вложенная плашка «черновик» внутри карточки. */
+  /* Вложенная строка «черновик» внутри записи: тише основного текста. */
   .admin-md .admin-card-inset {
-    border-radius: 0.75rem;
-    background-color: rgb(124 92 255 / 26%);
+    border-radius: 6px;
+    background-color: rgb(255 255 255 / 6%);
   }
 
-  /* Метка-статус: жёлто-лаймовая, как теги EVENTS/TEST на референсе. */
+  /*
+   * Метка-статус: чип 12px, радиус 6, заливка — 14% от тона, текст — сам тон.
+   * Цвет означает статус, а не украшает строку, поэтому все метки читаются
+   * как один ряд, а не как набор разных кнопок.
+   */
   .admin-md .admin-tag {
     display: inline-flex;
     align-items: center;
     gap: 0.25rem;
-    border-radius: var(--radius-xs);
-    padding: 0.125rem 0.5rem;
-    font-size: 10px;
-    font-weight: 600;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
-    background-color: var(--admin-lime);
-    color: var(--admin-lime-ink);
+    border-radius: 6px;
+    padding: 0.125rem 0.4rem;
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 1.35;
+    background-color: rgb(244 228 184 / 14%);
+    color: #f6ecc9;
   }
 
   .admin-md .admin-tag-soft {
-    background-color: rgb(255 255 255 / 12%);
-    color: inherit;
+    background-color: rgb(255 255 255 / 10%);
+    color: var(--md-on-surface-variant);
   }
 
   .admin-md .admin-tag-mint {
-    background-color: var(--admin-mint);
-    color: var(--admin-lime-ink);
+    background-color: rgb(220 244 202 / 14%);
+    color: #dcf4ca;
   }
 
   .admin-md .admin-tag-violet {
-    background-color: var(--admin-violet);
-    color: #f6f3ff;
+    background-color: rgb(160 178 207 / 16%);
+    color: #c3cfe4;
   }
 
   /* Квадратная плитка иконки: активный раздел навигации. */
@@ -964,16 +971,17 @@
   }
 
   .admin-md .admin-segment-item[data-active="true"] {
-    background-color: #fff;
-    color: #0b0b0c;
+    background-color: rgb(255 255 255 / 12%);
+    color: #fff;
     font-weight: 500;
   }
 
   /* Поле поиска и формы — «колодец» с мягким скруглением. */
   .admin-md .admin-field {
     width: 100%;
-    border-radius: var(--radius-sm);
-    background-color: rgb(255 255 255 / 6%);
+    height: 2.25rem;
+    border-radius: 8px;
+    background-color: rgb(255 255 255 / 7%);
     padding: 0 0.75rem;
     font-size: 0.8125rem;
     color: var(--md-on-surface);
@@ -1029,12 +1037,12 @@
   }
 
   .admin-md .admin-btn-primary {
-    background-color: #fff;
-    color: #0b0b0c;
+    background-color: var(--md-primary);
+    color: var(--md-on-primary);
   }
 
   .admin-md .admin-btn-primary:hover {
-    background-color: rgb(255 255 255 / 88%);
+    background-color: var(--pip-accent-signal-strong, #c4e8a8);
   }
 
   .admin-md .admin-btn-ghost {
@@ -1088,8 +1096,15 @@
   /* Шторка ложится поверх записи, как панель на референсе: матовое стекло
      показывает контент под собой, но текст остаётся читаемым. Кнопки внутри
      стекла остаются плотными — им нужен контраст. */
+  .admin-md .admin-sheet,
+  .admin-md .admin-menu,
+  .admin-md .admin-drawer {
+    outline: 1px solid var(--admin-hairline);
+    outline-offset: -1px;
+  }
+
   .admin-md .admin-sheet {
-    border-radius: var(--radius-lg);
+    border-radius: 20px;
     transition:
       opacity 220ms cubic-bezier(0.2, 0, 0, 1),
       transform 220ms cubic-bezier(0.2, 0, 0, 1);

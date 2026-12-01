@@ -566,14 +566,14 @@ test("поле ввода читается: тёмная поверхность,
   const input = ui.match(/export const adminInputClass = `([^`]*)`/);
   assert.ok(input, "adminInputClass объявлен");
   assert.equal(
-    input[1].includes("h-11"),
+    input[1].includes("h-9"),
     true,
-    "однострочное поле высотой h-11",
+    "однострочное поле высотой 36px (План §6.3)",
   );
   // Поверхность поля общая для input и textarea — проверяем её объявление.
   const surface = ui.match(/const adminFieldSurface =\s*\n?\s*"([^"]*)"/);
   assert.ok(surface, "adminFieldSurface объявлен");
-  assert.match(surface[1], /bg-white\/6/, "поле отделяется подложкой, а не рамкой");
+  assert.match(surface[1], /bg-white\/7/, "поле отделяется подложкой white 7%, а не рамкой");
   assert.equal(
     /ring-/.test(surface[1]),
     false,
@@ -603,8 +603,8 @@ test("поле ввода читается: тёмная поверхность,
   );
   assert.match(
     ui,
-    /hover:bg-white\/88/,
-    "светлая кнопка панели темнеет, а не перекрашивается",
+    /filled: "bg-primary text-primary-foreground hover:bg-brand-signal-strong"/,
+    "главная кнопка панели — акцент сайта, при наведении темнеет на шаг",
   );
   assert.equal(
     /filled: "[^"]*text-signal/.test(ui),

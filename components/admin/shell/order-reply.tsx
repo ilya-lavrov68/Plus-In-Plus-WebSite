@@ -53,7 +53,7 @@ export function OrderReply({
   );
 
   return (
-    <section className="admin-card pip-glass-lift flex flex-col gap-2.5 p-3.5">
+    <section className="admin-card flex flex-col gap-2.5 p-3.5">
       <div className="flex items-center justify-between gap-2">
         <h3 className="text-[12px] font-medium text-white">{labels.title}</h3>
         <Mail className="size-3.5 text-on-surface-variant" aria-hidden="true" />

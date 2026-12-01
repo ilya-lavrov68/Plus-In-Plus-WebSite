@@ -40,10 +40,10 @@ const TAG_TONE: Record<NonNullable<ListEntry["tag"]>["tone"], string> = {
 /**
  * Колонка-список — вторая плоскость окна, как список писем на референсе.
  *
- * Сверху поиск и сегменты, ниже карточки. Карточка, открытая справа,
- * заливается тёплым градиентом: единственный цветной блок в списке, поэтому
- * выбор читается мгновенно. Вложенная плашка показывает служебную строку
- * (комментарий менеджера, черновик) и не спорит с заголовком.
+ * План §6.2: записи — строки 44px на волосяных линиях, а не карточки с
+ * заливкой. Выбранная строка получает полоску акцента 2px слева и тон 8%;
+ * всё остальное различается текстом, поэтому список читается как таблица и
+ * не «прыгает» при выборе.
  */
 export function ListColumn({
   heading,
@@ -110,7 +110,7 @@ export function ListColumn({
         {visible.length === 0 ? (
           <p className="px-1 py-6 text-[13px] text-on-surface-variant">{emptyLabel}</p>
         ) : (
-          <ul className="flex flex-col gap-1.5">
+          <ul className="divide-y divide-white/[0.08]">
             {visible.map((entry) => {
               const active = entry.id === activeId;
               return (
@@ -119,52 +119,44 @@ export function ListColumn({
                     href={entry.href}
                     aria-current={active ? "true" : undefined}
                     className={cn(
-                      "relative isolate block cursor-pointer overflow-hidden rounded-lg px-3 py-2.5 transition-all duration-[var(--pip-motion-hover)]",
-                      "focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary",
-                      active ? "admin-card-hot" : "pip-glass-lift hover:brightness-110",
+                      "relative flex min-h-11 flex-col justify-center gap-0.5 py-2 pr-3 pl-4 transition-colors duration-[var(--pip-motion-hover)]",
+                      "focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-primary",
+                      active
+                        ? "admin-card-hot before:absolute before:inset-y-0 before:left-0 before:w-0.5 before:bg-[var(--pip-accent-signal)]"
+                        : "hover:bg-white/[0.04]",
                     )}
                   >
-                    {/*
-                      Выбранная заявка отличается тоном, а не растром: рейл
-                      списка держит иерархию заливкой, как в плеере.
-                    */}
-                    <div className="flex items-center gap-2">
+                    <span className="flex items-baseline gap-2">
                       <span
                         className={cn(
-                          "grid size-7 shrink-0 place-items-center rounded-full text-[10px] font-medium uppercase",
-                          active ? "bg-white/25 text-white" : "bg-on-surface/12 text-white/80",
+                          "min-w-0 flex-1 truncate text-[13px] font-medium",
+                          active ? "text-white" : "text-white/90",
                         )}
-                        aria-hidden="true"
                       >
-                        {entry.initials ?? entry.title.slice(0, 2)}
+                        {entry.title}
                       </span>
-                      <span className="flex min-w-0 flex-1 items-baseline gap-2">
-                        <span className={cn("min-w-0 flex-1 truncate text-[13px] font-medium", active ? "text-white" : "text-white/92")}>
-                          {entry.title}
-                        </span>
-                        <span className={cn("shrink-0 text-[10px] tabular-nums", active ? "text-white/80" : "text-on-surface-variant")}>
-                          {entry.meta}
-                        </span>
+                      <span className="shrink-0 font-mono text-[11px] tabular-nums text-on-surface-variant">
+                        {entry.meta}
                       </span>
-                    </div>
-                    <div className="mt-1 flex items-center gap-1.5">
-                      <p className={cn("min-w-0 flex-1 truncate text-[11.5px]", active ? "text-white/85" : "text-on-surface-variant")}>
+                    </span>
+                    <span className="flex items-center gap-2">
+                      <span className="min-w-0 flex-1 truncate text-[11.5px] text-on-surface-variant">
                         {entry.snippet}
-                      </p>
+                      </span>
                       {entry.tag ? <span className={TAG_TONE[entry.tag.tone]}>{entry.tag.label}</span> : null}
                       {entry.badge ? (
-                        <span className={cn("shrink-0 text-[11px] tabular-nums", active ? "text-white/80" : "text-on-surface-variant")}>
+                        <span className="shrink-0 text-[11px] tabular-nums text-on-surface-variant">
                           {entry.badge}
                         </span>
                       ) : null}
-                    </div>
+                    </span>
                     {entry.inset ? (
-                      <div className={cn("mt-2 flex items-center gap-1.5 px-2 py-1.5", active ? "admin-card-inset" : "admin-card-inset opacity-70")}>
-                        <span className="shrink-0 rounded-xs bg-white/20 px-1.5 text-[9px] font-semibold tracking-[0.06em] uppercase">
+                      <span className="mt-1 flex items-center gap-1.5 text-[11px] text-on-surface-variant">
+                        <span className="shrink-0 font-mono text-[10px] tracking-[0.08em] uppercase text-white/45">
                           {entry.inset.label}
                         </span>
-                        <span className="min-w-0 truncate text-[11px] text-white/85">{entry.inset.text}</span>
-                      </div>
+                        <span className="min-w-0 truncate">{entry.inset.text}</span>
+                      </span>
                     ) : null}
                   </Link>
                 </li>

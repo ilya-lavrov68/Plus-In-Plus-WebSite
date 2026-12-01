@@ -24,35 +24,11 @@ const TREND_ICONS = {
 } as const;
 
 /**
- * Мини-график на карточке: столбики последних значений.
+ * Верхний ряд метрик — четыре цифры в один ряд (план §6.4).
  *
- * Столбик честнее сглаженной линии: видно, что это дискретные дни, а не
- * непрерывный поток. Высота относится к максимуму ряда, поэтому карточки
- * сравнмы только внутри себя — рядом всегда стоит само число.
- */
-function SparkBars({ values }: { values: number[] }) {
-  const points = values.slice(-28);
-  if (points.length < 2) return null;
-  const max = Math.max(...points, 1);
-  return (
-    <span aria-hidden="true" className="flex h-8 items-end justify-between gap-[3px]">
-      {points.map((value, index) => (
-        <span
-          key={index}
-          className="admin-meter__fill w-1.5 shrink-0 rounded-sm"
-          style={{ height: `${Math.max(4, Math.round((value / max) * 100))}%`, opacity: 0.3 + 0.7 * (index / points.length) }}
-        />
-      ))}
-    </span>
-  );
-}
-
-/**
- * Верхний ряд метрик — плотные панели с крупным числом.
- *
- * Иерархия карточки повторяет дашборд владельца: сверху тихая подпись, в
- * середине — число, которое видно с расстояния, снизу — форма ряда и
- * пояснение. Фон панели полупрозрачный, кромку держит hairline: тени запрещены.
+ * Сверху — подпись моно 11px, в середине — число 28px, которое видно с
+ * расстояния, справа от подписи — дельта текстом, а не плашкой: цвет и
+ * стрелка уже несут направление, третьего носителя не нужно.
  */
 export function SectionCards({ cards }: { cards: SectionCardMetric[] }) {
   return (
@@ -62,18 +38,18 @@ export function SectionCards({ cards }: { cards: SectionCardMetric[] }) {
         return (
           <article
             key={card.label}
-            className="admin-card flex flex-col gap-4 p-5"
+            className="admin-card flex flex-col gap-3 p-4"
           >
             <div className="flex items-start justify-between gap-3">
-              <p className="text-[11px] leading-tight whitespace-nowrap text-on-surface-variant">
+              <p className="font-mono text-[11px] leading-tight tracking-[0.12em] uppercase text-white/45">
                 {card.label}
               </p>
               <span
                 className={cn(
-                  "inline-flex shrink-0 items-center gap-1 rounded-sm px-2 py-0.5 text-[11px] tabular-nums transition-colors duration-[var(--pip-motion-hover)]",
-                  card.direction === "up" && "bg-primary-container text-on-primary-container",
-                  card.direction === "down" && "bg-surface-container-high text-on-surface",
-                  card.direction === "flat" && "bg-on-surface/6 text-on-surface-variant",
+                  "inline-flex shrink-0 items-center gap-1 text-[11px] tabular-nums",
+                  card.direction === "up" && "text-[var(--pip-accent-signal)]",
+                  card.direction === "down" && "text-on-surface",
+                  card.direction === "flat" && "text-on-surface-variant",
                 )}
               >
                 <Icon className="size-3.5" aria-hidden="true" />
@@ -81,16 +57,13 @@ export function SectionCards({ cards }: { cards: SectionCardMetric[] }) {
               </span>
             </div>
 
-            <p className="text-[1.85rem] leading-none font-medium tracking-[-0.03em] tabular-nums whitespace-nowrap text-on-surface sm:text-[2.1rem]">
+            <p className="text-[1.75rem] leading-none font-medium tracking-[-0.02em] tabular-nums whitespace-nowrap text-white">
               {card.value}
             </p>
 
-            <div className="mt-auto flex flex-col gap-2.5">
-              {card.spark ? <SparkBars values={card.spark} /> : null}
-              <div className="flex flex-col gap-0.5 text-[11px] leading-snug">
-                <p className="text-on-surface-variant">{card.hint}</p>
-                <p className="text-on-surface-variant/70">{card.footer}</p>
-              </div>
+            <div className="mt-auto flex flex-col gap-0.5 text-[11px] leading-snug">
+              <p className="line-clamp-2 text-on-surface-variant">{card.hint}</p>
+              <p className="line-clamp-2 text-on-surface-variant/70">{card.footer}</p>
             </div>
           </article>
         );

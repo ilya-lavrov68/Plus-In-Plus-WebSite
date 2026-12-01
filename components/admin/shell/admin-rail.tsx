@@ -350,7 +350,7 @@ export function AdminRail({
         </Link>
       </div>
 
-      <aside className="admin-sidebar pip-glass hidden lg:flex" aria-label={navLabel}>
+      <aside className="admin-sidebar hidden lg:flex" aria-label={navLabel}>
         {body}
       </aside>
 
@@ -362,7 +362,7 @@ export function AdminRail({
             className="absolute inset-0 bg-black/60"
             onClick={() => setOpen(false)}
           />
-          <aside className="admin-sidebar pip-glass-strong relative z-10 m-2 flex w-[17rem] flex-col overflow-hidden">
+          <aside className="admin-sidebar admin-drawer relative z-10 m-2 flex w-[17rem] flex-col overflow-hidden bg-[var(--admin-sidebar)]">
             {body}
           </aside>
         </div>
@@ -411,7 +411,7 @@ function QuickCreate({ hint }: { hint: string }) {
       {open ? (
         <div
           role="menu"
-          className="admin-menu pip-glass-strong absolute top-[calc(100%+0.375rem)] left-0 z-50 w-full p-1.5"
+          className="admin-menu absolute top-[calc(100%+0.375rem)] left-0 z-50 w-full bg-[var(--admin-card)] p-1.5"
         >
           {QUICK_CREATE.map((item) => (
             <Link
