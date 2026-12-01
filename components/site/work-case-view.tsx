@@ -3,6 +3,8 @@ import { notFound } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 
 import { MediaPlaceholder } from "@/components/site/media-placeholder";
+import { ProductFrame } from "@/components/site/product-frame";
+import { SiteFrame } from "@/components/site/site-frame";
 import { Button } from "@/components/ui/button";
 import { hasPublicAsset } from "@/lib/asset-exists";
 import { getRequestLocale } from "@/lib/request-locale";
@@ -48,28 +50,40 @@ export async function WorkCaseView({ slug }: { slug: string }) {
           </p>
         </header>
 
-        <div className="mt-10 overflow-hidden rounded-lg bg-[var(--md-sys-color-surface-container-high)] p-2 sm:p-2.5">
-          {hasPublicAsset(view.cover) ? (
+        {/*
+          Кадр кейса: пока файла нет, кадр собирается из разметки — окно
+          продукта или окно сайта. Пустая плоскость с одиноким знаком на месте
+          главного кадра читается как сломанная картинка.
+        */}
+        <div className="mt-10 overflow-hidden rounded-lg bg-[var(--pip-elevated)] p-2 sm:p-2.5">
+          {view.frame === "app" ? (
+            <div className="relative aspect-[16/9] overflow-hidden rounded-md bg-[var(--pip-canvas)]">
+              <ProductFrame label={view.title} />
+            </div>
+          ) : view.frame === "site" ? (
+            <div className="relative aspect-[16/9] overflow-hidden rounded-md bg-[var(--pip-canvas)]">
+              <SiteFrame />
+            </div>
+          ) : hasPublicAsset(view.cover) ? (
             <img
               src={view.cover}
               alt={view.coverAlt ?? ""}
-              className="h-auto w-full rounded-xl"
+              className="h-auto w-full rounded-md"
             />
           ) : (
             <MediaPlaceholder className="aspect-[16/9] rounded-md" />
           )}
         </div>
 
-        <dl className="mt-12 grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-4">
+        {/* Факты кейса — справка строкой, а не четыре карточки-близнеца. */}
+        <div aria-hidden="true" className="mt-12 h-px w-full bg-white/[0.08]" />
+        <dl className="mt-6 grid grid-cols-1 gap-x-8 gap-y-6 sm:grid-cols-2 lg:grid-cols-4">
           {view.facts.map((fact) => (
-            <div
-              key={fact.label}
-              className="rounded-lg bg-[var(--md-sys-color-surface-container-high)] p-5 transition-colors duration-[var(--md-sys-motion-duration-medium)] ease-[var(--md-sys-motion-easing-standard)] hover:bg-[var(--md-sys-color-surface-container-highest)] active:bg-[var(--md-sys-color-surface-container-highest)] md:p-6"
-            >
-              <dt className="type-label text-[var(--md-sys-color-on-surface-variant)]">{fact.label}</dt>
-              <dd className="mt-2.5 text-[0.9375rem] leading-[1.45] text-[var(--md-sys-color-on-surface)]">
-                {fact.value}
-              </dd>
+            <div key={fact.label}>
+              <dt className="font-mono text-[11px] tracking-[0.14em] text-white/45 uppercase">
+                {fact.label}
+              </dt>
+              <dd className="mt-2 text-[15px] leading-[1.45] text-white/85">{fact.value}</dd>
             </div>
           ))}
         </dl>

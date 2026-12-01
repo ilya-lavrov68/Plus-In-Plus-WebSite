@@ -44,6 +44,11 @@ export interface WorkCase {
   coverAlt?: string;
   /** Обложка на карточке: кадр целиком или вписать знак. */
   coverFit?: "cover" | "contain";
+  /**
+   * Кадр кейса, собранный из разметки, — когда файла обложки ещё нет.
+   * `app` — окно продукта, `site` — окно сайта студии.
+   */
+  frame?: "app" | "site";
   gallery: WorkImage[];
   related: Array<{ label: Record<WorkLocale, string>; href: string }>;
   content: Record<WorkLocale, WorkCaseContent>;
@@ -53,8 +58,8 @@ export const WORK_CASES: WorkCase[] = [
   {
     slug: "line-launcher",
     year: "2024—2026",
-    cover: "/assets/line-launcher/line-servers.webp",
-    coverAlt: "Экран списка серверов в Line Launcher",
+    // Скриншотов продукта у студии пока нет: кадр собирается из разметки.
+    frame: "app",
     // Кадры владелец загружает сам: пока файлов нет, страница показывает заглушки.
     gallery: [],
     related: [
@@ -230,7 +235,7 @@ export const WORK_CASES: WorkCase[] = [
   {
     slug: "studio-website",
     year: "2026",
-    coverAlt: "Главная страница сайта Plus In Plus",
+    frame: "site",
     // Скриншоты сайта владелец сделает сам.
     gallery: [],
     related: [],

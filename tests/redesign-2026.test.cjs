@@ -40,7 +40,7 @@ test("акцент — фисташковый, Butter Cream остаётся з�
 test("форма: капсул в интерфейсе нет, капсула осталась только аватару", () => {
   // Ни одной пилюли вне «настоящих кругов»: точек, аватаров, переключателей
   // и дорожек прогресса. Чипы, ярлыки, кнопки и фильтры — по шкале радиусов.
-  const allowCircle = /size-1\b|size-1\.5|size-2\.5|size-25|user-avatar|ui\/avatar|ui\/switch|cookie-banner|cart-icon|mobile-bottom-nav|h-\[2\.2px\]|admin-meter|story-timeline|rounded-full bg-destructive|animate-pulse|size-7 shrink-0 place-items-center|grid size-7|product-frame\.tsx/;
+  const allowCircle = /size-1\b|size-1\.5|size-2\.5|size-25|user-avatar|ui\/avatar|ui\/switch|cookie-banner|cart-icon|mobile-bottom-nav|h-\[2\.2px\]|admin-meter|story-timeline|rounded-full bg-destructive|animate-pulse|size-7 shrink-0 place-items-center|grid size-7|product-frame\.tsx|site-frame\.tsx/;
   const walk = (dir) =>
     fs.readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
       const full = path.join(dir, entry.name);

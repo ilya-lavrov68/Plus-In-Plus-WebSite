@@ -1,6 +1,8 @@
 import Link from "next/link";
 
 import { MediaPlaceholder } from "@/components/site/media-placeholder";
+import { ProductFrame } from "@/components/site/product-frame";
+import { SiteFrame } from "@/components/site/site-frame";
 import { hasPublicAsset } from "@/lib/asset-exists";
 import { ArrowUpRight } from "lucide-react";
 
@@ -34,7 +36,15 @@ export function WorkCard({ item, openLabel, featured = false, className }: WorkC
           featured && "p-2",
         )}
       >
-        {hasPublicAsset(item.cover) ? (
+        {item.frame === "app" ? (
+          <div className="relative aspect-video w-full overflow-hidden bg-[var(--pip-canvas)]">
+            <ProductFrame label={item.title} />
+          </div>
+        ) : item.frame === "site" ? (
+          <div className="relative aspect-video w-full overflow-hidden bg-[var(--pip-canvas)]">
+            <SiteFrame />
+          </div>
+        ) : hasPublicAsset(item.cover) ? (
           <img
             src={item.cover}
             alt={item.coverAlt ?? ""}

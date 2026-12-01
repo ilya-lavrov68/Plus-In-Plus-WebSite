@@ -154,29 +154,21 @@ test("вторичные кнопки остаются нейтральными"
   );
 });
 
-test("вторичное действие — светлая плашка #EEEEEE с тёмным текстом", () => {
+test("вторичное действие — тон поверхности, а не вторая заливка", () => {
   const variants = read("components/ui/button-variants.ts");
   const neutral = variants.match(/\bneutral:\s*"([^"]*)"/);
   assert.ok(neutral, "не найден вариант neutral для вторичного действия");
-  assert.match(
-    neutral[1],
-    /bg-\[var\(--pip-accent-neutral\)\]/,
-    "заливка — нейтральный #EEEEEE",
-  );
-  assert.match(
-    neutral[1],
-    /text-\[var\(--pip-ink-light\)\]/,
-    "текст на светлом — тёмный #0E1015",
-  );
-  assert.match(
-    neutral[1],
-    /hover:bg-\[var\(--pip-accent-neutral-strong\)\]/,
-    "ховер только темнит светлую плашку",
-  );
+  assert.match(neutral[1], /bg-white\/\[0\.10\]/, "заливка — тон поверхности white 10%");
+  assert.match(neutral[1], /hover:bg-white\/\[0\.14\]/, "ховер поднимает тон на ступень");
   assert.equal(
     neutral[1].includes("bg-primary"),
     false,
     "акцентная заливка остаётся у главного действия",
+  );
+  assert.equal(
+    neutral[1].includes("--pip-accent-neutral"),
+    false,
+    "светлой плашки в интерфейсе нет: белый не используется",
   );
 
   const hero = read("components/blocks/hero138.tsx");

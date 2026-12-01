@@ -208,6 +208,8 @@ const { BrandDirections } = require("../components/site/brand-directions.tsx");
 const { ServicesBand } = require("../components/site/services-band.tsx");
 const { WorkBand } = require("../components/site/work-band.tsx");
 const { JournalBand } = require("../components/site/journal-band.tsx");
+const { WorkCard } = require("../components/site/work-card.tsx");
+const { getWorkCase, localizeWorkCase } = require("../lib/work-cases.ts");
 
 beforeEach(() => {
   sessionStatus = "unauthenticated";
@@ -1983,4 +1985,57 @@ test("меню шапки не закрывается при выходе кур
   );
   assert.match(navbar, /}, 260\);/, "закрытие откладывается на 260 мс");
   assert.match(navbar, /onPointerLeave=\{closeSectionDeferred\}/, "уход с триггера закрывает с задержкой");
+});
+
+
+test("WorkCard: у кейса без файла кадр собирается из разметки", () => {
+  const cases = ["line-launcher", "studio-website", "plus-in-plus-brand"];
+  const texts = cases.map((slug) => {
+    const item = localizeWorkCase(getWorkCase(slug), "ru");
+    let view;
+    act(() => {
+      view = create(React.createElement(WorkCard, { item, openLabel: "Смотреть кейс" }));
+    });
+    const text = textOf(view.root);
+    act(() => view.unmount());
+    return { slug, text };
+  });
+
+  // Пустого поля с одиноким знаком на месте кадра больше нет: продукт
+  // показывает окно приложения, сайт — окно сайта, бренд — настоящий знак.
+  const launcher = fs.readFileSync(
+    path.resolve(__dirname, "../components/site/work-card.tsx"),
+    "utf8",
+  );
+  assert.match(launcher, /item\.frame === "app"[\s\S]{0,200}ProductFrame/, "продукт — окно приложения");
+  assert.match(launcher, /item\.frame === "site"[\s\S]{0,200}SiteFrame/, "сайт — окно сайта");
+  assert.match(launcher, /hasPublicAsset\(item\.cover\)/, "загруженный файл по-прежнему главнее");
+
+  // В разметке кадра нет выдуманного интерфейса: только окно и его геометрия.
+  const frames = [
+    fs.readFileSync(path.resolve(__dirname, "../components/site/product-frame.tsx"), "utf8"),
+    fs.readFileSync(path.resolve(__dirname, "../components/site/site-frame.tsx"), "utf8"),
+  ];
+  for (const frame of frames) {
+    assert.match(frame, /aria-hidden="true"/, "кадр декоративный");
+    assert.doesNotMatch(frame, /<img|<canvas|shadow|border-/, "в кадре нет ни картинок, ни теней");
+  }
+  // Сайт студии в кадре назван своим именем — это не чужой мок.
+  assert.match(frames[1], /Plus In Plus/);
+  assert.deepEqual(
+    texts.map((entry) => entry.slug),
+    cases,
+    "кейсы рендерятся без падений",
+  );
+
+  // Страница кейса: кадр из разметки и факты строкой, а не четыре карточки.
+  const viewSource = fs.readFileSync(
+    path.resolve(__dirname, "../components/site/work-case-view.tsx"),
+    "utf8",
+  );
+  assert.match(viewSource, /view\.frame === "app"[\s\S]{0,200}ProductFrame/);
+  assert.match(viewSource, /view\.frame === "site"[\s\S]{0,200}SiteFrame/);
+  const facts = viewSource.slice(viewSource.indexOf("<dl"), viewSource.indexOf("</dl>"));
+  assert.match(facts, /font-mono text-\[11px\]/, "подпись факта — моно, как справка");
+  assert.doesNotMatch(facts, /rounded|surface-container/, "факты не карточки");
 });
