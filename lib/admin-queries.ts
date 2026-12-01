@@ -17,6 +17,12 @@ export interface AdminOrderRow {
   total: number;
   currency: string;
   createdAt: string;
+  /** Последнее изменение записи: по нему датируется текущий шаг таймлайна. */
+  updatedAt: string;
+  /** Срок из брифа, если клиент его указал. */
+  deadline: string | null;
+  /** Момент оплаты: шаг «оплачен» на таймлайне. */
+  paidAt: string | null;
   customer: string;
   email: string;
   /** Заметка менеджера к заказу: поле формы в шторке. */
@@ -114,6 +120,7 @@ export async function getOrders(options: { limit?: number; status?: string } = {
   const rows = await queryPayloadRows<Record<string, unknown>>(
     `select o.id, coalesce(o.order_number, o.number, substr(o.id, 1, 8)) order_number,
             o.status, o.total, o.currency, coalesce(o.created_at, o.updated_at) created_at,
+            o.updated_at updated_at, o.deadline deadline, o.paid_at paid_at,
             coalesce(o.manager_note, '') note, coalesce(o.description, '') description,
             a.email, trim(coalesce(a.first_name, '') || ' ' || coalesce(a.last_name, '')) customer
      from orders o
@@ -131,6 +138,9 @@ export async function getOrders(options: { limit?: number; status?: string } = {
     total: toRubles(num(row.total)),
     currency: text(row.currency) || "RUB",
     createdAt: isoDate(row.created_at),
+    updatedAt: isoDate(row.updated_at),
+    deadline: row.deadline ? isoDate(row.deadline) : null,
+    paidAt: row.paid_at ? isoDate(row.paid_at) : null,
     customer: text(row.customer),
     email: text(row.email),
     note: text(row.note),
@@ -269,7 +279,8 @@ export async function saveOrderNote(input: { orderId: string; note: string; acto
     action: "order.note_saved",
     entityType: "order",
     entityId: input.orderId,
-    title: "Заметка к заказу обновлена",
+    // Код вместо фразы: подпись шага берётся из словаря админки.
+    title: "",
     actorId: input.actorId,
   });
   return true;
@@ -306,4 +317,41 @@ export async function logAdminAction(input: {
       new Date().toISOString(),
     ],
   );
+}
+
+/**
+ * История заказа для таймлайна.
+ *
+ * Источник — журнал активности: смена статуса и сохранённый ответ клиенту
+ * пишутся туда серверными экшенами (`app/(admin)/admin/orders/actions.ts`).
+ * У статуса `title` хранит код статуса, а не текст: подпись подставляет
+ * словарь, иначе английская локаль получила бы русскую строку из базы.
+ */
+export interface AdminOrderEvent {
+  id: string;
+  action: string;
+  /** Код статуса для `order.status_changed`, иначе — как есть. */
+  title: string;
+  at: string;
+  actor: string;
+}
+
+export async function listOrderTimeline(orderId: string): Promise<AdminOrderEvent[]> {
+  const rows = await queryPayloadRows<Record<string, unknown>>(
+    `select l.id, l.action, l.title, l.created_at,
+            coalesce(nullif(l.actor_pseudonym, ''), a.email, '') actor
+     from activity_logs l
+     left join accounts a on a.id = l.actor_id_id
+     where l.entity_type = 'order' and l.entity_id = ?
+     order by l.created_at asc
+     limit 100`,
+    [orderId],
+  );
+  return rows.map((row) => ({
+    id: text(row.id),
+    action: text(row.action),
+    title: text(row.title),
+    at: isoDate(row.created_at),
+    actor: text(row.actor),
+  }));
 }

@@ -3,13 +3,14 @@ import Link from "next/link";
 import { ArrowUpRight, ChevronDown, Mail, Phone, Receipt, RefreshCw, User } from "lucide-react";
 
 import { AdminChip, AdminPageHeader } from "@/components/admin/ui";
+import { OrderTimeline } from "@/components/admin/orders/status-timeline";
 import { AdminSheet } from "@/components/admin/shell/admin-sheet";
 import { CopyTile } from "@/components/admin/shell/copy-tile";
 import { OrderReply } from "@/components/admin/shell/order-reply";
 import { entryInitials } from "@/components/admin/shell/initials";
 import { ListColumn, type ListEntry, type ListTab } from "@/components/admin/shell/list-column";
 import { adminLabels } from "@/components/admin/labels";
-import { getOrders, getOrderStatusCounts } from "@/lib/admin-queries";
+import { getOrders, getOrderStatusCounts, listOrderTimeline } from "@/lib/admin-queries";
 import { listOrderMessages } from "@/lib/order-messages";
 import { requireStaff } from "@/lib/admin-session";
 import { ORDER_TRANSITIONS } from "@/lib/order-guards";
@@ -73,6 +74,8 @@ export default async function AdminOrdersPage({
   // Переписка уже пришла вместе с заказом, если он выбран в ссылке. Для
   // заказа «по умолчанию» (первый в списке) её id известен только теперь.
   const messages = presetMessages ?? (selected ? await listOrderMessages(selected.id) : []);
+  // История шагов: журнал активности по этому заказу, самый старый шаг первым.
+  const timeline = selected ? await listOrderTimeline(selected.id) : [];
 
   const tabs: ListTab[] = [
     { id: "all", label: t.dashboard.table.tabsAll, href: "/admin/orders" },
@@ -192,28 +195,42 @@ export default async function AdminOrdersPage({
                 </ul>
               </div>
 
-              {/* Переходы статуса берутся из правил жизненного цикла, а не
-                  из вёрстки: подсказка совпадает с тем, что разрешит сервер. */}
-              <div className="admin-card flex flex-col gap-2 p-4">
-                <p className="admin-label mb-1">
-                  {t.orders.nextStep}
-                </p>
-                <div className="flex flex-wrap gap-1.5">
-                  {(ORDER_TRANSITIONS[selected.status] ?? []).length === 0 ? (
-                    <AdminChip>{t.orders.finalStatus}</AdminChip>
-                  ) : (
-                    (ORDER_TRANSITIONS[selected.status] ?? []).map((value) => (
-                      <AdminChip key={value}>{statusLabel(value)}</AdminChip>
-                    ))
-                  )}
-                </div>
-              </div>
+              {/* История шагов: что уже произошло с заказом и кто это сделал. */}
+              <OrderTimeline
+                events={timeline}
+                createdAt={selected.createdAt}
+                currentStatus={selected.status}
+                labels={{
+                  created: t.orders.timelineCreated,
+                  statusChanged: t.orders.timelineStatus,
+                  replySaved: t.orders.timelineReply,
+                  noteSaved: t.orders.noteSaved,
+                  noActor: "",
+                  empty: t.orders.timelineEmpty,
+                  statusTitle: t.orders.timeline,
+                  statuses: t.statuses,
+                }}
+                dateTime={dateTime}
+                emptyLabel={t.orders.timelineEmpty}
+              />
 
-              <div className="admin-card flex flex-col gap-2 p-4">
-                <p className="admin-label mb-1">
-                  {t.orders.filter}
+              {/* Запрос клиента: описание, срок и служебная заметка. Раньше на
+                  этом месте стоял дубль фильтра — он уже есть в колонке списка. */}
+              <div className="admin-card flex flex-col gap-2.5 p-4">
+                <div className="flex items-center justify-between gap-3">
+                  <p className="admin-label">{t.orders.request}</p>
+                  <span className="text-[11px] text-on-surface-variant">
+                    {t.orders.deadline}:{" "}
+                    {selected.deadline ? dateOnly.format(new Date(selected.deadline)) : t.orders.noDeadline}
+                  </span>
+                </div>
+                <p className="text-[13px] leading-relaxed text-on-surface">
+                  {selected.description || t.orders.noDescription}
                 </p>
-                <div className="flex flex-wrap gap-1.5">
+                {selected.note ? (
+                  <p className="text-[11px] leading-relaxed text-on-surface-variant">{selected.note}</p>
+                ) : null}
+                <div className="mt-1 flex flex-wrap gap-1.5">
                   {ORDER_STATUSES.filter((value) => totalByStatus.get(value)).map((value) => (
                     <Link key={value} href={`/admin/orders?status=${value}`}>
                       <AdminChip>{`${statusLabel(value)} · ${totalByStatus.get(value)}`}</AdminChip>
@@ -232,6 +249,7 @@ export default async function AdminOrdersPage({
             hint={selected.customer || t.overview.emptyCustomer}
             cancelLabel={t.orders.cancel}
             primaryLabel={canEdit ? t.table.save : undefined}
+            busyLabel={t.common.saving}
             formId="order-status-form"
             quickActions={
               <>
@@ -343,7 +361,9 @@ export default async function AdminOrdersPage({
                         <AdminSubmit
                           key={value}
                           idle={statusLabel(value)}
-                          name="status"
+                          /* Своё имя поля: у формы уже есть `status` в селекте,
+                             и при отправке кнопкой дубль перекрывал бы её значение. */
+                          name="nextStatus"
                           value={value}
                           className="admin-btn admin-btn-ghost h-8 px-3 text-[11px]"
                         />

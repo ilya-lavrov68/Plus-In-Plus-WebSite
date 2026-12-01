@@ -18,7 +18,10 @@ export async function updateOrderStatus(formData: FormData): Promise<void> {
   if (!admin) return;
 
   const orderId = String(formData.get("orderId") ?? "");
-  const status = String(formData.get("status") ?? "");
+  // Кнопка «что дальше» шлёт `nextStatus`, селект в шторке — `status`.
+  // Одно поле на оба случая ломалось: при отправке кнопкой в форме оказывались
+  // два `status`, и первым читался старый статус из селекта.
+  const status = String(formData.get("nextStatus") ?? formData.get("status") ?? "");
   if (!orderId || !(ORDER_STATUSES as readonly string[]).includes(status)) return;
 
   // Заметка сохраняется вместе со статусом: одна форма — одно действие.
@@ -41,7 +44,9 @@ export async function updateOrderStatus(formData: FormData): Promise<void> {
     action: "order.status_changed",
     entityType: "order",
     entityId: orderId,
-    title: `Статус заказа ${orderId.slice(0, 8)} → ${status}`,
+    // В журнале хранится код статуса, а не фраза: подпись шага таймлайна
+    // берётся из словаря, поэтому английская локаль не увидит русский текст.
+    title: status,
     actorId: admin.id,
   });
 

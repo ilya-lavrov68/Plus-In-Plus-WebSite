@@ -257,3 +257,30 @@ test("витрина работ: крупный кадр и миниатюры �
     "витрина открывается на работе с кадром",
   );
 });
+
+test("заказы: история шагов и рабочая кнопка «что дальше»", () => {
+  const page = read("app/(admin)/admin/orders/page.tsx");
+  const actions = read("app/(admin)/admin/orders/actions.ts");
+  const timeline = read("components/admin/orders/status-timeline.tsx");
+
+  // Таймлайн — история, а не строка «что дальше»: шаги строятся из журнала.
+  assert.match(page, /<OrderTimeline/, "карточка заказа показывает историю шагов");
+  assert.match(page, /listOrderTimeline\(selected\.id\)/, "история читается по выбранному заказу");
+  assert.match(timeline, /activity_logs|AdminOrderEvent/, "источник шагов — журнал активности");
+  assert.match(timeline, /labels\.statuses\[event\.title\]/, "подпись статуса берётся из словаря, а не из базы");
+
+  // Кнопки «что дальше» шлют своё поле: дубль `status` перекрывался селектом,
+  // и переход статуса не срабатывал вовсе.
+  assert.match(page, /name="nextStatus"/, "у кнопки перехода своё поле");
+  assert.match(actions, /formData\.get\("nextStatus"\) \?\? formData\.get\("status"\)/, "экшен читает оба поля");
+
+  // Ожидание на главной кнопке шторки: форма в полёте помечена, кнопка гаснет.
+  const sheet = read("components/admin/shell/admin-sheet.tsx");
+  assert.match(sheet, /data-sheet-primary/, "кнопка шторки помечена для состояния ожидания");
+  assert.match(sheet, /data-sheet-busy/, "у кнопки есть индикатор ожидания");
+  assert.match(
+    read("styles/globals.css"),
+    /\.admin-sheet:has\(form\[aria-busy="true"\]\) \[data-sheet-primary\]/,
+    "состояние формы переносится на кнопку через :has()",
+  );
+});

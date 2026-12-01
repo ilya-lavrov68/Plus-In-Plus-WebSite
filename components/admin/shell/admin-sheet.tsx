@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { PanelRight, X } from "lucide-react";
+import { Loader2, PanelRight, X } from "lucide-react";
 
 const DESKTOP_QUERY = "(min-width: 1024px)";
 
@@ -31,6 +31,7 @@ export function AdminSheet({
   quickActions,
   cancelLabel,
   primaryLabel,
+  busyLabel,
   formId,
   footer,
   children,
@@ -46,6 +47,8 @@ export function AdminSheet({
   cancelLabel?: string;
   /** Главная кнопка: отправляет форму с этим id. */
   primaryLabel?: string;
+  /** Подпись ожидания: показывается, пока форма в полёте. */
+  busyLabel?: string;
   formId?: string;
   /** Нижняя строка панели: ссылки и вторичные действия. */
   footer?: React.ReactNode;
@@ -119,8 +122,24 @@ export function AdminSheet({
               </button>
             ) : null}
             {primaryLabel ? (
-              <button type="submit" form={formId} className="admin-btn admin-btn-primary">
-                {primaryLabel}
+              /*
+                Кнопка стоит вне формы (форма — внутри `children`), поэтому
+                `useFormStatus` ей недоступен. Состояние ожидания берём из
+                разметки: `AdminForm` ставит `aria-busy` на форму, а тема
+                гасит и блокирует кнопку через `:has()` и подменяет подпись
+                индикатором. Так клик не может уйти дважды, и ожидание видно.
+              */
+              <button
+                type="submit"
+                form={formId}
+                data-sheet-primary=""
+                className="admin-btn admin-btn-primary"
+              >
+                <span data-sheet-idle="">{primaryLabel}</span>
+                <span data-sheet-busy="" className="items-center gap-2">
+                  <Loader2 className="size-3.5 animate-spin" aria-hidden="true" />
+                  {busyLabel ?? primaryLabel}
+                </span>
               </button>
             ) : null}
           </div>
@@ -128,9 +147,16 @@ export function AdminSheet({
 
         {quickActions ? <div className="flex items-center gap-1.5 px-4 pt-3">{quickActions}</div> : null}
 
-        <div className="min-h-0 flex-1 overflow-y-auto px-4 pt-4 pb-4">{children}</div>
+        <div className="min-h-0 flex-1 overflow-y-auto px-4 pt-4 pb-3">{children}</div>
 
-        {footer ? <div className="flex items-center justify-end gap-2 px-4 pb-4">{footer}</div> : null}
+        {/*
+          Подвал отделён от прокручиваемой части воздухом, а не линией: тело
+          шторки обрезает форму по своей границе, и без отступа кнопка казалась
+          наклеенной поверх поля.
+        */}
+        {footer ? (
+          <div className="flex items-center justify-end gap-2 px-4 pt-3 pb-4">{footer}</div>
+        ) : null}
       </aside>
     </>
   );

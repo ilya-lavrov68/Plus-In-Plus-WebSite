@@ -397,6 +397,16 @@ export function adminLabels(locale: RequestLocale) {
         ? "Что важно помнить по этому заказу"
         : "What matters about this order",
       noteSaved: ru ? "Заметка сохранена" : "Note saved",
+      // Таймлайн заказа: история шагов, а не только текущий статус.
+      timeline: ru ? "История заказа" : "Order history",
+      timelineCreated: ru ? "Заявка создана" : "Request created",
+      timelineStatus: ru ? "Статус" : "Status",
+      timelineReply: ru ? "Ответ клиенту сохранён" : "Reply saved to history",
+      timelineEmpty: ru ? "Пока только создание заявки." : "So far only the request itself.",
+      request: ru ? "Запрос клиента" : "Client request",
+      deadline: ru ? "Срок" : "Due date",
+      noDeadline: ru ? "срок не указан" : "no due date",
+      noDescription: ru ? "Клиент не описал задачу." : "The client left no description.",
     },
     services: { title: ru ? "Услуги" : "Services", subtitle: ru ? "Каталог услуг и цены." : "Service catalog and pricing." },
     service: {
