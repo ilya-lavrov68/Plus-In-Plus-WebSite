@@ -1,3 +1,4 @@
+import { AdminSubmit, AdminForm } from "@/components/admin/pending";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 
@@ -43,7 +44,7 @@ export default async function NewServicePage({
         <AdminStatus tone="error">{error}</AdminStatus>
       ) : null}
 
-      <form action={createService} className={adminFieldsetClass}>
+      <AdminForm action={createService} className={adminFieldsetClass}>
         <label className={labelClass}>
           {t.service.title}
           <input name="title"maxLength={120} minLength={2} required autoFocus className={inputClass} />
@@ -108,12 +109,7 @@ export default async function NewServicePage({
         </div>
 
         <div className="flex gap-3">
-          <button
-            type="submit"
-            className={adminFilledButtonClass}
-          >
-            {t.table.create}
-          </button>
+          <AdminSubmit idle={t.table.create} busy={t.common.creating} className={adminFilledButtonClass} />
           <Link
             href="/admin/services"
             className={adminTonalButtonClass}
@@ -121,7 +117,7 @@ export default async function NewServicePage({
             {t.service.cancel}
           </Link>
         </div>
-      </form>
+      </AdminForm>
     </div>
   );
 }

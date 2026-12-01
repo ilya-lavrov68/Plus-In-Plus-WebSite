@@ -60,6 +60,17 @@ export function AdminSheet({
   const open = requested ?? (defaultOpen && isDesktop);
   const showActions = Boolean(cancelLabel) || Boolean(primaryLabel);
 
+  // Esc закрывает шторку: это ожидаемое поведение любой панели поверх контента,
+  // а на узком экране ещё и единственный способ уйти из неё с клавиатуры.
+  React.useEffect(() => {
+    if (!open) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setRequested(false);
+    };
+    document.addEventListener("keydown", onKeyDown);
+    return () => document.removeEventListener("keydown", onKeyDown);
+  }, [open]);
+
   return (
     <>
       {!open ? (

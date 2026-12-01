@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ArrowUpRight, ExternalLink } from "lucide-react";
 
-import { GradientField } from "@/components/site/gradient-field";
+import { GlowLayer } from "@/components/site/glow-layer";
 import { ProductDownloads } from "@/components/site/product-downloads";
 import { Button } from "@/components/ui/button";
 import { formatChangelogDate, type ChangelogData } from "@/lib/changelog-format";
@@ -30,8 +30,8 @@ export async function ProductTemplateView({ product }: { product: StudioProduct 
 
   return (
     <div className="relative isolate bg-background">
-      <GradientField preset="product" intensity={0.5} className="-z-10" />
-
+      {/* Свет тот же, что был у страницы продукта: тон даёт только шейдер. */}
+      <GlowLayer preset="product" intensity={0.5} />
       <section className="relative pt-16 pb-16 md:pt-24 md:pb-20">
         <div className="container relative z-10">
           <div className="bg-card px-6 py-8 md:px-10 md:py-12">

@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import Link from "next/link";
+import { useLinkStatus } from "next/link";
 import { Search } from "lucide-react";
 
 import { cn } from "@/lib/utils";
@@ -36,6 +37,61 @@ const TAG_TONE: Record<NonNullable<ListEntry["tag"]>["tone"], string> = {
   violet: "admin-tag admin-tag-violet",
   soft: "admin-tag admin-tag-soft",
 };
+
+/**
+ * Содержимое строки списка.
+ *
+ * Живёт внутри `<Link>`, поэтому знает о переходе: пока следующий раздел
+ * грузится, строка сразу подсвечивается как выбранная. Без этого клик по
+ * записи выглядел потерянным — панель справа обновлялась только после ответа
+ * сервера, а список не реагировал вовсе.
+ */
+function ListRowContent({ entry, active }: { entry: ListEntry; active: boolean }) {
+  const { pending } = useLinkStatus();
+
+  return (
+    <>
+      {pending && !active ? (
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 bg-white/[0.045] before:absolute before:inset-y-0 before:left-0 before:w-0.5 before:bg-[var(--pip-accent-signal)]/60"
+        />
+      ) : null}
+                    <span className="flex items-baseline gap-2">
+                      <span
+                        className={cn(
+                          "min-w-0 flex-1 truncate text-[13px] font-medium",
+                          active ? "text-white" : "text-white/90",
+                        )}
+                      >
+                        {entry.title}
+                      </span>
+                      <span className="shrink-0 font-mono text-[11px] tabular-nums text-on-surface-variant">
+                        {entry.meta}
+                      </span>
+                    </span>
+                    <span className="flex items-center gap-2">
+                      <span className="min-w-0 flex-1 truncate text-[11.5px] text-on-surface-variant">
+                        {entry.snippet}
+                      </span>
+                      {entry.tag ? <span className={TAG_TONE[entry.tag.tone]}>{entry.tag.label}</span> : null}
+                      {entry.badge ? (
+                        <span className="shrink-0 text-[11px] tabular-nums text-on-surface-variant">
+                          {entry.badge}
+                        </span>
+                      ) : null}
+                    </span>
+                    {entry.inset ? (
+                      <span className="mt-1 flex items-center gap-1.5 text-[11px] text-on-surface-variant">
+                        <span className="shrink-0 font-mono text-[10px] tracking-[0.08em] uppercase text-white/45">
+                          {entry.inset.label}
+                        </span>
+                        <span className="min-w-0 truncate">{entry.inset.text}</span>
+                      </span>
+                    ) : null}
+    </>
+  );
+}
 
 /**
  * Колонка-список — вторая плоскость окна, как список писем на референсе.
@@ -126,38 +182,7 @@ export function ListColumn({
                         : "hover:bg-white/[0.04]",
                     )}
                   >
-                    <span className="flex items-baseline gap-2">
-                      <span
-                        className={cn(
-                          "min-w-0 flex-1 truncate text-[13px] font-medium",
-                          active ? "text-white" : "text-white/90",
-                        )}
-                      >
-                        {entry.title}
-                      </span>
-                      <span className="shrink-0 font-mono text-[11px] tabular-nums text-on-surface-variant">
-                        {entry.meta}
-                      </span>
-                    </span>
-                    <span className="flex items-center gap-2">
-                      <span className="min-w-0 flex-1 truncate text-[11.5px] text-on-surface-variant">
-                        {entry.snippet}
-                      </span>
-                      {entry.tag ? <span className={TAG_TONE[entry.tag.tone]}>{entry.tag.label}</span> : null}
-                      {entry.badge ? (
-                        <span className="shrink-0 text-[11px] tabular-nums text-on-surface-variant">
-                          {entry.badge}
-                        </span>
-                      ) : null}
-                    </span>
-                    {entry.inset ? (
-                      <span className="mt-1 flex items-center gap-1.5 text-[11px] text-on-surface-variant">
-                        <span className="shrink-0 font-mono text-[10px] tracking-[0.08em] uppercase text-white/45">
-                          {entry.inset.label}
-                        </span>
-                        <span className="min-w-0 truncate">{entry.inset.text}</span>
-                      </span>
-                    ) : null}
+                    <ListRowContent entry={entry} active={active} />
                   </Link>
                 </li>
               );

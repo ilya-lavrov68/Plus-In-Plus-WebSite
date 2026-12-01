@@ -1,3 +1,4 @@
+import { AdminForm, AdminSubmit } from "@/components/admin/pending";
 import {
   adminFieldsetClass,
   adminLabelClass,
@@ -25,7 +26,7 @@ export function StudioProductForm({ t, action, product }: StudioProductFormProps
   const copy = t.studioProduct;
 
   return (
-    <form action={action} className="flex flex-col gap-8">
+    <AdminForm action={action} className="flex flex-col gap-8">
       {product ? <input type="hidden" name="id" value={product.id} /> : null}
 
       <fieldset className={adminFieldsetClass}>
@@ -194,10 +195,8 @@ export function StudioProductForm({ t, action, product }: StudioProductFormProps
       </fieldset>
 
       <div>
-        <button type="submit" className={adminFilledButtonClass}>
-          {t.table.save}
-        </button>
+        <AdminSubmit idle={t.table.save} busy={t.common.saving} className={adminFilledButtonClass} />
       </div>
-    </form>
+    </AdminForm>
   );
 }

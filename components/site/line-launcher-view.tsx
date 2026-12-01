@@ -7,7 +7,7 @@ import {
   type DownloadCopy,
 } from "@/components/site/line-launcher-download";
 import { InlineMarkdown } from "@/components/site/inline-markdown";
-import { GradientField } from "@/components/site/gradient-field";
+import { GlowLayer } from "@/components/site/glow-layer";
 import { ProductDownloads } from "@/components/site/product-downloads";
 import { Button } from "@/components/ui/button";
 import { formatChangelogDate } from "@/lib/changelog-format";
@@ -103,8 +103,9 @@ export async function LineLauncherView() {
 
   return (
     <div className="relative isolate bg-background">
+      {/* Свет тот же, что был у страницы продукта: тон даёт только шейдер. */}
+      <GlowLayer preset="product" intensity={0.5} />
       {/* Один фон на всю страницу: без швов между секциями и без повторов. */}
-      <GradientField preset="product" intensity={0.5} className="-z-10" />
       <section className="relative border-0 pt-16 pb-20 md:pt-24 md:pb-28">
         <div className="container relative z-10">
           <div className="grid items-start gap-12 lg:grid-cols-[1.02fr_0.98fr] lg:gap-16">
@@ -153,7 +154,7 @@ export async function LineLauncherView() {
             <div>
               {/* Первый экран показывает настоящий интерфейс, а не фоновую
                   графику: скриншот честнее и спокойнее любого паттерна. */}
-              <div className="relative overflow-hidden rounded-lg bg-card p-2">
+              <div className="pip-frame relative overflow-hidden">
                 <Shot
                   src={`${SCREENSHOT_DIR}/line-server.webp`}
                   alt={gallery[2]?.alt ?? ""}

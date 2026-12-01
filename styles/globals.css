@@ -177,38 +177,6 @@
   transform-origin: left center;
 }
 
-/*
- * Фоновое поле страницы: медленный дрейф большой формы.
- *
- * Никакого растра и canvas — только `transform` на слое с градиентом. Движение
- * нужно, чтобы фон не выглядел наклейкой, поэтому амплитуда в проценты, а
- * длительность — 52 секунды: за это время форма сдвигается на два процента и
- * глаз не ловит цикл.
- */
-@keyframes pip-field-drift {
-  0% {
-    transform: translate3d(-1.5%, -1%, 0) scale(1);
-  }
-
-  50% {
-    transform: translate3d(1.5%, 1.5%, 0) scale(1.05);
-  }
-
-  100% {
-    transform: translate3d(-1.5%, -1%, 0) scale(1);
-  }
-}
-
-.pip-field-drift {
-  will-change: transform;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .pip-field-drift {
-    animation: pip-field-drift 52s var(--md-sys-motion-easing-standard) infinite;
-  }
-}
-
 @media (prefers-reduced-motion: no-preference) {
   .hero-pulse {
     animation: hero-pulse 2.8s ease-in-out infinite;
@@ -300,6 +268,8 @@
    * (раскрытие панелей, появление секций) живут на ступенях --md-sys-motion-*.
    */
   --pip-motion-hover: 120ms;
+  /* Пружина для кромки меню: лёгкий перелёт и возврат — «желе». */
+  --pip-motion-jelly: cubic-bezier(0.34, 1.46, 0.64, 1);
 
   --animate-fade-in-slide-down: fade-in-slide-down 0.24s cubic-bezier(0.22, 1, 0.36, 1) forwards;
   --animate-accordion-down: accordion-down 0.22s cubic-bezier(0.22, 1, 0.36, 1);
@@ -527,7 +497,28 @@
  *
  * Формула клампится снизу ступенью `--radius-xs`: при большом отступе угол не
  * становится отрицательным или острее базовой метки.
+ *
+ * Там, где отступ больше радиуса (карточка внутри панели), формула дала бы
+ * самую мелкую ступень, а это уже другая деталь. Для таких случаев правило
+ * простое: ребёнок берёт ровно одну ступень шкалы ниже родителя — панель `lg`,
+ * карточка в ней `md`, картинка в карточке `sm`.
  */
+/*
+ * Рамка кадра — один рецепт на все медиа: скриншот, схема продукта, кейс.
+ *
+ * Снаружи — крупный угол и подложка, внутри — картинка с углом, посчитанным по
+ * правилу вложенного радиуса. Отступ фиксирован (6 px), поэтому кадры на разных
+ * страницах не расходятся ни по тону, ни по геометрии: раньше каждый экран
+ * собирал свою рамку и углы были «где-то есть, где-то нет».
+ */
+@utility pip-frame {
+  --pip-radius-outer: var(--radius-2xl);
+  --pip-nest-gap: 0.375rem;
+  border-radius: var(--pip-radius-outer);
+  background: var(--pip-elevated);
+  padding: var(--pip-nest-gap);
+}
+
 @utility nested-radius {
   border-radius: max(
     var(--radius-xs),

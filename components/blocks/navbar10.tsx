@@ -19,8 +19,10 @@ import {
 import {
   forwardRef,
   Fragment,
+  type CSSProperties,
   type MouseEventHandler,
   useEffect,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -198,6 +200,13 @@ export function buildNavigation(
 
 const MOBILE_BREAKPOINT = 1024;
 
+/**
+ * Замер кромки нужен до первой отрисовки, но на сервере layout-эффекта нет.
+ * Поэтому берём layout-эффект в браузере и обычный на сервере — без предупреждений
+ * React и без кадра, где наплывы стоят не на месте.
+ */
+const useIsomorphicLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
+
 const Navbar10 = ({
   products,
   journal,
@@ -207,9 +216,6 @@ const Navbar10 = ({
   // поэтому подменю появляется сразу при наведении, а не только по нажатию.
   const [openSection, setOpenSection] = useState<string>("");
   const closeSectionTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  /** Слой стекла шапки: в него пишется маска кромки. */
-  const headerGlassRef = useRef<HTMLDivElement>(null);
-  const panelRef = useRef<HTMLDivElement>(null);
   const { data: session } = useSession();
   const cartCount = useCartCount();
   const t = useTranslations("header");
@@ -262,98 +268,15 @@ const Navbar10 = ({
   }, []);
 
   const megaOpen = openSection === MEGA_VALUE;
+  // Кромка вгиба считается от краёв листа: наплывы должны стоять вплотную к
+  // панели, иначе «прилипание» читается как случайные уголки.
+  const sheetRef = useRef<HTMLDivElement | null>(null);
+  const notchRef = useRef<HTMLDivElement | null>(null);
+  const [notch, setNotch] = useState<{ left: number; right: number } | null>(null);
   const megaItem = useMemo(
     () => navigation.find((item) => item.id === MEGA_MENU_ITEM_ID),
     [navigation],
   );
-
-  /**
-   * Вгибание кромки шапки в кромку мега-меню.
-   *
-   * Шапка и панель — одна поверхность: совпадает тон, совпадает низ шапки
-   * и верх панели. Недостаёт только перехода по бокам: панель уже
-   * шапки, и под её краями остаётся прямой угол. Здесь в этот угол вставляется
-   * четверть «линзы» тона — кромка шапки плавно заворачивает вниз и
-   * становится кромкой панели, как у мягко скруглённых интерфейсов.
-   *
-   * Маска пишется прямо в плоский слой шапки: слой тянется на 14 px ниже
-   * шапки, а маска оставляет от него ровно шапку плюс две линзы у краёв
-   * панели. Пересобирать шапку из-за визуальной детали не нужно.
-   */
-  useEffect(() => {
-    const glass = headerGlassRef.current;
-    if (!glass) return;
-
-    let frame = 0;
-    const radius = NOTCH_RADIUS;
-    const lens = (origin: string) =>
-      `radial-gradient(circle ${radius}px at ${origin} 100%, transparent ${
-        radius - 0.5
-      }px, #000 ${radius}px)`;
-
-    const clear = () => {
-      glass.style.maskImage = "";
-      glass.style.webkitMaskImage = "";
-      glass.style.maskSize = "";
-      glass.style.maskRepeat = "";
-      glass.style.maskPosition = "";
-      glass.style.maskComposite = "";
-    };
-
-    if (!megaOpen) {
-      clear();
-      return;
-    }
-
-    const apply = () => {
-      const panel = panelRef.current;
-      if (!panel) return;
-      const rect = panel.getBoundingClientRect();
-      // Позиции линз считаются от левого края слоя: правый край окна здесь
-      // ни при чём, иначе правая линза уезжала к левому углу панели.
-      const left = Math.round(rect.left);
-      const right = Math.round(rect.right);
-      const image = `linear-gradient(#000, #000), ${lens("0%")}, ${lens("100%")}`;
-      glass.style.maskImage = image;
-      glass.style.webkitMaskImage = image;
-      glass.style.maskSize = `100% ${HEADER_HEIGHT}, ${radius}px ${radius}px, ${radius}px ${radius}px`;
-      glass.style.maskRepeat = "no-repeat";
-      glass.style.maskPosition = `0 0, ${left - radius}px ${HEADER_HEIGHT}, ${right}px ${HEADER_HEIGHT}`;
-      glass.style.maskComposite = "add";
-    };
-
-    // Панель получает ширину в тот же кадр, поэтому кромку считаем после неё.
-    const schedule = () => {
-      cancelAnimationFrame(frame);
-      frame = requestAnimationFrame(apply);
-    };
-
-    schedule();
-    window.addEventListener("resize", schedule);
-    return () => {
-      cancelAnimationFrame(frame);
-      window.removeEventListener("resize", schedule);
-      clear();
-    };
-  }, [megaOpen]);
-
-  useEffect(() => {
-    if (!megaOpen) return;
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key !== "Escape") return;
-      setOpenSection("");
-    };
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [megaOpen]);
-
-  useEffect(() => {
-    if (typeof document === "undefined" || !document.body) return;
-    document.body.style.overflow = open ? "hidden" : "auto";
-    return () => {
-      if (document.body) document.body.style.overflow = "auto";
-    };
-  }, [open]);
 
   const handleMobileMenu = () => {
     setOpen((prev) => !prev);
@@ -372,18 +295,19 @@ const Navbar10 = ({
    * Закрытие с запасом по времени.
    *
    * Пока курсор едет от пункта к панели, он неизбежно выходит за пределы
-   * триггера. Пауза 260 мс даёт дойти до содержимого, а вход в панель
-   * (`onPanelEnter`) отменяет закрытие полностью.
+   * триггера. Пауза 160 мс даёт дойти до листа меню, а вход в панель
+   * (`keepSectionOpen`) отменяет закрытие. Всё, что мимо — закрывает меню
+   * сразу: для этого под шапкой лежит пустая зона `data-mega-dismiss`.
    */
   const closeSectionDeferred = () => {
     if (closeSectionTimer.current) clearTimeout(closeSectionTimer.current);
     closeSectionTimer.current = setTimeout(() => {
       setOpenSection("");
       closeSectionTimer.current = null;
-    }, 260);
+    }, 160);
   };
 
-  /** Курсор внутри выпадающей панели — раздел остаётся открытым. */
+  /** Курсор внутри листа меню — раздел остаётся открытым. */
   const keepSectionOpen = (value: string) => {
     if (closeSectionTimer.current) {
       clearTimeout(closeSectionTimer.current);
@@ -399,10 +323,31 @@ const Navbar10 = ({
   }, []);
 
   /**
-   * Маска кромки: две окружности с прозрачной серединой, пересечённые между
-   * собой. Видимым остаётся всё, что снаружи обеих — то есть в кромке шапки
-   * появляются два вгиба ровно над углами панели.
+   * Края листа в координатах окна.
+   *
+   * Меряем в момент открытия и на ресайз: панель выровнена по контейнеру, и
+   * при смене ширины окна её края уезжают. Пока меню закрыто, замер не нужен —
+   * полоса вгиба всё равно высотой ноль.
    */
+  useIsomorphicLayoutEffect(() => {
+    if (!megaOpen) return;
+    const measure = () => {
+      const sheet = sheetRef.current?.getBoundingClientRect();
+      const strip = notchRef.current?.getBoundingClientRect();
+      if (!sheet || !strip) return;
+      // Считаем в координатах самой полосы, а не окна: полоса живёт в том же
+      // контейнере, что и лист, поэтому ширина прокрутки и отступы не влияют —
+      // наплывы всегда садятся ровно на края панели.
+      setNotch({
+        left: Math.round(sheet.left - strip.left),
+        right: Math.round(strip.right - sheet.right),
+      });
+    };
+    measure();
+    window.addEventListener("resize", measure);
+    return () => window.removeEventListener("resize", measure);
+  }, [megaOpen]);
+
   const dashboardHref =
     session?.user?.role === "FOUNDER" || session?.user?.role === "ADMIN"
       ? "/admin/dashboard"
@@ -415,24 +360,57 @@ const Navbar10 = ({
       <section className="pointer-events-auto fixed top-0 z-50 w-full">
         <div className="relative">
           {/*
-            Шапка — плоский слой, без стекла и фильтра размытия: именно он и
-            был источником мигания при прокрутке. Слой тянется на 14 px
-            ниже шапки, потому что из этой полосы маска вырезает вгибание
-            кромки. Закрытая шапка обрезана по своей высоте, открытая — в тон
-            панели, и вместе с вгибом это читается как одна деталь.
+            Шапка — плоский слой без стекла и размытия: именно размытие подложки
+            и мигало при прокрутке. Высота постоянна (открытие не двигает
+            контент), а тон — нет: с открытым меню шапка поднимается до тона
+            листа, и вместе они читаются как одна поднятая деталь поверх сайта.
           */}
           <div
-            ref={headerGlassRef}
             aria-hidden="true"
-            className="pip-header-surface pointer-events-none absolute inset-x-0 top-0 h-[calc(4rem+14px)] [--pip-header-height:4rem]"
-            data-lifted={megaOpen ? "true" : undefined}
+            data-lifted={megaOpen ? "true" : "false"}
+            className="pip-header-surface pointer-events-none absolute inset-x-0 top-0 h-16 [--pip-header-height:4rem]"
           />
-          {/* Волосяная линия кромки: гаснет, когда шапка сливается с панелью. */}
+          {/* Кромка: при открытом меню линия гаснет — шапка и лист читаются как одна деталь. */}
           <div
             aria-hidden="true"
+            data-lifted={megaOpen ? "true" : "false"}
             className="pip-header-hairline pointer-events-none absolute inset-x-0 top-16 h-px bg-white/[0.08]"
-            data-lifted={megaOpen ? "true" : undefined}
           />
+          {/*
+            Кромка вгибается вниз двумя наплывами у краёв листа. Это отдельная
+            полоса под шапкой: сама шапка не маскируется и не перекрашивается
+            при открытии, поэтому «маска поверх всей шапки» больше не нужна.
+          */}
+          <div
+            aria-hidden="true"
+            data-open={megaOpen ? "true" : "false"}
+            data-notch=""
+            ref={notchRef}
+            className="pip-notch pointer-events-none absolute inset-x-0 top-16 z-20 hidden overflow-hidden lg:block"
+            style={
+              {
+                "--pip-notch-left": `${notch?.left ?? 0}px`,
+                "--pip-notch-right": `${notch?.right ?? 0}px`,
+              } as CSSProperties
+            }
+          >
+            <span className="pip-notch-flare pip-notch-flare-left" />
+            <span className="pip-notch-flare pip-notch-flare-right" />
+          </div>
+          {/*
+            Пустая зона под шапкой: пока меню открыто, она закрывает его от
+            указателя. Наведение и нажатие мимо панели убирают меню сразу —
+            раньше страница под шапкой оставалась «своей» и меню висело.
+          */}
+          {megaOpen ? (
+            <div
+              aria-hidden="true"
+              data-mega-dismiss=""
+              className="fixed inset-x-0 top-16 bottom-0 z-0"
+              onPointerEnter={() => setOpenSection("")}
+              onPointerDown={() => setOpenSection("")}
+            />
+          ) : null}
           <div className="container relative z-50 flex h-16 items-center gap-4 lg:gap-6 2xl:gap-10">
             <Link
               href="/"
@@ -548,44 +526,48 @@ const Navbar10 = ({
         </div>
 
         {/*
-          Мега-панель — продолжение шапки, а не отдельный поповер: живёт в той
-          же секции, выровнена по ширине контента и прижата к нижней кромке.
+          Мега-панель — лист под кромкой шапки, а не портал и не поповер.
+          Живёт в той же секции, выровнена по ширине контента и открывается
+          короткой анимацией: 120 мс на проявление и 4 px сдвига вниз. В
+          закрытом состоянии панель остаётся в разметке (так работает
+          анимация), но `inert` и `visibility` убирают её из кликов и обхода.
         */}
-        {megaOpen ? (
-          <div
-            id="header-mega-panel"
-            className="relative hidden lg:block"
-            onPointerEnter={() => keepSectionOpen(MEGA_VALUE)}
-            onPointerLeave={closeSectionDeferred}
-          >
-            <div className="container">
-              <div
-                ref={panelRef}
-                className="overflow-hidden rounded-t-none rounded-b-[var(--radius-xl)] bg-[var(--pip-elevated)] pb-2"
-              >
-                {/*
-                  Три равные колонки: продукт, разделы, журнал. Раньше журнал
-                  стоял отдельной узкой колонкой, продукт — одна карточка, и
-                  под ней оставалась пустота в треть панели. В равной сетке
-                  колонки читаются как оглавление, а не как «список и сирота».
-                */}
-                <div className="grid items-start gap-x-8 gap-y-6 px-6 pt-6 pb-6 lg:grid-cols-3">
-                  <MegaMenuColumn title={megaItem?.title ?? ""} links={megaItem?.links} />
-                  <MegaMenuColumn title={t("menuSections")} links={menuSections} />
-                  {journal?.length ? (
-                    <HeaderNews
-                      posts={journal}
-                      label={t("journal")}
-                      allHref="/blog"
-                      allLabel={t("journalAll")}
-                      onNavigate={() => setOpenSection("")}
-                    />
-                  ) : null}
-                </div>
+        <div
+          id="header-mega-panel"
+          data-open={megaOpen ? "true" : "false"}
+          aria-hidden={!megaOpen}
+          inert={!megaOpen}
+          className="pip-mega relative z-10 hidden lg:block"
+          onPointerEnter={() => keepSectionOpen(MEGA_VALUE)}
+          onPointerLeave={closeSectionDeferred}
+        >
+          <div className="container">
+            <div
+              ref={sheetRef}
+              className="overflow-hidden rounded-b-[var(--radius-lg)] bg-[var(--pip-elevated)]"
+            >
+              {/*
+                Три равные колонки: продукт, разделы, журнал. В равной сетке
+                колонки читаются как оглавление, а не как «список и сирота».
+                Отступ панели и радиус — по правилу вложенного скругления:
+                внутренние строки получают радиус на ступень меньше.
+              */}
+              <div className="grid items-start gap-x-8 gap-y-6 px-6 py-6 lg:grid-cols-3 [--pip-radius-outer:var(--radius-lg)] [--pip-nest-gap:1.5rem]">
+                <MegaMenuColumn title={megaItem?.title ?? ""} links={megaItem?.links} />
+                <MegaMenuColumn title={t("menuSections")} links={menuSections} />
+                {journal?.length ? (
+                  <HeaderNews
+                    posts={journal}
+                    label={t("journal")}
+                    allHref="/blog"
+                    allLabel={t("journalAll")}
+                    onNavigate={() => setOpenSection("")}
+                  />
+                ) : null}
               </div>
             </div>
           </div>
-        ) : null}
+        </div>
       </section>
       <MobileBottomNav
         cartCount={cartCount}
@@ -613,12 +595,6 @@ const Navbar10 = ({
 
 /** Значение открытого раздела: у сайта одна мега-панель — каталог продуктов. */
 const MEGA_VALUE = "products";
-
-/** Высота шапки; по ней же считается вгибание кромки. */
-const HEADER_HEIGHT = "4rem";
-
-/** Радиус вгибания кромки шапки в кромку мега-панели. */
-const NOTCH_RADIUS = 14;
 
 /**
  * Единственная мега-панель сайта.

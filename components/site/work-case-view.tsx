@@ -55,23 +55,23 @@ export async function WorkCaseView({ slug }: { slug: string }) {
           продукта или окно сайта. Пустая плоскость с одиноким знаком на месте
           главного кадра читается как сломанная картинка.
         */}
-        <div className="mt-10 overflow-hidden rounded-lg bg-[var(--pip-elevated)] p-2 sm:p-2.5">
+        <div className="pip-frame mt-10 overflow-hidden">
           {view.frame === "app" ? (
-            <div className="relative aspect-[16/9] overflow-hidden rounded-md bg-[var(--pip-canvas)]">
+            <div className="nested-radius relative aspect-[16/9] overflow-hidden bg-[var(--pip-canvas)]">
               <ProductFrame label={view.title} />
             </div>
           ) : view.frame === "site" ? (
-            <div className="relative aspect-[16/9] overflow-hidden rounded-md bg-[var(--pip-canvas)]">
+            <div className="nested-radius relative aspect-[16/9] overflow-hidden bg-[var(--pip-canvas)]">
               <SiteFrame />
             </div>
           ) : hasPublicAsset(view.cover) ? (
             <img
               src={view.cover}
               alt={view.coverAlt ?? ""}
-              className="h-auto w-full rounded-md"
+              className="nested-radius h-auto w-full"
             />
           ) : (
-            <MediaPlaceholder className="aspect-[16/9] rounded-md" />
+            <MediaPlaceholder className="nested-radius aspect-[16/9]" />
           )}
         </div>
 
@@ -125,13 +125,13 @@ export async function WorkCaseView({ slug }: { slug: string }) {
             <div className="mt-8 grid grid-cols-1 gap-8 md:grid-cols-2">
               {view.gallery.map((image) => (
                 <figure key={image.src} className="flex flex-col gap-3">
-                  <div className="overflow-hidden bg-white/[0.05] p-1.5">
+                  <div className="pip-frame overflow-hidden">
                     <img
                       src={image.src}
                       alt={image.alt}
                       loading="lazy"
                       decoding="async"
-                      className="aspect-[16/10] w-full bg-background object-contain"
+                      className="nested-radius aspect-[16/10] w-full bg-background object-contain"
                     />
                   </div>
                   {image.caption ? (

@@ -71,43 +71,47 @@ test("форма: капсул в интерфейсе нет, капсула о
   assert.doesNotMatch(components, /\.pip-badge \{[^}]*corner-full/, "метка — не таблетка");
 });
 
-test("dither отменён: поле — два CSS-градиента и медленный дрейф", () => {
-  const fields = read("lib/gradient-fields.ts");
-  const field = read("components/site/gradient-field.tsx");
+test("поле снято: фон рисует только шейдер", () => {
+  // Итерация 21: круговые градиенты и CSS-свечения убраны, поэтому поле
+  // страниц удалено целиком — вместе с реестром пресетов и дрейфом.
+  assert.equal(
+    fs.existsSync(path.resolve(__dirname, "..", "lib/gradient-fields.ts")),
+    false,
+    "реестр пресетов поля удалён",
+  );
+  assert.equal(
+    fs.existsSync(path.resolve(__dirname, "..", "components/site/gradient-field.tsx")),
+    false,
+    "компонент поля удалён",
+  );
+  assert.doesNotMatch(globals, /pip-field-drift/, "дрейф поля удалён из темы");
 
-  // Пресеты по типам страниц: по одному на страницу плюс тихий для форм.
-  const presets = [...fields.matchAll(/^  ([a-z]+): \{/gm)].map((match) => match[1]);
+  // Зоны остались типом: по нему подписывается слой шейдера.
+  const palette = read("lib/glow-palette.ts");
+  const presets = [...palette.matchAll(/^  \| "([a-z]+)"/gm)].map((match) => match[1]).sort();
   assert.deepEqual(
-    presets.filter((name) => !["spots", "wash"].includes(name)).sort(),
+    presets,
     ["contact", "hero", "journal", "legal", "product", "quiet", "services", "studio", "work"],
     "восемь страниц плюс тихий пресет",
   );
-  // Слои — только радиальные пятна и линейный подкрас, без сетки и точек.
-  assert.match(fields, /radial-gradient/, "пятна радиальные");
-  assert.doesNotMatch(fields, /conic-gradient|repeating-/, "сеток и полос в поле нет");
-
-  // Движение — один медленный дрейф на композиторском слое.
-  assert.match(field, /pip-field-drift/, "слой дрейфует");
-  assert.match(
-    globals,
-    /@keyframes pip-field-drift[\s\S]{0,300}translate3d/,
-    "дрейф двигает слой трансформом, а не перерисовывает краски",
-  );
-  assert.match(globals, /animation: pip-field-drift 52s/, "цикл длинный: 52 секунды");
 });
 
-test("жёлтый и белый в градиентах заменены фисташкой и прозрачностью", () => {
-  const fields = read("lib/gradient-fields.ts");
-  const palette = read("lib/gradient-fields.ts").toUpperCase();
+test("свет собран из красок студии, без кислотного жёлтого и белого", () => {
+  const palette = read("lib/glow-palette.ts");
   for (const paint of ["#F4E4B8", "#6B4A2F", "#A0B2CF", "#2B292A"]) {
-    assert.ok(palette.includes(paint), `краска студии на месте: ${paint}`);
+    assert.ok(palette.toUpperCase().includes(paint), `краска студии на месте: ${paint}`);
   }
-  assert.match(fields, /transparent/, "край пятна уходит в прозрачность");
-  assert.doesNotMatch(fields, /#ffff01/i, "кислотного жёлтого нет");
-  assert.doesNotMatch(fields, /#fff\b|#ffffff|255, 255, 255/i, "белого в поле нет");
+  assert.doesNotMatch(palette, /#ffff01/i, "кислотного жёлтого нет");
+  assert.doesNotMatch(palette, /#fff\b|#ffffff|255, 255, 255/i, "белого в палитре нет");
+
+  // Шейдер берёт краски из палитры и смешивает их на чёрном холсте.
+  const glow = read("components/site/glow-layer.tsx");
+  assert.match(glow, /background: "#000000"/, "холст шейдера чёрный");
+  assert.match(glow, /GLOW_PALETTE\.brown/, "в сетку уходит коричневый студии");
+  assert.match(glow, /GLOW_PALETTE\.blue/, "и холодная примесь");
 });
 
-test("мега-панель — продолжение шапки, по ширине контента, с вгибом кромки", () => {
+test("мега-панель — лист под шапкой с быстрым появлением", () => {
   const navbar = read("components/blocks/navbar10.tsx");
 
   // Панель живёт в той же секции, что и шапка, а не в отдельном портале.
@@ -120,37 +124,67 @@ test("мега-панель — продолжение шапки, по шири
   );
   assert.doesNotMatch(navbar, /w-dvw/, "панель больше не на всю ширину окна");
 
-  // Вгибание кромки: кромка шапки заворачивает вниз линзами у краёв панели.
-  assert.match(navbar, /rounded-t-none rounded-b-\[var\(--radius-xl\)\]/, "верх панели прижат к шапке без скругления");
-  assert.match(navbar, /const NOTCH_RADIUS = 14/, "радиус вгибания задан один раз");
-  assert.match(navbar, /getBoundingClientRect\(\)/, "кромка считается от положения панели");
-  assert.match(navbar, /maskSize = `100% \$\{HEADER_HEIGHT\}/, "маска оставляет шапку целиком");
-  assert.match(navbar, /maskPosition = `0 0, \$\{left - radius\}px/, "линза стоит вплотную к левому краю панели");
-  // Правая линза считается от правого края панели: раньше её позиция бралась
-  // как расстояние до края окна, и вгиб у правого угла не рисовался вовсе.
-  assert.match(navbar, /const right = Math\.round\(rect\.right\)/, "правый край панели — в тех же координатах слоя");
-  assert.doesNotMatch(navbar, /window\.innerWidth - rect\.right/, "край окна в расчёте линзы не участвует");
-  assert.match(navbar, /maskComposite = "add"/, "линзы добавляются к поверхности шапки, а не вырезают её");
-  assert.match(navbar, /h-\[calc\(4rem\+14px\)\]/, "слой шапки тянется ниже неё на радиус вгибания");
+  // Лист проявляется из состояния, а не монтируется заново: поэтому анимация
+  // успевает проиграться и на открытии, и на закрытии.
+  assert.match(navbar, /data-open=\{megaOpen \? "true" : "false"\}/, "состояние листа — атрибут");
+  assert.match(navbar, /className="pip-mega relative z-10 hidden lg:block"/, "анимация живёт в теме");
+  assert.match(navbar, /aria-hidden=\{!megaOpen\}/, "закрытый лист не читается скринридером");
+  assert.match(navbar, /inert=\{!megaOpen\}/, "закрытый лист не ловит фокус и указатель");
+  assert.match(navbar, /rounded-b-\[var\(--radius-lg\)\]/, "скруглён только низ листа");
 
-  // Материал — плоский тон, а не стекло: blur из шапки убран совсем.
+  // Вгибание кромки вернулось, но как отдельная полоса под шапкой, а не как
+  // маска на всей её поверхности: шапка при открытии не пересобирается.
+  assert.match(navbar, /data-notch=""/, "полоса вгиба — своя деталь шапки");
+  assert.match(navbar, /pip-notch-flare-left/, "левый наплыв кромки");
+  assert.match(navbar, /pip-notch-flare-right/, "правый наплыв кромки");
+  assert.match(navbar, /--pip-notch-left/, "левый край листа измеряется");
+  assert.match(navbar, /--pip-notch-right/, "правый край листа измеряется");
+  assert.doesNotMatch(
+    navbar,
+    /maskSize|maskPosition|maskComposite|maskImage/,
+    "масок на шапке нет: вгиб нарисован геометрией",
+  );
+  assert.match(
+    read("packages/design-system/src/styles/glass.css"),
+    /\.pip-notch \{\n  --pip-notch-depth: 14px;\n  height: 0;\n  transition: height 260ms var\(--pip-motion-jelly\)/,
+    "полоса растёт по пружинной кривой — вгиб «прилипает» к листу",
+  );
+
+  // Шапка отличается от закрытой тоном, но не высотой: страница не прыгает.
   assert.match(navbar, /pip-header-surface/, "шапка — плоская поверхность системы");
+  assert.match(navbar, /data-lifted=\{megaOpen \? "true" : "false"\}/, "шапка поднимается вместе с панелью");
+  assert.match(navbar, /h-16 \[--pip-header-height:4rem\]/, "слой поверхности по высоте шапки");
+  assert.match(navbar, /top-16 h-px bg-white\/\[0\.08\]/, "волосяная линия кромки на 4 rem");
   assert.doesNotMatch(navbar, /pip-glass|backdrop-blur|backdrop-filter/, "в шапке нет ни стекла, ни размытия");
-  assert.match(navbar, /data-lifted=\{megaOpen \? "true" : undefined\}/, "шапка поднимается вместе с панелью");
-  assert.match(navbar, /bg-\[var\(--pip-elevated\)\]/, "панель — поднятый тон, тот же, что у открытой шапки");
-  assert.match(navbar, /pip-header-hairline/, "кромку шапки держит волосяная линия");
+  assert.match(navbar, /bg-\[var\(--pip-elevated\)\]/, "лист — поднятый тон, тот же, что у открытой шапки");
 
   const glass = read("packages/design-system/src/styles/glass.css");
-  const surface = glass.slice(glass.indexOf(".pip-header-surface {"), glass.indexOf(".pip-header-hairline"));
+  const surface = glass.slice(glass.indexOf(".pip-header-surface {"), glass.indexOf(".pip-header-hairline {"));
   assert.doesNotMatch(surface, /backdrop-filter/, "у шапки нет размытия");
+  assert.doesNotMatch(surface, /mask-image|mask-size/, "маски на слое шапки больше нет");
+  assert.match(surface, /height: var\(--pip-header-height\)/, "слой ровно по высоте шапки");
   assert.match(surface, /background-color: var\(--pip-surface-dark\)/, "закрытая шапка на ступень выше холста");
   assert.match(
     glass,
-    /\.pip-header-surface\[data-lifted="true"\] \{[\s\S]{0,80}var\(--pip-elevated\)/,
-    "открытая шапка переходит в тон панели",
+    /\.pip-header-surface\[data-lifted="true"\] \{\n  background-color: var\(--pip-elevated\)/,
+    "открытая шапка переходит в тон листа",
   );
-  // Линия гаснет: с открытым меню кромку держит вгиб, а не черта.
-  assert.match(glass, /\.pip-header-hairline\[data-lifted="true"\] \{[\s\S]{0,40}opacity: 0/, "линия гаснет");
+  assert.match(
+    glass,
+    /\.pip-header-hairline\[data-lifted="true"\] \{\n  opacity: 0/,
+    "линия гаснет: шапка и лист — одна деталь",
+  );
+
+  // Появление быстрое: 120 мс на проявление, 140 мс на сдвиг в 4 px.
+  assert.match(glass, /\.pip-mega \{[\s\S]{0,260}opacity 120ms/, "проявление — 120 мс");
+  assert.match(glass, /\.pip-mega \{[\s\S]{0,360}transform 180ms var\(--pip-motion-jelly\)/, "сдвиг — 180 мс на пружине");
+  assert.match(glass, /\.pip-mega \{[\s\S]{0,160}transform: translateY\(-4px\)/, "лист въезжает на 4 px");
+  assert.match(glass, /visibility 0s linear 180ms/, "закрытый лист выключается после анимации");
+  assert.match(
+    glass,
+    /prefers-reduced-motion: reduce[\s\S]{0,200}\.pip-mega/,
+    "при «меньше движения» лист не едет",
+  );
 });
 
 test("виджет журнала в шапке — спокойный блок без автолистания", () => {

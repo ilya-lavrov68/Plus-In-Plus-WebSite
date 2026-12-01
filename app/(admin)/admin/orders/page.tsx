@@ -1,3 +1,4 @@
+import { AdminSubmit, AdminForm } from "@/components/admin/pending";
 import Link from "next/link";
 import { ArrowUpRight, ChevronDown, Mail, Phone, Receipt, RefreshCw, User } from "lucide-react";
 
@@ -259,7 +260,7 @@ export default async function AdminOrdersPage({
           >
             <div className="flex flex-col gap-3.5">
               {canEdit ? (
-                <form id="order-status-form" action={updateOrderStatus} className="flex flex-col gap-3.5">
+                <AdminForm id="order-status-form" action={updateOrderStatus} className="flex flex-col gap-3.5">
                   <input type="hidden" name="orderId" value={selected.id} />
                   <div className="grid grid-cols-2 gap-2.5">
                     <label className="admin-label" htmlFor="order-status">
@@ -339,19 +340,17 @@ export default async function AdminOrdersPage({
                         <span className="text-[11px] text-on-surface-variant">{t.orders.finalStatus}</span>
                       ) : null}
                       {(ORDER_TRANSITIONS[selected.status] ?? []).map((value) => (
-                        <button
+                        <AdminSubmit
                           key={value}
-                          type="submit"
+                          idle={statusLabel(value)}
                           name="status"
                           value={value}
                           className="admin-btn admin-btn-ghost h-8 px-3 text-[11px]"
-                        >
-                          {statusLabel(value)}
-                        </button>
+                        />
                       ))}
                     </div>
                   </div>
-                </form>
+                </AdminForm>
               ) : (
                 <div className="flex items-center gap-2">
                   <Phone className="size-3.5 text-on-surface-variant" aria-hidden="true" />
