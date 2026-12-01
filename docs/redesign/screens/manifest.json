@@ -1,8 +1,22 @@
 {
-  "generatedAt": "2026-12-01T08:03:06.969Z",
+  "generatedAt": "2026-12-01T08:06:07.206Z",
   "baseUrl": "http://127.0.0.1:3000",
   "mode": "production",
   "shots": [
+    {
+      "route": "/ru",
+      "viewport": "desktop",
+      "width": 1440,
+      "title": "Plus In Plus — дизайн-студия",
+      "file": "docs/redesign/screens/home-ru-desktop.webp"
+    },
+    {
+      "route": "/ru",
+      "viewport": "mobile",
+      "width": 390,
+      "title": "Plus In Plus — дизайн-студия",
+      "file": "docs/redesign/screens/home-ru-mobile.webp"
+    },
     {
       "route": "/",
       "viewport": "desktop",
@@ -58,55 +72,6 @@
       "width": 390,
       "title": "Line Launcher — история версий",
       "file": "docs/redesign/screens/line-launcher-changelog-ru-mobile.webp"
-    },
-    {
-      "route": "/ru/services/sign-design",
-      "viewport": "desktop",
-      "width": 1440,
-      "title": "Услуги — Plus In Plus",
-      "file": "docs/redesign/screens/service-detail-ru-desktop.webp"
-    },
-    {
-      "route": "/ru/services/sign-design",
-      "viewport": "mobile",
-      "width": 390,
-      "title": "Услуги — Plus In Plus",
-      "file": "docs/redesign/screens/service-detail-ru-mobile.webp"
-    },
-    {
-      "route": "/ru/design-system",
-      "viewport": "desktop",
-      "width": 1440,
-      "title": "Дизайн-система — Plus In Plus",
-      "file": "docs/redesign/screens/design-system-ru-desktop.webp"
-    },
-    {
-      "route": "/ru/design-system",
-      "viewport": "mobile",
-      "width": 390,
-      "title": "Дизайн-система — Plus In Plus",
-      "file": "docs/redesign/screens/design-system-ru-mobile.webp"
-    },
-    {
-      "route": "/ru",
-      "viewport": "desktop",
-      "width": 1440,
-      "title": "reduced motion",
-      "file": "docs/redesign/screens/home-ru-reduced-motion.webp"
-    },
-    {
-      "route": "/ru",
-      "viewport": "desktop",
-      "width": 1440,
-      "title": "Plus In Plus — дизайн-студия",
-      "file": "docs/redesign/screens/home-ru-desktop.webp"
-    },
-    {
-      "route": "/ru",
-      "viewport": "mobile",
-      "width": 390,
-      "title": "Plus In Plus — дизайн-студия",
-      "file": "docs/redesign/screens/home-ru-mobile.webp"
     },
     {
       "route": "/ru/work",
@@ -205,6 +170,27 @@
       "width": 390,
       "title": "Связаться с нами — Plus In Plus",
       "file": "docs/redesign/screens/contact-ru-mobile.webp"
+    },
+    {
+      "route": "/ru/design-system",
+      "viewport": "desktop",
+      "width": 1440,
+      "title": "Дизайн-система — Plus In Plus",
+      "file": "docs/redesign/screens/design-system-ru-desktop.webp"
+    },
+    {
+      "route": "/ru/design-system",
+      "viewport": "mobile",
+      "width": 390,
+      "title": "Дизайн-система — Plus In Plus",
+      "file": "docs/redesign/screens/design-system-ru-mobile.webp"
+    },
+    {
+      "route": "/ru",
+      "viewport": "desktop",
+      "width": 1440,
+      "title": "reduced motion",
+      "file": "docs/redesign/screens/home-ru-reduced-motion.webp"
     }
   ]
 }
