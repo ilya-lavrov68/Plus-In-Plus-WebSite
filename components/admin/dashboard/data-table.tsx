@@ -385,7 +385,7 @@ export function DataTable({ rows, labels, moneyColumnHint }: { rows: DataTableRo
                   ) : null}
                   {!hidden.has("status") ? (
                     <td className="py-2.5 pr-3">
-                      <span className="inline-flex rounded-full bg-surface-container-high px-2.5 py-1 text-[11px] text-on-surface-variant">
+                      <span className="inline-flex rounded-sm bg-surface-container-high px-2.5 py-1 text-[11px] text-on-surface-variant">
                         {row.statusLabel}
                       </span>
                     </td>

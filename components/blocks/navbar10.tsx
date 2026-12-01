@@ -434,6 +434,7 @@ const Navbar10 = ({
             ref={headerGlassRef}
             aria-hidden="true"
             className="pip-glass-rail pointer-events-none absolute inset-x-0 top-0 h-[calc(4rem+14px)]"
+            data-lifted={megaOpen ? "true" : undefined}
           />
           <div className="container relative z-50 flex h-16 items-center gap-4 lg:gap-6 2xl:gap-10">
             <Link
@@ -565,7 +566,7 @@ const Navbar10 = ({
             <div className="container">
               <div
                 ref={panelRef}
-                className="pip-glass-strong overflow-hidden rounded-t-none rounded-b-[var(--radius-xl)] pb-2"
+                className="pip-glass-lift overflow-hidden rounded-t-none rounded-b-[var(--radius-xl)] pb-2"
               >
                 <div className="grid items-stretch gap-8 px-6 pt-6 pb-6 xl:grid-cols-[minmax(0,1fr)_17rem]">
                   <div className="grid gap-8 sm:grid-cols-2">
@@ -709,7 +710,7 @@ const MegaMenuColumn = ({
 };
 
 const NavBadge = ({ children }: { children: React.ReactNode }) => (
-  <span className="rounded-full bg-signal px-2 py-[3px] text-[11px] leading-none font-medium text-primary-foreground">
+  <span className="rounded-xs bg-signal px-2 py-[3px] text-[11px] leading-none font-medium text-primary-foreground">
     {children}
   </span>
 );

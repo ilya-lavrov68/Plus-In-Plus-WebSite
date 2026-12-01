@@ -64,14 +64,19 @@ function scaleSide(value: number): number {
 /**
  * Правила поля поверх любого конфига — присланного владельцем или из пресета.
  *
- * Здесь только две вещи, и обе — решения владельца: форма занимает в 1.5 раза
- * меньше площади, а жёлтый/белый заменяются кремовым и тоном поверхности.
- * Клетка, мягкость, движение и краски в остальном не трогаются.
+ * Три вещи, и все — решения владельца:
+ *   1. форма занимает в 1.5 раза меньше площади (клетка прежняя);
+ *   2. мягкость растёт вместе с уменьшением формы: сжатая фигура иначе
+ *      обрывается по границе своего прямоугольника и читается как
+ *      вырезанный кусок, а не как поле;
+ *   3. жёлтый становится кремовым, белое — тоном поверхности (пустотой).
+ * Клетка, движение и остальные краски не трогаются.
  */
 export function fieldRules(config: GradientConfig): GradientConfig {
   return {
     ...config,
     size: [scaleSide(config.size[0]), scaleSide(config.size[1])],
+    softness: Math.min(1, Math.round((config.softness * 1.5 + 0.12) * 1000) / 1000),
     palette: config.palette.map((color) => FIELD_COLORS[hexKey(color)] ?? color),
     mesh: config.mesh.map(([x, y, color]) => [x, y, FIELD_COLORS[hexKey(color)] ?? color] as [number, number, string]),
   };

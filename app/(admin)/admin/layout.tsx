@@ -117,7 +117,7 @@ export default async function AdminLayout({ children }: { children: ReactNode })
             <ChunkRecovery />
             <a
               href="#admin-main"
-              className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-full focus:bg-white focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-black"
+              className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-sm focus:bg-white focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-black"
             >
               {t.shell.skip}
             </a>

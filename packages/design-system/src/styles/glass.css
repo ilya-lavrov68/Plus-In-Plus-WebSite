@@ -66,6 +66,19 @@
   background-color: rgb(var(--pip-glass-tint) / var(--pip-glass-alpha-strong));
   -webkit-backdrop-filter: blur(var(--pip-glass-blur)) saturate(var(--pip-glass-saturate));
   backdrop-filter: blur(var(--pip-glass-blur)) saturate(var(--pip-glass-saturate));
+  transition: background-color 160ms var(--md-sys-motion-easing-standard);
+}
+
+/*
+ * Шапка с раскрытым меню.
+ *
+ * Мега-меню не «висит» под шапкой: когда оно открыто, шапка переходит в тот же
+ * тон, что и панель (`pip-glass-lift`), и две поверхности читаются как одна
+ * деталь — с вгибанием кромки по бокам. В закрытом виде шапка остаётся
+ * глубоким стеклом: ярлык и знак должны держать контраст над любым полем.
+ */
+.pip-glass-rail[data-lifted="true"] {
+  background-color: rgb(var(--pip-glass-tint-lift) / var(--pip-glass-alpha-lift));
 }
 
 /*

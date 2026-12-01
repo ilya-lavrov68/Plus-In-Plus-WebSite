@@ -219,7 +219,7 @@ export function ChangelogExplorer({
                     aria-pressed={active}
                     onClick={() => setKind(filter)}
                     className={cn(
-                      "inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-xs font-medium transition-colors",
+                      "inline-flex items-center gap-2 rounded-sm px-3 py-1.5 text-xs font-medium transition-colors",
                       "focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
                       active
                         ? "bg-[var(--pip-accent-neutral)] text-[var(--pip-ink-light)]"
@@ -289,7 +289,7 @@ export function ChangelogExplorer({
                             {entry.version}
                           </h2>
                           {isLatest ? (
-                            <span className="rounded-full bg-[var(--pip-accent-neutral)] px-2.5 py-0.5 text-[11px] font-medium tracking-wide text-[var(--pip-ink-light)] uppercase">
+                            <span className="rounded-xs bg-[var(--pip-accent-neutral)] px-2.5 py-0.5 text-[11px] font-medium tracking-wide text-[var(--pip-ink-light)] uppercase">
                               {t("latest")}
                             </span>
                           ) : null}

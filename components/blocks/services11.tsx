@@ -93,7 +93,7 @@ const Services11Catalog = ({
                     ? largeCategoryLabel
                     : smallCategoryLabel}
                 </span>
-                <span className="flex size-9 items-center justify-center rounded-full bg-black/45 text-white backdrop-blur-2xl transition-colors duration-[var(--pip-motion-hover)]">
+                <span className="flex size-9 items-center justify-center rounded-md bg-black/45 text-white backdrop-blur-2xl transition-colors duration-[var(--pip-motion-hover)]">
                   <ArrowUpRight className="size-4 transition-transform duration-[var(--pip-motion-hover)] ease-out group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                 </span>
               </div>

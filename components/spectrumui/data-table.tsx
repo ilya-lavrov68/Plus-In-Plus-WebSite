@@ -476,7 +476,7 @@ function FilterPill({
       aria-pressed={active}
       onClick={onClick}
       className={cn(
-        'relative flex h-7 items-center gap-1.5 rounded-full px-2.5 text-xs font-medium',
+        'relative flex h-7 items-center gap-1.5 rounded-sm px-2.5 text-xs font-medium',
         PRESS,
         plain && 'capitalize',
         active
@@ -489,11 +489,11 @@ function FilterPill({
         (motionOn ? (
           <motion.span
             layoutId={layoutId}
-            className="absolute inset-0 rounded-full bg-primary"
+            className="absolute inset-0 rounded-sm bg-primary"
             transition={SPRING_FLUID}
           />
         ) : (
-          <span className="absolute inset-0 rounded-full bg-primary" />
+          <span className="absolute inset-0 rounded-sm bg-primary" />
         ))}
       <span className="relative z-10">{label}</span>
       <span
@@ -1842,7 +1842,7 @@ export function DataTable<T>({
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, y: 8 }}
                     transition={motionOn ? SPRING_ENTRANCE : INSTANT}
-                    className="pointer-events-auto flex max-w-full items-center gap-1 rounded-full border border-border bg-popover p-1 ps-3 whitespace-nowrap text-popover-foreground"
+                    className="pointer-events-auto flex max-w-full items-center gap-1 rounded-sm border border-border bg-popover p-1 ps-3 whitespace-nowrap text-popover-foreground"
                   >
                     <span className="pe-1 text-xs font-medium tabular-nums">
                       <FlipDigits value={selected.length} instant={!motionOn} /> {t('selected')}
@@ -1854,7 +1854,7 @@ export function DataTable<T>({
                         onClick={() => void copySelection()}
                         aria-label={t('copyRows', { count: selected.length })}
                         className={cn(
-                          'flex items-center gap-1.5 rounded-full px-2.5 py-1.5 text-sm font-medium hover:bg-accent focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
+                          'flex items-center gap-1.5 rounded-sm px-2.5 py-1.5 text-sm font-medium hover:bg-accent focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
                           PRESS,
                         )}
                       >
@@ -1903,7 +1903,7 @@ export function DataTable<T>({
                       onClick={() => setSelected([])}
                       aria-label={t('clearSelection')}
                       className={cn(
-                        'grid size-7 place-items-center rounded-full opacity-60 hover:opacity-100 focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
+                        'grid size-7 place-items-center rounded-md opacity-60 hover:opacity-100 focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
                         PRESS,
                       )}
                     >

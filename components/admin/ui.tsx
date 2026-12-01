@@ -71,7 +71,7 @@ export function AdminFieldGroup({
         className,
       )}
     >
-      <legend className="rounded-full bg-surface-container-highest px-3 py-1 text-xs font-medium text-on-surface">
+      <legend className="rounded-sm bg-surface-container-highest px-3 py-1 text-xs font-medium text-on-surface">
         {legend}
       </legend>
       {hint ? <p className="text-xs leading-relaxed text-on-surface-variant">{hint}</p> : null}
@@ -216,7 +216,7 @@ export function AdminChip({
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium",
+        "inline-flex items-center gap-1.5 rounded-sm px-2.5 py-1 text-xs font-medium",
         chipToneClasses[tone],
         className,
       )}
@@ -236,7 +236,7 @@ export function AdminChip({
  * десяток жёлтых плашек превращает список в световую стену.
  */
 const adminButtonBase =
-  "inline-flex shrink-0 items-center justify-center gap-2 rounded-full text-sm font-medium transition-colors duration-[var(--pip-motion-hover)] focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-40 aria-disabled:cursor-not-allowed aria-disabled:opacity-40";
+  "inline-flex shrink-0 items-center justify-center gap-2 rounded-md text-sm font-medium transition-colors duration-[var(--pip-motion-hover)] focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-40 aria-disabled:cursor-not-allowed aria-disabled:opacity-40";
 
 /*
  * Кнопки собраны по одному правилу: спокойная подложка и нейтральный текст.

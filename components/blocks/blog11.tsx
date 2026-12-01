@@ -249,7 +249,7 @@ const Blog11 = ({
                       </div>
                       <div className="flex flex-col justify-between gap-8 p-7 sm:p-10">
                         <div className="flex flex-col gap-5">
-                          <span className="w-fit rounded-full bg-signal/12 px-3 py-1 text-xs font-medium text-signal">
+                          <span className="w-fit rounded-sm bg-signal/12 px-3 py-1 text-xs font-medium text-signal">
                             {featuredLabel}
                           </span>
                           <h3 className="text-2xl leading-tight font-semibold tracking-tight sm:text-3xl md:text-4xl">

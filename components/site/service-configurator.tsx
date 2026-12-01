@@ -137,7 +137,7 @@ export function ServiceConfigurator({
         )}
       >
         <div className="flex items-start gap-3">
-          <span className="mt-0.5 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-foreground text-background">
+          <span className="mt-0.5 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-foreground text-background">
             <Check aria-hidden="true" className="h-5 w-5" />
           </span>
           <div>

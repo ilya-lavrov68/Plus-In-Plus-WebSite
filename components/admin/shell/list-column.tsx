@@ -170,7 +170,7 @@ export function ListColumn({
                     </div>
                     {entry.inset ? (
                       <div className={cn("mt-2 flex items-center gap-1.5 px-2 py-1.5", active ? "admin-card-inset" : "admin-card-inset opacity-70")}>
-                        <span className="shrink-0 rounded-full bg-white/20 px-1.5 text-[9px] font-semibold tracking-[0.06em] uppercase">
+                        <span className="shrink-0 rounded-xs bg-white/20 px-1.5 text-[9px] font-semibold tracking-[0.06em] uppercase">
                           {entry.inset.label}
                         </span>
                         <span className="min-w-0 truncate text-[11px] text-white/85">{entry.inset.text}</span>

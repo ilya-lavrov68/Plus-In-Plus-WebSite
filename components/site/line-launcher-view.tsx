@@ -140,7 +140,7 @@ export async function LineLauncherView() {
               </div>
 
               <div className="mt-8 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
-                <span className="rounded-full bg-secondary px-3 py-1 font-medium text-secondary-foreground">
+                <span className="rounded-sm bg-secondary px-3 py-1 font-medium text-secondary-foreground">
                   {t("status")}
                 </span>
                 <Link

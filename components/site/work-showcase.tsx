@@ -42,7 +42,15 @@ export function WorkShowcase({
   openLabel: string;
   className?: string;
 }) {
-  const [activeIndex, setActiveIndex] = useState(0);
+  /*
+   * Витрина открывается на первой работе с готовым кадром: студия снимает
+   * работы постепенно, и показывать пустой слот по умолчанию — плохое
+   * приглашение. Если кадров нет ни у кого, остаётся первая работа.
+   */
+  const [activeIndex, setActiveIndex] = useState(() => {
+    const withCover = items.findIndex((item) => item.hasCover);
+    return withCover >= 0 ? withCover : 0;
+  });
   if (items.length === 0) return null;
 
   const active = items[Math.min(activeIndex, items.length - 1)];

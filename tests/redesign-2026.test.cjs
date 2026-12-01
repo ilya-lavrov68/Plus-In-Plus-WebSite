@@ -31,6 +31,30 @@ test("Butter Cream — акцент, Soft Ink — текст на нём", () =>
 });
 
 test("форма: капсул в интерфейсе нет, капсула осталась только аватару", () => {
+  // Ни одной пилюли вне «настоящих кругов»: точек, аватаров, переключателей
+  // и дорожек прогресса. Чипы, ярлыки, кнопки и фильтры — по шкале радиусов.
+  const allowCircle = /size-1\b|size-1\.5|size-2\.5|size-25|user-avatar|ui\/avatar|ui\/switch|cookie-banner|cart-icon|mobile-bottom-nav|h-\[2\.2px\]|admin-meter|story-timeline|rounded-full bg-destructive|animate-pulse|size-7 shrink-0 place-items-center|grid size-7/;
+  const walk = (dir) =>
+    fs.readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
+      const full = path.join(dir, entry.name);
+      if (entry.isDirectory()) return walk(full);
+      if (!/\.(tsx)$/.test(entry.name)) return [];
+      return [full];
+    });
+  const offenders = [];
+  for (const file of [...walk(path.join(root, "components")), ...walk(path.join(root, "app\/(site)"))]) {
+    const relative = path.relative(root, file).replaceAll("\\", "/");
+    if (allowCircle.test(relative)) continue;
+    read(relative)
+      .split("\n")
+      .forEach((line, index) => {
+        if (!line.includes("rounded-full")) return;
+        if (allowCircle.test(line)) return;
+        offenders.push(`${relative}:${index + 1}`);
+      });
+  }
+  assert.deepEqual(offenders, [], "пилюли остались только у настоящих кругов");
+
   assert.match(tokens, /--md-sys-shape-corner-avatar: 999px/, "капсула вынесена отдельным именем");
   const adminBlock = globals.slice(globals.indexOf(".admin-md {"));
   assert.doesNotMatch(adminBlock, /border-radius: 999px/, "в кабинете нет пилюль");
@@ -53,6 +77,9 @@ test("площадь градиента уменьшена в 1.5 раза, кл
   ]) {
     assert.match(read(file), /fieldRules\(/, `${file}: правила поля применены`);
   }
+
+  // Сжатая форма не обрывается прямоугольником: мягкость растёт вместе с ней.
+  assert.match(scale, /softness: Math\.min\(1, Math\.round\(\(config\.softness \* 1\.5/, "край поля растворяется");
 
   // Клетка не тронута: решение владельца — «не пиксели, а градиент».
   assert.match(scale, /section: 4,/, "клетка фона по-прежнему 4 px");
@@ -90,6 +117,14 @@ test("мега-панель — продолжение шапки, по шири
   assert.match(navbar, /maskPosition = `0 0, \$\{left - radius\}px/, "линза стоит вплотную к левому краю панели");
   assert.match(navbar, /maskComposite = "add"/, "линзы добавляются к стеклу шапки, а не вырезают его");
   assert.match(navbar, /h-\[calc\(4rem\+14px\)\]/, "слой стекла тянется ниже шапки на радиус вгибания");
+  // Открытое меню переводит шапку в тон панели: две поверхности = одна деталь.
+  assert.match(navbar, /data-lifted=\{megaOpen \? "true" : undefined\}/, "шапка поднимается вместе с панелью");
+  assert.match(navbar, /className="pip-glass-lift overflow-hidden rounded-t-none/, "панель — поднятое стекло");
+  assert.match(
+    read("packages/design-system/src/styles/glass.css"),
+    /\.pip-glass-rail\[data-lifted="true"\] \{[\s\S]{0,120}--pip-glass-tint-lift/,
+    "тон поднятой шапки — тот же, что у панели",
+  );
 });
 
 test("сниппет в шапке — спокойный список без автолистания", () => {
@@ -117,6 +152,9 @@ test("подвал в стекле есть везде, а «Расскажит�
     "полоса «Расскажите о задаче» на продукте не рендерится",
   );
   assert.match(read("lib/request-pathname.ts"), /x-pip-pathname/, "адрес приходит из прокси");
+  // Языковой сегмент не должен возвращать полосу на /ru/line-launcher.
+  assert.match(read("lib/request-pathname.ts"), /export function stripLocale/, "адрес нормализуется без языка");
+  assert.match(read("lib/request-pathname.ts"), /if \(!isLocale\(first\)\) return pathname/, "язык снимается только если он есть");
   assert.match(read("proxy.ts"), /headers\.set\("x-pip-pathname", pathname\)/, "прокси кладёт адрес в заголовок");
 });
 
@@ -156,4 +194,10 @@ test("витрина работ: крупный кадр и миниатюры �
   assert.match(showcase, /h-auto w-full/, "кадр не обрезается");
   assert.doesNotMatch(showcase, /lg:col-span-7|lg:mt-20/, "лестницы из карточек больше нет");
   assert.match(read("components/site/work-band.tsx"), /<WorkShowcase/, "полоса отдаёт витрину отдельному компоненту");
+  // По умолчанию выбирается работа с готовым кадром, а не пустой слот.
+  assert.match(
+    showcase,
+    /const withCover = items\.findIndex\(\(item\) => item\.hasCover\)/,
+    "витрина открывается на работе с кадром",
+  );
 });

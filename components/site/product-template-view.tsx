@@ -70,7 +70,7 @@ export async function ProductTemplateView({ product }: { product: StudioProduct 
             {product.statusLabel || product.version || product.facts.length > 0 ? (
               <div className="mt-8 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
                 {product.statusLabel ? (
-                  <span className="rounded-full bg-secondary px-3 py-1 font-medium text-secondary-foreground">
+                  <span className="rounded-sm bg-secondary px-3 py-1 font-medium text-secondary-foreground">
                     {product.statusLabel}
                   </span>
                 ) : null}

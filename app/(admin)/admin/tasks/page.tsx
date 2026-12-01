@@ -175,7 +175,7 @@ export default async function AdminTasksPage({
               </Link>
               <Link
                 href={`/admin/tasks?month=${monthKey(new Date())}${onlyDone ? "&view=done" : ""}`}
-                className="inline-flex h-9 items-center rounded-full bg-on-surface/6 px-3.5 text-xs text-white transition-colors hover:bg-on-surface/12 focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                className="inline-flex h-9 items-center rounded-sm bg-on-surface/6 px-3.5 text-xs text-white transition-colors hover:bg-on-surface/12 focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
               >
                 {t.tasks.today}
               </Link>
@@ -239,7 +239,7 @@ export default async function AdminTasksPage({
                       <Link
                         href={`/admin/tasks?month=${month}&date=${cell.iso}${onlyDone ? "&view=done" : ""}`}
                         aria-label={`${t.tasks.newTask}: ${dayLabel.format(new Date(`${cell.iso}T00:00:00Z`))}`}
-                        className={`grid size-5 place-items-center rounded-full text-[11px] tabular-nums transition-colors ${
+                        className={`grid size-5 place-items-center rounded-xs text-[11px] tabular-nums transition-colors ${
                           isToday
                             ? "bg-[var(--admin-violet)] font-medium text-white"
                             : cell.inMonth
@@ -252,7 +252,7 @@ export default async function AdminTasksPage({
                       <Link
                         href={`/admin/tasks?month=${month}&date=${cell.iso}${onlyDone ? "&view=done" : ""}`}
                         aria-label={`${t.tasks.newTask}: ${dayLabel.format(new Date(`${cell.iso}T00:00:00Z`))}`}
-                        className="grid size-5 place-items-center rounded-full text-on-surface-variant/0 transition-colors hover:bg-on-surface/12 hover:text-white group-hover:text-on-surface-variant/70"
+                        className="grid size-5 place-items-center rounded-xs text-on-surface-variant/0 transition-colors hover:bg-on-surface/12 hover:text-white group-hover:text-on-surface-variant/70"
                       >
                         <Plus className="size-3" aria-hidden="true" />
                       </Link>
