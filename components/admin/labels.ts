@@ -402,6 +402,7 @@ export function adminLabels(locale: RequestLocale) {
         : "Say hello and answer the question: what happens next, when and what it costs.",
       replyOpen: ru ? "Открыть в почте" : "Open in mail",
       replySave: ru ? "В историю" : "Save",
+      replySaving: ru ? "Сохраняем…" : "Saving…",
       replySaved: ru ? "Сохранено в историю" : "Saved to history",
       replyHistory: ru ? "Прошлые ответы" : "Previous replies",
       replyNoAddress: ru ? "у клиента нет адреса" : "no address on file",

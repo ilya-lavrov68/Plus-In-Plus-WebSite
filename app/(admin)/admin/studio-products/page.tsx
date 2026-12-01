@@ -1,4 +1,4 @@
-import { AdminForm } from "@/components/admin/pending";
+import { AdminForm, AdminSubmit } from "@/components/admin/pending";
 import Link from "next/link";
 
 import { adminLabels } from "@/components/admin/labels";
@@ -126,11 +126,15 @@ export default async function AdminStudioProductsPage({
                   {staff?.isAdmin ? (
                     <AdminForm action={toggleStudioProductPublishedAction}>
                       <input type="hidden" name="id" value={product.id} />
-                      <button type="submit" className={adminTonalButtonClass}>
+                      <AdminSubmit
+                        idle={product.published ? copy.published : "—"}
+                        busy={t.common.saving}
+                        className={adminTonalButtonClass}
+                      >
                         <AdminChip tone={product.published ? "primary" : "neutral"}>
                           {product.published ? copy.published : "—"}
                         </AdminChip>
-                      </button>
+                      </AdminSubmit>
                     </AdminForm>
                   ) : (
                     <AdminChip tone={product.published ? "primary" : "neutral"}>

@@ -448,3 +448,29 @@ test("медиатека: поиск, страницы и удаление с о
   // Загруженные файлы не должны попадать в репозиторий.
   assert.match(ignore, /\/public\/uploads\/media\/\*/, "медиафайлы игнорируются гитом");
 });
+
+test("фаза 5: у каждой админской кнопки есть состояние ожидания", () => {
+  const adminFiles = [];
+  const walk = (dir) => {
+    for (const entry of fs.readdirSync(path.join(root, dir), { withFileTypes: true })) {
+      const relative = `${dir}/${entry.name}`;
+      if (entry.isDirectory()) walk(relative);
+      else if (entry.name.endsWith(".tsx")) adminFiles.push(relative);
+    }
+  };
+  walk("app/(admin)");
+  walk("components/admin");
+
+  // Голые submit-кнопки остались только в самих примитивах ожидания.
+  const offenders = adminFiles.filter((file) => {
+    if (file.endsWith("pending.tsx") || file.endsWith("admin-sheet.tsx") || file.endsWith("table-tools.tsx")) return false;
+    return /<button[^>]*type="submit"/.test(read(file));
+  });
+  assert.deepEqual(offenders, [], "кнопки без отклика остались");
+
+  // Те места, где отклик нельзя было показать иначе, переведены на AdminSubmit.
+  assert.match(read("components/admin/shell/order-reply.tsx"), /<AdminSubmit[\s\S]{0,120}busy=\{labels\.saving\}/, "ответ клиенту показывает ожидание");
+  assert.match(read("app/(admin)/admin/settings/page.tsx"), /<AdminSubmit[\s\S]{0,160}formAction=\{testNotifications\}/, "проверка уведомлений показывает ожидание");
+  assert.match(read("app/(admin)/admin/studio-products/page.tsx"), /<AdminSubmit[\s\S]{0,120}busy=\{t\.common\.saving\}/, "публикация продукта показывает ожидание");
+  assert.match(read("app/(admin)/admin/tasks/page.tsx"), /<AdminSubmit[\s\S]{0,120}busy=\{t\.tasks\.saving\}/, "удаление задачи показывает ожидание");
+});

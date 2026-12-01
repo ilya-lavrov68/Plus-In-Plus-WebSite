@@ -4,6 +4,7 @@ import * as React from "react";
 import { useRouter } from "next/navigation";
 import { Mail } from "lucide-react";
 
+import { AdminForm, AdminSubmit } from "@/components/admin/pending";
 import type { OrderMessage } from "@/lib/order-messages";
 
 /**
@@ -34,6 +35,8 @@ export function OrderReply({
     body: string;
     open: string;
     save: string;
+    /** Подпись ожидания: пока ответ уходит на сервер. */
+    saving: string;
     placeholder: string;
     history: string;
     empty: string;
@@ -59,7 +62,7 @@ export function OrderReply({
         <Mail className="size-3.5 text-on-surface-variant" aria-hidden="true" />
       </div>
 
-      <form
+      <AdminForm
         action={async (formData) => {
           await action(formData);
           setBody("");
@@ -105,9 +108,12 @@ export function OrderReply({
         </label>
 
         <div className="flex flex-wrap items-center justify-end gap-1.5">
-          <button type="submit" className="admin-btn admin-btn-ghost h-8 px-3 text-[11px]" disabled={!body.trim()}>
-            {labels.save}
-          </button>
+          <AdminSubmit
+            idle={labels.save}
+            busy={labels.saving}
+            disabled={!body.trim()}
+            className="admin-btn admin-btn-ghost h-8 px-3 text-[11px]"
+          />
           <a
             href={mailto}
             className="admin-btn admin-btn-primary h-8 px-3 text-[11px]"
@@ -117,7 +123,7 @@ export function OrderReply({
           </a>
         </div>
         {saved ? <p className="text-right text-[10px] text-on-surface-variant">{labels.history}</p> : null}
-      </form>
+      </AdminForm>
 
       {history.length ? (
         <ul className="mt-2 flex flex-col gap-1 pt-2">

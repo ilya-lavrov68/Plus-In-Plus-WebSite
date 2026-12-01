@@ -412,6 +412,7 @@ export default async function AdminOrdersPage({
                   body: t.orders.replyBody,
                   open: t.orders.replyOpen,
                   save: t.orders.replySave,
+                  saving: t.orders.replySaving,
                   placeholder: t.orders.replyPlaceholder,
                   history: t.orders.replySaved,
                   empty: t.orders.replyNoAddress,

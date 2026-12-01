@@ -1,4 +1,4 @@
-import { AdminForm } from "@/components/admin/pending";
+import { AdminForm, AdminSubmit } from "@/components/admin/pending";
 import Link from "next/link";
 import {
   CalendarPlus,
@@ -409,12 +409,11 @@ export default async function AdminTasksPage({
           editing ? (
             <AdminForm action={deleteTaskAction}>
               <input type="hidden" name="id" value={editing.id} />
-              <button
-                type="submit"
+              <AdminSubmit
+                idle={t.tasks.remove}
+                busy={t.tasks.saving}
                 className="admin-btn admin-btn-ghost text-[12px]"
-              >
-                {t.tasks.remove}
-              </button>
+              />
             </AdminForm>
           ) : null
         }
@@ -516,8 +515,9 @@ export default async function AdminTasksPage({
             )}
 
             {editing && editing.status !== "done" ? (
-              <button
-                type="submit"
+              <AdminSubmit
+                idle={t.tasks.statuses.done}
+                busy={t.tasks.saving}
                 formAction={toggleTaskAction}
                 name="status"
                 value="done"
@@ -525,7 +525,7 @@ export default async function AdminTasksPage({
               >
                 <Check className="size-3.5" aria-hidden="true" />
                 {t.tasks.statuses.done}
-              </button>
+              </AdminSubmit>
             ) : null}
           </AdminForm>
         ) : (
