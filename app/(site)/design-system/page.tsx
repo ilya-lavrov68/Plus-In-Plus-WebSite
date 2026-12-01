@@ -397,8 +397,8 @@ export default async function DesignSystemPage() {
             label={t("Шапка", "Header")}
             title={t("Матовое стекло над контентом", "Matte glass above the content")}
             lead={t(
-              "Знак, крупное меню и одно главное действие. Материал — pip-glass-rail, раскрытие меню работает без JavaScript. Метка «Новое» у журнала — факт о свежем материале, не украшение.",
-              "Logo, a large menu, and one primary action. The material is pip-glass-rail; the menu opens without JavaScript. The “New” mark on the journal is a fact about fresh content, not decoration.",
+              "Знак, крупное меню и одно главное действие. Материал — pip-header-surface: плоский тон без размытия, раскрытие меню работает без JavaScript. Метка «Новое» у журнала — факт о свежем материале, не украшение.",
+              "Logo, a large menu, and one primary action. The material is pip-header-surface: a flat tone with no blur; the menu opens without JavaScript. The “New” mark on the journal is a fact about fresh content, not decoration.",
             )}
           />
         }

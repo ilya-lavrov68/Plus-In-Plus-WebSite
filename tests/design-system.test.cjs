@@ -253,13 +253,13 @@ test("состояние читается подложкой, а не рамко
 test("меню шапки — нейтральный текст без чипов и рамок", () => {
   const navbar = read("components/blocks/navbar10.tsx");
   assert.ok(
-    navbar.includes("pip-glass-rail"),
-    "шапка сайта — матовое стекло из дизайн-системы с волосяной линией",
+    navbar.includes("pip-header-surface"),
+    "шапка сайта — плоская поверхность дизайн-системы с волосяной линией",
   );
   assert.equal(
-    navbar.includes("site-header-glass"),
+    navbar.includes("backdrop-blur"),
     false,
-    "у шапки нет второго, локального рецепта стекла",
+    "у шапки нет ни своего, ни системного размытия",
   );
   assert.match(
     navbar,
@@ -1072,8 +1072,8 @@ test("шапка: новости живут в открытой mega menu, а н
   assert.doesNotMatch(headerRow, /<HeaderNews/, "в строке навигации сниппета нет");
   assert.match(
     navbar,
-    /xl:grid-cols-\[minmax\(0,1fr\)_17rem\]/,
-    "панель разбита на раздел и колонку новостей",
+    /lg:grid-cols-3/,
+    "панель — три равные колонки: продукт, разделы, журнал",
   );
   assert.match(navbar, /journal\?\.length \?[\s\S]{0,80}<HeaderNews/, "сниппет стоит в открытой панели");
   assert.match(navbar, /posts=\{journal\}/, "в панель уходят те же материалы журнала");

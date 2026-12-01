@@ -39,9 +39,10 @@ export interface SiteHeaderProps {
 /**
  * Шапка сайта — эталон системы.
  *
- * Материал — `pip-glass-rail`: матовое стекло с волосяной линией по нижней
- * кромке. Светящихся элементов нет: активный пункт помечен тоном, а не цветной
- * точкой или чипом.
+ * Материал — `pip-header-surface`: плоский тон на ступень выше холста и
+ * волосяная линия по кромке. Размытия в шапке нет совсем: оно давало мигание
+ * при прокрутке, а на плоских тонах ничего не добавляет. Светящихся элементов
+ * нет: активный пункт помечен тоном, а не цветной точкой или чипом.
  *
  * Композиция: знак → крупное меню → действия. На узких экранах меню уступает
  * место `mobileNav`, который передаёт проект. Статусов продукта в шапке нет —
@@ -63,7 +64,9 @@ export function SiteHeader({
 }: SiteHeaderProps) {
   return (
     <header className={cn("pip-header", className)}>
-      <div className="pip-glass-rail">
+      <div className="pip-header-surface" />
+      <div className="pip-header-hairline" />
+      <div className="relative">
         <div className="pip-header__inner">
           <a className="pip-header__logo" href={brandHref} aria-label="На главную">
             {logo}

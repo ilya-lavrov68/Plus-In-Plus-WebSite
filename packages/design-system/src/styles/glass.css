@@ -26,7 +26,6 @@
 .pip-glass,
 .pip-glass-strong,
 .pip-glass-quiet,
-.pip-glass-rail,
 .pip-glass-lift {
   transform: translateZ(0);
   will-change: backdrop-filter;
@@ -52,33 +51,58 @@
 }
 
 /*
- * Панель-рейка: та же материя, но прижатая к краю экрана и с волосяной линией
- * по нижней кромке. Линия — фон, а не border: рамки в системе запрещены.
- */
-/*
- * Рейка шапки — только матовое стекло.
+ * Шапка — плоская поверхность, а не стекло.
  *
- * Волосяной линии по нижней кромке нет: владелец справедливо назвал её
- * бессмысленной. Границу шапки держит сам материал — разница плотностей
- * стекла и поля под ним, а не нарисованная черта.
+ * Решение владельца: `backdrop-filter` уходит из шапки совсем. Он и был
+ * источником мигания при прокрутке, а на плоских тонах размытие ничего не
+ * добавляет: тон над тоном читается сам. Шапка стоит на ступень выше холста
+ * (`--pip-surface-dark`), раскрытое меню поднимает её до тона панели
+ * (`--pip-elevated`) — и тогда шапка с панелью становятся одной деталью.
+ *
+ * Высота слоя больше шапки: нижние 14 px нужны вгибанию кромки. Пока меню
+ * закрыто, маска оставляет от слоя только полосу шапки.
  */
-.pip-glass-rail {
-  background-color: rgb(var(--pip-glass-tint) / var(--pip-glass-alpha-strong));
-  -webkit-backdrop-filter: blur(var(--pip-glass-blur)) saturate(var(--pip-glass-saturate));
-  backdrop-filter: blur(var(--pip-glass-blur)) saturate(var(--pip-glass-saturate));
-  transition: background-color 160ms var(--md-sys-motion-easing-standard);
+.pip-header-surface {
+  /* Высота шапки: слой и линия кромки считаются от неё. */
+  --pip-header-height: 4.5rem;
+  position: absolute;
+  inset-inline: 0;
+  top: 0;
+  height: calc(var(--pip-header-height) + 14px);
+  pointer-events: none;
+  background-color: var(--pip-surface-dark);
+  transition: background-color 200ms var(--md-sys-motion-easing-standard);
+  mask-image: linear-gradient(#000, #000);
+  -webkit-mask-image: linear-gradient(#000, #000);
+  mask-size: 100% var(--pip-header-height);
+  -webkit-mask-size: 100% var(--pip-header-height);
+  mask-repeat: no-repeat;
+  -webkit-mask-repeat: no-repeat;
+}
+
+/* Открытое меню: шапка в тон панели, границу держит уже не линия, а вгиб. */
+.pip-header-surface[data-lifted="true"] {
+  background-color: var(--pip-elevated);
 }
 
 /*
- * Шапка с раскрытым меню.
- *
- * Мега-меню не «висит» под шапкой: когда оно открыто, шапка переходит в тот же
- * тон, что и панель (`pip-glass-lift`), и две поверхности читаются как одна
- * деталь — с вгибанием кромки по бокам. В закрытом виде шапка остаётся
- * глубоким стеклом: ярлык и знак должны держать контраст над любым полем.
+ * Волосяная линия под шапкой. Отдельный элемент, а не `border` и не
+ * псевдоэлемент: слой шапки обрезан маской ровно по кромке, и линия внутри
+ * него была бы срезана. С открытым меню линия гаснет — там кромку держит
+ * вгибание.
  */
-.pip-glass-rail[data-lifted="true"] {
-  background-color: rgb(var(--pip-glass-tint-lift) / var(--pip-glass-alpha-lift));
+.pip-header-hairline {
+  position: absolute;
+  inset-inline: 0;
+  top: var(--pip-header-height, 4.5rem);
+  height: 1px;
+  pointer-events: none;
+  background-color: rgb(255 255 255 / 0.08);
+  transition: opacity 200ms var(--md-sys-motion-easing-standard);
+}
+
+.pip-header-hairline[data-lifted="true"] {
+  opacity: 0;
 }
 
 /*
@@ -114,9 +138,6 @@
     background-color: rgb(var(--pip-glass-tint) / var(--pip-glass-fallback-alpha));
   }
 
-  .pip-glass-rail {
-    background-color: rgb(var(--pip-glass-tint) / 0.97);
-  }
 }
 
 /* Пользователь просил меньше прозрачности в системе — уважаем настройку. */
@@ -124,8 +145,7 @@
   .pip-glass,
   .pip-glass-strong,
   .pip-glass-quiet,
-  .pip-glass-chip,
-  .pip-glass-rail {
+  .pip-glass-chip {
     background-color: rgb(var(--pip-glass-tint) / 0.96);
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
@@ -136,16 +156,16 @@
  * Прокрутка: размытие временно выключается.
  *
  * `data-scrolling` ставит `components/site/motion/scroll-glass.tsx`. Пока
- * страница едет, под стеклом перерисовывается WebGL-поле, и каждый кадр
- * заново считался бы blur — это и давало рывки и мигание кромок. Плотный тон
- * без размытия выглядит так же спокойно, но не стоит ни одного лишнего кадра.
+ * страница едет, под стеклом перерисовывается поле, и каждый кадр заново
+ * считался бы blur — это и давало рывки и мигание кромок. Плотный тон без
+ * размытия выглядит так же спокойно, но не стоит ни одного лишнего кадра.
  * Через 140 мс после остановки стекло возвращается к обычному рецепту.
+ * Шапки это не касается: она плоская и размытия не держит вовсе.
  */
 html[data-scrolling="1"] .pip-glass,
 html[data-scrolling="1"] .pip-glass-strong,
 html[data-scrolling="1"] .pip-glass-quiet,
-html[data-scrolling="1"] .pip-glass-lift,
-html[data-scrolling="1"] .pip-glass-rail {
+html[data-scrolling="1"] .pip-glass-lift {
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
   background-color: rgb(var(--pip-glass-tint) / 0.94);

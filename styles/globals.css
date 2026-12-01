@@ -452,7 +452,8 @@
  */
 /*
  * Стекло сайта приходит из дизайн-системы: `.pip-glass`, `.pip-glass-strong`,
- * `.pip-glass-quiet`, `.pip-glass-rail`, `.pip-glass-chip`.
+ * `.pip-glass-quiet`, `.pip-glass-chip`. Шапка — плоская (`.pip-header-surface`):
+ * размытия в ней нет.
  * Свой рецепт здесь не заводится — иначе материал перестаёт быть одним.
  */
 

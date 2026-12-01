@@ -278,15 +278,15 @@ const Navbar10 = ({
   /**
    * Вгибание кромки шапки в кромку мега-меню.
    *
-   * Шапка и панель — одна поверхность: совпадает материал, совпадает низ
-   * шапки и верх панели. Недостаёт только перехода по бокам: панель уже
+   * Шапка и панель — одна поверхность: совпадает тон, совпадает низ шапки
+   * и верх панели. Недостаёт только перехода по бокам: панель уже
    * шапки, и под её краями остаётся прямой угол. Здесь в этот угол вставляется
-   * четверть «линзы» стекла — кромка шапки плавно заворачивает вниз и
+   * четверть «линзы» тона — кромка шапки плавно заворачивает вниз и
    * становится кромкой панели, как у мягко скруглённых интерфейсов.
    *
-   * Маска пишется прямо в слой стекла: слой тянется на 14 px ниже шапки, а
-   * маска оставляет от него ровно шапку плюс две линзы у краёв панели.
-   * Пересобирать шапку из-за визуальной детали не нужно.
+   * Маска пишется прямо в плоский слой шапки: слой тянется на 14 px ниже
+   * шапки, а маска оставляет от него ровно шапку плюс две линзы у краёв
+   * панели. Пересобирать шапку из-за визуальной детали не нужно.
    */
   useEffect(() => {
     const glass = headerGlassRef.current;
@@ -317,16 +317,16 @@ const Navbar10 = ({
       const panel = panelRef.current;
       if (!panel) return;
       const rect = panel.getBoundingClientRect();
+      // Позиции линз считаются от левого края слоя: правый край окна здесь
+      // ни при чём, иначе правая линза уезжала к левому углу панели.
       const left = Math.round(rect.left);
-      const right = Math.round(window.innerWidth - rect.right);
+      const right = Math.round(rect.right);
       const image = `linear-gradient(#000, #000), ${lens("0%")}, ${lens("100%")}`;
       glass.style.maskImage = image;
       glass.style.webkitMaskImage = image;
       glass.style.maskSize = `100% ${HEADER_HEIGHT}, ${radius}px ${radius}px, ${radius}px ${radius}px`;
       glass.style.maskRepeat = "no-repeat";
-      glass.style.maskPosition = `0 0, ${left - radius}px ${HEADER_HEIGHT}, ${
-        right - radius
-      }px ${HEADER_HEIGHT}`;
+      glass.style.maskPosition = `0 0, ${left - radius}px ${HEADER_HEIGHT}, ${right}px ${HEADER_HEIGHT}`;
       glass.style.maskComposite = "add";
     };
 
@@ -423,17 +423,22 @@ const Navbar10 = ({
       <section className="pointer-events-auto fixed top-0 z-50 w-full">
         <div className="relative">
           {/*
-            Стекло шапки — отдельный слой: backdrop-filter на самой секции
-            создал бы новый backdrop root и сломал размытие панели под ней.
-            Когда панель открыта, из нижней кромки шапки вырезаются два
-            скругления внутрь: граница шапки плавно переходит в границу
-            мега-панели, и они читаются как одна поверхность, а не как
-            «шапка плюс висящая панель».
+            Шапка — плоский слой, без стекла и фильтра размытия: именно он и
+            был источником мигания при прокрутке. Слой тянется на 14 px
+            ниже шапки, потому что из этой полосы маска вырезает вгибание
+            кромки. Закрытая шапка обрезана по своей высоте, открытая — в тон
+            панели, и вместе с вгибом это читается как одна деталь.
           */}
           <div
             ref={headerGlassRef}
             aria-hidden="true"
-            className="pip-glass-rail pointer-events-none absolute inset-x-0 top-0 h-[calc(4rem+14px)]"
+            className="pip-header-surface pointer-events-none absolute inset-x-0 top-0 h-[calc(4rem+14px)] [--pip-header-height:4rem]"
+            data-lifted={megaOpen ? "true" : undefined}
+          />
+          {/* Волосяная линия кромки: гаснет, когда шапка сливается с панелью. */}
+          <div
+            aria-hidden="true"
+            className="pip-header-hairline pointer-events-none absolute inset-x-0 top-16 h-px bg-white/[0.08]"
             data-lifted={megaOpen ? "true" : undefined}
           />
           <div className="container relative z-50 flex h-16 items-center gap-4 lg:gap-6 2xl:gap-10">
@@ -566,13 +571,17 @@ const Navbar10 = ({
             <div className="container">
               <div
                 ref={panelRef}
-                className="pip-glass-lift overflow-hidden rounded-t-none rounded-b-[var(--radius-xl)] pb-2"
+                className="overflow-hidden rounded-t-none rounded-b-[var(--radius-xl)] bg-[var(--pip-elevated)] pb-2"
               >
-                <div className="grid items-stretch gap-8 px-6 pt-6 pb-6 xl:grid-cols-[minmax(0,1fr)_17rem]">
-                  <div className="grid gap-8 sm:grid-cols-2">
-                    <MegaMenuColumn title={megaItem?.title ?? ""} links={megaItem?.links} />
-                    <MegaMenuColumn title={t("menuSections")} links={menuSections} compact />
-                  </div>
+                {/*
+                  Три равные колонки: продукт, разделы, журнал. Раньше журнал
+                  стоял отдельной узкой колонкой, продукт — одна карточка, и
+                  под ней оставалась пустота в треть панели. В равной сетке
+                  колонки читаются как оглавление, а не как «список и сирота».
+                */}
+                <div className="grid items-start gap-x-8 gap-y-6 px-6 pt-6 pb-6 lg:grid-cols-3">
+                  <MegaMenuColumn title={megaItem?.title ?? ""} links={megaItem?.links} />
+                  <MegaMenuColumn title={t("menuSections")} links={menuSections} />
                   {journal?.length ? (
                     <HeaderNews
                       posts={journal}
@@ -655,19 +664,11 @@ const SECTION_ICONS: Record<string, LucideIcon> = {
  * Такой список растёт сам: строки приходят из каталога и словаря, разметку
  * править не нужно.
  */
-const MegaMenuColumn = ({
-  title,
-  links,
-  compact = false,
-}: {
-  title: string;
-  links?: MenuLink[];
-  compact?: boolean;
-}) => {
+const MegaMenuColumn = ({ title, links }: { title: string; links?: MenuLink[] }) => {
   if (!links?.length) return null;
 
   return (
-    <div className={compact ? "flex flex-col gap-4 py-2" : "flex flex-col gap-4 py-2"}>
+    <div className="flex flex-col gap-4">
       <p className="font-mono text-[11px] tracking-[0.14em] text-muted-foreground uppercase">
         {title}
       </p>

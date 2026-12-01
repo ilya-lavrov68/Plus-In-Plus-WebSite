@@ -116,22 +116,37 @@ test("мега-панель — продолжение шапки, по шири
   );
   assert.doesNotMatch(navbar, /w-dvw/, "панель больше не на всю ширину окна");
 
-  // Вгибание: кромка шапки заворачивает вниз линзами у краёв панели.
+  // Вгибание кромки: кромка шапки заворачивает вниз линзами у краёв панели.
   assert.match(navbar, /rounded-t-none rounded-b-\[var\(--radius-xl\)\]/, "верх панели прижат к шапке без скругления");
   assert.match(navbar, /const NOTCH_RADIUS = 14/, "радиус вгибания задан один раз");
   assert.match(navbar, /getBoundingClientRect\(\)/, "кромка считается от положения панели");
   assert.match(navbar, /maskSize = `100% \$\{HEADER_HEIGHT\}/, "маска оставляет шапку целиком");
   assert.match(navbar, /maskPosition = `0 0, \$\{left - radius\}px/, "линза стоит вплотную к левому краю панели");
-  assert.match(navbar, /maskComposite = "add"/, "линзы добавляются к стеклу шапки, а не вырезают его");
-  assert.match(navbar, /h-\[calc\(4rem\+14px\)\]/, "слой стекла тянется ниже шапки на радиус вгибания");
-  // Открытое меню переводит шапку в тон панели: две поверхности = одна деталь.
+  // Правая линза считается от правого края панели: раньше её позиция бралась
+  // как расстояние до края окна, и вгиб у правого угла не рисовался вовсе.
+  assert.match(navbar, /const right = Math\.round\(rect\.right\)/, "правый край панели — в тех же координатах слоя");
+  assert.doesNotMatch(navbar, /window\.innerWidth - rect\.right/, "край окна в расчёте линзы не участвует");
+  assert.match(navbar, /maskComposite = "add"/, "линзы добавляются к поверхности шапки, а не вырезают её");
+  assert.match(navbar, /h-\[calc\(4rem\+14px\)\]/, "слой шапки тянется ниже неё на радиус вгибания");
+
+  // Материал — плоский тон, а не стекло: blur из шапки убран совсем.
+  assert.match(navbar, /pip-header-surface/, "шапка — плоская поверхность системы");
+  assert.doesNotMatch(navbar, /pip-glass|backdrop-blur|backdrop-filter/, "в шапке нет ни стекла, ни размытия");
   assert.match(navbar, /data-lifted=\{megaOpen \? "true" : undefined\}/, "шапка поднимается вместе с панелью");
-  assert.match(navbar, /className="pip-glass-lift overflow-hidden rounded-t-none/, "панель — поднятое стекло");
+  assert.match(navbar, /bg-\[var\(--pip-elevated\)\]/, "панель — поднятый тон, тот же, что у открытой шапки");
+  assert.match(navbar, /pip-header-hairline/, "кромку шапки держит волосяная линия");
+
+  const glass = read("packages/design-system/src/styles/glass.css");
+  const surface = glass.slice(glass.indexOf(".pip-header-surface {"), glass.indexOf(".pip-header-hairline"));
+  assert.doesNotMatch(surface, /backdrop-filter/, "у шапки нет размытия");
+  assert.match(surface, /background-color: var\(--pip-surface-dark\)/, "закрытая шапка на ступень выше холста");
   assert.match(
-    read("packages/design-system/src/styles/glass.css"),
-    /\.pip-glass-rail\[data-lifted="true"\] \{[\s\S]{0,120}--pip-glass-tint-lift/,
-    "тон поднятой шапки — тот же, что у панели",
+    glass,
+    /\.pip-header-surface\[data-lifted="true"\] \{[\s\S]{0,80}var\(--pip-elevated\)/,
+    "открытая шапка переходит в тон панели",
   );
+  // Линия гаснет: с открытым меню кромку держит вгиб, а не черта.
+  assert.match(glass, /\.pip-header-hairline\[data-lifted="true"\] \{[\s\S]{0,40}opacity: 0/, "линия гаснет");
 });
 
 test("сниппет в шапке — спокойный список без автолистания", () => {
@@ -171,9 +186,11 @@ test("прокрутка не мигает: стекло теряет blur то�
 
   assert.match(
     glass,
-    /html\[data-scrolling="1"\] \.pip-glass-rail[\s\S]{0,120}backdrop-filter: none/,
+    /html\[data-scrolling="1"\] \.pip-glass-lift[\s\S]{0,120}backdrop-filter: none/,
     "во время прокрутки размытие выключено",
   );
+  // Шапки это не касается: она плоская и размытия не держит вовсе.
+  assert.doesNotMatch(glass, /pip-glass-rail/, "стеклянной рейки шапки в системе нет");
   assert.match(glass, /transform: translateZ\(0\)/, "стекло живёт на своём слое");
   assert.match(read("app/providers.tsx"), /<ScrollGlass \/>/, "наблюдатель подключён на сайте");
 });

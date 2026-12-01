@@ -2,12 +2,15 @@ import type { ElementType, HTMLAttributes, ReactNode } from "react";
 
 import { cn } from "../lib/cn";
 
-export type GlassTone = "base" | "strong" | "quiet" | "rail" | "chip" | "lift";
+export type GlassTone = "base" | "strong" | "quiet" | "chip" | "lift";
 
 export interface GlassPanelProps extends HTMLAttributes<HTMLElement> {
   /**
-   * Плотность тона. `base` — рабочая панель, `strong` — шапка и шторки,
+   * Плотность тона. `base` — рабочая панель, `strong` — шторки и меню,
    * `lift` — карточки и композеры поверх панелей.
+   *
+   * Шапки в списке нет намеренно: она плоская (`.pip-header-surface`), а не
+   * стеклянная, и живёт отдельным компонентом `SiteHeader`.
    */
   tone?: GlassTone;
   as?: ElementType;
@@ -18,7 +21,6 @@ const TONE_CLASS: Record<GlassTone, string> = {
   base: "pip-glass",
   strong: "pip-glass-strong",
   quiet: "pip-glass-quiet",
-  rail: "pip-glass-rail",
   chip: "pip-glass-chip",
   lift: "pip-glass-lift",
 };
