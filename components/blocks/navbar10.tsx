@@ -26,10 +26,6 @@ import {
   useState,
 } from "react";
 
-import {
-  LazyAccountModal,
-  preloadAccountModal,
-} from "@/components/site/lazy-account-modal";
 import { CartIcon, useCartCount } from "@/components/site/cart-icon";
 import { HeaderNews } from "@/components/site/header-news";
 import { LanguageSwitcher } from "@/components/site/language-switcher";
@@ -94,9 +90,7 @@ interface MobileNavigationMenuProps {
   onClose: () => void;
   contactLabel: string;
   loginLabel: string;
-  profileLabel: string;
   accountLabel: string;
-  onOpenAccount: () => void;
   cartLabel: string;
   adminLabel: string;
   dashboardHref: string | null;
@@ -216,8 +210,6 @@ const Navbar10 = ({
   /** Слой стекла шапки: в него пишется маска кромки. */
   const headerGlassRef = useRef<HTMLDivElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
-  const [accountOpen, setAccountOpen] = useState<boolean>(false);
-  const [accountReturnFocusId, setAccountReturnFocusId] = useState("account-trigger");
   const { data: session } = useSession();
   const cartCount = useCartCount();
   const t = useTranslations("header");
@@ -520,25 +512,23 @@ const Navbar10 = ({
                         </Link>
                       </Button>
                     )}
-                    <button
+                    {/*
+                      Аккаунт — страница кабинета, а не диалог: аватар в шапке
+                      ведёт на `/account`, где лежат данные, безопасность и
+                      заказы. Так шапка не открывает поверх сайта ещё один
+                      экран.
+                    */}
+                    <Link
                       id="account-trigger"
-                      type="button"
+                      href="/account"
                       aria-label={t("openAccount")}
-                      aria-haspopup="dialog"
-                      aria-expanded={accountOpen}
-                      onPointerEnter={preloadAccountModal}
-                      onFocus={preloadAccountModal}
-                      onClick={() => {
-                        setAccountReturnFocusId("account-trigger");
-                        setAccountOpen(true);
-                      }}
                       className="inline-flex items-center gap-2 rounded-[var(--radius-md)] p-0.5 pr-3 text-xs font-medium text-foreground transition-colors duration-[var(--pip-motion-hover)] ease-out hover:bg-white/[0.06] focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
                     >
                       <UserAvatar user={session.user} size={36} />
                       <span className="max-w-24 truncate">
                         {session.user.firstName || session.user.email}
                       </span>
-                    </button>
+                    </Link>
                   </div>
                 ) : (
                   <Button size="sm" variant="ghost" asChild>
@@ -609,24 +599,13 @@ const Navbar10 = ({
         onClose={() => setOpen(false)}
         contactLabel={t("startProject")}
         loginLabel={t("login")}
-        profileLabel={t("profile")}
         accountLabel={t("account")}
-        onOpenAccount={() => {
-          setOpen(false);
-          setAccountReturnFocusId("mobile-menu-trigger");
-          setAccountOpen(true);
-        }}
         cartLabel={t("cart")}
         adminLabel={t("admin")}
         dashboardHref={dashboardHref}
         signedIn={Boolean(session?.user)}
         menuLabel={tc("mobileMainNavigation")}
         closeLabel={tc("closeMenu")}
-      />
-      <LazyAccountModal
-        open={accountOpen}
-        onOpenChange={setAccountOpen}
-        returnFocusId={accountReturnFocusId}
       />
     </Fragment>
   );
@@ -783,9 +762,7 @@ const MobileNavigationMenu = ({
   onClose,
   contactLabel,
   loginLabel,
-  profileLabel,
   accountLabel,
-  onOpenAccount,
   cartLabel,
   adminLabel,
   dashboardHref,
@@ -836,16 +813,9 @@ const MobileNavigationMenu = ({
               </Button>
               {signedIn ? (
                 <>
-                  <Button
-                    variant="outline"
-                    aria-haspopup="dialog"
-                    onClick={onOpenAccount}
-                  >
-                    {accountLabel}
-                  </Button>
                   <Button variant="outline"asChild>
-                    <Link href="/profile" onClick={onClose}>
-                      {profileLabel}
+                    <Link href="/account" onClick={onClose}>
+                      {accountLabel}
                     </Link>
                   </Button>
                   <Button variant="outline"asChild>

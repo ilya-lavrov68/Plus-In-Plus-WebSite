@@ -121,7 +121,7 @@ export async function enableTotp(code: string, setupId?: number): Promise<TotpEn
     });
     if (firstFactor) await revokeOtherAuthSessions(account.id, "mfa_enabled");
     logSecurityEvent("auth.mfa.setup_complete");
-    revalidatePath("/profile");
+    revalidatePath("/account");
     return { ok: true, ...(backup ? { backupCodes: backup.codes } : {}) };
   } catch (error) {
     if (error instanceof AuthenticationRequired) return { ok: false, error: t("unauthorized") };
@@ -144,7 +144,7 @@ export async function regenerateBackupCodes(password: string, code: string): Pro
       await replaceBackupCodes(account.id, backup.hashes, tx);
       await writeActivity(tx, "backup codes regenerated", account.id);
     });
-    revalidatePath("/profile");
+    revalidatePath("/account");
     return { ok: true, backupCodes: backup.codes };
   } catch (error) {
     if (error instanceof AuthenticationRequired) return { ok: false, error: t("unauthorized") };
@@ -238,7 +238,7 @@ export async function finishPasskeyRegistration(response: RegistrationResponse, 
     });
     if (firstFactor) await revokeOtherAuthSessions(account.id, "mfa_enabled");
     logSecurityEvent("auth.mfa.setup_complete");
-    revalidatePath("/profile");
+    revalidatePath("/account");
     return { ok: true, ...(backup ? { backupCodes: backup.codes } : {}) };
   } catch (error) {
     if (error instanceof AuthenticationRequired) return { ok: false, error: t("unauthorized") };
@@ -269,7 +269,7 @@ export async function removePasskey(credentialId: string, password: string, code
       }
       await writeActivity(tx, "passkey removed", account.id);
     });
-    revalidatePath("/profile");
+    revalidatePath("/account");
     return { ok: true };
   } catch (error) {
     if (error instanceof AuthenticationRequired) return { ok: false, error: t("unauthorized") };

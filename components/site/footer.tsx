@@ -39,7 +39,7 @@ export async function Footer() {
       links: [
         { name: t("aboutLinks.blog"), href: "/blog" },
         { name: t("aboutLinks.howWeWork"), href: "/studio#process" },
-        { name: t("companyLinks.account"), href: "/profile" },
+        { name: t("companyLinks.account"), href: "/account" },
         { name: t("companyLinks.contactUs"), href: "/contact" },
       ],
     },

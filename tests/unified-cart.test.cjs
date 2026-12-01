@@ -141,8 +141,11 @@ test("единая схема описывает корзину и типизи�
   const cartTypes = fs.readFileSync(path.join(__dirname, "..", "lib", "cart.ts"), "utf8");
   assert.match(cartTypes, /export type CartItemType = "service" \| "product"/);
 
-  const profileFormSrc = fs.readFileSync(path.join(__dirname, "..", "components", "site", "profile-form.tsx"), "utf8");
-  assert.doesNotMatch(profileFormSrc, /\/orders/);
+  // Кабинет ведёт в объединённую корзину: отдельного адреса `/orders` в
+  // интерфейсе больше нет.
+  const cabinetSrc = fs.readFileSync(path.join(__dirname, "..", "app", "(site)", "account", "page.tsx"), "utf8");
+  assert.match(cabinetSrc, /href="\/cart"/);
+  assert.doesNotMatch(cabinetSrc, /href="\/orders"/);
 });
 
 test("unified cart stores both services and products in one Order (status='cart') and checks out to status='pending'", async () => {

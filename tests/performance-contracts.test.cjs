@@ -247,16 +247,18 @@ test("bundle analyzer is exact, opt-in and absent from the ordinary config path"
 });
 
 test("account and WebAuthn code load on explicit interaction instead of the initial layout", () => {
+  // Кабинет — отдельная страница, а не диалог: шапка ведёт ссылкой, поэтому на
+  // первом экране нет ни модального слоя, ни его кода.
   const navbar = source("components/blocks/navbar10.tsx");
-  assert.match(navbar, /LazyAccountModal/);
-  assert.doesNotMatch(navbar, /import \{ AccountModal \} from "@\/components\/site\/account-modal"/);
-
-  const lazyModal = source("components/site/lazy-account-modal.tsx");
-  assert.match(lazyModal, /dynamic\(loadAccountModal, \{ ssr: false \}\)/);
-  assert.match(lazyModal, /if \(!hasOpened && !props\.open\) return null/);
+  assert.match(navbar, /href="\/account"/);
+  assert.doesNotMatch(navbar, /AccountModal|account-modal|lazy-account-modal/);
+  assert.equal(
+    fs.existsSync(path.join(root, "components/site/account-modal.tsx")),
+    false,
+    "диалог кабинета удалён",
+  );
 
   for (const [file, method] of [
-    ["components/site/account-modal.tsx", "startAuthentication"],
     ["components/blocks/signup10.tsx", "startAuthentication"],
     ["components/site/security-settings.tsx", "startRegistration"],
   ]) {

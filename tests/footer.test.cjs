@@ -39,7 +39,7 @@ test("подвал — четыре колонки, как у Liner", () => {
   const links = [...data.matchAll(/href: "([^"]+)"/g)].map((m) => m[1]);
   assert.ok(links.length >= 14, "колонки не пустые");
   assert.equal(new Set(links).size, links.length, "одна ссылка не дублируется под разными названиями");
-  for (const href of ["/line-launcher", "/line-launcher/changelog", "/work", "/services", "/studio", "/blog", "/profile", "/contact", "/privacy", "/terms"]) {
+  for (const href of ["/line-launcher", "/line-launcher/changelog", "/work", "/services", "/studio", "/blog", "/account", "/contact", "/privacy", "/terms"]) {
     assert.ok(links.includes(href), `подвал ведёт на ${href}`);
   }
   // Вход и регистрация из подвала ушли: гость входит из шапки, ссылка в

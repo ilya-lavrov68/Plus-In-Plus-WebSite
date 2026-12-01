@@ -69,7 +69,7 @@ export async function updateUserProfile(data: UpdateUserProfileInput | FormData)
     });
     saved = true;
     if (uploadedAvatar && existing.avatar && existing.avatar !== uploadedAvatar) await cleanupUpload(existing.avatar, "avatars");
-    revalidatePath("/profile");
+    revalidatePath("/account");
     revalidatePath("/admin/collections/accounts");
     revalidatePath("/admin");
     return { ok: true, firstName: updated.firstName ?? null, lastName: updated.lastName ?? null, avatar: localAvatarPath(updated.avatar) };

@@ -37,7 +37,9 @@ function isProtectedPath(pathname: string): {
     pathname === "/cart" ||
     pathname.startsWith("/cart/") ||
     pathname === "/profile" ||
-    pathname.startsWith("/profile/");
+    pathname.startsWith("/profile/") ||
+    pathname === "/account" ||
+    pathname.startsWith("/account/");
   const isFounderSettings =
     pathname === "/admin/settings" || pathname.startsWith("/admin/settings/");
   return { isAdminArea, isManagerArea, isOrdersArea, isFounderSettings };
@@ -158,7 +160,7 @@ export async function proxy(
     return secure(NextResponse.redirect(targetUrl), context);
   }
 
-  // Prevent locale-prefixed bypasses of protected routes (/ru/admin/*, /en/orders, /ru/profile, etc.)
+  // Prevent locale-prefixed bypasses of protected routes (/ru/admin/*, /en/orders, /ru/account, etc.)
   // while persisting the requested language preference in the `pip-locale` cookie.
   const segment = pathname.split("/")[1];
   if (isLocale(segment)) {

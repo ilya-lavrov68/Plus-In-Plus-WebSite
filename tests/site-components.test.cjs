@@ -135,19 +135,6 @@ Module._load = function (name, parent, isMain) {
       },
     };
   }
-  if (name === "@/components/site/lazy-account-modal") {
-    return {
-      preloadAccountModal() {},
-      LazyAccountModal: ({ open, returnFocusId }) =>
-        open
-          ? React.createElement(
-              "div",
-              { "data-testid": "account-modal", "data-return-focus-id": returnFocusId },
-              "Account dialog"
-            )
-          : null,
-    };
-  }
   if (name === "@/components/ui/sheet") {
     return {
       Sheet: ({ open, children }) => (open ? React.createElement(React.Fragment, null, children) : null),
@@ -609,18 +596,23 @@ test("Navbar10: разделы студии и акцентная кнопка �
   act(() => view.unmount());
 });
 
-test("Navbar10 opens the account dialog from desktop and mobile navigation", async () => {
+test("Navbar10 ведёт в кабинет ссылкой, а не диалогом", async () => {
   sessionStatus = "authenticated";
   let view;
   await act(async () => {
     view = create(React.createElement(Navbar10));
   });
 
+  // Аккаунт — страница: аватар в шапке — это ссылка на /account.
   const desktopTrigger = view.root.findByProps({ id: "account-trigger" });
-  assert.equal(desktopTrigger.props["aria-haspopup"], "dialog");
-  act(() => desktopTrigger.props.onClick());
-  let dialog = view.root.findByProps({ "data-testid": "account-modal" });
-  assert.equal(dialog.props["data-return-focus-id"], "account-trigger");
+  assert.equal(desktopTrigger.props.href, "/account");
+  assert.equal(desktopTrigger.props["aria-haspopup"], undefined);
+  act(() => desktopTrigger.props.onClick?.());
+  assert.equal(
+    view.root.findAllByProps({ "data-testid": "account-modal" }).length,
+    0,
+    "поверх сайта больше не открывается диалог аккаунта",
+  );
   act(() => view.unmount());
 
   await act(async () => {
@@ -659,19 +651,10 @@ test("Navbar10 opens the account dialog from desktop and mobile navigation", asy
   assert.deepEqual(focusOptions, { preventScroll: true });
 
   const mobileAccount = view.root
-    .findAllByType("button")
+    .findAllByType("a")
     .find((node) => textOf(node) === "Account");
   assert.ok(mobileAccount, "Signed-in mobile navigation must expose Account");
-  assert.equal(mobileAccount.props["aria-haspopup"], "dialog");
-  act(() => mobileAccount.props.onClick());
-
-  dialog = view.root.findByProps({ "data-testid": "account-modal" });
-  assert.equal(dialog.props["data-return-focus-id"], "mobile-menu-trigger");
-  assert.equal(
-    view.root.findAllByType("a").filter((link) => link.props.href === "/profile").length,
-    0,
-    "Opening Account must close the mobile navigation sheet"
-  );
+  assert.equal(mobileAccount.props.href, "/account");
   act(() => view.unmount());
 });
 
