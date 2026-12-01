@@ -466,6 +466,8 @@ export function adminLabels(locale: RequestLocale) {
       saved: ru ? "Материал сохранён." : "Post saved.",
       readOnly: ru ? "Редактировать материалы может только администратор." : "Only an admin can edit posts.",
       create: ru ? "Новый материал" : "New post",
+      createHint: ru ? "Заголовок и текст: slug и дата подставятся." : "Title and text: slug and date fill in by themselves.",
+      notFound: ru ? "Материал не найден — возможно, его удалили." : "Post not found — it may have been deleted.",
     },
     media: {
       title: ru ? "Медиатека" : "Media library",
@@ -683,6 +685,8 @@ export function adminLabels(locale: RequestLocale) {
       title: ru ? "Материалы" : "Posts",
       subtitle: ru ? "Блог и публикации." : "Blog and publications.",
       drafts: ru ? "Черновики" : "Drafts",
+      createHint: ru ? "Заголовок и текст: slug и дата подставятся." : "Title and text: slug and date fill in by themselves.",
+      notFound: ru ? "Материал не найден — возможно, его удалили." : "Post not found — it may have been deleted.",
     },
     accounts: { title: ru ? "Аккаунты" : "Accounts", subtitle: ru ? "Пользователи и роли." : "Users and roles." },
     activity: { title: ru ? "Активность" : "Activity", subtitle: ru ? "Журнал действий." : "Action log." },

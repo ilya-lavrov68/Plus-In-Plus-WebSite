@@ -77,7 +77,7 @@ const QUICK_CREATE = [
   { href: "/admin/tasks", label: "Задача" },
   { href: "/admin/services/new", label: "Услуга" },
   { href: "/admin/products?product=new", label: "Продукт" },
-  { href: "/admin/posts/new", label: "Запись" },
+  { href: "/admin/posts?post=new", label: "Запись" },
 ];
 
 /** Иконка пункта: сначала полная ссылка, затем раздел, и только потом точка. */

@@ -19,6 +19,25 @@ function checkbox(formData: FormData, name: string): boolean {
 }
 
 /**
+ * Куда вернуться после сохранения: форма в шторке приносит адрес списка с
+ * поиском и фильтром. Принимаем только пути кабинета материалов — значение
+ * приходит из формы, и открытый редирект здесь был бы даром.
+ */
+function backTo(formData: FormData, fallback: string): string {
+  const raw = field(formData, "returnTo");
+  return raw.startsWith("/admin/posts") && !raw.startsWith("/admin/posts/") ? raw : fallback;
+}
+
+/** Добавляет параметры к адресу, не ломая уже существующие. */
+function withParams(base: string, params: Record<string, string>): string {
+  const [path, query] = base.split("?");
+  const search = new URLSearchParams(query ?? "");
+  for (const [key, value] of Object.entries(params)) search.set(key, value);
+  return `${path}?${search.toString()}`;
+}
+
+
+/**
  * Сохранение материала из админки. Доступно ADMIN/FOUNDER, правила
  * публикации — в lib/post-rules.ts, каждое изменение попадает в журнал.
  */
@@ -29,9 +48,10 @@ export async function savePost(formData: FormData): Promise<void> {
   const id = field(formData, "id");
   if (!id) return;
 
+  const back = backTo(formData, "/admin/posts");
   const title = field(formData, "title");
   if (title.length < 2 || title.length > 160) {
-    redirect(`/admin/posts/${encodeURIComponent(id)}?error=${encodeURIComponent("Заголовок: от 2 до 160 символов.")}`);
+    redirect(withParams(back, { post: id, error: "Заголовок: от 2 до 160 символов." }));
   }
 
   try {
@@ -49,7 +69,7 @@ export async function savePost(formData: FormData): Promise<void> {
   } catch (error) {
     if (error instanceof PostRuleError) {
       revalidatePath("/admin/posts");
-      redirect(`/admin/posts/${encodeURIComponent(id)}?error=${encodeURIComponent(error.message)}`);
+      redirect(withParams(back, { post: id, error: error.message }));
     }
     throw error;
   }
@@ -62,7 +82,7 @@ export async function savePost(formData: FormData): Promise<void> {
     });
   } catch (error) {
     if (error instanceof UploadValidationError) {
-      redirect(`/admin/posts/${encodeURIComponent(id)}?error=${encodeURIComponent(error.message)}`);
+      redirect(withParams(back, { post: id, error: error.message }));
     }
     throw error;
   }
@@ -78,7 +98,7 @@ export async function savePost(formData: FormData): Promise<void> {
   revalidatePath("/admin/posts");
   revalidatePath("/blog");
   revalidatePath("/");
-  redirect(`/admin/posts/${encodeURIComponent(id)}?saved=1`);
+  redirect(withParams(back, { post: id, saved: "1" }));
 }
 
 /** Создание материала: правила публикации те же, что при правке. */
@@ -86,9 +106,10 @@ export async function createPost(formData: FormData): Promise<void> {
   const admin = await requireAdmin();
   if (!admin) return;
 
+  const back = backTo(formData, "/admin/posts");
   const title = field(formData, "title");
   if (title.length < 2 || title.length > 160) {
-    redirect(`/admin/posts/new?error=${encodeURIComponent("Заголовок: от 2 до 160 символов.")}`);
+    redirect(withParams(back, { post: "new", error: "Заголовок: от 2 до 160 символов." }));
   }
 
   try {
@@ -109,7 +130,7 @@ export async function createPost(formData: FormData): Promise<void> {
       if (error instanceof UploadValidationError) {
         // Запись уже создана: ошибку показываем в её карточке, а не на пустой
         // форме, иначе админ заполнит всё заново и получит дубль.
-        redirect(`/admin/posts/${encodeURIComponent(id)}?error=${encodeURIComponent(error.message)}`);
+        redirect(withParams(back, { post: id, error: error.message }));
       }
       throw error;
     }
@@ -124,10 +145,10 @@ export async function createPost(formData: FormData): Promise<void> {
 
     revalidatePath("/admin/posts");
     revalidatePath("/blog");
-    redirect(`/admin/posts/${encodeURIComponent(id)}?saved=1`);
+    redirect(withParams(back, { post: id, saved: "1" }));
   } catch (error) {
     if (error instanceof PostRuleError) {
-      redirect(`/admin/posts/new?error=${encodeURIComponent(error.message)}`);
+      redirect(withParams(back, { post: "new", error: error.message }));
     }
     throw error;
   }
@@ -143,6 +164,7 @@ export async function savePostGallery(formData: FormData): Promise<void> {
 
   const id = field(formData, "id");
   if (!id) return;
+  const back = backTo(formData, "/admin/posts");
 
   const files = formData.getAll("gallery").filter((item): item is File => item instanceof File && item.size > 0);
   const removals = formData
@@ -156,7 +178,7 @@ export async function savePostGallery(formData: FormData): Promise<void> {
     if (files.length > 0) await appendGalleryImages(id, files);
   } catch (error) {
     if (error instanceof GalleryRuleError || error instanceof UploadValidationError) {
-      redirect(`/admin/posts/${encodeURIComponent(id)}?error=${encodeURIComponent(error.message)}`);
+      redirect(withParams(back, { post: id, error: error.message }));
     }
     throw error;
   }
@@ -172,5 +194,5 @@ export async function savePostGallery(formData: FormData): Promise<void> {
   revalidatePath(`/admin/posts/${id}`);
   revalidatePath("/admin/posts");
   revalidatePath("/blog");
-  redirect(`/admin/posts/${encodeURIComponent(id)}?saved=1`);
+  redirect(withParams(back, { post: id, saved: "1" }));
 }

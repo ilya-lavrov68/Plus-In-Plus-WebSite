@@ -387,3 +387,25 @@ test("товары: правка в шторке поверх списка, от
   assert.match(sheet, /cancelHref\?: string/, "у шторки есть адрес отмены");
   assert.match(sheet, /<Link href=\{cancelHref\}/, "отмена ведёт по ссылке, когда адрес задан");
 });
+
+test("материалы: правка и галерея в шторке поверх списка", () => {
+  const page = read("app/(admin)/admin/posts/page.tsx");
+  const form = read("components/admin/posts/post-form.tsx");
+  const actions = read("app/(admin)/admin/posts/actions.ts");
+
+  assert.match(page, /params\.post/, "шторка включается параметром адреса");
+  assert.match(page, /const isNew = sheet === "new"/, "создание — тоже шторка");
+  assert.match(page, /listGallery\(sheet\)/, "галерея читается вместе со списком");
+  assert.match(page, /cancelHref=\{listHref\}/, "«Отмена» убирает параметр из адреса");
+  assert.ok(!exists("app/(admin)/admin/posts/new/page.tsx"), "страницы создания больше нет");
+  assert.ok(!exists("app/(admin)/admin/posts/[id]/page.tsx"), "карточки отдельной страницей больше нет");
+
+  // Две формы: текст и галерея. У каждой своя кнопка внутри формы.
+  assert.match(form, /export function PostForm/, "есть форма материала");
+  assert.match(form, /export function PostGalleryForm/, "есть отдельная форма галереи");
+  assert.equal(form.match(/<AdminSubmit idle=\{t\.table\.save\}/g)?.length, 2, "кнопки сохранения внутри обеих форм");
+
+  assert.match(actions, /function backTo\(/, "адрес возврата проверяется");
+  assert.match(actions, /withParams\(back, \{ post: id, saved: "1" \}\)/, "успех ведёт в шторку того же материала");
+  assert.match(actions, /withParams\(back, \{ post: "new", error:/, "ошибка создания возвращает в пустую шторку");
+});
