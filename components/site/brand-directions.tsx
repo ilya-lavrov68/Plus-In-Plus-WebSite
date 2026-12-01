@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 
-import { HoverGlow } from "@/components/site/hover-glow";
 import { getRequestTranslations } from "@/lib/server-i18n";
 
 interface DirectionRowProps {
@@ -18,9 +17,9 @@ interface DirectionRowProps {
 /**
  * Строка направления: номер, название, одна фраза и что входит.
  *
- * Раньше это были две одинаковые карточки с медиа-полосой и текстурой
- * hazeglow — самый заметный признак шаблонного лендинга. Теперь это список:
- * типографика держит иерархию, а свечение появляется только под курсором.
+ * Раньше это были две одинаковые карточки с медиа-полосой и текстурой поля —
+ * самый заметный признак шаблонного лендинга. Теперь это список: иерархию
+ * держит типографика, а под курсором строка отвечает только тоном.
  */
 function DirectionRow({
   href,
@@ -37,8 +36,6 @@ function DirectionRow({
       href={href}
       className="group relative flex flex-col gap-4 overflow-hidden py-8 transition-colors focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring sm:flex-row sm:items-baseline sm:gap-10 sm:py-10"
     >
-      <HoverGlow pattern={`direction:${href}`} intensity={0.5} />
-
       <div className="flex items-baseline gap-4 sm:w-56 sm:shrink-0 sm:flex-col sm:gap-2">
         <span className="font-mono text-xs text-muted-foreground">{index}</span>
         <span className="text-sm text-muted-foreground">{status}</span>

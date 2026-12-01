@@ -4,6 +4,7 @@ import { ArrowLeft, ArrowRight } from "lucide-react";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
+import { POST_COVER_PLACEHOLDER } from "@/lib/content-placeholders";
 import { STUDIO_BLOG_POSTS, type CatalogBlogPost } from "@/lib/studio-catalog";
 
 export interface Blogpost11Props {
@@ -23,21 +24,34 @@ const Blogpost11 = ({
   nextLabel = "Next",
   navigationLabel = "Article navigation",
 }: Blogpost11Props) => {
+  // Заглушка вместо обложки не рисуется: превью загружает владелец, а пока его
+  // нет — статья живёт текстом на всю ширину, без пустого кадра.
+  const cover =
+    post.image && post.image !== POST_COVER_PLACEHOLDER ? post.image : undefined;
+
   return (
     <article className="section-y">
       <div className="container">
         <div className="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:gap-16">
-          <div className="lg:col-span-5">
-            <div className="overflow-hidden rounded-2xl bg-muted lg:sticky lg:top-28">
-              <img
-                src={post.image}
-                alt={post.title}
-                className="aspect-[4/3] w-full object-contain"
-              />
+          {cover ? (
+            <div className="lg:col-span-5">
+              <div className="overflow-hidden rounded-lg bg-[var(--pip-canvas)] lg:sticky lg:top-28">
+                <img
+                  src={cover}
+                  alt={post.title}
+                  className="aspect-[4/3] w-full object-cover"
+                />
+              </div>
             </div>
-          </div>
+          ) : null}
 
-          <div className="flex flex-col justify-center lg:col-span-7">
+          <div
+            className={
+              cover
+                ? "flex flex-col justify-center lg:col-span-7"
+                : "flex flex-col justify-center lg:col-span-9"
+            }
+          >
             <p className="text-sm text-muted-foreground">{post.metaLabel}</p>
             <h1 className="mt-4 text-4xl font-semibold tracking-tight md:text-5xl">
               {post.title}

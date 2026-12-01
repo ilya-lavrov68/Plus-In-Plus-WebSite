@@ -4,7 +4,7 @@ import { ArrowUpRight, ExternalLink } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { PRODUCTS, productTagline } from "@/lib/products";
-import { MediaPlaceholder } from "@/components/site/media-placeholder";
+import { ProductFrame } from "@/components/site/product-frame";
 import { SectionHead } from "@/components/site/section-head";
 import { hasPublicAsset } from "@/lib/asset-exists";
 import { getRequestLocale } from "@/lib/request-locale";
@@ -136,11 +136,16 @@ export async function HomeProduct({ section }: { section: string }) {
         />
 
         {/*
-          Скриншот продукта — во всю ширину контейнера, сразу под шапкой:
-          это единственный кадр полосы, поэтому он и держит её вес. Кадр не
-          обрезается и живёт в собственных пропорциях.
+          Кадр продукта — уже контейнера и сдвинут вправо: первый экран уже
+          показал окно во всю ширину, здесь важен другой масштаб, поэтому
+          кадр читается как второе окно, а не как повтор первого. Пропорции
+          собственные, без обрезки.
         */}
-        <div data-reveal="" data-reveal-delay={120} className="mt-12 md:mt-16">
+        <div
+          data-reveal=""
+          data-reveal-delay={120}
+          className="mt-12 md:mt-16 lg:ml-auto lg:max-w-[52rem]"
+        >
           <Link
             href={teaser.href}
             aria-label={teaser.name}
@@ -156,7 +161,9 @@ export async function HomeProduct({ section }: { section: string }) {
                 className="h-auto w-full rounded-md"
               />
             ) : (
-              <MediaPlaceholder className="aspect-[16/9] rounded-md" />
+              <div className="relative aspect-[16/9] overflow-hidden rounded-md bg-[var(--pip-canvas)]">
+                <ProductFrame label={teaser.name} />
+              </div>
             )}
           </Link>
         </div>

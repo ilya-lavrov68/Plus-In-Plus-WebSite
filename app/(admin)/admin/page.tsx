@@ -261,7 +261,7 @@ export default async function AdminOverviewPage() {
         emptyLabel={t.overview.empty}
       />
 
-      <div className="admin-sheet-split relative flex min-w-0 flex-1 flex-col">
+      <div className="admin-sheet-split relative flex min-w-0 flex-1 flex-col xl:flex-row">
         <div className="@container/main admin-sheet-space min-h-0 flex-1 overflow-y-auto px-4 py-4 sm:px-5 sm:py-5">
           <AdminPageHeader
             title={t.overview.title}

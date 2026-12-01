@@ -59,10 +59,17 @@ test("компоненты не тянут Next, next-intl и роутер: па
 
 test("токены: примитивы, семантика и пятнадцать ролей M3 на месте", () => {
   for (const token of [
-    "--pip-accent-signal: #ffff01",
+    "--pip-accent-signal: #dcf4ca",
     "--pip-accent-neutral: #eeeeee",
-    "--pip-surface-dark: #110f10",
-    "--pip-ink-light: #0e1015",
+    "--pip-pistachio: #dcf4ca",
+    "--pip-butter-cream: #f4e4b8",
+    "--pip-soft-ink: #23201b",
+    "--pip-ink-on-accent: #10140d",
+    "--pip-canvas: #000000",
+    "--pip-surface-dark: #0a0a0a",
+    "--pip-elevated: #141414",
+    "--pip-panel: #1a1a1a",
+    "--pip-ink-light: #10140d",
     "--md-sys-color-primary: var(--pip-accent-signal)",
     "--md-sys-color-surface-container-high",
     "--md-sys-shape-corner-large: 16px",
@@ -99,18 +106,33 @@ test("токены: примитивы, семантика и пятнадцат
   }
 });
 
-test("стекло: один рецепт, пять ролей и резервные режимы", () => {
+test("стекло: один рецепт, четыре роли и резервные режимы", () => {
   const css = strip(glass);
 
   // Рецепт: тон из токена + blur + насыщенность.
   assert.match(css, /rgb\(var\(--pip-glass-tint\) \/ var\(--pip-glass-alpha\)\)/);
   assert.match(css, /backdrop-filter: blur\(var\(--pip-glass-blur\)\) saturate\(var\(--pip-glass-saturate\)\)/);
 
-  for (const role of ["pip-glass", "pip-glass-strong", "pip-glass-quiet", "pip-glass-rail", "pip-glass-chip"]) {
+  for (const role of ["pip-glass", "pip-glass-strong", "pip-glass-quiet", "pip-glass-chip"]) {
     assert.match(css, new RegExp(`\\.${role}\\b`), `роль ${role} объявлена`);
   }
+  // Шапка из стекла выведена: у неё своя плоская поверхность.
+  // Шапка из стекла выведена: у неё своя плоская поверхность.
+  assert.doesNotMatch(css, /pip-glass-rail/, "стеклянной рейки в системе больше нет");
+  const surface = css.slice(css.indexOf(".pip-header-surface"), css.indexOf(".pip-header-surface[data-lifted"));
+  assert.match(surface, /background-color: var\(--pip-surface-dark\)/, "шапка — плоский тон");
+  assert.doesNotMatch(surface, /backdrop-filter/, "в шапке нет размытия");
+  assert.match(
+    css,
+    /\.pip-header-surface\[data-lifted="true"\] \{[\s\S]{0,80}var\(--pip-elevated\)/,
+    "открытая шапка поднимается в тон панели",
+  );
+  assert.match(
+    css,
+    /\.pip-header-hairline \{[\s\S]{0,260}rgb\(255 255 255 \/ 0\.08\)/,
+    "кромку держит волосяная линия",
+  );
 
-  assert.match(css, /@supports not \(\(backdrop-filter/, "есть резерв без backdrop-filter");
   assert.match(css, /prefers-reduced-transparency: reduce/, "уважается настройка прозрачности");
 
   // Светлячков нет: ни свечения, ни тени, ни рамки, ни блика.
@@ -136,9 +158,11 @@ test("компоненты системы не используют тени, р
   assert.match(css, /\.pip-input,[\s\S]*?min-height: 44px/, "поле не ниже 44 px");
 });
 
-test("шапка — матовое стекло с рейкой и без свечения", () => {
+test("шапка — плоская поверхность без свечения", () => {
   const source = readDs("src/components/site-header.tsx");
-  assert.match(source, /pip-glass-rail/, "материал шапки — рейка системы");
+  assert.match(source, /pip-header-surface/, "материал шапки — плоский тон системы");
+  assert.match(source, /pip-header-hairline/, "кромка шапки — волосяная линия");
+  assert.doesNotMatch(source, /backdrop-blur|backdrop-filter/, "в шапке нет размытия");
   assert.doesNotMatch(source, /HeaderStatus|pip-header__status/, "чипов статуса в шапке нет");
   assert.match(source, /badge\?: string/, "метка «Новое» у пункта меню — часть эталона");
   assert.match(source, /pip-header__badge/, "метка выводится компактным чипом шапки");

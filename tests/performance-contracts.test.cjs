@@ -82,11 +82,12 @@ test("blog cards carry a short excerpt but exclude article bodies and navigation
 
   const blogSource = source("components/blocks/blog11.tsx");
   assert.doesNotMatch(blogSource, /STUDIO_BLOG_POSTS|from "@\/lib\/studio-catalog"/);
+  // Страница услуги больше не показывает карточки статей: внизу — другие
+  // услуги, поэтому `toBlogCardData` ей не нужен.
   for (const file of [
     "components/site/blog-section.tsx",
     "app/(site)/blog/(index)/page.tsx",
     "app/(site)/blog/[slug]/content.tsx",
-    "app/(site)/services/[slug]/content.tsx",
   ]) {
     assert.match(source(file), /map\(toBlogCardData\)/, file);
   }
@@ -109,7 +110,6 @@ test("latest-post readers apply the database limit before mapping card content",
   assert.match(query.sql, /limit \?/);
   assert.equal(query.args[query.args.length - 1], 3);
   assert.match(source("app/(site)/(home)/page.tsx"), /getPublishedPosts\(3\)/);
-  assert.match(source("app/(site)/services/[slug]/content.tsx"), /getPublishedPosts\(3\)/);
 });
 
 test("sitemap keeps both unbounded reads but selects only URL and date fields", async () => {
@@ -247,16 +247,18 @@ test("bundle analyzer is exact, opt-in and absent from the ordinary config path"
 });
 
 test("account and WebAuthn code load on explicit interaction instead of the initial layout", () => {
+  // Кабинет — отдельная страница, а не диалог: шапка ведёт ссылкой, поэтому на
+  // первом экране нет ни модального слоя, ни его кода.
   const navbar = source("components/blocks/navbar10.tsx");
-  assert.match(navbar, /LazyAccountModal/);
-  assert.doesNotMatch(navbar, /import \{ AccountModal \} from "@\/components\/site\/account-modal"/);
-
-  const lazyModal = source("components/site/lazy-account-modal.tsx");
-  assert.match(lazyModal, /dynamic\(loadAccountModal, \{ ssr: false \}\)/);
-  assert.match(lazyModal, /if \(!hasOpened && !props\.open\) return null/);
+  assert.match(navbar, /href="\/account"/);
+  assert.doesNotMatch(navbar, /AccountModal|account-modal|lazy-account-modal/);
+  assert.equal(
+    fs.existsSync(path.join(root, "components/site/account-modal.tsx")),
+    false,
+    "диалог кабинета удалён",
+  );
 
   for (const [file, method] of [
-    ["components/site/account-modal.tsx", "startAuthentication"],
     ["components/blocks/signup10.tsx", "startAuthentication"],
     ["components/site/security-settings.tsx", "startRegistration"],
   ]) {

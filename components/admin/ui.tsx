@@ -20,9 +20,9 @@ import { cn } from "@/lib/utils";
  * Фокус добавляет контур и подсветку подложки.
  */
 const adminFieldSurface =
-  "w-full rounded-lg bg-white/6 px-3 text-sm text-white outline-none transition-[background-color,outline-color] duration-[var(--pip-motion-hover)] placeholder:text-on-surface-variant hover:bg-white/8 focus-visible:bg-white/9 focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-50";
+  "w-full rounded-lg bg-white/7 px-3 text-sm text-white outline-none transition-[background-color,outline-color] duration-[var(--pip-motion-hover)] placeholder:text-on-surface-variant hover:bg-white/8 focus-visible:bg-white/9 focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-50";
 
-export const adminInputClass = `h-11 ${adminFieldSurface}`;
+export const adminInputClass = `h-9 ${adminFieldSurface}`;
 
 export const adminSelectClass = `${adminInputClass} appearance-none pr-9`;
 
@@ -71,7 +71,7 @@ export function AdminFieldGroup({
         className,
       )}
     >
-      <legend className="rounded-full bg-surface-container-highest px-3 py-1 text-xs font-medium text-on-surface">
+      <legend className="rounded-sm bg-surface-container-highest px-3 py-1 text-xs font-medium text-on-surface">
         {legend}
       </legend>
       {hint ? <p className="text-xs leading-relaxed text-on-surface-variant">{hint}</p> : null}
@@ -106,11 +106,11 @@ export function AdminPageHeader({
           </Link>
         ) : null}
         {eyebrow ? (
-          <p className="text-[11px] text-on-surface-variant">
+          <p className="font-mono text-[11px] tracking-[0.12em] uppercase text-white/45">
             {eyebrow}
           </p>
         ) : null}
-        <h1 className="text-[1.75rem] leading-[1.05] font-medium tracking-[-0.03em] text-white sm:text-[2.5rem]">
+        <h1 className="text-[1.5rem] leading-[1.1] font-medium tracking-[-0.02em] text-white sm:text-[1.75rem]">
           {title}
         </h1>
         {description ? (
@@ -143,7 +143,9 @@ export function AdminPanel({
       {title || description || actions ? (
         <div className="mb-5 flex flex-wrap items-start justify-between gap-3">
           <div className="min-w-0">
-            {title ? <h2 className="text-base font-medium text-on-surface">{title}</h2> : null}
+            {title ? (
+            <h2 className="text-[13px] font-medium tracking-[0.02em] text-white">{title}</h2>
+          ) : null}
             {description ? (
               <p className="mt-1.5 max-w-2xl text-sm leading-relaxed text-on-surface-variant">
                 {description}
@@ -184,7 +186,7 @@ export function AdminStatus({
     <p
       role={tone === "error" ? "alert" : "status"}
       className={cn(
-        "flex items-start gap-2.5 rounded-xl px-4 py-3 text-sm leading-relaxed",
+        "flex items-start gap-2.5 rounded-lg px-3.5 py-2.5 text-[13px] leading-relaxed",
         statusToneClasses[tone],
         className,
       )}
@@ -216,7 +218,7 @@ export function AdminChip({
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium",
+        "inline-flex items-center gap-1.5 rounded-[var(--radius-xs)] px-2 py-0.5 text-xs font-medium",
         chipToneClasses[tone],
         className,
       )}
@@ -236,16 +238,15 @@ export function AdminChip({
  * десяток жёлтых плашек превращает список в световую стену.
  */
 const adminButtonBase =
-  "inline-flex shrink-0 items-center justify-center gap-2 rounded-full text-sm font-medium transition-colors duration-[var(--pip-motion-hover)] focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-40 aria-disabled:cursor-not-allowed aria-disabled:opacity-40";
+  "inline-flex shrink-0 items-center justify-center gap-2 rounded-md text-sm font-medium transition-colors duration-[var(--pip-motion-hover)] focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-40 aria-disabled:cursor-not-allowed aria-disabled:opacity-40";
 
 /*
  * Кнопки собраны по одному правилу: спокойная подложка и нейтральный текст.
- * Светлая (filled) кнопка при наведении просто темнеет на один шаг — цвет
- * текста и оттенок не меняются, поэтому нажатие читается как «нажали», а не
- * как «переключили режим». Жёлтого в панели нет вовсе.
+ * Главное действие заливается акцентом сайта (Butter Cream) и темнеет на шаг
+ * при наведении, поэтому нажатие читается как «нажали».
  */
 const adminButtonVariants = {
-  filled: "bg-white text-black hover:bg-white/88",
+  filled: "bg-primary text-primary-foreground hover:bg-brand-signal-strong",
   tonal: "bg-on-surface/8 text-white hover:bg-on-surface/14",
   outlined:
     "text-on-surface hover:bg-on-surface/8",

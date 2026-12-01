@@ -188,15 +188,9 @@ test("страница истории версий доступна и связ�
   const product = fs.readFileSync(path.join(rootDir, "components/site/line-launcher-view.tsx"), "utf8");
   assert.match(product, /href="\/line-launcher\/changelog"/, "со страницы продукта нет ссылки на историю версий");
 
-  const footer = fs.readFileSync(path.join(rootDir, "components/blocks/footer7.tsx"), "utf8");
+  const footer = fs.readFileSync(path.join(rootDir, "components/site/footer.tsx"), "utf8");
   assert.match(footer, /"\/line-launcher\/changelog"/, "в подвале нет ссылки на историю версий");
-  assert.match(
-    footer,
-    /"changelog": "Release history"/,
-    "у ссылки подвала должен быть текст по умолчанию, а не технический ключ",
-  );
-  const footerLabels = fs.readFileSync(path.join(rootDir, "components/site/footer.tsx"), "utf8");
-  assert.match(footerLabels, /"changelog"/, "подвал не берёт метку истории версий из словаря");
+  assert.match(footer, /t\("changelog"\)/, "метка истории версий берётся из словаря, а не из литерала");
 
   const sitemap = fs.readFileSync(path.join(rootDir, "app", "(site)", "sitemap.ts"), "utf8");
   assert.match(sitemap, /"\/line-launcher\/changelog"/, "маршрут не попал в sitemap");

@@ -1,202 +1,142 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowUpRight, ChevronLeft, ChevronRight, Newspaper } from "lucide-react";
-import { useEffect, useState } from "react";
+import { ArrowUpRight } from "lucide-react";
 
-import { MediaPlaceholder } from "@/components/site/media-placeholder";
-import { HazeSurface } from "@/components/ui/haze-surface";
-import { HAZEGLOW_CELL } from "@/lib/hazeglow-scale";
 import { cn } from "@/lib/utils";
 
 /**
- * Новостной сниппет в открытой шапке.
+ * Виджет журнала в открытой шапке.
  *
- * Правая часть mega menu — не украшение, а живая лента журнала: студия пишет
- * редко, и свежий материал должен попадаться на глаза прямо в навигации.
- * Блок занимает всю высоту открытой панели: обложка сверху, под ней метка,
- * заголовок и тизер, внизу — полоски-таймер.
+ * Это не колонка меню и не лента: панель из трёх слоёв — подпись раздела со
+ * ссылкой на весь журнал, один свежий материал и две тихие строки под ним.
+ * Так виджет читается как блок интерфейса, а не как список ссылок, и не
+ * спорит с двумя колонками меню слева.
  *
- * Правила (решение владельца):
- *   • таймер обязателен: материал меняется сам раз в 7 секунд;
- *   • клик по крайней левой трети плашки — предыдущий материал, по крайней
- *     правой — следующий, не дожидаясь таймера; после ручного переключения
- *     отсчёт начинается заново. Средняя треть — под текст и ссылку;
- *   • кнопки «стоп» нет — лента замирает, пока курсор или фокус на блоке;
- *   • при `prefers-reduced-motion` автолистание выключено, остаются ручные
- *     полоски и крайние зоны;
- *   • фон — hazeglow в неподвижном режиме и в стандартной клетке 4 px.
+ * Правила:
+ *   • никакого автолистания и анимации — материал не меняется под курсором;
+ *   • акцент один: точка «свежий материал» рядом с датой;
+ *   • превью показывается только если файл действительно загружен: заглушек
+ *     вместо картинок в шапке нет;
+ *   • подписи приходят из словаря, поэтому виджет полностью двуязычный.
  */
-const DURATION = 7000;
-
 export interface HeaderNewsPost {
   title: string;
   href: string;
   image?: string;
-  /** Дата или категория: короткая строка рядом с подписью раздела. */
+  /** Дата: короткая строка рядом с подписью раздела. */
   meta?: string;
-  /** Тизер материала: одна-две строки под заголовком. */
+  /** Тизер материала: одна строка под заголовком. */
   excerpt?: string;
+  /** Свежий материал: рядом с датой появляется акцентная точка. */
+  fresh?: boolean;
 }
 
 export function HeaderNews({
   posts,
   label,
-  readLabel = "Read",
-  prevLabel = "Previous article",
-  nextLabel = "Next article",
+  allHref = "/blog",
+  allLabel,
   className,
+  onNavigate,
 }: {
   posts: HeaderNewsPost[];
   /** Подпись раздела: «Журнал». */
   label: string;
-  /** Подпись ссылки под тизером — из словаря интерфейса. */
-  readLabel?: string;
-  /** Подсказки зон перелистывания — тоже из словаря, чтобы шапка не мешала языки. */
-  prevLabel?: string;
-  nextLabel?: string;
+  /** Ссылка на весь журнал. */
+  allHref?: string;
+  /** Подпись ссылки «Все материалы». */
+  allLabel?: string;
   className?: string;
+  /** Закрыть панель после перехода: ссылки ведут на другую страницу. */
+  onNavigate?: () => void;
 }) {
-  const [index, setIndex] = useState(0);
-  const [paused, setPaused] = useState(false);
-  const [autoplay, setAutoplay] = useState(false);
-
-  useEffect(() => {
-    if (typeof window === "undefined" || typeof window.matchMedia !== "function") return;
-    const query = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const sync = () => setAutoplay(!query.matches);
-    sync();
-    query.addEventListener("change", sync);
-    return () => query.removeEventListener("change", sync);
-  }, []);
-
-  if (posts.length === 0) return null;
-  const count = posts.length;
-  const active = index % count;
-  const post = posts[active];
-  const showProgress = autoplay && count > 1;
-
-  // Ручное переключение сбрасывает отсчёт: полоска прогресса стартует заново,
-  // потому что анимация привязана к номеру материала.
-  const go = (step: number) => setIndex((value) => (value + step + count) % count);
+  const [lead, ...rest] = posts.slice(0, 3);
+  if (!lead) return null;
 
   return (
     <aside
       aria-label={label}
       className={cn(
-        "group/news relative isolate hidden h-full min-h-[22rem] w-full flex-col overflow-hidden rounded-2xl xl:flex",
+        // Виджет держит свою высоту: тянуться на всю панель — значит получить
+        // пустоту внутри плашки, а воздух должен оставаться вокруг неё.
+        "flex min-w-0 flex-col self-start rounded-lg bg-white/[0.035] pb-1",
         className,
       )}
-      onPointerEnter={() => setPaused(true)}
-      onPointerLeave={() => setPaused(false)}
-      onFocus={() => setPaused(true)}
-      onBlur={() => setPaused(false)}
     >
-      <HazeSurface preset="news" cell={HAZEGLOW_CELL.section} hover={0.45} className="-z-10" />
-
-      {/* Обложка: 16:10, тот же пропорциональный шаг, что у карточек журнала. */}
-      <span className="relative block aspect-[16/10] w-full overflow-hidden bg-white/[0.06]">
-        {post.image ? (
-          <img src={post.image} alt="" className="size-full object-cover" />
-        ) : (
-          <MediaPlaceholder className="size-full" />
-        )}
-      </span>
-
-      <div className="flex min-h-0 min-w-0 flex-1 flex-col gap-2.5 overflow-hidden p-5 pb-3">
-        <div className="flex items-center gap-2 text-[10px] font-medium tracking-[0.12em] text-white/70 uppercase">
-          <span className="grid size-6 shrink-0 place-items-center rounded-full bg-white/15 text-white">
-            <Newspaper className="size-3" aria-hidden="true" />
-          </span>
+      <div className="flex items-center justify-between gap-3 px-4 pt-3.5 pb-2">
+        <p className="font-mono text-[10px] tracking-[0.16em] text-white/45 uppercase">
           {label}
-          {post.meta ? (
-            <span className="truncate normal-case tracking-normal text-white/55">· {post.meta}</span>
-          ) : null}
-        </div>
-
-        <p className="text-[17px] leading-snug font-medium text-balance text-white">
-          {post.title}
         </p>
-
-        {post.excerpt ? (
-          <p className="line-clamp-3 text-[13px] leading-relaxed text-white/65">
-            {post.excerpt}
-          </p>
+        {allLabel ? (
+          <Link
+            href={allHref}
+            onClick={onNavigate}
+            className="group/all inline-flex items-center gap-1 text-[11px] font-medium text-white/45 transition-colors duration-[var(--pip-motion-hover)] hover:text-foreground focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+          >
+            {allLabel}
+            <ArrowUpRight
+              aria-hidden="true"
+              className="size-3 transition-transform duration-[var(--pip-motion-hover)] ease-out group-hover/all:-translate-y-px group-hover/all:translate-x-px"
+            />
+          </Link>
         ) : null}
       </div>
 
-      {/*
-        Крайние трети плашки — зоны перелистывания. Узкие полосы у кромок, а не
-        половина карточки: середина остаётся под текст и ссылку чтения, так
-        что случайный клик по содержанию не листает ленту.
-      */}
-      <button
-        type="button"
-        aria-label={`${label}: ${prevLabel}`}
-        onClick={() => go(-1)}
-        className="absolute top-0 bottom-[4.75rem] left-0 w-1/3 cursor-w-resize focus-visible:outline-solid focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
+      {/* Свежий материал: дата, заголовок в две строки, превью — если оно есть. */}
+      <Link
+        href={lead.href}
+        onClick={onNavigate}
+        className="group/lead flex items-start gap-3 px-4 pb-3.5 transition-colors duration-[var(--pip-motion-hover)] focus-visible:outline-solid focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
       >
-        <ChevronLeft
-          aria-hidden="true"
-          className="absolute top-1/2 left-3 size-4 -translate-y-1/2 text-white/0 transition-colors duration-[var(--pip-motion-hover)] group-hover/news:text-white/70"
-        />
-      </button>
-      <button
-        type="button"
-        aria-label={`${label}: ${nextLabel}`}
-        onClick={() => go(1)}
-        className="absolute top-0 right-0 bottom-[4.75rem] w-1/3 cursor-e-resize focus-visible:outline-solid focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
-      >
-        <ChevronRight
-          aria-hidden="true"
-          className="absolute top-1/2 right-3 size-4 -translate-y-1/2 text-white/0 transition-colors duration-[var(--pip-motion-hover)] group-hover/news:text-white/70"
-        />
-      </button>
+        <span className="min-w-0 flex-1">
+          <span className="flex items-center gap-2 font-mono text-[10px] tracking-[0.08em] text-white/40 uppercase">
+            {lead.fresh ? (
+              <span
+                aria-hidden="true"
+                className="size-1.5 shrink-0 rounded-full bg-[var(--pip-accent-signal)]"
+              />
+            ) : null}
+            {lead.meta}
+          </span>
+          <span className="mt-1.5 block text-[15px] leading-snug font-medium text-balance text-foreground/90 transition-colors duration-[var(--pip-motion-hover)] group-hover/lead:text-foreground">
+            {lead.title}
+          </span>
+        </span>
+        {lead.image ? (
+          <span className="mt-0.5 block h-12 w-16 shrink-0 overflow-hidden rounded-sm bg-white/[0.04]">
+            <img
+              src={lead.image}
+              alt=""
+              loading="lazy"
+              decoding="async"
+              className="size-full object-cover"
+            />
+          </span>
+        ) : null}
+      </Link>
 
-      <div className="relative z-10 flex items-center justify-between gap-3 px-5">
-        <Link
-          href={post.href}
-          className="inline-flex w-fit items-center gap-1.5 text-[12px] text-white/80 transition-colors hover:text-white focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-          aria-label={`${label}: ${post.title}`}
-        >
-          {readLabel}
-          <ArrowUpRight className="size-3.5" aria-hidden="true" />
-        </Link>
-      </div>
-
-      <div className="relative z-10 mt-2.5 flex items-center gap-1 px-5 pb-4">
-        {posts.map((item, itemIndex) => {
-          const isActive = itemIndex === active;
-          return (
-            <button
-              key={item.href}
-              type="button"
-              aria-label={item.title}
-              aria-current={isActive ? "true" : undefined}
-              onClick={() => setIndex(itemIndex)}
-              className={cn(
-                "h-[3px] cursor-pointer overflow-hidden rounded-full transition-colors duration-[var(--pip-motion-hover)]",
-                "focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
-                isActive ? "flex-[2] bg-white/30" : "flex-1 bg-white/20 hover:bg-white/35",
-              )}
-            >
-              {isActive && showProgress ? (
-                <span
-                  key={index}
-                  className="block h-full w-full origin-left rounded-full bg-white"
-                  style={{
-                    animation: `header-news-progress ${DURATION}ms linear forwards`,
-                    animationPlayState: paused ? "paused" : "running",
-                  }}
-                  onAnimationEnd={() => setIndex((value) => (value + 1) % count)}
+      {rest.length > 0 ? (
+        <ul className="divide-y divide-white/[0.06]">
+          {rest.map((post) => (
+            <li key={post.href}>
+              <Link
+                href={post.href}
+                onClick={onNavigate}
+                className="group/row flex items-center gap-3 px-4 py-2.5 transition-colors duration-[var(--pip-motion-hover)] focus-visible:outline-solid focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
+              >
+                <span className="min-w-0 flex-1 truncate text-[13px] text-white/65 transition-colors duration-[var(--pip-motion-hover)] group-hover/row:text-foreground">
+                  {post.title}
+                </span>
+                <ArrowUpRight
+                  aria-hidden="true"
+                  className="size-3.5 shrink-0 text-white/25 transition-colors duration-[var(--pip-motion-hover)] group-hover/row:text-white/70"
                 />
-              ) : isActive ? (
-                <span className="block h-full w-full rounded-full bg-white/70" />
-              ) : null}
-            </button>
-          );
-        })}
-      </div>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      ) : null}
     </aside>
   );
 }

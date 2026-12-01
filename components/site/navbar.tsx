@@ -4,6 +4,7 @@ import {
   type NavbarProduct,
 } from "@/components/blocks/navbar10";
 import { localizeBlogPosts } from "@/lib/blog-localization";
+import { POST_COVER_PLACEHOLDER } from "@/lib/content-placeholders";
 import { getPublishedPosts } from "@/lib/data";
 import { getRequestLocale } from "@/lib/request-locale";
 import { getRequestTranslations } from "@/lib/server-i18n";
@@ -57,7 +58,10 @@ export async function Navbar() {
     journal = localized.slice(0, 3).map((post, index) => ({
       title: post.title,
       href: `/blog/${post.slug}`,
-      image: post.image,
+      // Заглушку вместо обложки в шапку не отдаём: пока владелец не загрузил
+      // настоящее превью, виджет живёт без картинки.
+      image:
+        post.image && post.image !== POST_COVER_PLACEHOLDER ? post.image : undefined,
       meta: post.dateLabel,
       excerpt: post.excerpt,
       fresh: isFreshPost(source[index].publishedAt ?? source[index].dateLabel),

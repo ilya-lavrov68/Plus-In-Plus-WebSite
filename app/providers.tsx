@@ -5,6 +5,7 @@ import { SessionProvider } from "next-auth/react";
 import { PageViewTracker } from "@/components/site/page-view-tracker";
 import { Scrollbars } from "@/components/site/motion/scrollbars";
 import { ScrollExperience } from "@/components/site/motion/scroll-experience";
+import { ScrollGlass } from "@/components/site/motion/scroll-glass";
 import { SessionRefresh } from "@/components/site/session-refresh";
 import { Toaster } from "@/components/ui/toast";
 
@@ -34,6 +35,7 @@ export function Providers({
   return (
     <SessionProvider refetchOnWindowFocus refetchInterval={0} refetchWhenOffline={false}>
       {smoothScroll ? <ScrollExperience /> : null}
+      <ScrollGlass />
       <Scrollbars />
       <PageViewTracker />
       <SessionRefresh />

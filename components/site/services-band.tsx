@@ -3,7 +3,6 @@ import { ArrowRight } from "lucide-react";
 
 import { SectionHead } from "@/components/site/section-head";
 import { getRequestTranslations } from "@/lib/server-i18n";
-import { cn } from "@/lib/utils";
 
 interface ServiceDirection {
   index: string;
@@ -15,10 +14,10 @@ interface ServiceDirection {
 /**
  * Полоса «Услуги» на главной.
  *
- * Шапка полосы — общая для всей главной (`SectionHead`): номер, имя раздела,
- * линия, утверждение и лид. Ниже — три практики карточками M3, но не равным
- * рядом: колонки разной ширины (5/4/3) и разной высоты, поэтому взгляд идёт
- * лестницей, а не по строке таблицы. Первая карточка — главная.
+ * Шапка полосы — общая для всей главной (`SectionHead`): имя раздела, линия,
+ * утверждение и лид. Ниже — не карточки, а список строк: номер моно, название,
+ * одна фраза и подпись практики справа. Строки разделены волосяными линиями и
+ * стоят на холсте — та же грамматика, что у списка услуг и у подвала.
  *
  * Тексты — только то, что студия действительно делает (айдентика, цифровые
  * макеты, вывески и наружная реклама); ни цифр, ни клиентов, ни обещаний.
@@ -48,30 +47,31 @@ export async function ServicesBand({ section }: { section: string }) {
           }
         />
 
-        <div className="mt-12 grid gap-4 md:mt-16 lg:grid-cols-12 lg:items-start">
-          {items.map((item, index) => (
-            <article
-              key={item.index}
-              data-reveal=""
-              data-reveal-delay={80 + index * 70}
-              className={cn(
-                "group flex flex-col rounded-lg bg-[var(--md-sys-color-surface-container-high)] p-6 transition-colors duration-[var(--md-sys-motion-duration-medium)] ease-[var(--md-sys-motion-easing-standard)] hover:bg-[var(--md-sys-color-surface-container-highest)] active:bg-[var(--md-sys-color-surface-container-highest)] md:p-7",
-                // Разная ширина и высота: карточки не читаются как один ряд.
-                index === 0 && "lg:col-span-5",
-                index === 1 && "lg:col-span-4 lg:mt-12",
-                index === 2 && "lg:col-span-3 lg:mt-24",
-              )}
-            >
-              <h3 className="type-title text-balance">{item.title}</h3>
-              <p className="type-body mt-2.5 text-sm text-muted-foreground md:text-[0.9375rem]">
-                {item.description}
-              </p>
-              <p className="type-label mt-auto pt-8 text-[var(--md-sys-color-on-surface-variant)]">
-                {item.meta}
-              </p>
-            </article>
+        <ul className="mt-12 flex flex-col md:mt-16">
+          {items.map((item) => (
+            <li key={item.index} className="group relative">
+              <div aria-hidden="true" className="h-px w-full bg-white/[0.08]" />
+              <Link
+                href="/services"
+                className="grid gap-x-8 gap-y-3 py-7 transition-colors duration-[var(--pip-motion-hover)] hover:bg-white/[0.03] focus-visible:outline-solid focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring md:grid-cols-12 md:items-baseline md:py-9"
+              >
+                <span className="font-mono text-xs text-white/40 md:col-span-1">
+                  {item.index}
+                </span>
+                <h3 className="text-xl font-medium tracking-tight text-foreground md:col-span-4 md:text-2xl">
+                  {item.title}
+                </h3>
+                <p className="max-w-[52ch] text-sm leading-[1.7] text-white/65 md:col-span-5 md:text-[15px]">
+                  {item.description}
+                </p>
+                <span className="font-mono text-[11px] tracking-[0.14em] text-white/40 uppercase md:col-span-2 md:text-right">
+                  {item.meta}
+                </span>
+              </Link>
+            </li>
           ))}
-        </div>
+          <li aria-hidden="true" className="h-px w-full bg-white/[0.08]" />
+        </ul>
       </div>
     </section>
   );

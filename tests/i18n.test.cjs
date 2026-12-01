@@ -168,7 +168,9 @@ test("blog empty states use the existing nested catalog messages", () => {
     assert.equal(typeof lookup(catalogs[locale], "blog.empty.title"), "string");
     assert.equal(typeof lookup(catalogs[locale], "blog.empty.description"), "string");
   }
-  for (const file of ["app/(site)/(home)/page.tsx", "app/(site)/blog/(index)/page.tsx", "app/(site)/services/[slug]/content.tsx"]) {
+  // Страница услуги журнал больше не показывает: внизу — другие услуги,
+  // поэтому пустое состояние блога ей не нужно.
+  for (const file of ["app/(site)/(home)/page.tsx", "app/(site)/blog/(index)/page.tsx"]) {
     const source = fs.readFileSync(path.join(rootDir, file), "utf8");
     assert.ok(source.includes('empty.title'), `${file} must read blog.empty.title`);
     assert.ok(source.includes('empty.description'), `${file} must read blog.empty.description`);
@@ -219,15 +221,12 @@ test("the validator limits quoted in the messages are the real ones", () => {
   }
 });
 
-test("ключи, собранные массивом в подвале, существуют в обоих словарях", () => {
-  // Подвал передаёт в Footer7 готовые метки: `t(key)` по списку. Такую
-  // конструкцию сканер литералов не видит, поэтому ключи проверяются напрямую,
-  // иначе опечатка в массиве даёт MISSING_MESSAGE только в рантайме.
+test("ключи подвала существуют в обоих словарях", () => {
+  // Подвал собирает ссылки из словаря: колонки, подписи и копирайт с годом.
+  // Опечатка в ключе даёт MISSING_MESSAGE только в рантайме, поэтому ключи
+  // проверяются напрямую.
   const source = fs.readFileSync(path.join(rootDir, "components/site/footer.tsx"), "utf8");
-  const block = source.match(/const keys = \[([\s\S]*?)\];/);
-  assert.ok(block, "список ключей подвала найден");
-
-  const keys = [...block[1].matchAll(/"([a-zA-Z0-9_.]+)"/g)].map((match) => match[1]);
+  const keys = [...source.matchAll(/t\("([a-zA-Z0-9_.]+)"/g)].map((match) => match[1]);
   assert.ok(keys.length > 5, "список ключей не пустой");
 
   for (const locale of locales) {
@@ -237,6 +236,14 @@ test("ключи, собранные массивом в подвале, сущ�
       return typeof value !== "string";
     });
     assert.deepEqual(missing, [], `${locale}.json: подвал ссылается на несуществующие ключи`);
+
+    for (const column of ["product", "studio", "resources", "legal"]) {
+      assert.ok(
+        typeof footer.columns?.[column] === "string",
+        `${locale}.json: нет подписи колонки footer.columns.${column}`,
+      );
+    }
+    assert.match(footer.copyrightLine, /\{year\}/, `${locale}.json: копирайт должен принимать год`);
   }
 });
 
@@ -250,7 +257,6 @@ test("шаблоны с подстановкой читаются из слов�
     "app/(site)/blog/(index)/page.tsx",
     "app/(site)/blog/[slug]/content.tsx",
     "app/(site)/(home)/page.tsx",
-    "app/(site)/services/[slug]/content.tsx",
   ];
   for (const file of files) {
     const source = fs.readFileSync(path.join(root, file), "utf8");

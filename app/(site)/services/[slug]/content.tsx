@@ -2,35 +2,29 @@ import { redirect } from "next/navigation";
 
 import { addToCart } from "@/app/actions/cart";
 import { requestQuote } from "@/app/actions/orders";
-import { Blog11 } from "@/components/blocks/blog11";
-import { ProductDetail1 } from "@/components/blocks/product-detail1";
+import Link from "next/link";
+
 import { ServiceConfigurator } from "@/components/site/service-configurator";
-import { localizeBlogPosts } from "@/lib/blog-localization";
-import { toBlogCardData } from "@/lib/blog-card";
-import {
-  getPublishedPosts,
-  getPublishedService,
-  getServicePricing,
-} from "@/lib/data";
+import { ServiceDetailView } from "@/components/site/service-detail-view";
+import { AddToCartButton } from "@/components/site/add-to-cart-button";
+import { Button } from "@/components/ui/button";
+import { getPublishedService, getServicePricing } from "@/lib/data";
 import { getRequestLocale } from "@/lib/request-locale";
 import { getRequestTranslations } from "@/lib/server-i18n";
 import { localizeCatalogService } from "@/lib/service-localization";
 import {
-  mergeCatalogPosts,
   resolveServiceBySlug,
+  STUDIO_SERVICES,
 } from "@/lib/studio-catalog";
 
 export default async function ServiceContent({ slug }: { slug: string }) {
-  const [dbService, pricing, dbPosts, locale, tBlog, tServices, tHero] =
-    await Promise.all([
-      getPublishedService(slug),
-      getServicePricing(slug),
-      getPublishedPosts(3),
-      getRequestLocale(),
-      getRequestTranslations("blog"),
-      getRequestTranslations("services"),
-      getRequestTranslations("hero"),
-    ]);
+  const [dbService, pricing, locale, tServices, tHero] = await Promise.all([
+    getPublishedService(slug),
+    getServicePricing(slug),
+    getRequestLocale(),
+    getRequestTranslations("services"),
+    getRequestTranslations("hero"),
+  ]);
 
   const rawService = resolveServiceBySlug(slug, dbService);
   if (!rawService) {
@@ -41,7 +35,6 @@ export default async function ServiceContent({ slug }: { slug: string }) {
   const localizedPricing = pricing
     ? { ...pricing, title: service.title }
     : null;
-  const posts = localizeBlogPosts(mergeCatalogPosts(dbPosts), tBlog, locale);
 
   const configuratorNode = localizedPricing ? (
     <ServiceConfigurator
@@ -61,58 +54,62 @@ export default async function ServiceContent({ slug }: { slug: string }) {
     />
   ) : null;
 
-  const detailLabels =
+  const related = STUDIO_SERVICES.filter(
+    (item) => item.slug !== service.slug && item.category === service.category,
+  )
+    .slice(0, 3)
+    .map((item) => {
+      const localized = localizeCatalogService(item, locale);
+      return {
+        slug: localized.slug,
+        title: localized.title,
+        summary: localized.shortDesc,
+      };
+    });
+
+  const labels =
     locale === "ru"
       ? {
-          smallDesigns: tServices("smallDesigns"),
-          largeDesigns: tServices("largeDesigns"),
-          order: tHero("order"),
           includesTitle: "В услугу входит",
           shapesTitle: "Любая форма, любая идея",
           resultTitle: "Результат",
+          relatedTitle: "Другие услуги",
+          relatedAction: "Все услуги",
         }
       : {
-          smallDesigns: tServices("smallDesigns"),
-          largeDesigns: tServices("largeDesigns"),
-          order: tHero("order"),
           includesTitle: "Our service includes",
           shapesTitle: "Any shape, any idea",
           resultTitle: "The result",
+          relatedTitle: "Other services",
+          relatedAction: "All services",
         };
 
+  const categoryLabel =
+    service.category === "large" ? tServices("largeDesigns") : tServices("smallDesigns");
+
   return (
-    <>
-      <ProductDetail1
-        service={service}
-        serviceId={dbService?.id}
-        canAddToCart={Boolean(
-          localizedPricing?.isOrderable && localizedPricing.priceType !== "quote"
-        )}
-        configuratorSlot={configuratorNode}
-        labels={detailLabels}
-      />
-      <Blog11
-        id="service-other-news"
-        heading={tBlog("otherNews")}
-        description={tBlog("otherNewsDescription")}
-        posts={posts.slice(0, 3).map(toBlogCardData)}
-        allCategoryLabel={tBlog("allCategory")}
-        categoryLabels={{
-          Design: tBlog("categoryDesign"),
-          Studio: tBlog("categoryStudio"),
-          Outdoor: tBlog("categoryOutdoor"),
-        }}
-        emptyTitle={tBlog("empty.title")}
-        emptyDescription={tBlog("empty.description")}
-        emptyEyebrow={tBlog("empty.eyebrow")}
-        compact
-        featuredLabel={tBlog("featured")}
-        readTimeTemplate={String(tBlog.raw("readTime"))}
-        readLabel={tBlog("read")}
-        ctaTitle={tBlog("cta.title")}
-        ctaDescription={tBlog("cta.description")}
-        ctaAction={tBlog("cta.action")}
-      />
-    </>
+    <ServiceDetailView
+      service={service}
+      categoryLabel={categoryLabel}
+      related={related}
+      labels={labels}
+      configuratorSlot={configuratorNode}
+      actions={
+        <>
+          <Button size="lg" asChild>
+            <Link href={`/contact?service=${service.slug}`}>{tHero("order")}</Link>
+          </Button>
+          {dbService && localizedPricing?.isOrderable && localizedPricing.priceType !== "quote" ? (
+            <AddToCartButton
+              itemType="service"
+              itemId={dbService.id}
+              itemName={service.title}
+              variant="neutral"
+              size="lg"
+            />
+          ) : null}
+        </>
+      }
+    />
   );
 }

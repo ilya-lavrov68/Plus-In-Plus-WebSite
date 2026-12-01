@@ -50,7 +50,7 @@ const SURFACES = [
   { token: "surface-container-high", value: "#1C1A1B" },
   { token: "surface-container-highest", value: "#242122" },
   { token: "surface", value: "#110F10" },
-  { token: "primary", value: "#FFFF01" },
+  { token: "primary", value: "#DCF4CA" },
 ];
 
 const TYPE_SCALE = [
@@ -160,16 +160,22 @@ export default async function DesignSystemPage() {
           ))}
         </div>
 
-        <div className="mt-14 grid gap-6 md:grid-cols-4">
-          {[4, 8, 12, 16, 28].map((radius) => (
-            <div key={radius} className="flex flex-col gap-2">
+        <div className="mt-14 grid gap-6 md:grid-cols-5">
+          {[
+            { value: 4, note: "клетка / raster" },
+            { value: 8, note: "поле / field" },
+            { value: 12, note: "панель / panel" },
+            { value: 14, note: "действие / action" },
+            { value: 16, note: "карточка / card" },
+          ].map((radius) => (
+            <div key={radius.value} className="flex flex-col gap-2">
               <span
                 aria-hidden="true"
                 className="block h-16 bg-[var(--md-sys-color-surface-container-high)]"
-                style={{ borderRadius: radius }}
+                style={{ borderRadius: radius.value }}
               />
               <span className="pip-type-label-small text-[var(--md-sys-color-on-surface-variant)]">
-                corner · {radius}
+                corner · {radius.value} · {radius.note}
               </span>
             </div>
           ))}
@@ -391,8 +397,8 @@ export default async function DesignSystemPage() {
             label={t("Шапка", "Header")}
             title={t("Матовое стекло над контентом", "Matte glass above the content")}
             lead={t(
-              "Знак, крупное меню и одно главное действие. Материал — pip-glass-rail, раскрытие меню работает без JavaScript. Метка «Новое» у журнала — факт о свежем материале, не украшение.",
-              "Logo, a large menu, and one primary action. The material is pip-glass-rail; the menu opens without JavaScript. The “New” mark on the journal is a fact about fresh content, not decoration.",
+              "Знак, крупное меню и одно главное действие. Материал — pip-header-surface: плоский тон без размытия, раскрытие меню работает без JavaScript. Метка «Новое» у журнала — факт о свежем материале, не украшение.",
+              "Logo, a large menu, and one primary action. The material is pip-header-surface: a flat tone with no blur; the menu opens without JavaScript. The “New” mark on the journal is a fact about fresh content, not decoration.",
             )}
           />
         }

@@ -3,7 +3,7 @@ import { NextIntlClientProvider } from "next-intl";
 
 import { Navbar } from "@/components/site/navbar";
 import { ClosingBand } from "@/components/site/closing-band";
-import { PageTailGlow } from "@/components/site/page-tail";
+import { requestPathname } from "@/lib/request-pathname";
 import { Footer } from "@/components/site/footer";
 import { ChunkRecovery } from "@/components/site/chunk-recovery";
 import { CookieBanner } from "@/components/site/cookie-banner";
@@ -58,10 +58,21 @@ export default async function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const [locale, tHome] = await Promise.all([
+  const [locale, tHome, pathname] = await Promise.all([
     getRequestLocale(),
     getRequestTranslations("home"),
+    requestPathname(),
   ]);
+
+  /*
+   * Страницы продукта заканчиваются футером: финальная полоса «Расскажите о
+   * задаче» — приглашение для клиентов студии, а на странице софта она
+   * перебивает кнопку загрузки. Решение владельца: на продукте её нет.
+   */
+  const isProductPage =
+    pathname === "/line-launcher" ||
+    pathname.startsWith("/line-launcher/") ||
+    pathname.startsWith("/products/");
 
   return (
     <html lang={locale} data-locale={locale} className="dark" data-scroll-behavior="smooth">
@@ -90,7 +101,12 @@ export default async function RootLayout({
           />
         ) : null}
       </head>
-      <body className="flex min-h-screen flex-col bg-background pb-[var(--mobile-bottom-nav-clearance)] text-foreground antialiased lg:pb-0">
+      {/* `id="top"` — цель ссылки «Наверх» в подвале: якорь на body уводит
+          страницу в начало без прыжка к первому заголовку. */}
+      <body
+        id="top"
+        className="flex min-h-screen flex-col bg-background pb-[var(--mobile-bottom-nav-clearance)] text-foreground antialiased lg:pb-0"
+      >
         <NextIntlClientProvider locale={locale} messages={getClientMessages(locale)}>
           <Providers>
             <ChunkRecovery />
@@ -98,11 +114,11 @@ export default async function RootLayout({
             <main className="flex-1 pt-20">{children}</main>
             <div className="relative isolate">
               {/*
-                Одно поле на весь хвост: финальная полоса, футер и нижняя
-                кромка документа лежат на одном холсте.
+                Подвал плоский и стоит на всех страницах, в том числе там, где
+                полосы «Расскажите о задаче» нет. Своего фона под ним больше
+                нет: подвал держит холст, а свет живёт в полосах выше.
               */}
-              <PageTailGlow className="-z-10" />
-              <ClosingBand section={tHome("sectionContact")} />
+              {isProductPage ? null : <ClosingBand section={tHome("sectionContact")} />}
               <Footer />
             </div>
             {/* Уведомление о cookie: один раз, пока посетитель не сделает выбор. */}

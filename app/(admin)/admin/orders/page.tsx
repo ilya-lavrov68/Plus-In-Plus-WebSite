@@ -110,7 +110,7 @@ export default async function AdminOrdersPage({
         emptyLabel={t.table.empty}
       />
 
-      <div className="admin-sheet-split relative flex min-w-0 flex-1 flex-col">
+      <div className="admin-sheet-split relative flex min-w-0 flex-1 flex-col xl:flex-row">
         <div className="admin-sheet-space min-h-0 flex-1 overflow-y-auto px-4 py-4 sm:px-5 sm:py-5">
           <AdminPageHeader
             title={selected ? `#${selected.orderNumber}` : t.orders.title}

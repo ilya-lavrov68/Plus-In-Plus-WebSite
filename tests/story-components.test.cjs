@@ -209,10 +209,10 @@ test("landing order and native protected Story global are explicit", () => {
     cursor = at;
   }
   assert.doesNotMatch(page, /<Story \/>/, "история студии переехала со главной на страницу «Студия»");
-  // Финальная полоса и стеклянный футер — в общем хвосте layout: одна и та же
+  // Финальная полоса и плоский футер — в общем хвосте layout: одна и та же
   // концовка на всех страницах сайта.
   const layout = fs.readFileSync(path.resolve(__dirname, "../app/(site)/layout.tsx"), "utf8");
-  assert.match(layout, /<PageTailGlow/, "поле хвоста объявлено в layout");
+  assert.doesNotMatch(layout, /PageTailGlow/, "хвостового растра под подвалом нет");
   assert.match(layout, /<ClosingBand/, "финальная полоса объявлена в layout");
   assert.ok(
     layout.indexOf("<ClosingBand") < layout.indexOf("<Footer />"),

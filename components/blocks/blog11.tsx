@@ -7,6 +7,8 @@ import { ArrowUpRight } from "lucide-react";
 import { DecryptText } from "@/components/site/motion/decrypt-text";
 import { Button } from "@/components/ui/button";
 import type { BlogCardData } from "@/lib/blog-card";
+import { cn } from "@/lib/utils";
+import { POST_COVER_PLACEHOLDER } from "@/lib/content-placeholders";
 
 export interface Blog11Props {
   id?: string;
@@ -39,6 +41,15 @@ export interface Blog11Props {
   /** Первый материал крупным кадром. В компактном режиме выключен. */
   featured?: boolean;
   emptyEyebrow?: string;
+}
+
+
+/**
+ * Настоящая обложка: файл загружен владельцем. Заглушка-плейсхолдер сюда не
+ * считается — владелец сам зальёт превью, а карточка пока живёт текстом.
+ */
+function hasCover(image?: string) {
+  return Boolean(image) && image !== POST_COVER_PLACEHOLDER;
 }
 
 const CATEGORY_ORDER: Array<BlogCardData["category"]> = ["Design", "Studio", "Outdoor"];
@@ -200,8 +211,8 @@ const Blog11 = ({
           <div className={compact ? "lg:col-span-12" : "lg:col-span-9"}>
             {posts.length === 0 ? (
               /*
-                Пустой журнал — это текст, а не «плашка со свечением». Шумный
-                Hazeglow здесь мешал читать и создавал ложное ощущение
+                Пустой журнал — это текст, а не «плашка со свечением». Поле с
+                фактурой здесь мешало читать и создавало ложное ощущение
                 контента; остаются воздух, крупный заголовок и честные рубрики.
               */
               <div data-reveal="" className="flex flex-col gap-6 py-4 sm:py-8">
@@ -238,18 +249,25 @@ const Blog11 = ({
                   <article data-reveal="">
                     <Link
                       href={`/blog/${leadPost.slug}`}
-                      className="group grid overflow-hidden rounded-2xl bg-card transition-colors duration-[var(--pip-motion-hover)] focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring md:grid-cols-[1.15fr_1fr]"
+                      className={cn(
+                        "group grid overflow-hidden rounded-2xl bg-card transition-colors duration-[var(--pip-motion-hover)] focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring",
+                        // Без загруженной обложки кадр не рисуется вовсе: заглушек
+                        // вместо превью нет, текст занимает всю ширину.
+                        hasCover(leadPost.image) && "md:grid-cols-[1.15fr_1fr]",
+                      )}
                     >
-                      <div className="relative aspect-[4/3] overflow-hidden bg-muted md:aspect-auto md:min-h-[19rem]">
-                        <img
-                          src={leadPost.image}
-                          alt=""
-                          className="size-full object-cover object-center"
-                        />
-                      </div>
+                      {hasCover(leadPost.image) ? (
+                        <div className="relative aspect-[4/3] overflow-hidden bg-[var(--pip-canvas)] md:aspect-auto md:min-h-[19rem]">
+                          <img
+                            src={leadPost.image}
+                            alt=""
+                            className="size-full object-cover object-center"
+                          />
+                        </div>
+                      ) : null}
                       <div className="flex flex-col justify-between gap-8 p-7 sm:p-10">
                         <div className="flex flex-col gap-5">
-                          <span className="w-fit rounded-full bg-signal/12 px-3 py-1 text-xs font-medium text-signal">
+                          <span className="w-fit rounded-sm bg-signal/12 px-3 py-1 text-xs font-medium text-signal">
                             {featuredLabel}
                           </span>
                           <h3 className="text-2xl leading-tight font-semibold tracking-tight sm:text-3xl md:text-4xl">
@@ -297,13 +315,15 @@ const Blog11 = ({
                         href={`/blog/${post.slug}`}
                         className="group flex h-full flex-col overflow-hidden rounded-2xl bg-card transition-colors duration-[var(--pip-motion-hover)] focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
                       >
-                        <div className="relative aspect-[4/3] overflow-hidden bg-muted">
-                          <img
-                            src={post.image}
-                            alt=""
-                            className="size-full object-cover object-center"
-                          />
-                        </div>
+                        {hasCover(post.image) ? (
+                          <div className="relative aspect-[4/3] overflow-hidden bg-[var(--pip-canvas)]">
+                            <img
+                              src={post.image}
+                              alt=""
+                              className="size-full object-cover object-center"
+                            />
+                          </div>
+                        ) : null}
                         <div className="flex flex-1 flex-col gap-4 p-7">
                           <PostMeta
                             categoryLabel={categoryLabel(post.category)}

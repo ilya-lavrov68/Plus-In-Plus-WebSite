@@ -5,6 +5,7 @@ import { useSession } from "next-auth/react";
 import { useLocale, useTranslations } from "next-intl";
 import {
   Briefcase,
+  ChevronDown,
   ChevronRight,
   Layers,
   LayoutDashboard,
@@ -25,10 +26,6 @@ import {
   useState,
 } from "react";
 
-import {
-  LazyAccountModal,
-  preloadAccountModal,
-} from "@/components/site/lazy-account-modal";
 import { CartIcon, useCartCount } from "@/components/site/cart-icon";
 import { HeaderNews } from "@/components/site/header-news";
 import { LanguageSwitcher } from "@/components/site/language-switcher";
@@ -36,6 +33,7 @@ import { MobileBottomNav } from "@/components/site/mobile-bottom-nav";
 import { HeaderWordmarkLogo } from "@/components/site/logo";
 import { PRODUCTS, productTagline } from "@/lib/products";
 import { UserAvatar } from "@/components/site/user-avatar";
+import { cn } from "@/lib/utils";
 import {
   Accordion,
   AccordionContent,
@@ -43,15 +41,6 @@ import {
   AccordionTrigger,
 } from "@/components/ui/accordion";
 import { Button } from "@/components/ui/button";
-import {
-  NavigationMenu,
-  NavigationMenuContent,
-  NavigationMenuItem,
-  NavigationMenuLink,
-  NavigationMenuList,
-  NavigationMenuTrigger,
-  navigationMenuTriggerStyle,
-} from "@/components/ui/navigation-menu";
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
 
 export interface MenuLink {
@@ -95,33 +84,13 @@ export interface MenuItem {
   groupLinks?: MenuGroup[];
 }
 
-type DesktopMenuItemProps = {
-  onOpen?: (value: string) => void;
-  onPanelEnter?: (value: string) => void;
-  onCloseDeferred?: () => void;
-  item: MenuItem;
-  index: number;
-  /** Свежие материалы журнала: единственная карточка справа в мега-панели. */
-  news?: NavbarJournalPost[];
-  newsLabel?: string;
-  /** Подписи сниппета: «Читать» и зоны перелистывания. */
-  newsRead?: string;
-  newsPrev?: string;
-  newsNext?: string;
-  /** Разделы сайта для второй колонки панели. */
-  sections?: MenuLink[];
-  sectionLabel?: string;
-};
-
 interface MobileNavigationMenuProps {
   open: boolean;
   navigation: MenuItem[];
   onClose: () => void;
   contactLabel: string;
   loginLabel: string;
-  profileLabel: string;
   accountLabel: string;
-  onOpenAccount: () => void;
   cartLabel: string;
   adminLabel: string;
   dashboardHref: string | null;
@@ -238,8 +207,9 @@ const Navbar10 = ({
   // поэтому подменю появляется сразу при наведении, а не только по нажатию.
   const [openSection, setOpenSection] = useState<string>("");
   const closeSectionTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const [accountOpen, setAccountOpen] = useState<boolean>(false);
-  const [accountReturnFocusId, setAccountReturnFocusId] = useState("account-trigger");
+  /** Слой стекла шапки: в него пишется маска кромки. */
+  const headerGlassRef = useRef<HTMLDivElement>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
   const { data: session } = useSession();
   const cartCount = useCartCount();
   const t = useTranslations("header");
@@ -290,6 +260,92 @@ const Navbar10 = ({
       window.removeEventListener("resize", handleResize);
     };
   }, []);
+
+  const megaOpen = openSection === MEGA_VALUE;
+  const megaItem = useMemo(
+    () => navigation.find((item) => item.id === MEGA_MENU_ITEM_ID),
+    [navigation],
+  );
+
+  /**
+   * Вгибание кромки шапки в кромку мега-меню.
+   *
+   * Шапка и панель — одна поверхность: совпадает тон, совпадает низ шапки
+   * и верх панели. Недостаёт только перехода по бокам: панель уже
+   * шапки, и под её краями остаётся прямой угол. Здесь в этот угол вставляется
+   * четверть «линзы» тона — кромка шапки плавно заворачивает вниз и
+   * становится кромкой панели, как у мягко скруглённых интерфейсов.
+   *
+   * Маска пишется прямо в плоский слой шапки: слой тянется на 14 px ниже
+   * шапки, а маска оставляет от него ровно шапку плюс две линзы у краёв
+   * панели. Пересобирать шапку из-за визуальной детали не нужно.
+   */
+  useEffect(() => {
+    const glass = headerGlassRef.current;
+    if (!glass) return;
+
+    let frame = 0;
+    const radius = NOTCH_RADIUS;
+    const lens = (origin: string) =>
+      `radial-gradient(circle ${radius}px at ${origin} 100%, transparent ${
+        radius - 0.5
+      }px, #000 ${radius}px)`;
+
+    const clear = () => {
+      glass.style.maskImage = "";
+      glass.style.webkitMaskImage = "";
+      glass.style.maskSize = "";
+      glass.style.maskRepeat = "";
+      glass.style.maskPosition = "";
+      glass.style.maskComposite = "";
+    };
+
+    if (!megaOpen) {
+      clear();
+      return;
+    }
+
+    const apply = () => {
+      const panel = panelRef.current;
+      if (!panel) return;
+      const rect = panel.getBoundingClientRect();
+      // Позиции линз считаются от левого края слоя: правый край окна здесь
+      // ни при чём, иначе правая линза уезжала к левому углу панели.
+      const left = Math.round(rect.left);
+      const right = Math.round(rect.right);
+      const image = `linear-gradient(#000, #000), ${lens("0%")}, ${lens("100%")}`;
+      glass.style.maskImage = image;
+      glass.style.webkitMaskImage = image;
+      glass.style.maskSize = `100% ${HEADER_HEIGHT}, ${radius}px ${radius}px, ${radius}px ${radius}px`;
+      glass.style.maskRepeat = "no-repeat";
+      glass.style.maskPosition = `0 0, ${left - radius}px ${HEADER_HEIGHT}, ${right}px ${HEADER_HEIGHT}`;
+      glass.style.maskComposite = "add";
+    };
+
+    // Панель получает ширину в тот же кадр, поэтому кромку считаем после неё.
+    const schedule = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(apply);
+    };
+
+    schedule();
+    window.addEventListener("resize", schedule);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("resize", schedule);
+      clear();
+    };
+  }, [megaOpen]);
+
+  useEffect(() => {
+    if (!megaOpen) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      setOpenSection("");
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [megaOpen]);
 
   useEffect(() => {
     if (typeof document === "undefined" || !document.body) return;
@@ -342,6 +398,11 @@ const Navbar10 = ({
     };
   }, []);
 
+  /**
+   * Маска кромки: две окружности с прозрачной серединой, пересечённые между
+   * собой. Видимым остаётся всё, что снаружи обеих — то есть в кромке шапки
+   * появляются два вгиба ровно над углами панели.
+   */
   const dashboardHref =
     session?.user?.role === "FOUNDER" || session?.user?.role === "ADMIN"
       ? "/admin/dashboard"
@@ -351,25 +412,28 @@ const Navbar10 = ({
 
   return (
     <Fragment>
-      <section className="pointer-events-auto fixed top-0 z-50 flex w-full items-center justify-center">
-        {/*
-          Стекло шапки живёт на отдельном слое. backdrop-filter на самой секции
-          создавал бы для выпадающего меню новый backdrop root, и его блюр
-          перестал бы размазывать контент страницы.
-        */}
-        {/*
-          Материал шапки — из дизайн-системы: матовое стекло с волосяной линией
-          по нижней кромке. Слой живёт отдельно от секции: backdrop-filter на
-          ней создал бы новый backdrop root и сломал размытие выпадающего меню.
-        */}
-        <div aria-hidden="true" className="pointer-events-none absolute inset-0 pip-glass-rail" />
-        <NavigationMenu
-          value={openSection}
-          onValueChange={setOpenSection}
-          onPointerLeave={closeSectionDeferred}
-          className="h-16 max-w-full after:absolute after:inset-0 after:z-40 after:block after:size-full after:bg-transparent after:content-[''] [&>div:last-child>div]:mt-1.5 [&>div:last-child>div]:rounded-2xl [&>div:last-child>div]:border-0 [&>div:last-child>div]:border-b-0"
-        >
-          <div className="container relative z-50 flex w-full items-center gap-4 lg:gap-6 2xl:gap-10">
+      <section className="pointer-events-auto fixed top-0 z-50 w-full">
+        <div className="relative">
+          {/*
+            Шапка — плоский слой, без стекла и фильтра размытия: именно он и
+            был источником мигания при прокрутке. Слой тянется на 14 px
+            ниже шапки, потому что из этой полосы маска вырезает вгибание
+            кромки. Закрытая шапка обрезана по своей высоте, открытая — в тон
+            панели, и вместе с вгибом это читается как одна деталь.
+          */}
+          <div
+            ref={headerGlassRef}
+            aria-hidden="true"
+            className="pip-header-surface pointer-events-none absolute inset-x-0 top-0 h-[calc(4rem+14px)] [--pip-header-height:4rem]"
+            data-lifted={megaOpen ? "true" : undefined}
+          />
+          {/* Волосяная линия кромки: гаснет, когда шапка сливается с панелью. */}
+          <div
+            aria-hidden="true"
+            className="pip-header-hairline pointer-events-none absolute inset-x-0 top-16 h-px bg-white/[0.08]"
+            data-lifted={megaOpen ? "true" : undefined}
+          />
+          <div className="container relative z-50 flex h-16 items-center gap-4 lg:gap-6 2xl:gap-10">
             <Link
               href="/"
               onClick={() => setOpen(false)}
@@ -378,27 +442,58 @@ const Navbar10 = ({
               <HeaderWordmarkLogo />
             </Link>
 
-            <div className="hidden lg:flex">
-              <NavigationMenuList>
-                {navigation.map((item, index) => (
-                  <DesktopMenuItem
-                    key={`desktop-link-${index}`}
-                    item={item}
-                    index={index}
-                    onOpen={openSectionOnHover}
-                    onPanelEnter={keepSectionOpen}
-                    onCloseDeferred={closeSectionDeferred}
-                    news={journal}
-                    newsLabel={t("journal")}
-                    newsRead={t("read")}
-                    newsPrev={t("prevPost")}
-                    newsNext={t("nextPost")}
-                    sections={menuSections}
-                    sectionLabel={t("menuSections")}
-                  />
-                ))}
-              </NavigationMenuList>
-            </div>
+            <nav aria-label={tc("mobileMainNavigation")} className="hidden lg:block">
+              <ul className="flex items-center gap-0.5">
+                {navigation.map((item) => {
+                  if (item.id === MEGA_MENU_ITEM_ID) {
+                    const expanded = openSection === MEGA_VALUE;
+                    return (
+                      <li key={item.title}>
+                        <button
+                          type="button"
+                          aria-expanded={expanded}
+                          aria-controls="header-mega-panel"
+                          onPointerEnter={() => openSectionOnHover(MEGA_VALUE)}
+                          onPointerLeave={closeSectionDeferred}
+                          onFocus={() => openSectionOnHover(MEGA_VALUE)}
+                          onClick={() => setOpenSection(expanded ? "" : MEGA_VALUE)}
+                          className={cn(
+                            "inline-flex h-9 items-center gap-1.5 rounded-[var(--radius-md)] px-3 text-[13px] font-medium transition-colors duration-[var(--pip-motion-hover)]",
+                            "focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
+                            expanded
+                              ? "bg-[var(--pip-accent-signal)] text-[var(--pip-ink-on-accent)]"
+                              : "text-foreground/75 hover:bg-white/[0.06] hover:text-foreground",
+                          )}
+                        >
+                          {item.title}
+                          {item.badge ? <NavBadge>{item.badge}</NavBadge> : null}
+                          <ChevronDown
+                            aria-hidden="true"
+                            className={cn(
+                              "size-3.5 transition-transform duration-[var(--pip-motion-hover)]",
+                              expanded && "rotate-180",
+                            )}
+                          />
+                        </button>
+                      </li>
+                    );
+                  }
+
+                  return (
+                    <li key={item.title}>
+                      <Link
+                        href={item.url || "/"}
+                        onPointerEnter={() => openSectionOnHover("")}
+                        className="inline-flex h-9 items-center gap-1.5 rounded-[var(--radius-md)] px-3 text-[13px] font-medium text-foreground/75 transition-colors duration-[var(--pip-motion-hover)] hover:bg-white/[0.06] hover:text-foreground focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                      >
+                        {item.title}
+                        {item.badge ? <NavBadge>{item.badge}</NavBadge> : null}
+                      </Link>
+                    </li>
+                  );
+                })}
+              </ul>
+            </nav>
 
             <div className="ml-auto">
               <div className="hidden items-center gap-2.5 lg:flex">
@@ -410,32 +505,30 @@ const Navbar10 = ({
                 {session?.user ? (
                   <div className="flex items-center gap-2">
                     {dashboardHref && (
-                      <Button variant="secondary"size="sm"asChild>
+                      <Button variant="secondary" size="sm" asChild>
                         <Link href={dashboardHref}>
                           <LayoutDashboard className="size-3.5" />
                           {t("admin")}
                         </Link>
                       </Button>
                     )}
-                    <button
+                    {/*
+                      Аккаунт — страница кабинета, а не диалог: аватар в шапке
+                      ведёт на `/account`, где лежат данные, безопасность и
+                      заказы. Так шапка не открывает поверх сайта ещё один
+                      экран.
+                    */}
+                    <Link
                       id="account-trigger"
-                      type="button"
+                      href="/account"
                       aria-label={t("openAccount")}
-                      aria-haspopup="dialog"
-                      aria-expanded={accountOpen}
-                      onPointerEnter={preloadAccountModal}
-                      onFocus={preloadAccountModal}
-                      onClick={() => {
-                        setAccountReturnFocusId("account-trigger");
-                        setAccountOpen(true);
-                      }}
-                      className="inline-flex items-center gap-2 rounded-full p-0.5 pr-3 text-xs font-medium text-foreground transition-colors duration-[var(--pip-motion-hover)] ease-out hover:bg-white/[0.06] focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                      className="inline-flex items-center gap-2 rounded-[var(--radius-md)] p-0.5 pr-3 text-xs font-medium text-foreground transition-colors duration-[var(--pip-motion-hover)] ease-out hover:bg-white/[0.06] focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
                     >
                       <UserAvatar user={session.user} size={36} />
                       <span className="max-w-24 truncate">
                         {session.user.firstName || session.user.email}
                       </span>
-                    </button>
+                    </Link>
                   </div>
                 ) : (
                   <Button size="sm" variant="ghost" asChild>
@@ -452,7 +545,47 @@ const Navbar10 = ({
               </div>
             </div>
           </div>
-        </NavigationMenu>
+        </div>
+
+        {/*
+          Мега-панель — продолжение шапки, а не отдельный поповер: живёт в той
+          же секции, выровнена по ширине контента и прижата к нижней кромке.
+        */}
+        {megaOpen ? (
+          <div
+            id="header-mega-panel"
+            className="relative hidden lg:block"
+            onPointerEnter={() => keepSectionOpen(MEGA_VALUE)}
+            onPointerLeave={closeSectionDeferred}
+          >
+            <div className="container">
+              <div
+                ref={panelRef}
+                className="overflow-hidden rounded-t-none rounded-b-[var(--radius-xl)] bg-[var(--pip-elevated)] pb-2"
+              >
+                {/*
+                  Три равные колонки: продукт, разделы, журнал. Раньше журнал
+                  стоял отдельной узкой колонкой, продукт — одна карточка, и
+                  под ней оставалась пустота в треть панели. В равной сетке
+                  колонки читаются как оглавление, а не как «список и сирота».
+                */}
+                <div className="grid items-start gap-x-8 gap-y-6 px-6 pt-6 pb-6 lg:grid-cols-3">
+                  <MegaMenuColumn title={megaItem?.title ?? ""} links={megaItem?.links} />
+                  <MegaMenuColumn title={t("menuSections")} links={menuSections} />
+                  {journal?.length ? (
+                    <HeaderNews
+                      posts={journal}
+                      label={t("journal")}
+                      allHref="/blog"
+                      allLabel={t("journalAll")}
+                      onNavigate={() => setOpenSection("")}
+                    />
+                  ) : null}
+                </div>
+              </div>
+            </div>
+          </div>
+        ) : null}
       </section>
       <MobileBottomNav
         cartCount={cartCount}
@@ -466,13 +599,7 @@ const Navbar10 = ({
         onClose={() => setOpen(false)}
         contactLabel={t("startProject")}
         loginLabel={t("login")}
-        profileLabel={t("profile")}
         accountLabel={t("account")}
-        onOpenAccount={() => {
-          setOpen(false);
-          setAccountReturnFocusId("mobile-menu-trigger");
-          setAccountOpen(true);
-        }}
         cartLabel={t("cart")}
         adminLabel={t("admin")}
         dashboardHref={dashboardHref}
@@ -480,97 +607,19 @@ const Navbar10 = ({
         menuLabel={tc("mobileMainNavigation")}
         closeLabel={tc("closeMenu")}
       />
-      <LazyAccountModal
-        open={accountOpen}
-        onOpenChange={setAccountOpen}
-        returnFocusId={accountReturnFocusId}
-      />
     </Fragment>
   );
 };
 
-const DesktopMenuItem = ({
-  item,
-  index,
-  onOpen,
-  onPanelEnter,
-  onCloseDeferred,
-  news,
-  newsLabel = DEFAULT_NAVIGATION_LABELS.journal,
-  newsRead,
-  newsPrev,
-  newsNext,
-  sections = [],
-  sectionLabel = "Разделы",
-}: DesktopMenuItemProps) => {
-  // Одна мега-панель на весь сайт: её открывает только каталог продуктов.
-  // Остальные пункты — обычные ссылки, поэтому нет пяти полупустых панелей,
-  // которые открывали бы одно и то же.
-  if (item.id === MEGA_MENU_ITEM_ID) {
-    const value = `${index}`;
-    return (
-      <NavigationMenuItem
-        key={`desktop-menu-item-${index}`}
-        value={value}
-        onPointerEnter={() => onOpen?.(value)}
-      >
-        <NavigationMenuTrigger className="h-fit cursor-pointer gap-2 bg-transparent font-normal text-foreground/75 hover:text-foreground data-[state=open]:bg-white/[0.08] data-[state=open]:text-foreground">
-          {item.title}
-          {item.badge ? <NavBadge>{item.badge}</NavBadge> : null}
-        </NavigationMenuTrigger>
-        <NavigationMenuContent className="hidden !rounded-2xl !border-0 !p-0 lg:block">
-          <div
-            onPointerEnter={() => onPanelEnter?.(value)}
-            onPointerLeave={onCloseDeferred}
-            className="w-dvw animate-[fade-in-slide-down_0.24s_cubic-bezier(0.22,1,0.36,1)_forwards] px-8 pt-6 pb-12"
-          >
-            <div className="container grid items-stretch gap-8 xl:grid-cols-[minmax(0,1fr)_20rem]">
-              <div className="grid gap-8 sm:grid-cols-2">
-                <MegaMenuColumn
-                  title={item.title}
-                  links={item.links}
-                />
-                <MegaMenuColumn
-                  title={sectionLabel}
-                  links={sections}
-                  compact
-                />
-              </div>
-              {news?.length ? (
-                <HeaderNews
-                  posts={news}
-                  label={newsLabel}
-                  readLabel={newsRead}
-                  prevLabel={newsPrev}
-                  nextLabel={newsNext}
-                />
-              ) : null}
-            </div>
-          </div>
-        </NavigationMenuContent>
-      </NavigationMenuItem>
-    );
-  }
+/** Значение открытого раздела: у сайта одна мега-панель — каталог продуктов. */
+const MEGA_VALUE = "products";
 
-  return (
-    <NavigationMenuItem key={`desktop-menu-item-${index}`} value={`${index}`}>
-      <NavigationMenuLink
-        href={item.url}
-        onPointerEnter={() => onOpen?.("")}
-        className={`${navigationMenuTriggerStyle()} h-fit cursor-pointer gap-2 bg-transparent font-normal text-foreground/75 hover:text-foreground`}
-      >
-        {item.title}
-        {item.badge ? <NavBadge>{item.badge}</NavBadge> : null}
-      </NavigationMenuLink>
-    </NavigationMenuItem>
-  );
-};
+/** Высота шапки; по ней же считается вгибание кромки. */
+const HEADER_HEIGHT = "4rem";
 
-/**
- * Метка новизны рядом с пунктом меню: маленький сигнальный чип.
- * Убран из шапки статус продукта, но метка «Новое» у журнала осталась —
- * она сообщает факт (свежий материал), а не украшает название.
- */
+/** Радиус вгибания кромки шапки в кромку мега-панели. */
+const NOTCH_RADIUS = 14;
+
 /**
  * Единственная мега-панель сайта.
  *
@@ -595,19 +644,11 @@ const SECTION_ICONS: Record<string, LucideIcon> = {
  * Такой список растёт сам: строки приходят из каталога и словаря, разметку
  * править не нужно.
  */
-const MegaMenuColumn = ({
-  title,
-  links,
-  compact = false,
-}: {
-  title: string;
-  links?: MenuLink[];
-  compact?: boolean;
-}) => {
+const MegaMenuColumn = ({ title, links }: { title: string; links?: MenuLink[] }) => {
   if (!links?.length) return null;
 
   return (
-    <div className={compact ? "flex flex-col gap-4 py-2" : "flex flex-col gap-4 py-2"}>
+    <div className="flex flex-col gap-4">
       <p className="font-mono text-[11px] tracking-[0.14em] text-muted-foreground uppercase">
         {title}
       </p>
@@ -650,7 +691,7 @@ const MegaMenuColumn = ({
 };
 
 const NavBadge = ({ children }: { children: React.ReactNode }) => (
-  <span className="rounded-full bg-signal px-2 py-[3px] text-[11px] leading-none font-medium text-primary-foreground">
+  <span className="rounded-xs bg-signal px-2 py-[3px] text-[11px] leading-none font-medium text-primary-foreground">
     {children}
   </span>
 );
@@ -721,9 +762,7 @@ const MobileNavigationMenu = ({
   onClose,
   contactLabel,
   loginLabel,
-  profileLabel,
   accountLabel,
-  onOpenAccount,
   cartLabel,
   adminLabel,
   dashboardHref,
@@ -774,16 +813,9 @@ const MobileNavigationMenu = ({
               </Button>
               {signedIn ? (
                 <>
-                  <Button
-                    variant="outline"
-                    aria-haspopup="dialog"
-                    onClick={onOpenAccount}
-                  >
-                    {accountLabel}
-                  </Button>
                   <Button variant="outline"asChild>
-                    <Link href="/profile" onClick={onClose}>
-                      {profileLabel}
+                    <Link href="/account" onClick={onClose}>
+                      {accountLabel}
                     </Link>
                   </Button>
                   <Button variant="outline"asChild>

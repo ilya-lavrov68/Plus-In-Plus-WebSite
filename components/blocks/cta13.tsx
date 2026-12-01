@@ -1,7 +1,7 @@
 import Link from "next/link";
 
 import { DecryptText } from "@/components/site/motion/decrypt-text";
-import { SectionGlow } from "@/components/site/section-glow";
+import { GradientField } from "@/components/site/gradient-field";
 import { Button } from "@/components/ui/button";
 
 export interface Cta13Props {
@@ -34,9 +34,9 @@ const Cta13 = ({
       {/*
         Финальный бриф — типографическая полоса во всю ширину, без карточки:
         крупный заголовок и одно действие важнее, чем ещё одна «коробка».
-        Свет за заголовком мягкий, с маской по краям.
+        Свет за заголовком мягкий: два пятна по краям полосы.
       */}
-      <SectionGlow variant="dither" preset="cta" intensity={0.45} />
+      <GradientField preset="contact" intensity={0.5} />
       <div className="container relative z-10">
         <div
           data-reveal=""

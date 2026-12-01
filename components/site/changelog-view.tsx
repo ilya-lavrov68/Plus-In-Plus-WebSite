@@ -42,7 +42,7 @@ export async function ChangelogView() {
         {data ? (
           <div className="mt-8 flex flex-wrap items-center gap-x-3 gap-y-3 text-sm">
             {data.latestVersion ? (
-              <span className="rounded-full bg-[var(--pip-accent-neutral)] px-3 py-1 font-medium text-[var(--pip-ink-light)]">
+              <span className="rounded-xs bg-[var(--pip-accent-neutral)] px-3 py-1 font-medium text-[var(--pip-ink-light)]">
                 {t("latestBadge", { version: data.latestVersion })}
               </span>
             ) : null}

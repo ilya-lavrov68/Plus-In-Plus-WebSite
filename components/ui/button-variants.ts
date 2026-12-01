@@ -6,8 +6,9 @@ export const buttonVariants = cva(
     variants: {
       variant: {
         /*
-         * Главное действие — M3 filled button: заливка primary (жёлтый
-         * #FFFF01) с тёмным on-primary #0E1015, форма full. При наведении
+         * Главное действие — M3 filled button: заливка primary (фисташковый
+         * акцент #DCF4CA) с тёмным on-primary #10140D, форма по шкале
+         * проекта. При наведении
          * заливка темнеет до #E2E200 — оттенок не меняется, поэтому реакция
          * читается как отклик на курсор, а не как смена режима.
          */
@@ -24,12 +25,13 @@ export const buttonVariants = cva(
         secondary:
           "bg-secondary text-secondary-foreground hover:bg-white/[0.14] hover:text-foreground",
         /*
-         * Вторичное действие — M3 tonal button: светлая плашка #EEEEEE с
-         * тёмным текстом. Наведение только темнит поверхность: оттенок и роль
-         * кнопки не меняются.
+         * Вторичное действие — M3 tonal button, но в тёмной теме: тон
+         * поверхности (white 10%) и обычный текст. Светлая плашка #EEEEEE
+         * спорила с фисташковым акцентом и читалась второй заливкой, поэтому
+         * на холсте её нет. Наведение только приподнимает тон.
          */
         neutral:
-          "bg-[var(--pip-accent-neutral)] text-[var(--pip-ink-light)] hover:bg-[var(--pip-accent-neutral-strong)]",
+          "bg-white/[0.10] text-foreground hover:bg-white/[0.14] hover:text-foreground",
         ghost:
           "text-foreground hover:bg-white/[0.07] hover:text-foreground",
         link: "text-signal underline-offset-4 hover:underline",

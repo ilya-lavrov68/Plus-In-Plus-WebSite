@@ -4,7 +4,7 @@ import { Blog11 } from "@/components/blocks/blog11";
 import { getPublishedPosts } from "@/lib/data";
 import { createPageMetadata } from "@/lib/seo";
 import { getRequestLocale } from "@/lib/request-locale";
-import { mergeCatalogPosts } from "@/lib/studio-catalog";
+import { mergeCatalogPosts, STUDIO_BLOG_POSTS } from "@/lib/studio-catalog";
 import { getRequestTranslations } from "@/lib/server-i18n";
 import { localizeBlogPosts } from "@/lib/blog-localization";
 import { toBlogCardData } from "@/lib/blog-card";
@@ -27,7 +27,14 @@ export default async function BlogPage() {
     getRequestLocale(),
     getRequestTranslations("blog"),
   ]);
-  const posts = localizeBlogPosts(mergeCatalogPosts(dbPosts), t, locale);
+  // Пока в базе пусто, журнал показывает реестр студии — иначе раздел
+  // «Журнал» открывается пустым, хотя статьи уже написаны и лежат на главной.
+  const mergedPosts = mergeCatalogPosts(dbPosts);
+  const posts = localizeBlogPosts(
+    mergedPosts.length ? mergedPosts : STUDIO_BLOG_POSTS,
+    t,
+    locale,
+  );
 
   return (
     <Blog11

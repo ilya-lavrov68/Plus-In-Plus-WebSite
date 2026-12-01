@@ -155,7 +155,7 @@ export function ContactOrderForm({
           ) : null}
         </div>
 
-        <div className="glass-panel grid gap-6 rounded-2xl bg-background/65 p-6 sm:p-8">
+        <div className="grid gap-6 rounded-lg bg-white/[0.04] p-6 sm:p-8">
           <div className="space-y-2">
             <Label htmlFor="deadline" className="inline-flex items-center gap-2">
               <Calendar aria-hidden="true" className="h-4 w-4 text-muted-foreground" />
@@ -187,7 +187,7 @@ export function ContactOrderForm({
           </div>
 
           {selectedServices.length > 0 ? (
-            <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-secondary/40 px-4 py-3">
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-md bg-white/[0.06] px-4 py-3">
               <div>
                 <p className="text-sm font-medium text-foreground">
                   {t("estimatedTotal")}
@@ -214,6 +214,10 @@ export function ContactOrderForm({
           <Button
             type="submit"
             size="lg"
+            // Пока услуги не выбраны, заявку отправить нельзя: акцентная
+            // заливка на 50 % читается светлой плашкой, поэтому до выбора
+            // кнопка держит тон поверхности.
+            variant={selectedServices.length > 0 ? "primary" : "neutral"}
             disabled={isLoading || selectedServices.length === 0}
             className="w-full"
           >

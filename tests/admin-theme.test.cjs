@@ -5,10 +5,28 @@ const path = require("node:path");
 
 const root = path.join(__dirname, "..");
 const globals = fs.readFileSync(path.join(root, "styles", "globals.css"), "utf8");
+const tokens = fs.readFileSync(
+  path.join(root, "packages", "design-system", "src", "styles", "tokens.css"),
+  "utf8",
+);
 
 /** Все объявленные в теме приложения CSS-переменные. */
 function declaredVariables() {
-  return new Set([...globals.matchAll(/(--[a-z0-9-]+)\s*:/gi)].map((match) => match[1]));
+  return new Set(
+    [...`${tokens}\n${globals}`.matchAll(/(--[a-z0-9-]+)\s*:/gi)].map((match) => match[1]),
+  );
+}
+
+/** Значение переменной: hex из любого места темы или раскрытая ссылка var(). */
+function resolveColor(name, seen = new Set()) {
+  if (seen.has(name)) return null;
+  seen.add(name);
+  const source = `${tokens}\n${globals}`;
+  const match = source.match(new RegExp(`${name}\\s*:\\s*([^;]+);`));
+  if (!match) return null;
+  const value = match[1].trim();
+  const reference = value.match(/^var\((--[a-z0-9-]+)\)$/i);
+  return reference ? resolveColor(reference[1], seen) : value;
 }
 
 /**
@@ -38,9 +56,14 @@ const adminFiles = [
 /** Палитра админки: `.admin-md` — единственное место, где живут значения MD3. */
 function paletteValue(name) {
   const adminBlock = globals.slice(globals.indexOf(".admin-md {"));
-  const match = adminBlock.match(new RegExp(`${name}\\s*:\\s*(#[0-9a-f]{6})`, "i"));
-  assert.ok(match, `не найден цвет ${name} в .admin-md`);
-  return match[1];
+  const local = adminBlock.match(new RegExp(`${name}\\s*:\\s*([^;]+);`, "i"));
+  assert.ok(local, `не найден цвет ${name} в .admin-md`);
+  const value = local[1].trim();
+  const reference = value.match(/^var\((--[a-z0-9-]+)\)$/i);
+  // Акцент панели ссылается на примитив бренда — раскрываем ссылку.
+  const resolved = reference ? resolveColor(reference[1]) : value;
+  assert.match(resolved ?? "", /^#[0-9a-f]{6}$/i, `цвет ${name} не сводится к hex`);
+  return resolved;
 }
 
 function luminance(hex) {
@@ -172,7 +195,7 @@ test("контраст ролей MD3 не ниже 4.5:1 для текста", 
 /**
  * Верхняя граница нужна не для доступности, а для комфорта: первый заход дал
  * 13.6:1 на заливной кнопке и неоновый `#FFFF01` на каждом экране — читаемо,
- * но глаз быстро устаёт. Держим текст в полосе 4.5–13:1, заливку CTA ≤ 9.5:1.
+ * но глаз быстро устаёт. Держим текст в полосе 4.5–13:1.
  */
 test("контраст не выходит за комфортную верхнюю границу", () => {
   const textPairs = [
@@ -186,9 +209,12 @@ test("контраст не выходит за комфортную верхн�
     assert.ok(value <= 13, `${foreground} на ${background} = ${value.toFixed(2)}:1, многовато для долгой работы`);
   }
 
+  // Пара «#10140D на фисташке #DCF4CA» утверждена владельцем как фирменная.
+  // Она контрастнее прежнего крема (14.9:1), поэтому границы для неё свои:
+  // 16:1 на паре «текст на заливке» и 18:1 на заливке против фона.
   const button = ratio("--md-on-primary", "--md-primary");
-  assert.ok(button <= 9.5, `заливная кнопка даёт ${button.toFixed(2)}:1 — слишком резко`);
+  assert.ok(button <= 16, `заливная кнопка даёт ${button.toFixed(2)}:1 — слишком резко`);
 
   const fill = ratio("--md-primary", "--md-surface");
-  assert.ok(fill <= 11, `заливка CTA на фоне ${fill.toFixed(2)}:1 — кнопка «кричит»`);
+  assert.ok(fill <= 18, `заливка CTA на фоне ${fill.toFixed(2)}:1 — кнопка «кричит»`);
 });

@@ -42,7 +42,9 @@ test("в JSX нет склеенных атрибутов вида className=\"m
   const files = [
     "app/(site)/error.tsx",
     "app/(site)/not-found.tsx",
-    "components/site/profile-form.tsx",
+    "components/site/account/profile-details-form.tsx",
+    "components/site/account/password-form.tsx",
+    "components/site/account/logout-button.tsx",
     "app/global-error.tsx",
   ];
   const glued = /"[a-zA-Z]*=[{"]/;
@@ -54,8 +56,8 @@ test("в JSX нет склеенных атрибутов вида className=\"m
   }
 });
 
-test("страница профиля переживает ошибку чтения данных", () => {
-  const source = read("app/(site)/profile/page.tsx");
+test("страница кабинета переживает ошибку чтения данных", () => {
+  const source = read("app/(site)/account/page.tsx");
   // Именно Promise.all превращал любую ошибку БД в аварию всего маршрута.
   assert.doesNotMatch(
     source,
@@ -64,8 +66,8 @@ test("страница профиля переживает ошибку чтен
   );
   assert.match(source, /Promise\.allSettled/, "каждый запрос профиля разрешается отдельно");
   assert.match(source, /console\.error/, "сбой чтения должен попадать в лог");
-  assert.match(source, /dbUser\?\.isBlocked/, "проверка блокировки остаётся в силе");
-  assert.match(source, /redirect\("\/login"\)/, "без сессии профиль по-прежнему уводит на вход");
+  assert.match(source, /account\?\.isBlocked/, "проверка блокировки остаётся в силе");
+  assert.match(source, /redirect\("\/login"\)/, "без сессии кабинет по-прежнему уводит на вход");
 });
 
 test("тексты экрана ошибки есть в обеих локалях", () => {

@@ -44,11 +44,6 @@ export function AreaChart({
   const line = (key: "primary" | "secondary") =>
     data.map((point, index) => `${index === 0 ? "M" : "L"}${x(index).toFixed(1)},${y(point[key] ?? 0).toFixed(1)}`).join(" ");
 
-  const areaPath =
-    data.length > 0
-      ? `${line("primary")} L${x(data.length - 1).toFixed(1)},${pad.top + innerHeight} L${pad.left},${pad.top + innerHeight} Z`
-      : "";
-
   const labelIndexes = data.length > 0 ? [0, Math.floor((data.length - 1) / 2), data.length - 1] : [];
   const total = data.reduce((sum, point) => sum + point.primary, 0);
 
@@ -68,12 +63,10 @@ export function AreaChart({
             x2={pad.left + innerWidth}
             y1={y(value)}
             y2={y(value)}
-            stroke="hsl(var(--border))"
+            stroke="rgb(255 255 255 / 8%)"
             strokeWidth="1"
-            strokeDasharray={value === 0 ? undefined : "2 6"}
           />
         ))}
-        {areaPath ? <path d={areaPath} fill="var(--pip-signal)" fillOpacity="0.08" stroke="none" /> : null}
         <path d={line("primary")} fill="none" stroke="var(--pip-signal)" strokeWidth="2" strokeLinejoin="round" />
         {secondaryLabel ? (
           <path
@@ -174,12 +167,10 @@ export function Sparkline({
   const x = (index: number) => index * step;
   const y = (value: number) => height - 2 - ((value - min) / span) * (height - 4);
   const line = points.map((value, index) => `${index === 0 ? "M" : "L"}${x(index).toFixed(1)},${y(value).toFixed(1)}`).join(" ");
-  const area = `${line} L${width},${height} L0,${height} Z`;
   const stroke = tone === "tertiary" ? "var(--md-tertiary)" : "var(--md-primary)";
 
   return (
     <svg aria-hidden="true" focusable="false" viewBox={`0 0 ${width} ${height}`} className="h-8 w-24 shrink-0" preserveAspectRatio="none">
-      <path d={area} fill={stroke} fillOpacity="0.12" stroke="none" />
       <path d={line} fill="none" stroke={stroke} strokeWidth="1.5" strokeLinejoin="round" strokeLinecap="round" />
     </svg>
   );

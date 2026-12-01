@@ -44,6 +44,11 @@ export interface WorkCase {
   coverAlt?: string;
   /** Обложка на карточке: кадр целиком или вписать знак. */
   coverFit?: "cover" | "contain";
+  /**
+   * Кадр кейса, собранный из разметки, — когда файла обложки ещё нет.
+   * `app` — окно продукта, `site` — окно сайта студии.
+   */
+  frame?: "app" | "site";
   gallery: WorkImage[];
   related: Array<{ label: Record<WorkLocale, string>; href: string }>;
   content: Record<WorkLocale, WorkCaseContent>;
@@ -53,8 +58,8 @@ export const WORK_CASES: WorkCase[] = [
   {
     slug: "line-launcher",
     year: "2024—2026",
-    cover: "/assets/line-launcher/line-servers.webp",
-    coverAlt: "Экран списка серверов в Line Launcher",
+    // Скриншотов продукта у студии пока нет: кадр собирается из разметки.
+    frame: "app",
     // Кадры владелец загружает сам: пока файлов нет, страница показывает заглушки.
     gallery: [],
     related: [
@@ -162,7 +167,7 @@ export const WORK_CASES: WorkCase[] = [
           "Собственная айдентика — это тоже работа, которую можно показать. Мы собрали её как систему: знак, четыре цвета, один гротеск и правила, по которым они живут на вывеске, в интерфейсе и в печати.",
         facts: [
           { label: "Роль", value: "Айдентика и дизайн-система" },
-          { label: "Палитра", value: "#EEEEEE | #FFFF01 | #110F10 | #2B292A" },
+          { label: "Палитра", value: "#EEEEEE | #DCF4CA | #110F10 | #2B292A" },
           { label: "Знак", value: "Плюс в сетке 6×6" },
           { label: "Носители", value: "Сайт, документы, вывеска" },
         ],
@@ -198,7 +203,7 @@ export const WORK_CASES: WorkCase[] = [
           "Our own identity is work we can show. We built it as a system: one mark, four colours, one grotesque and the rules that let them live on a sign, in an interface and in print.",
         facts: [
           { label: "Role", value: "Identity and design system" },
-          { label: "Palette", value: "#EEEEEE | #FFFF01 | #110F10 | #2B292A" },
+          { label: "Palette", value: "#EEEEEE | #DCF4CA | #110F10 | #2B292A" },
           { label: "Mark", value: "A plus on a 6×6 grid" },
           { label: "Surfaces", value: "Website, documents, signage" },
         ],
@@ -230,7 +235,7 @@ export const WORK_CASES: WorkCase[] = [
   {
     slug: "studio-website",
     year: "2026",
-    coverAlt: "Главная страница сайта Plus In Plus",
+    frame: "site",
     // Скриншоты сайта владелец сделает сам.
     gallery: [],
     related: [],

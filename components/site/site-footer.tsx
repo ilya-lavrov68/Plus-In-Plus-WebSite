@@ -1,0 +1,154 @@
+import Link from "next/link";
+
+import { WordmarkLogo } from "@/components/site/logo";
+import { LanguageSwitcher } from "@/components/site/language-switcher";
+
+export interface FooterLink {
+  name: string;
+  href: string;
+}
+
+export interface FooterColumn {
+  title: string;
+  links: FooterLink[];
+}
+
+export interface SiteFooterProps {
+  description: string;
+  columns: FooterColumn[];
+  social: FooterLink[];
+  email?: string;
+  phone?: string;
+  copyright: string;
+  backToTopLabel: string;
+  navLabel: string;
+}
+
+/**
+ * Подвал сайта.
+ *
+ * Грамматика взята у Liner: плоский холст, hairline по верхней кромке,
+ * описание студии в левых четырёх колонках и четыре колонки текстовых ссылок
+ * справа. Ни стекла, ни растра, ни иконок-кружков: подвал — «земля» страницы,
+ * самый спокойный её блок, поэтому здесь нет ни одного эффекта.
+ *
+ * Ссылки колонок — обычный текст: приглушённый тон, при наведении белый.
+ * Заголовки колонок набраны моно и намеренно мельче ссылок, чтобы взгляд шёл
+ * по содержанию, а не по структуре.
+ */
+export function SiteFooter({
+  description,
+  columns,
+  social,
+  email,
+  phone,
+  copyright,
+  backToTopLabel,
+  navLabel,
+}: SiteFooterProps) {
+  return (
+    <footer className="bg-[var(--pip-canvas)] text-foreground" aria-label={navLabel}>
+      {/* Кромка подвала — волосяная линия на подложке, а не рамка элемента. */}
+      <div aria-hidden="true" className="h-px w-full bg-white/[0.08]" />
+      <div className="container py-14 md:py-20">
+        <div className="grid gap-12 md:grid-cols-12 md:gap-8">
+          {/* Бренд-блок: знак, одно описание, текстовые соцсети. */}
+          <div className="md:col-span-4">
+            <Link
+              href="/"
+              className="inline-flex items-center rounded-[var(--radius-sm)] focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--pip-focus)]"
+            >
+              <WordmarkLogo className="h-4 w-auto opacity-90" />
+            </Link>
+            <p className="mt-5 max-w-[34ch] text-sm leading-relaxed text-white/70">
+              {description}
+            </p>
+            {social.length ? (
+              <ul className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2">
+                {social.map((item) => (
+                  <li key={item.href}>
+                    <a
+                      href={item.href}
+                      target="_blank"
+                      rel="noreferrer noopener"
+                      className="text-sm text-white/55 transition-colors duration-[var(--pip-motion-hover)] hover:text-white focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--pip-focus)]"
+                    >
+                      {item.name}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            ) : null}
+            {email ? (
+              <a
+                href={`mailto:${email}`}
+                className="mt-4 inline-block text-xs text-white/45 transition-colors duration-[var(--pip-motion-hover)] hover:text-white focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--pip-focus)]"
+              >
+                {email}
+              </a>
+            ) : null}
+            {phone ? (
+              <a
+                href={`tel:${phone.replace(/[^+\d]/g, "")}`}
+                className="mt-2 block text-xs text-white/45 transition-colors duration-[var(--pip-motion-hover)] hover:text-white focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--pip-focus)]"
+              >
+                {phone}
+              </a>
+            ) : null}
+          </div>
+
+          {/* Четыре колонки ссылок: 2×2 на телефоне, четыре в ряд на десктопе. */}
+          <nav
+            aria-label={navLabel}
+            className="grid grid-cols-2 gap-8 md:col-span-8 md:grid-cols-4"
+          >
+            {columns.map((column) => (
+              <div key={column.title}>
+                <h2 className="font-mono text-[11px] leading-none font-normal tracking-[0.08em] text-white/45 uppercase">
+                  {column.title}
+                </h2>
+                <ul className="mt-4 space-y-2.5">
+                  {column.links.map((link) => (
+                    <li key={`${column.title}-${link.href}-${link.name}`}>
+                      <Link
+                        href={link.href}
+                        className="text-sm text-white/70 transition-colors duration-[var(--pip-motion-hover)] hover:text-white focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--pip-focus)]"
+                      >
+                        {link.name}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </nav>
+        </div>
+
+        {/* Нижняя строка: копирайт слева, язык и «наверх» справа. */}
+        <div className="mt-12 h-px w-full bg-white/[0.08]" aria-hidden="true" />
+        <div className="flex flex-col gap-4 pt-6 text-xs text-white/45 md:flex-row md:items-center md:justify-between">
+          <p className="m-0">{copyright}</p>
+          <div className="flex items-center gap-6">
+            <LanguageSwitcher />
+            <a
+              href="#top"
+              className="inline-flex items-center gap-1.5 transition-colors duration-[var(--pip-motion-hover)] hover:text-white focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--pip-focus)]"
+            >
+              {backToTopLabel}
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 12 12"
+                className="size-3"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.5"
+              >
+                <path d="M6 10V2M2.5 5.5 6 2l3.5 3.5" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+            </a>
+          </div>
+        </div>
+      </div>
+    </footer>
+  );
+}

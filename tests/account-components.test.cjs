@@ -41,7 +41,6 @@ let initialSession,
   calls,
   pushes,
   replacements,
-  openChanges,
   loginResult,
   registerResult,
   profileResult;
@@ -186,9 +185,12 @@ Module._load = function (name, parent, isMain) {
   return originalLoad.call(this, name, parent, isMain);
 };
 
-const { AccountModal } = require("../components/site/account-modal.tsx");
 const { Signup10 } = require("../components/blocks/signup10.tsx");
-const { ProfileForm } = require("../components/site/profile-form.tsx");
+const {
+  ProfileDetailsForm,
+} = require("../components/site/account/profile-details-form.tsx");
+const { PasswordForm } = require("../components/site/account/password-form.tsx");
+const { LogoutButton } = require("../components/site/account/logout-button.tsx");
 const { UserAvatar } = require("../components/site/user-avatar.tsx");
 const LoginPage = require("../app/(site)/login/page.tsx").default;
 
@@ -198,7 +200,6 @@ beforeEach(() => {
   calls = [];
   pushes = [];
   replacements = [];
-  openChanges = [];
   loginResult = { ok: true, success: true, isAdmin: false };
   registerResult = { ok: true, success: true, isAdmin: false };
   profileResult = { ok: true, success: true };
@@ -246,19 +247,11 @@ const content = (node) =>
   node.children
     .map((child) => (typeof child === "string" ? child : content(child)))
     .join("");
-const button = (view, label) =>
-  view.root.findAllByType("button").find((node) => content(node) === label);
 const alert = (view) =>
   view.root
     .findAll((n) => n.type === "p" && n.props.role === "alert")
     .map(content)
     .join(" ");
-const modal = () =>
-  React.createElement(AccountModal, {
-    open: true,
-    onOpenChange: (value) => openChanges.push(value),
-  });
-
 async function submit(view, label, fields) {
   const form = new FormData();
   for (const [key, value] of Object.entries(fields)) form.set(key, value);
@@ -336,128 +329,66 @@ test("Staff sign-in can be preselected without changing the two-mode login flow"
   act(() => view.unmount());
 });
 
-test("AccountModal Admin mode defaults off, highlights with semantic tokens, and resets on Register", () => {
-  const view = mount(modal());
-  const toggle = view.root.findByProps({ role: "switch" });
-  assert.equal(toggle.props["aria-checked"], false);
-  act(() => toggle.props.onClick());
-  assert.equal(view.root.findByProps({ role: "switch" }).props["aria-checked"], true);
-  assert.ok(
-    view.root
-      .findAllByType("div")
-      .some((n) => n.props.className?.includes("bg-secondary")),
-    "включённый режим админа подсвечивается подложкой, а не обводкой",
-  );
-  act(() => button(view, "Register").props.onClick());
-  assert.equal(view.root.findAllByProps({ role: "switch" }).length, 0);
-  assert.deepEqual(
-    view.root.findAllByType("input").map((n) => n.props.name),
-    ["firstName", "lastName", "email", "password", "confirmPassword"]
-  );
-  act(() => button(view, "Log in").props.onClick());
-  assert.equal(view.root.findByProps({ role: "switch" }).props["aria-checked"], false);
-  act(() => view.unmount());
-});
-
-test("mismatched passwords fail client check before calling registerUser", async () => {
-  const view = mount(modal());
-  act(() => button(view, "Don't have an account? Register").props.onClick());
-  await submit(view, "Register", {
-    firstName: "First",
-    lastName: "Last",
-    email: "person@example.com",
-    password: "valid-passphrase",
-    confirmPassword: "different",
-  });
-  assert.match(alert(view), /Passwords do not match/);
-  assert.equal(calls.length, 0);
-  act(() => view.unmount());
-});
-
-test("admin login redirects to /admin while ordinary login stays on page", async () => {
-  let view = mount(modal());
-  await submit(view, "Log in", {
-    email: profile.email,
-    password: "valid-passphrase",
-  });
-  assert.equal(calls[0][1].adminMode, false);
-  assert.equal(pushes.length, 0);
-  assert.deepEqual(openChanges, [false]);
-  act(() => view.unmount());
-
-  openChanges = [];
-  view = mount(modal());
-  loginResult = {
-    ok: true,
-    success: true,
-    isAdmin: true,
-    redirectTo: "/admin",
-  };
-  nextSession = { user: { ...profile, role: "ADMIN" } };
-  act(() => view.root.findByProps({ role: "switch" }).props.onClick());
-  await submit(view, "Log in", {
-    email: profile.email,
-    password: "valid-passphrase",
-  });
-  assert.equal(calls.at(-1)[1].adminMode, true);
-  assert.deepEqual(pushes, ["/admin"]);
-  act(() => view.unmount());
-});
-
-test("authenticated account dialog exposes the customer session and logs out", async () => {
-  initialSession = { user: { ...profile } };
-  const view = mount(modal());
-  assert.match(content(view.root), /Customer session/);
-
-  await act(async () => {
-    await button(view, "Log out").props.onClick();
-  });
-  assert.ok(calls.some(([name]) => name === "logout"));
-  assert.deepEqual(openChanges, [false]);
-  act(() => view.unmount());
-});
-
-test("profile distinguishes account role from session mode and offers staff reauthentication only when needed", () => {
+test("кабинет: служебный вход предлагается только когда нужен", () => {
+  // Роль и режим сессии теперь живут в обзоре кабинета (серверная разметка),
+  // а форма личных данных показывает только подсказку о повторном входе.
   initialSession = { user: { ...profile } };
   let view = mount(
-    React.createElement(ProfileForm, {
+    React.createElement(ProfileDetailsForm, {
       sessionRole: "USER",
       initialUser: { ...profile, role: "FOUNDER" },
-    })
+    }),
   );
-  assert.match(content(view.root), /Account role: FOUNDER/);
-  assert.match(content(view.root), /Customer session/);
   assert.match(content(view.root), /Staff tools require a separate sign-in/);
-  assert.ok(view.root.findAllByType("a").some((link) => link.props.href === "/login?mode=admin"));
+  assert.ok(
+    view.root
+      .findAllByType("a")
+      .some((link) => link.props.href === "/login?mode=admin"),
+  );
   act(() => view.unmount());
 
   view = mount(
-    React.createElement(ProfileForm, {
+    React.createElement(ProfileDetailsForm, {
       sessionRole: "USER",
       initialUser: { ...profile, role: "USER" },
-    })
+    }),
   );
   assert.doesNotMatch(content(view.root), /Staff tools require a separate sign-in/);
   act(() => view.unmount());
 
   initialSession = { user: { ...profile, role: "FOUNDER" } };
   view = mount(
-    React.createElement(ProfileForm, {
+    React.createElement(ProfileDetailsForm, {
       sessionRole: "FOUNDER",
       initialUser: { ...profile, role: "FOUNDER" },
-    })
+    }),
   );
-  assert.match(content(view.root), /Staff session/);
   assert.doesNotMatch(content(view.root), /Staff tools require a separate sign-in/);
   act(() => view.unmount());
 });
 
-test("profile password form submits only password fields and signs out after success", async () => {
+test("кабинет: страница держит роль, режим сессии и оглавление разделов", () => {
+  const source = fs.readFileSync(
+    path.join(__dirname, "..", "app", "(site)", "account", "page.tsx"),
+    "utf8",
+  );
+  assert.match(source, /t\("roleLabel"\)/, "роль аккаунта видна в обзоре");
+  assert.match(source, /t\("sessionLabel"\)/, "режим сессии виден в обзоре");
+  assert.match(source, /t\("navLabel"\)/, "у кабинета есть оглавление разделов");
+  assert.match(
+    source,
+    /href=\{`#\$\{section\.id\}`\}/,
+    "оглавление строится якорями разделов",
+  );
+  for (const id of ["overview", "profile", "security", "orders"]) {
+    assert.ok(source.includes(`id="${id}"`), `раздел #${id} существует на странице`);
+  }
+  assert.match(source, /Promise\.allSettled/, "чтение аккаунта не роняет кабинет");
+});
+
+test("кабинет: форма пароля отправляет только пароли и разлогинивает", async () => {
   initialSession = { user: { ...profile } };
-  const view = mount(React.createElement(ProfileForm, {
-    sessionRole: "USER",
-    initialUser: profile,
-  }));
+  const view = mount(React.createElement(PasswordForm));
   const values = {
     "current-password": "current-password",
     "new-password": "a-new-long-passphrase",
@@ -467,7 +398,7 @@ test("profile password form submits only password fields and signs out after suc
     act(() => view.root.findByProps({ id }).props.onChange({ target: { value } }));
   }
   await act(async () => {
-    await view.root.findAllByType("form")[1].props.onSubmit({ preventDefault() {} });
+    await view.root.findByType("form").props.onSubmit({ preventDefault() {} });
   });
   assert.deepEqual(calls.find(([name]) => name === "change-password"), [
     "change-password",
@@ -479,6 +410,22 @@ test("profile password form submits only password fields and signs out after suc
   ]);
   assert.ok(calls.some(([name]) => name === "signOut"));
   assert.ok(pushes.includes("/login"));
+  act(() => view.unmount());
+});
+
+test("кабинет: выход вызывает серверный экшен и локальную сессию", async () => {
+  initialSession = { user: { ...profile } };
+  const view = mount(React.createElement(LogoutButton));
+  const logoutButton = view.root
+    .findAllByType("button")
+    .find((node) => content(node) === "Log out");
+  assert.ok(logoutButton, "кнопка выхода подписана");
+  await act(async () => {
+    await logoutButton.props.onClick();
+  });
+  assert.ok(calls.some(([name]) => name === "logout"));
+  assert.ok(calls.some(([name]) => name === "signOut"));
+  assert.ok(replacements.includes("/"));
   act(() => view.unmount());
 });
 

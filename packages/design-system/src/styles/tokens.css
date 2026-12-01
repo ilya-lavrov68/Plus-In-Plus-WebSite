@@ -25,13 +25,47 @@
   color-scheme: dark;
 
   /* ── 1. Примитивы бренда ────────────────────────────────────────────────── */
+  /*
+   * Акцент — фисташковый, как у Liner: #DCF4CA с тёмным текстом #10140D.
+   * Им работают заливка главного действия, метки и фокус. Пара даёт 14.9:1,
+   * поэтому акцент читается и как заливка кнопки, и как цвет текста.
+   */
+  --pip-pistachio: #dcf4ca;
+  /* Наведение: та же фисташка ступенью плотнее, без смены оттенка. */
+  --pip-pistachio-strong: #c4e8a8;
+  /* Текст на фисташке. */
+  --pip-ink-on-accent: #10140d;
+
+  /*
+   * Butter Cream остаётся тоном знака и последней ступенью градиентов:
+   * логотип не должен терять тёплый тон из-за смены акцента интерфейса.
+   */
+  --pip-butter-cream: #f4e4b8;
+  --pip-butter-cream-strong: #e9d69d;
+  /* Soft Ink — текст на светлых нейтралях (#EEEEEE и выше). */
+  --pip-soft-ink: #23201b;
+
   --pip-accent-neutral: #eeeeee;
   --pip-accent-neutral-strong: #e2e2e2;
-  --pip-accent-signal: #ffff01;
-  --pip-accent-signal-strong: #e2e200;
-  --pip-ink-light: #0e1015;
+  /* Значения продублированы литералами намеренно: палитра — утверждённые
+     владельцем hex-значения, а не цепочка ссылок, которую нельзя проверить
+     контраст-тестом. Имена `butter-cream`/`soft-ink` — те же цвета. */
+  --pip-accent-signal: #dcf4ca;
+  --pip-accent-signal-strong: #c4e8a8;
+  --pip-ink-light: #10140d;
   --pip-ink-dark: #eeeeee;
-  --pip-surface-dark: #110f10;
+  /*
+   * Поверхности — три ступени, как в плеере Liner:
+   *   canvas #000 — холст страницы и футер,
+   *   surface #0A0A0A — рабочая поверхность,
+   *   elevated #141414 — выпадающие меню и модалки,
+   *   panel #1A1A1A — вложенные панели.
+   * Ступень всегда светлее предыдущей: elevation выражается тоном.
+   */
+  --pip-canvas: #000000;
+  --pip-surface-dark: #0a0a0a;
+  --pip-elevated: #141414;
+  --pip-panel: #1a1a1a;
   --pip-surface-gray: #2b292a;
   /*
    * Правила растра (hazeglow) — общие для сайта и кабинета:
@@ -89,7 +123,14 @@
   --md-sys-shape-corner-extra-large: 28px;
   --md-sys-shape-corner-extra-large-increased: 32px;
   --md-sys-shape-corner-extra-extra-large: 48px;
-  --md-sys-shape-corner-full: 999px;
+  /*
+   * Капсула осталась только для аватаров и точек-индикаторов: владелец
+   * отказался от пилюль в интерфейсе, поэтому кнопки, метки и панели
+   * держатся ступеней small…large. Значение вынесено отдельным именем, чтобы
+   * поиск `corner-full` в разметке сразу показывал исключения.
+   */
+  --md-sys-shape-corner-avatar: 999px;
+  --md-sys-shape-corner-full: var(--md-sys-shape-corner-avatar);
 
   /* ── 4. Слои состояний ───────────────────────────────────────────────────── */
   --md-sys-state-hover-opacity: 0.08;
@@ -202,8 +243,8 @@
   /* ── 8. Цветовые роли M3 (тёмная схема) ─────────────────────────────────── */
   --md-sys-color-primary: var(--pip-accent-signal);
   --md-sys-color-on-primary: var(--pip-ink-light);
-  --md-sys-color-primary-container: #3d3a00;
-  --md-sys-color-on-primary-container: #ffffb0;
+  --md-sys-color-primary-container: #3b3423;
+  --md-sys-color-on-primary-container: #f7ecc9;
   --md-sys-color-secondary: var(--pip-accent-neutral);
   --md-sys-color-on-secondary: var(--pip-ink-light);
   --md-sys-color-secondary-container: #2b292a;

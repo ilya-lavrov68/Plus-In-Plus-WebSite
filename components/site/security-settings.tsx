@@ -14,7 +14,6 @@ import {
 } from "@/app/actions/mfa";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
@@ -99,19 +98,17 @@ export function SecuritySettings({ required, initialTotpEnabled, initialPasskeys
   }
 
   return (
-    <Card className="glass-panel mt-6 bg-background/65">
-      <CardHeader>
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <CardTitle>{t("title")}</CardTitle>
-          <Badge variant={totpEnabled || passkeys.length ? "secondary" : "outline"}>
-            {totpEnabled || passkeys.length ? t("enabled") : t("notEnabled")}
-          </Badge>
-        </div>
-        <p className="text-sm leading-relaxed text-muted-foreground">{t("subtitle")}</p>
-      </CardHeader>
-      <CardContent className="space-y-6">
+    <div>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h3 className="type-title text-foreground">{t("title")}</h3>
+        <Badge variant={totpEnabled || passkeys.length ? "secondary" : "outline"}>
+          {totpEnabled || passkeys.length ? t("enabled") : t("notEnabled")}
+        </Badge>
+      </div>
+      <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{t("subtitle")}</p>
+      <div className="mt-6 space-y-6">
         {required && !totpEnabled && passkeys.length === 0 ? (
-          <p role="alert" className="rounded-md bg-destructive/10 p-3 text-sm text-destructive">
+          <p className="rounded-[var(--radius-md)] bg-white/[0.04] p-3 text-sm text-foreground">
             {t("requiredForStaff")}
           </p>
         ) : null}
@@ -329,7 +326,7 @@ export function SecuritySettings({ required, initialTotpEnabled, initialPasskeys
             </div>
           </section>
         ) : null}
-      </CardContent>
-    </Card>
+      </div>
+    </div>
   );
 }

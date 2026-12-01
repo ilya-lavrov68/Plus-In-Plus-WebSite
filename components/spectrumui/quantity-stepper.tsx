@@ -275,7 +275,7 @@ export function QuantityStepper({
   )
 
   const buttonClasses = cn(
-    "flex shrink-0 touch-manipulation items-center justify-center rounded-full text-muted-foreground transition-colors",
+    "flex shrink-0 touch-manipulation items-center justify-center rounded-sm text-muted-foreground transition-colors",
     "hover:bg-white/[0.08] hover:text-foreground",
     "focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
     button,
@@ -294,7 +294,7 @@ export function QuantityStepper({
       role="group"
       aria-label="Quantity"
       className={cn(
-        "inline-flex select-none items-center rounded-full border border-border bg-card",
+        "inline-flex select-none items-center rounded-sm border border-border bg-card",
         disabled && "pointer-events-none opacity-50",
         container,
         className,

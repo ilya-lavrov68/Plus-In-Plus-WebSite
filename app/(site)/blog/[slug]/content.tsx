@@ -8,7 +8,7 @@ import { getPublishedPosts } from "@/lib/data";
 import { getRequestLocale } from "@/lib/request-locale";
 import { getRequestTranslations } from "@/lib/server-i18n";
 import { renderPostContent } from "@/lib/post-content";
-import { mergeCatalogPosts } from "@/lib/studio-catalog";
+import { mergeCatalogPosts, STUDIO_BLOG_POSTS } from "@/lib/studio-catalog";
 
 export default async function BlogPostContent({ slug }: { slug: string }) {
   const [dbPosts, locale, t] = await Promise.all([
@@ -16,7 +16,14 @@ export default async function BlogPostContent({ slug }: { slug: string }) {
     getRequestLocale(),
     getRequestTranslations("blog"),
   ]);
-  const allPosts = localizeBlogPosts(mergeCatalogPosts(dbPosts), t, locale);
+  // Та же подстановка, что на главной и в индексе журнала: статья из реестра
+  // открывается, пока её нет в базе.
+  const mergedPosts = mergeCatalogPosts(dbPosts);
+  const allPosts = localizeBlogPosts(
+    mergedPosts.length ? mergedPosts : STUDIO_BLOG_POSTS,
+    t,
+    locale,
+  );
 
   const index = allPosts.findIndex((item) => item.slug === slug);
   if (index === -1) {

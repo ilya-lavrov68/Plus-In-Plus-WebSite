@@ -81,7 +81,7 @@ const ProductDetail1 = ({
           </div>
 
           <div className="flex flex-col lg:col-span-6">
-            <Badge variant="outline" className="w-fit rounded-full px-3.5 py-1">
+            <Badge variant="outline" className="w-fit rounded-sm px-3.5 py-1">
               {categoryLabel}
             </Badge>
 
@@ -126,7 +126,7 @@ const ProductDetail1 = ({
                         key={idx}
                         className="flex items-start gap-3 text-sm leading-relaxed text-muted-foreground"
                       >
-                        <span className="mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full bg-secondary text-foreground">
+                        <span className="mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-xs bg-secondary text-foreground">
                           <Check className="size-3.5" />
                         </span>
                         <span>{item}</span>
