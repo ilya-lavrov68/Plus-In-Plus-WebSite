@@ -43,7 +43,9 @@ export default async function TermsPage() {
         <Separator className="my-12" />
 
         <div className="space-y-10 text-base leading-[1.8] text-muted-foreground">
-          <section className="space-y-3.5">
+          {/* Якоря читает подвал: «Пользовательское соглашение» — правила
+              аккаунта, «Оферта» — раздел о заявках и ценах. */}
+          <section id="agreement" className="scroll-mt-24 space-y-3.5">
             <h2 className="text-2xl font-semibold tracking-tight text-foreground">
               {isRu ? "1. Сайт и аккаунт" : "1. Website and accounts"}
             </h2>
@@ -54,7 +56,7 @@ export default async function TermsPage() {
             </p>
           </section>
 
-          <section className="space-y-3.5">
+          <section id="offer" className="scroll-mt-24 space-y-3.5">
             <h2 className="text-2xl font-semibold tracking-tight text-foreground">
               {isRu ? "2. Заявки, сметы и цены" : "2. Requests, estimates, and pricing"}
             </h2>

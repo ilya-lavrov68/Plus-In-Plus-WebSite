@@ -48,6 +48,31 @@ test("подвал — четыре колонки, как у Liner", () => {
   assert.ok(!/getServices|listServices|services\.map/.test(data), "каталог услуг в подвал не тянется");
 });
 
+test("каждая ссылка подвала ведёт туда, где цель есть", () => {
+  // Подвал — последний экран страницы: ссылка в пустоту здесь заметнее всего.
+  // Хэш-адреса проверяются по файлу, который этот маршрут рендерит.
+  const anchors = {
+    "/line-launcher#download": ["components/site/line-launcher-view.tsx", "download"],
+    "/studio#process": ["components/site/studio-view.tsx", "process"],
+    "/studio#partners": ["components/site/studio-view.tsx", "partners"],
+    "/terms#offer": ["app/(site)/terms/page.tsx", "offer"],
+    "/terms#agreement": ["app/(site)/terms/page.tsx", "agreement"],
+  };
+  for (const [href, [file, id]] of Object.entries(anchors)) {
+    assert.ok(data.includes(`"${href}"`), `подвал ведёт на ${href}`);
+    assert.match(
+      read(file),
+      new RegExp(`id="${id}"`),
+      `${href}: в ${file} нет якоря #${id}`,
+    );
+  }
+  // Верхнее меню сюда же: адреса разделов должны существовать как маршруты.
+  for (const route of ["line-launcher", "work", "services", "studio", "blog", "profile", "contact", "privacy", "terms"]) {
+    const candidates = [`app/(site)/${route}/page.tsx`, `app/(site)/${route}/(index)/page.tsx`];
+    assert.ok(candidates.some((file) => fs.existsSync(path.join(rootDir, file))), `нет маршрута /${route}`);
+  }
+});
+
 test("подвал плоский: hairline вместо рамок и ни одного эффекта", () => {
   assert.doesNotMatch(source, /pip-glass|backdrop-blur|backdrop-filter/, "в подвале нет стекла");
   assert.doesNotMatch(source, /shadow-|drop-shadow/, "в подвале нет теней");

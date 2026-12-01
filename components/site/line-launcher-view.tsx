@@ -192,7 +192,8 @@ export async function LineLauncherView() {
         </div>
       </section>
 
-      <section className="relative pb-16 md:pb-20">
+      {/* `id="download"` — цель ссылки «Скачать» в подвале. */}
+      <section id="download" className="relative scroll-mt-24 pb-16 md:pb-20">
         <div className="container relative z-10">
           {product && product.downloads.length > 0 ? (
             <ProductDownloads
