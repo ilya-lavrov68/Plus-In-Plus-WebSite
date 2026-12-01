@@ -1,22 +1,8 @@
 {
-  "generatedAt": "2026-12-01T09:17:38.362Z",
-  "baseUrl": "http://127.0.0.1:3000",
+  "generatedAt": "2026-12-01T09:29:49.421Z",
+  "baseUrl": "http://127.0.0.1:43839",
   "mode": "production",
   "shots": [
-    {
-      "route": "/ru",
-      "viewport": "desktop",
-      "width": 1440,
-      "title": "Plus In Plus — дизайн-студия",
-      "file": "docs/redesign/screens/home-ru-desktop.webp"
-    },
-    {
-      "route": "/ru",
-      "viewport": "mobile",
-      "width": 390,
-      "title": "Plus In Plus — дизайн-студия",
-      "file": "docs/redesign/screens/home-ru-mobile.webp"
-    },
     {
       "route": "/",
       "viewport": "desktop",
@@ -191,6 +177,34 @@
       "width": 390,
       "title": "Блог — Plus In Plus",
       "file": "docs/redesign/screens/blog-ru-mobile.webp"
+    },
+    {
+      "route": "/ru",
+      "viewport": "desktop",
+      "width": 1440,
+      "title": "Plus In Plus — дизайн-студия",
+      "file": "docs/redesign/screens/home-ru-desktop.webp"
+    },
+    {
+      "route": "/ru",
+      "viewport": "mobile",
+      "width": 390,
+      "title": "Plus In Plus — дизайн-студия",
+      "file": "docs/redesign/screens/home-ru-mobile.webp"
+    },
+    {
+      "route": "/",
+      "viewport": "desktop",
+      "width": 1440,
+      "title": "Plus In Plus — design studio",
+      "file": "docs/redesign/screens/home-en-desktop.webp"
+    },
+    {
+      "route": "/",
+      "viewport": "mobile",
+      "width": 390,
+      "title": "Plus In Plus — design studio",
+      "file": "docs/redesign/screens/home-en-mobile.webp"
     }
   ]
 }

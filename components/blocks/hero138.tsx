@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 
+import { GlowLayer } from "@/components/site/glow-layer";
 import { GradientField } from "@/components/site/gradient-field";
 import { ProductFrame } from "@/components/site/product-frame";
 import { Button } from "@/components/ui/button";
@@ -69,6 +70,11 @@ const Hero138 = ({
         кромка никогда не совпадает с кромкой полосы и не читается швом.
       */}
       <GradientField preset="hero" intensity={0.65} fixed />
+      {/*
+        Второй слой — свечение hazeglow: мягкое поле без растра, только в
+        браузере. Больше двух слоёв на странице нет.
+      */}
+      <GlowLayer preset="hero" intensity={0.5} />
 
       <div className="container relative z-10 flex flex-1 flex-col pt-10 pb-14 md:pt-16 md:pb-20">
         <h1 className="type-display max-w-[22ch] text-balance">

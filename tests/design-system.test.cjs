@@ -606,8 +606,9 @@ test("поле ввода читается: тёмная поверхность,
   );
 });
 
-test("фон страниц — градиентное поле, а не растр", () => {
-  // Решение владельца: dither отменяется, остаются обычные CSS-градиенты.
+test("фон страниц — градиент и один слой свечения, без растра", () => {
+  // Решение владельца: dither отменяется, hazeglow остаётся. Поэтому фон — два
+  // слоя: обычный CSS-градиент и мягкое свечение поверх него.
   const fields = read("lib/gradient-fields.ts");
   const field = read("components/site/gradient-field.tsx");
 
@@ -635,16 +636,20 @@ test("фон страниц — градиентное поле, а не рас�
     "при «меньше движения» поле статично",
   );
 
+  const hero = read("components/blocks/hero138.tsx");
+  assert.match(hero, /<GradientField preset="hero"/, "первый экран получает свой пресет");
   assert.match(
-    read("components/blocks/hero138.tsx"),
-    /<GradientField preset="hero"/,
-    "первый экран получает свой пресет",
+    hero,
+    /<GlowLayer preset="hero"/,
+    "поверх градиента лежит единственный слой свечения",
   );
   const launcher = read("components/site/line-launcher-view.tsx");
   assert.match(launcher, /<GradientField preset="product"/, "страница софта получает холодный пресет");
   assert.doesNotMatch(launcher, /GradientField[\s\S]{0,200}GradientField/, "фон один на страницу");
 
-  // Растр и его обвязка удалены из проекта целиком.
+  // Обвязка вокруг растра остаётся снятой: пресеты, клетки, поверхности и
+  // холсты в карточках не возвращаются. Сама библиотека возвращается, но
+  // ровно в одном месте — GlowLayer.
   for (const retired of [
     "lib/hazeglow-presets.ts",
     "lib/hazeglow-scale.ts",
@@ -657,10 +662,9 @@ test("фон страниц — градиентное поле, а не рас�
   ]) {
     assert.equal(fs.existsSync(path.resolve(__dirname, "..", retired)), false, `${retired} удалён`);
   }
-  assert.equal(
+  assert.ok(
     Object.keys(JSON.parse(read("package.json")).dependencies).includes("hazeglow"),
-    false,
-    "зависимость hazeglow снята",
+    "зависимость hazeglow на месте: владелец просил вернуть свечение",
   );
 
   // Пиксельные спрайты сняты с сайта целиком: компонент, генератор, ассеты и кадровая анимация.
@@ -896,21 +900,43 @@ test("шапки полос главной: один компонент и бе�
   assert.match(read("components/site/closing-band.tsx"), /type-display-medium/);
 });
 
-test("растра в компонентах нет: поле живёт только в GradientField", () => {
-  // Решение владельца: dither отменён. Значит, ни одна карточка, полоса или
-  // строка не рисует собственного поля — только общий градиентный слой.
+test("hazeglow живёт в одном слое и не рисует растр", () => {
+  // Решение владельца: dither отменён, но библиотека нужна. Значит, холст
+  // разрешён ровно одному файлу — GlowLayer; карточки, полосы и строки своего
+  // поля по-прежнему не рисуют, и растровых эффектов нет ни у кого.
   const files = filesUnder("components").filter((file) => /\.tsx$/.test(file));
   for (const file of files) {
     const source = read(file);
+    if (file === "components/site/glow-layer.tsx") continue;
+    // Растровые обёртки прошлой итерации и любой собственный холст закрыты;
+    // библиотеку разрешено импортировать только слою свечения.
     assert.doesNotMatch(
       source,
-      /HazeSurface|Hazeglow|hazeglow|<canvas/,
-      `${file}: растр вернулся в компонент`,
+      /HazeSurface|HoverGlow|SectionGlow|PageGlow|<canvas/,
+      `${file}: холст вернулся в компонент`,
+    );
+    assert.doesNotMatch(
+      source,
+      /from "hazeglow"|require\("hazeglow"\)/,
+      `${file}: библиотеку импортирует только GlowLayer`,
     );
   }
 
-  // Единственное место с градиентом — GradientField; в нём нет ни canvas,
-  // ни клиентского JS.
+  const glow = read("components/site/glow-layer.tsx");
+  assert.match(glow, /"use client"/, "слой свечения — клиентский компонент");
+  assert.match(glow, /effect: "none"/, "растровые эффекты библиотеки выключены");
+  assert.match(glow, /motion: "none"/, "свечение не двигается и не мигает");
+  assert.match(glow, /ssr: false/, "на сервере холст не нужен: разметка не ждёт библиотеку");
+  // В конфигурации выбирается только «нет эффекта»: растровые режимы
+  // библиотеки не включаются ни одним пресетом.
+  assert.doesNotMatch(
+    glow,
+    /effect: "(dither|ascii|halftone|pixelate|glass)"/,
+    "ни dither, ни прочих растровых эффектов",
+  );
+  assert.doesNotMatch(glow, /haze-surface|HazeSurface/, "старая поверхность не вернулась");
+
+  // Градиент остаётся серверным CSS-слоем: в нём нет ни canvas, ни JS.
   const field = read("components/site/gradient-field.tsx");
   assert.doesNotMatch(field, /"use client"|useEffect|canvas/, "поле — серверный CSS-слой");
 });
