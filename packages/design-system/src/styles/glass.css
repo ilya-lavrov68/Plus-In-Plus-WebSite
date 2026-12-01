@@ -71,14 +71,7 @@
   height: var(--pip-header-height);
   pointer-events: none;
   background-color: var(--pip-surface-dark);
-  transition: background-color 160ms var(--pip-motion-hover);
 }
-
-/* Открытое меню: шапка в тон листа, кромка под ней не нужна. */
-.pip-header-surface[data-lifted="true"] {
-  background-color: var(--pip-elevated);
-}
-
 /*
  * Волосяная линия кромки шапки. Отдельный элемент, а не `border` и не
  * псевдоэлемент: слой шапки стоит ровно по высоте, и линия живёт на её
@@ -178,76 +171,109 @@ html[data-scrolling="1"] .pip-glass-lift {
  * она не перехватывает указатель и не попадает в обход клавиатурой, поэтому
  * невидимый лист под шапкой больше не мешает закрывать меню.
  */
+/*
+ * Мега-меню: лист, который разворачивается из шапки.
+ *
+ * Раскрытие — не сдвиг и не проявление поверх шапки, а рост собственной
+ * высоты листа: строка сетки идёт от `0fr` к `1fr`, содержимое обрезается по
+ * мере роста. Поэтому меню «выезжает» из-под шапки, а не накрывает её.
+ */
 .pip-mega {
   opacity: 0;
   visibility: hidden;
-  transform: translateY(-4px);
-  transition:
-    opacity 120ms var(--pip-motion-hover),
-    transform 180ms var(--pip-motion-jelly),
-    visibility 0s linear 180ms;
+  transition: visibility 0s linear 320ms, opacity 140ms var(--pip-motion-hover);
 }
 
 .pip-mega[data-open="true"] {
   opacity: 1;
   visibility: visible;
-  transform: none;
-  transition:
-    opacity 120ms var(--pip-motion-hover),
-    transform 180ms var(--pip-motion-jelly),
-    visibility 0s;
+  transition: visibility 0s, opacity 140ms var(--pip-motion-hover);
+}
+
+.pip-unfurl {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 320ms var(--pip-motion-jelly);
+}
+
+.pip-mega[data-open="true"] .pip-unfurl {
+  grid-template-rows: 1fr;
+}
+
+.pip-unfurl-inner {
+  min-height: 0;
+  overflow: hidden;
 }
 
 @media (prefers-reduced-motion: reduce) {
   .pip-mega,
-  .pip-mega[data-open="true"] {
-    transform: none;
+  .pip-mega[data-open="true"],
+  .pip-unfurl,
+  .pip-mega[data-open="true"] .pip-unfurl {
     transition: none;
   }
 }
 
 /*
- * Вгибание кромки — отдельная полоса под шапкой, а не маска на всей шапке.
+ * Вгибание кромки — часть листа, а не полоса под шапкой.
  *
- * Раньше вгиб вырезался маской из слоя шапки: при открытии меню перекрашивалась
- * и пересобиралась вся поверхность, отсюда и «мигание», и ощущение маски
- * поверх шапки. Теперь шапка не трогается вовсе. Под её кромкой живёт полоса
- * высотой в радиус вгиба, а в ней — два «наплыва»: квадраты тона панели с одним
- * скруглённым нижним углом. Квадрат с таким углом — это ровно площадь над
- * вогнутой дугой, поэтому кромка заворачивает вниз без масок и без круговых
- * градиентов.
+ * Наплыв — квадрат тона листа вплотную к верхнему углу панели. Внутри
+ * квадрата лежит окружность радиусом в его сторону, и квадрат закрашивается
+ * только снаружи неё (тень с огромным spread, обрезанная размером квадрата).
+ * Материал остаётся над дугой: дуга касательна и к низу шапки, и к борту
+ * листа, поэтому кромка заворачивается вниз вогнуто — это вгиб, а не
+ * выпуклый уголок. Ни масок, ни круговых градиентов здесь нет.
  *
- * Полоса растёт от нуля до радиуса по пружинной кривой: вгиб «прилипает» к
- * появляющемуся листу, слегка перелетает и садится на место — как желе.
+ * Наплывы растут из угла листа по пружинной кривой: вгиб появляется вместе с
+ * меню и слегка перелетает, как желе.
  */
 .pip-notch {
   --pip-notch-depth: 14px;
-  height: 0;
-  transition: height 260ms var(--pip-motion-jelly);
-}
-
-.pip-notch[data-open="true"] {
-  height: var(--pip-notch-depth);
-}
-
-.pip-notch-flare {
   position: absolute;
   top: 0;
-  height: 100%;
   width: var(--pip-notch-depth);
-  background-color: var(--pip-elevated);
+  height: var(--pip-notch-depth);
+  overflow: hidden;
+  pointer-events: none;
+  transform: scale(0);
+  transform-origin: 100% 0;
+  transition: transform 320ms var(--pip-motion-jelly);
 }
 
-/* Левый наплыв заканчивается ровно на краю панели. */
-.pip-notch-flare-left {
-  left: calc(var(--pip-notch-left, 0px) - var(--pip-notch-depth));
-  border-bottom-left-radius: var(--pip-notch-depth);
+.pip-notch-right {
+  transform-origin: 0 0;
 }
 
-/* Правый — зеркально, от правого края панели. */
-.pip-notch-flare-right {
-  right: calc(var(--pip-notch-right, 0px) - var(--pip-notch-depth));
-  border-bottom-right-radius: var(--pip-notch-depth);
+.pip-mega[data-open="true"] .pip-notch {
+  transform: scale(1);
+}
+
+.pip-notch::before {
+  content: "";
+  position: absolute;
+  top: calc(var(--pip-notch-depth) * -1);
+  width: calc(var(--pip-notch-depth) * 2);
+  height: calc(var(--pip-notch-depth) * 2);
+  border-radius: 50%;
+  box-shadow: 0 0 0 999px var(--pip-elevated);
+}
+
+/* Левый наплыв: окружность сидит в его нижнем левом углу. */
+.pip-notch-left {
+  left: calc(var(--pip-notch-depth) * -1);
+}
+
+.pip-notch-left::before {
+  left: calc(var(--pip-notch-depth) * -1);
+}
+
+/* Правый — зеркально: окружность в его нижнем правом углу. */
+.pip-notch-right {
+  right: calc(var(--pip-notch-depth) * -1);
+}
+
+.pip-notch-right::before {
+  left: 0;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -257,15 +283,44 @@ html[data-scrolling="1"] .pip-glass-lift {
 }
 
 /*
- * Молочная вуаль поверх света.
+ * Свет фона: линейные переливы + вуаль с размытием.
  *
- * Второй слой из референса: он не рисует краску, а размывает то, что под ним, и
- * чуть подмешивает тон холста. Поэтому шейдер читается мягким пятном, а не
- * набором цветных полос, и текст поверх остаётся читаемым. Слой живёт только
- * внутри GlowLayer и не касается шапки: у неё своя, плоская поверхность.
+ * Градиенты только линейные и разных наклонов: тёплый вал из правого верхнего
+ * угла, холодная примесь из левого нижнего, ровный тёмный низ. Круговых
+ * градиентов нет — фон читается как свет из угла, а не как набор пятен.
+ *
+ * Переходы нарочно чуть резче, чем нужно глазу: их растворяет вуаль выше.
+ * Вместе получается мягкая дымка, а не «заплатка» поверх чёрного.
  */
-.pip-glow-veil {
-  background-color: rgb(var(--pip-glass-tint) / 0.18);
-  -webkit-backdrop-filter: blur(56px) saturate(125%);
-  backdrop-filter: blur(56px) saturate(125%);
+.pip-aurora {
+  background-color: #050404;
+  background-image:
+    /* Тёплый вал из правого верхнего угла — главный источник света. */
+    linear-gradient(208deg, #a06a3a 0%, #6d4826 10%, #2a2016 26%, rgb(0 0 0 / 0) 52%),
+    /* Второй, ниже и тише: он держит правый низ кадра, чтобы свет не «уезжал». */
+    linear-gradient(342deg, rgb(150 100 54 / 0.34) 0%, rgb(60 44 28 / 0.18) 18%, rgb(0 0 0 / 0) 42%),
+    /* Холодная примесь снизу слева: переливание, а не одна тёплая клякса. */
+    linear-gradient(150deg, rgb(112 138 186 / 0.4) 0%, rgb(44 55 74 / 0.26) 20%, rgb(0 0 0 / 0) 48%),
+    /* Ровный тёмный низ: на нём стоит текст и карточки. */
+    linear-gradient(180deg, #0e0c0a 0%, #050404 66%);
+}
+
+/*
+ * Вуаль поверх света.
+ *
+ * Слой не рисует краску: он размывает то, что под ним, и чуть подмешивает тон
+ * холста. Поэтому градиент читается мягким свечением, полос не видно, а текст
+ * поверх остаётся контрастным. Живёт только внутри AuroraLayer.
+ */
+.pip-aurora-veil {
+  background-color: rgb(var(--pip-glass-tint) / 0.14);
+  -webkit-backdrop-filter: blur(64px) saturate(120%);
+  backdrop-filter: blur(64px) saturate(120%);
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  /* Без размытия вуаль остаётся только тоном — фон не должен зеленеть. */
+  .pip-aurora-veil {
+    background-color: rgb(var(--pip-glass-tint) / 0.06);
+  }
 }

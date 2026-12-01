@@ -119,14 +119,10 @@ test("стекло: один рецепт, четыре роли и резерв
   // Шапка из стекла выведена: у неё своя плоская поверхность.
   // Шапка из стекла выведена: у неё своя плоская поверхность.
   assert.doesNotMatch(css, /pip-glass-rail/, "стеклянной рейки в системе больше нет");
-  const surface = css.slice(css.indexOf(".pip-header-surface"), css.indexOf(".pip-header-surface[data-lifted"));
+  const surface = css.slice(css.indexOf(".pip-header-surface"), css.indexOf(".pip-header-hairline {"));
   assert.match(surface, /background-color: var\(--pip-surface-dark\)/, "шапка — плоский тон");
   assert.doesNotMatch(surface, /backdrop-filter/, "в шапке нет размытия");
-  assert.match(
-    css,
-    /\.pip-header-surface\[data-lifted="true"\] \{[\s\S]{0,80}var\(--pip-elevated\)/,
-    "открытая шапка поднимается в тон панели",
-  );
+  assert.doesNotMatch(surface, /data-lifted|--pip-elevated/, "тон шапки не зависит от меню: маски нет");
   assert.match(
     css,
     /\.pip-header-hairline \{[\s\S]{0,260}rgb\(255 255 255 \/ 0\.08\)/,
@@ -135,8 +131,16 @@ test("стекло: один рецепт, четыре роли и резерв
 
   assert.match(css, /prefers-reduced-transparency: reduce/, "уважается настройка прозрачности");
 
-  // Светлячков нет: ни свечения, ни тени, ни рамки, ни блика.
-  assert.doesNotMatch(css, /box-shadow|drop-shadow|text-shadow/, "стекло без теней и свечения");
+  // Светлячков нет: ни свечения, ни тени, ни рамки, ни блика. Единственная
+  // тень в теме — материал кромки шапки: наплыв закрашивает площадь вокруг
+  // окружности, то есть рисует геометрию, а не свет. Она проверена отдельно.
+  const withoutNotch = css.replace(/\.pip-notch::before \{[^}]*\}/g, "");
+  assert.doesNotMatch(withoutNotch, /box-shadow|drop-shadow|text-shadow/, "стекло без теней и свечения");
+  assert.match(
+    css,
+    /\.pip-notch::before \{[^}]*box-shadow: 0 0 0 999px var\(--pip-elevated\)/,
+    "тень наплыва — материал кромки, а не свечение",
+  );
   assert.doesNotMatch(css, /\bborder:\s*\d/, "стекло без рамок");
   assert.doesNotMatch(css, /inset 0 1px/, "нет блика по кромке");
 });

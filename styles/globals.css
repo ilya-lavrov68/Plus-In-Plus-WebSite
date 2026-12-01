@@ -781,6 +781,16 @@
     flex-shrink: 0;
     flex-direction: column;
     border-radius: var(--radius-xl);
+    transition: width 180ms var(--pip-motion-hover);
+  }
+
+  /*
+   * Свёрнутая панель: на широком экране от неё остаётся узкий рельс с кнопкой
+   * возврата. Рабочая область забирает освободившуюся ширину — панель не
+   * «исчезает», а именно сворачивается.
+   */
+  .admin-md .admin-sidebar[data-collapsed="true"] {
+    width: 3.25rem;
   }
 
   /* Нижний док главных разделов: пилюля на стекле. */

@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 
-import { GlowLayer } from "@/components/site/glow-layer";
+import { AuroraLayer } from "@/components/site/aurora-layer";
 import { ProductFrame } from "@/components/site/product-frame";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -62,7 +62,7 @@ const Hero138 = ({
         className,
       )}
     >
-      <GlowLayer preset="hero" intensity={0.62} />
+      <AuroraLayer preset="hero" intensity={0.62} />
       <div className="container relative z-10 flex flex-1 flex-col pt-10 pb-14 md:pt-16 md:pb-20">
         <h1 className="type-display max-w-[22ch] text-balance">
           {headingPrimary}

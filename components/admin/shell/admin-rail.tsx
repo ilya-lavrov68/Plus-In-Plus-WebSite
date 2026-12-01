@@ -19,6 +19,8 @@ import {
   LogOut,
   Menu,
   Package,
+  PanelLeftClose,
+  PanelLeftOpen,
   Plus,
   Rocket,
   Settings,
@@ -87,6 +89,34 @@ function pathMatches(href: string, pathname: string) {
     : pathname === base || pathname.startsWith(`${base}/`);
 }
 
+const RAIL_KEY = "pip-admin-rail";
+const railListeners = new Set<() => void>();
+
+function subscribeRailCollapsed(onChange: () => void) {
+  railListeners.add(onChange);
+  return () => {
+    railListeners.delete(onChange);
+  };
+}
+
+function railCollapsedSnapshot() {
+  try {
+    return window.localStorage.getItem(RAIL_KEY) === "collapsed";
+  } catch {
+    // Приватный режим без хранилища: панель остаётся раскрытой.
+    return false;
+  }
+}
+
+function setRailCollapsed(next: boolean) {
+  try {
+    window.localStorage.setItem(RAIL_KEY, next ? "collapsed" : "open");
+  } catch {
+    // Запоминать некуда — состояние всё равно применится в этой вкладке.
+  }
+  for (const listener of railListeners) listener();
+}
+
 /**
  * Ссылка с параметрами активна только при точном совпадении вида списка:
  * «Календарь» и «Выполненные» живут на одной странице, их различает запрос.
@@ -131,6 +161,7 @@ export function AdminRail({
   navLabel,
   quickCreateHint,
   toggleLabel,
+  collapseLabel,
   dockLabel,
 }: {
   sections: RailSection[];
@@ -139,6 +170,8 @@ export function AdminRail({
   navLabel: string;
   quickCreateHint: string;
   toggleLabel: string;
+  /** Подпись кнопки «свернуть панель». */
+  collapseLabel: string;
   /** Подпись группы в подвале панели: у простого сайдбара она не нужна. */
   dockLabel?: string;
 }) {
@@ -150,6 +183,12 @@ export function AdminRail({
   const [manualKey, setManualKey] = React.useState<string | null>(null);
   const expandedKey = manualKey === null ? (active?.key ?? "") : manualKey;
   const initials = (user.email.split("@")[0] ?? "PIP").slice(0, 2).toUpperCase();
+
+  // Свёрнутый сайдбар: на широком экране панель можно убрать в узкий рельс.
+  // Состояние живёт в localStorage и читается как внешний источник — поэтому
+  // разметка на сервере и после гидрации совпадает, а лишних рендеров нет.
+  const collapsed = React.useSyncExternalStore(subscribeRailCollapsed, railCollapsedSnapshot, () => false);
+  const toggleCollapsed = () => setRailCollapsed(!collapsed);
 
   const body = (
     <>
@@ -172,6 +211,20 @@ export function AdminRail({
           className="grid size-8 place-items-center rounded-[var(--radius-sm)] text-on-surface-variant transition-colors hover:bg-white/[0.06] hover:text-on-surface lg:hidden"
         >
           <X className="size-4" aria-hidden="true" />
+        </button>
+        {/*
+          Свернуть панель на широком экране: рабочая область получает всю
+          ширину, а вернуть панель можно той же кнопкой из узкого рельса.
+        */}
+        <button
+          type="button"
+          aria-label={collapseLabel}
+          aria-expanded={!collapsed}
+          aria-controls="admin-rail-body"
+          onClick={toggleCollapsed}
+          className="hidden size-8 shrink-0 place-items-center rounded-[var(--radius-sm)] text-on-surface-variant transition-colors hover:bg-white/[0.06] hover:text-on-surface lg:grid"
+        >
+          <PanelLeftClose className="size-4" aria-hidden="true" />
         </button>
       </div>
 
@@ -350,8 +403,25 @@ export function AdminRail({
         </Link>
       </div>
 
-      <aside className="admin-sidebar hidden lg:flex" aria-label={navLabel}>
-        {body}
+      <aside
+        className="admin-sidebar hidden lg:flex"
+        aria-label={navLabel}
+        data-collapsed={collapsed ? "true" : "false"}
+        id="admin-rail-body"
+      >
+        {collapsed ? (
+          <button
+            type="button"
+            aria-label={collapseLabel}
+            aria-expanded={false}
+            onClick={toggleCollapsed}
+            className="mx-auto mt-3 grid size-8 place-items-center rounded-[var(--radius-sm)] text-on-surface-variant transition-colors hover:bg-white/[0.06] hover:text-on-surface"
+          >
+            <PanelLeftOpen className="size-4" aria-hidden="true" />
+          </button>
+        ) : (
+          body
+        )}
       </aside>
 
       {open ? (

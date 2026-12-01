@@ -46,6 +46,7 @@ export function adminLabels(locale: RequestLocale) {
       newPost: ru ? "Новый материал" : "New post",
       account: ru ? "Аккаунт" : "Account",
       toggle: ru ? "Свернуть или раскрыть панель" : "Toggle sidebar",
+      collapse: ru ? "Свернуть панель" : "Collapse sidebar",
     },
     dashboard: {
       range: ru ? "Диапазон" : "Range",

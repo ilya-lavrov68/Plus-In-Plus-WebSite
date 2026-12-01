@@ -104,14 +104,14 @@ test("свет собран из красок студии, без кислот�
   assert.doesNotMatch(palette, /#ffff01/i, "кислотного жёлтого нет");
   assert.doesNotMatch(palette, /#fff\b|#ffffff|255, 255, 255/i, "белого в палитре нет");
 
-  // Шейдер берёт краски из палитры и смешивает их на чёрном холсте.
-  const glow = read("components/site/glow-layer.tsx");
-  assert.match(glow, /background: "#000000"/, "холст шейдера чёрный");
-  assert.match(glow, /GLOW_PALETTE\.brown/, "в сетку уходит коричневый студии");
-  assert.match(glow, /GLOW_PALETTE\.blue/, "и холодная примесь");
+  // Краску рисует материал темы: линейные переливы и вуаль с размытием.
+  const aurora = read("components/site/aurora-layer.tsx");
+  assert.match(aurora, /pip-aurora/, "подложка — материал темы, а не локальный стиль");
+  assert.match(aurora, /pip-aurora-veil/, "поверх краски лежит вуаль с размытием");
+  assert.doesNotMatch(aurora, /radial-gradient|conic-gradient/, "круговых градиентов нет");
 });
 
-test("мега-панель — лист под шапкой с быстрым появлением", () => {
+test("мега-панель — лист, который разворачивается из шапки", () => {
   const navbar = read("components/blocks/navbar10.tsx");
 
   // Панель живёт в той же секции, что и шапка, а не в отдельном портале.
@@ -124,67 +124,62 @@ test("мега-панель — лист под шапкой с быстрым �
   );
   assert.doesNotMatch(navbar, /w-dvw/, "панель больше не на всю ширину окна");
 
-  // Лист проявляется из состояния, а не монтируется заново: поэтому анимация
-  // успевает проиграться и на открытии, и на закрытии.
+  // Лист позиционирован абсолютно: секция шапки остаётся высотой 4 rem и не
+  // накрывает первый экран — иначе на лендинге перестают нажиматься ссылки.
+  assert.match(
+    navbar,
+    /className="pip-mega pointer-events-auto absolute inset-x-0 top-16 z-20 hidden lg:block"/,
+    "лист вынут из потока: он не растягивает секцию шапки",
+  );
+  assert.match(navbar, /<section className="pointer-events-none fixed top-0 z-50 w-full">/, "секция шапки не ловит указатель");
+  assert.match(navbar, /className="container pointer-events-auto relative z-30/, "указатель ловит только строка шапки");
+  assert.doesNotMatch(navbar, /data-mega-dismiss/, "полноэкранного перехватчика под шапкой нет");
+
+  // Лист раскрывается из состояния, а не монтируется заново.
   assert.match(navbar, /data-open=\{megaOpen \? "true" : "false"\}/, "состояние листа — атрибут");
-  assert.match(navbar, /className="pip-mega relative z-10 hidden lg:block"/, "анимация живёт в теме");
   assert.match(navbar, /aria-hidden=\{!megaOpen\}/, "закрытый лист не читается скринридером");
   assert.match(navbar, /inert=\{!megaOpen\}/, "закрытый лист не ловит фокус и указатель");
   assert.match(navbar, /rounded-b-\[var\(--radius-lg\)\]/, "скруглён только низ листа");
 
-  // Вгибание кромки вернулось, но как отдельная полоса под шапкой, а не как
-  // маска на всей её поверхности: шапка при открытии не пересобирается.
-  assert.match(navbar, /data-notch=""/, "полоса вгиба — своя деталь шапки");
-  assert.match(navbar, /pip-notch-flare-left/, "левый наплыв кромки");
-  assert.match(navbar, /pip-notch-flare-right/, "правый наплыв кромки");
-  assert.match(navbar, /--pip-notch-left/, "левый край листа измеряется");
-  assert.match(navbar, /--pip-notch-right/, "правый край листа измеряется");
+  // Кромка вгиба — часть листа: два наплыва вплотную к его верхним углам.
+  // Направление дуги задаёт материал вокруг окружности, а не скругление угла:
+  // дуга касательна и к низу шапки, и к борту листа — это вгиб, а не выгиб.
+  assert.match(navbar, /className="pip-notch pip-notch-left"/, "левый наплыв кромки");
+  assert.match(navbar, /className="pip-notch pip-notch-right"/, "правый наплыв кромки");
+  assert.match(navbar, /className="pip-unfurl"/, "лист разворачивается по своей высоте");
+  assert.doesNotMatch(navbar, /--pip-notch-left|--pip-notch-right/, "края листа больше не измеряются скриптом");
+  assert.doesNotMatch(navbar, /sheetRef|notchRef/, "замера через ref больше нет");
   assert.doesNotMatch(
     navbar,
     /maskSize|maskPosition|maskComposite|maskImage/,
     "масок на шапке нет: вгиб нарисован геометрией",
   );
+
+  const glass = read("packages/design-system/src/styles/glass.css");
   assert.match(
-    read("packages/design-system/src/styles/glass.css"),
-    /\.pip-notch \{\n  --pip-notch-depth: 14px;\n  height: 0;\n  transition: height 260ms var\(--pip-motion-jelly\)/,
-    "полоса растёт по пружинной кривой — вгиб «прилипает» к листу",
+    glass,
+    /\.pip-mega\[data-open="true"\] \.pip-unfurl \{\n  grid-template-rows: 1fr;/,
+    "лист растёт строкой сетки: он выезжает из шапки, а не накрывает её",
+  );
+  assert.match(
+    glass,
+    /\.pip-notch::before \{[\s\S]{0,220}box-shadow: 0 0 0 999px var\(--pip-elevated\)/,
+    "наплыв — материал вокруг окружности: дуга вогнутая",
+  );
+  assert.match(
+    glass,
+    /\.pip-notch \{[\s\S]{0,260}transition: transform 320ms var\(--pip-motion-jelly\)/,
+    "наплывы растут по пружинной кривой вместе с листом",
   );
 
-  // Шапка отличается от закрытой тоном, но не высотой: страница не прыгает.
+  // Шапка не перекрашивается и не накрывается: меняется только волосок.
   assert.match(navbar, /pip-header-surface/, "шапка — плоская поверхность системы");
-  assert.match(navbar, /data-lifted=\{megaOpen \? "true" : "false"\}/, "шапка поднимается вместе с панелью");
+  assert.doesNotMatch(navbar, /pip-header-surface[\s\S]{0,120}data-lifted/, "тон шапки не зависит от меню");
   assert.match(navbar, /h-16 \[--pip-header-height:4rem\]/, "слой поверхности по высоте шапки");
   assert.match(navbar, /top-16 h-px bg-white\/\[0\.08\]/, "волосяная линия кромки на 4 rem");
   assert.doesNotMatch(navbar, /pip-glass|backdrop-blur|backdrop-filter/, "в шапке нет ни стекла, ни размытия");
-  assert.match(navbar, /bg-\[var\(--pip-elevated\)\]/, "лист — поднятый тон, тот же, что у открытой шапки");
-
-  const glass = read("packages/design-system/src/styles/glass.css");
-  const surface = glass.slice(glass.indexOf(".pip-header-surface {"), glass.indexOf(".pip-header-hairline {"));
-  assert.doesNotMatch(surface, /backdrop-filter/, "у шапки нет размытия");
-  assert.doesNotMatch(surface, /mask-image|mask-size/, "маски на слое шапки больше нет");
-  assert.match(surface, /height: var\(--pip-header-height\)/, "слой ровно по высоте шапки");
-  assert.match(surface, /background-color: var\(--pip-surface-dark\)/, "закрытая шапка на ступень выше холста");
-  assert.match(
-    glass,
-    /\.pip-header-surface\[data-lifted="true"\] \{\n  background-color: var\(--pip-elevated\)/,
-    "открытая шапка переходит в тон листа",
-  );
-  assert.match(
-    glass,
-    /\.pip-header-hairline\[data-lifted="true"\] \{\n  opacity: 0/,
-    "линия гаснет: шапка и лист — одна деталь",
-  );
-
-  // Появление быстрое: 120 мс на проявление, 140 мс на сдвиг в 4 px.
-  assert.match(glass, /\.pip-mega \{[\s\S]{0,260}opacity 120ms/, "проявление — 120 мс");
-  assert.match(glass, /\.pip-mega \{[\s\S]{0,360}transform 180ms var\(--pip-motion-jelly\)/, "сдвиг — 180 мс на пружине");
-  assert.match(glass, /\.pip-mega \{[\s\S]{0,160}transform: translateY\(-4px\)/, "лист въезжает на 4 px");
-  assert.match(glass, /visibility 0s linear 180ms/, "закрытый лист выключается после анимации");
-  assert.match(
-    glass,
-    /prefers-reduced-motion: reduce[\s\S]{0,200}\.pip-mega/,
-    "при «меньше движения» лист не едет",
-  );
+  assert.match(navbar, /bg-\[var\(--pip-elevated\)\]/, "лист — поднятый тон");
+  assert.match(read("packages/design-system/src/styles/glass.css"), /\.pip-mega \{[\s\S]{0,160}opacity: 0/, "закрытый лист скрыт состоянием темы");
 });
 
 test("виджет журнала в шапке — спокойный блок без автолистания", () => {
