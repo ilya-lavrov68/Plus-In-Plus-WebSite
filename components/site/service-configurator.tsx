@@ -132,7 +132,7 @@ export function ServiceConfigurator({
       <section
         aria-live="polite"
         className={cn(
-          "rounded-2xl bg-card p-6 sm:p-8",
+          "rounded-lg bg-[var(--pip-elevated)] p-6 sm:p-8",
           className
         )}
       >
@@ -157,7 +157,7 @@ export function ServiceConfigurator({
     <form
       onSubmit={handleSubmit}
       className={cn(
-        "rounded-2xl bg-card p-6 sm:p-8",
+        "rounded-lg bg-[var(--pip-elevated)] p-6 sm:p-8",
         className
       )}
     >
@@ -188,11 +188,11 @@ export function ServiceConfigurator({
                     <label
                       key={option.id}
                       className={cn(
-                        "cursor-pointer rounded-xl px-4 py-2.5 text-sm transition-colors",
+                        "cursor-pointer rounded-md px-4 py-2.5 text-sm transition-colors",
                         "focus-within:outline-solid focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-ring",
                         active
-                          ? "bg-foreground text-background"
-                          : "bg-secondary/40 text-foreground hover:bg-secondary hover:text-foreground"
+                          ? "bg-[var(--pip-accent-signal)] text-[#10140D] hover:bg-[var(--pip-accent-signal-strong)]"
+                          : "bg-white/[0.06] text-foreground hover:bg-white/[0.12]"
                       )}
                     >
                       <input
@@ -298,6 +298,9 @@ export function ServiceConfigurator({
             <Button
               type="submit"
               size="lg"
+              // Пока смета не собрана, действие не кричит акцентом:
+              // фисташковая заливка на 50 % читается светлой плашкой.
+              variant={estimate.complete ? "primary" : "neutral"}
               loading={pending}
               disabled={!estimate.complete}
             >

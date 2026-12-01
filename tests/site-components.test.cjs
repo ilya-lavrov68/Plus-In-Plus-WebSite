@@ -1102,8 +1102,15 @@ test("Blog11 and Blogpost11 render We're Up and Running with all 4 verbatim sect
     "обложки кадрируются по 4:3, а не вписываются с полями",
   );
   assert.ok(
-    listView.root.findAllByProps({ className: "relative aspect-[4/3] overflow-hidden bg-muted" }).length > 0,
+    listView.root.findAllByProps({ className: "relative aspect-[4/3] overflow-hidden bg-[var(--pip-canvas)]" }).length > 0,
     "контейнер обложки держит соотношение 4:3",
+  );
+  // Пока владелец не загрузил кадр, вместо одинаковой серой плоскости —
+  // наборная обложка с тоном рубрики: разметка, а не повторяющийся растр.
+  assert.match(
+    fs.readFileSync(path.resolve(__dirname, "../components/blocks/blog11.tsx"), "utf8"),
+    /POST_COVER_PLACEHOLDER[\s\S]{0,400}JournalCover/,
+    "плейсхолдер обложки заменён наборной обложкой",
   );
   assert.ok(postView.root.findAllByType("img").every((image) => /object-contain/.test(image.props.className)));
   const postText = textOf(postView.root);
@@ -1175,7 +1182,8 @@ test("Blog11 renders its localized empty state and translated category labels", 
   assert.match(emptyText, /Пока нет статей/);
   assert.match(emptyText, /Скоро опубликуем первую статью/);
   const categoryText = textOf(categoryView.root);
-  assert.equal(categoryText.split("Дизайн").length - 1, 2);
+  // Рубрика стоит и в наборе фильтров, и на обложке материала.
+  assert.equal(categoryText.split("Дизайн").length - 1, 3);
   act(() => {
     emptyView.unmount();
     categoryView.unmount();

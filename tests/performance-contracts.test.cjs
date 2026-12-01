@@ -82,11 +82,12 @@ test("blog cards carry a short excerpt but exclude article bodies and navigation
 
   const blogSource = source("components/blocks/blog11.tsx");
   assert.doesNotMatch(blogSource, /STUDIO_BLOG_POSTS|from "@\/lib\/studio-catalog"/);
+  // Страница услуги больше не показывает карточки статей: внизу — другие
+  // услуги, поэтому `toBlogCardData` ей не нужен.
   for (const file of [
     "components/site/blog-section.tsx",
     "app/(site)/blog/(index)/page.tsx",
     "app/(site)/blog/[slug]/content.tsx",
-    "app/(site)/services/[slug]/content.tsx",
   ]) {
     assert.match(source(file), /map\(toBlogCardData\)/, file);
   }
@@ -109,7 +110,6 @@ test("latest-post readers apply the database limit before mapping card content",
   assert.match(query.sql, /limit \?/);
   assert.equal(query.args[query.args.length - 1], 3);
   assert.match(source("app/(site)/(home)/page.tsx"), /getPublishedPosts\(3\)/);
-  assert.match(source("app/(site)/services/[slug]/content.tsx"), /getPublishedPosts\(3\)/);
 });
 
 test("sitemap keeps both unbounded reads but selects only URL and date fields", async () => {

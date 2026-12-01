@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-01T07:36:04.651Z",
+  "generatedAt": "2026-12-01T08:03:06.969Z",
   "baseUrl": "http://127.0.0.1:3000",
   "mode": "production",
   "shots": [
@@ -72,20 +72,6 @@
       "width": 390,
       "title": "Услуги — Plus In Plus",
       "file": "docs/redesign/screens/service-detail-ru-mobile.webp"
-    },
-    {
-      "route": "/ru/contact",
-      "viewport": "desktop",
-      "width": 1440,
-      "title": "Связаться с нами — Plus In Plus",
-      "file": "docs/redesign/screens/contact-ru-desktop.webp"
-    },
-    {
-      "route": "/ru/contact",
-      "viewport": "mobile",
-      "width": 390,
-      "title": "Связаться с нами — Plus In Plus",
-      "file": "docs/redesign/screens/contact-ru-mobile.webp"
     },
     {
       "route": "/ru/design-system",
@@ -179,6 +165,20 @@
       "file": "docs/redesign/screens/services-ru-mobile.webp"
     },
     {
+      "route": "/ru/services/sign-design",
+      "viewport": "desktop",
+      "width": 1440,
+      "title": "Дизайн вывески — Plus In Plus",
+      "file": "docs/redesign/screens/service-detail-ru-desktop.webp"
+    },
+    {
+      "route": "/ru/services/sign-design",
+      "viewport": "mobile",
+      "width": 390,
+      "title": "Дизайн вывески — Plus In Plus",
+      "file": "docs/redesign/screens/service-detail-ru-mobile.webp"
+    },
+    {
       "route": "/ru/blog",
       "viewport": "desktop",
       "width": 1440,
@@ -191,6 +191,20 @@
       "width": 390,
       "title": "Блог — Plus In Plus",
       "file": "docs/redesign/screens/blog-ru-mobile.webp"
+    },
+    {
+      "route": "/ru/contact",
+      "viewport": "desktop",
+      "width": 1440,
+      "title": "Связаться с нами — Plus In Plus",
+      "file": "docs/redesign/screens/contact-ru-desktop.webp"
+    },
+    {
+      "route": "/ru/contact",
+      "viewport": "mobile",
+      "width": 390,
+      "title": "Связаться с нами — Plus In Plus",
+      "file": "docs/redesign/screens/contact-ru-mobile.webp"
     }
   ]
 }

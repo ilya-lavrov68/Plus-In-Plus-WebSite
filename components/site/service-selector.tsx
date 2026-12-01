@@ -81,10 +81,10 @@ export function ServiceSelector({
                 key={service.id}
                 onClick={() => toggleService(service.id)}
                 className={cn(
-                  "cursor-pointer p-4 transition-colors duration-[var(--pip-motion-hover)]",
+                  "cursor-pointer rounded-md p-4 transition-colors duration-[var(--pip-motion-hover)]",
                   isSelected
-                    ? " bg-secondary/60"
-                    : " bg-card/60 hover:bg-white/[0.04]"
+                    ? "bg-white/[0.10]"
+                    : "bg-white/[0.04] hover:bg-white/[0.07]",
                 )}
               >
                 <div className="flex items-start gap-3">

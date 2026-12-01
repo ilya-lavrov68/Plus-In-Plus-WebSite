@@ -7,6 +7,7 @@ import { ArrowUpRight } from "lucide-react";
 import { DecryptText } from "@/components/site/motion/decrypt-text";
 import { Button } from "@/components/ui/button";
 import type { BlogCardData } from "@/lib/blog-card";
+import { POST_COVER_PLACEHOLDER } from "@/lib/content-placeholders";
 
 export interface Blog11Props {
   id?: string;
@@ -39,6 +40,40 @@ export interface Blog11Props {
   /** Первый материал крупным кадром. В компактном режиме выключен. */
   featured?: boolean;
   emptyEyebrow?: string;
+}
+
+
+/**
+ * Обложка материала без загруженного кадра.
+ *
+ * Пока владелец не загрузил свою картинку, вместо одинаковой серой плоскости
+ * журнал ставит наборную обложку: тон по рубрике и знак студии. Это разметка,
+ * а не растр, поэтому обложки не повторяются попиксельно и не тянут вес.
+ */
+const COVER_TONE: Record<BlogCardData["category"], string> = {
+  Design: "bg-[#F4E4B8]/[0.08]",
+  Studio: "bg-[#A0B2CF]/[0.10]",
+  Outdoor: "bg-[#6B4A2F]/[0.22]",
+};
+
+function JournalCover({
+  category,
+  categoryLabel,
+}: {
+  category: BlogCardData["category"];
+  categoryLabel: string;
+}) {
+  return (
+    <span
+      aria-hidden="true"
+      className={`absolute inset-0 flex items-end justify-between p-5 ${COVER_TONE[category] ?? "bg-white/[0.05]"}`}
+    >
+      <span className="font-mono text-[10px] tracking-[0.18em] text-white/45 uppercase">
+        {categoryLabel}
+      </span>
+      <span className="text-4xl leading-none font-light text-[#F4E4B8]/30">+</span>
+    </span>
+  );
 }
 
 const CATEGORY_ORDER: Array<BlogCardData["category"]> = ["Design", "Studio", "Outdoor"];
@@ -240,12 +275,19 @@ const Blog11 = ({
                       href={`/blog/${leadPost.slug}`}
                       className="group grid overflow-hidden rounded-2xl bg-card transition-colors duration-[var(--pip-motion-hover)] focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring md:grid-cols-[1.15fr_1fr]"
                     >
-                      <div className="relative aspect-[4/3] overflow-hidden bg-muted md:aspect-auto md:min-h-[19rem]">
-                        <img
-                          src={leadPost.image}
-                          alt=""
-                          className="size-full object-cover object-center"
-                        />
+                      <div className="relative aspect-[4/3] overflow-hidden bg-[var(--pip-canvas)] md:aspect-auto md:min-h-[19rem]">
+                        {leadPost.image && leadPost.image !== POST_COVER_PLACEHOLDER ? (
+                          <img
+                            src={leadPost.image}
+                            alt=""
+                            className="size-full object-cover object-center"
+                          />
+                        ) : (
+                          <JournalCover
+                            category={leadPost.category}
+                            categoryLabel={categoryLabel(leadPost.category)}
+                          />
+                        )}
                       </div>
                       <div className="flex flex-col justify-between gap-8 p-7 sm:p-10">
                         <div className="flex flex-col gap-5">
@@ -297,12 +339,19 @@ const Blog11 = ({
                         href={`/blog/${post.slug}`}
                         className="group flex h-full flex-col overflow-hidden rounded-2xl bg-card transition-colors duration-[var(--pip-motion-hover)] focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
                       >
-                        <div className="relative aspect-[4/3] overflow-hidden bg-muted">
-                          <img
-                            src={post.image}
-                            alt=""
-                            className="size-full object-cover object-center"
-                          />
+                        <div className="relative aspect-[4/3] overflow-hidden bg-[var(--pip-canvas)]">
+                          {post.image && post.image !== POST_COVER_PLACEHOLDER ? (
+                            <img
+                              src={post.image}
+                              alt=""
+                              className="size-full object-cover object-center"
+                            />
+                          ) : (
+                            <JournalCover
+                              category={post.category}
+                              categoryLabel={categoryLabel(post.category)}
+                            />
+                          )}
                         </div>
                         <div className="flex flex-1 flex-col gap-4 p-7">
                           <PostMeta
