@@ -2,7 +2,6 @@ import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 
 import { GlowLayer } from "@/components/site/glow-layer";
-import { GradientField } from "@/components/site/gradient-field";
 import { ProductFrame } from "@/components/site/product-frame";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -38,8 +37,8 @@ export interface Hero138Props {
  *
  * Композиция по Liner: одно утверждение крупной строкой на чистом холсте,
  * под ним лид и два действия, ниже — кадр продукта в рамке. Ни стеклянной
- * плашки, ни растра под текстом: контраст держит сам холст, а фон — мягкое
- * градиентное поле по краям экрана и нигде под заголовком.
+ * плашки, ни растра под текстом: контраст держит сам холст, а фон — живое
+ * свечение hazeglow вместо прежних CSS-пятен.
  *
  * Факты стоят строкой под действиями: подпись моно и значение, без карточек
  * и номеров — это справка о студии, а не список преимуществ.
@@ -63,29 +62,7 @@ const Hero138 = ({
         className,
       )}
     >
-      {/*
-        Поле уходит под кромки экрана и не заходит под текст: пятна стоят по
-        краям, центр остаётся холстом. Слой CSS-ный, поэтому первый экран
-        рисуется без JS. Поле занимает экран целиком (`fixed`), поэтому его
-        кромка никогда не совпадает с кромкой полосы и не читается швом.
-      */}
-      <GradientField preset="hero" intensity={0.65} fixed />
-      {/*
-        Второй слой — живое свечение hazeglow: цветная сетка медленно
-        переливается и слегка тянется за курсором. Растра нет, библиотека
-        грузится только в браузере. Больше двух слоёв на странице нет.
-      */}
       <GlowLayer preset="hero" intensity={0.62} />
-      {/*
-        Свет должен быть ярким по краям и тихим под текстом: иначе подзаголовок
-        теряет контраст на тёплом пятне. Это мягкая затемняющая вуаль по
-        колонке текста, а не стекло и не карточка — границ у неё не видно.
-      */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(100%_85%_at_20%_40%,rgba(0,0,0,0.68),transparent_68%)]"
-      />
-
       <div className="container relative z-10 flex flex-1 flex-col pt-10 pb-14 md:pt-16 md:pb-20">
         <h1 className="type-display max-w-[22ch] text-balance">
           {headingPrimary}
@@ -136,8 +113,8 @@ const Hero138 = ({
       {/* Кадр продукта: рамка из тона, внутри — то, что уже есть у студии. */}
       {product ? (
         <div className="container relative z-10 pb-16 md:pb-24">
-          <figure className="m-0 rounded-[var(--radius-xl)] bg-[var(--pip-elevated)] p-3">
-            <div className="relative isolate aspect-[16/9] overflow-hidden rounded-[var(--radius-md)] bg-[var(--pip-canvas)]">
+          <figure className="pip-frame m-0">
+            <div className="nested-radius relative isolate aspect-[16/9] overflow-hidden bg-[var(--pip-canvas)]">
               <ProductFrame label={product.name} />
             </div>
             {/* Подпись — под кадром, а не поверх интерфейса. */}

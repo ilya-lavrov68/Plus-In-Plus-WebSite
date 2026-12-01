@@ -1,16 +1,17 @@
 "use client";
 
+import * as React from "react";
 import dynamic from "next/dynamic";
 
 import {
-  DEFAULT_FIELD_PRESET,
-  FIELD_PALETTE,
-  type GradientFieldPreset,
-} from "@/lib/gradient-fields";
+  DEFAULT_GLOW_PRESET,
+  GLOW_PALETTE,
+  type GlowPreset,
+} from "@/lib/glow-palette";
 import { cn } from "@/lib/utils";
 
 /**
- * Живое свечение поверх градиентного поля.
+ * Живое свечение фона.
  *
  * Владелец: dither не нужен, а hazeglow — нужен, «для красоты»: на фоне
  * должен быть медленно текущий шейдер, как у Liner. Поэтому здесь цветная
@@ -18,9 +19,14 @@ import { cn } from "@/lib/utils";
  * тянется за курсором (`hover`). Растровых эффектов нет: `effect: "none"`,
  * `effectAmount: 0` — ни dither, ни ascii, ни пикселей.
  *
- * Слоёв на странице два: обычный CSS-градиент (`GradientField`) даёт тон и
- * не ждёт JS, этот слой добавляет движение. Третий слой не появляется:
- * карточки и полосы своего поля не рисуют.
+ * Слой один: CSS-градиентов в проекте больше нет, поэтому свет приходит
+ * только отсюда. Карточки и полосы своего поля не рисуют.
+ *
+ * Если шейдер недоступен (в браузере выключено аппаратное ускорение, WebGL2
+ * заблокирован политикой), библиотека честно сообщает об этом через
+ * `onUnsupported`. Тогда на месте света остаётся ровная тональная подложка —
+ * не «свечение» и не круги, а просто тёмный низ и чуть более тёплый верх:
+ * страница не превращается в чёрный прямоугольник.
  *
  * Библиотека грузится только в браузере (`ssr: false`): на сервере и в тестах
  * разметки холст не нужен, первый экран не ждёт её в HTML.
@@ -39,10 +45,10 @@ const HazeglowCanvas = dynamic(
  * получается мягкое тёплое переливание, а не плоская заливка.
  */
 const MESH_TINTS: Record<string, [string, string]> = {
-  [FIELD_PALETTE.cream]: ["#F4E4B8", "#C9A96A"],
-  [FIELD_PALETTE.brown]: ["#8A5A32", "#5C3A24"],
-  [FIELD_PALETTE.blue]: ["#7C90B4", "#46536B"],
-  [FIELD_PALETTE.graphite]: ["#3A3738", "#171617"],
+  [GLOW_PALETTE.cream]: ["#F4E4B8", "#C9A96A"],
+  [GLOW_PALETTE.brown]: ["#8A5A32", "#5C3A24"],
+  [GLOW_PALETTE.blue]: ["#7C90B4", "#46536B"],
+  [GLOW_PALETTE.graphite]: ["#3A3738", "#171617"],
 };
 
 function glowConfig() {
@@ -62,7 +68,7 @@ function glowConfig() {
     angle: 90,
     warp: 0.35,
     warpScale: 1.2,
-    palette: [tint(FIELD_PALETTE.brown, 0), tint(FIELD_PALETTE.cream, 0)],
+    palette: [tint(GLOW_PALETTE.brown, 0), tint(GLOW_PALETTE.cream, 0)],
     background: "#000000",
     mesh: [
       // Свет живёт по правому краю и верхней кромке: там под ним нет текста.
@@ -92,15 +98,19 @@ function glowConfig() {
 }
 
 export function GlowLayer({
-  preset = DEFAULT_FIELD_PRESET,
+  preset = DEFAULT_GLOW_PRESET,
   intensity = 0.7,
   className,
 }: {
-  preset?: GradientFieldPreset;
+  preset?: GlowPreset;
   /** Плотность света: под текстом слой тише. */
   intensity?: number;
   className?: string;
 }) {
+  // Свет рисует GPU. Если его нет, остаётся плоская подложка — см. комментарий
+  // к компоненту; переключаемся один раз, повторных попыток не делаем.
+  const [supported, setSupported] = React.useState(true);
+
   return (
     <div
       aria-hidden="true"
@@ -113,7 +123,19 @@ export function GlowLayer({
         className,
       )}
     >
-      <HazeglowCanvas config={glowConfig()} className="size-full" />
+      {supported ? (
+        <HazeglowCanvas
+          config={glowConfig()}
+          className="size-full"
+          onUnsupported={() => setSupported(false)}
+        />
+      ) : (
+        <span
+          aria-hidden="true"
+          data-glow-fallback=""
+          className="absolute inset-0 bg-[linear-gradient(160deg,var(--pip-elevated)_0%,var(--pip-canvas)_55%)]"
+        />
+      )}
     </div>
   );
 }

@@ -1,3 +1,4 @@
+import { AdminSubmit, AdminForm } from "@/components/admin/pending";
 import { redirect } from "next/navigation";
 
 import { adminLabels } from "@/components/admin/labels";
@@ -55,7 +56,7 @@ export default async function AdminStoryPage({
         <AdminStatus tone="success">{t.story.saved}</AdminStatus>
       ) : null}
 
-      <form action={saveStoryAction} className={adminFieldsetClass}>
+      <AdminForm action={saveStoryAction} className={adminFieldsetClass}>
         <label className={labelClass}>
           {t.story.heading}
           <input name="heading"defaultValue={content.heading} maxLength={STORY_CONTENT_LIMITS.heading} className={inputClass} />
@@ -125,11 +126,9 @@ export default async function AdminStoryPage({
 
         <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
           <p className="text-xs leading-relaxed text-on-surface-variant">{t.story.saveHint}</p>
-          <button type="submit" className={adminFilledButtonClass}>
-            {t.table.save}
-          </button>
+          <AdminSubmit idle={t.table.save} busy={t.common.saving} className={adminFilledButtonClass} />
         </div>
-      </form>
+      </AdminForm>
     </div>
   );
 }

@@ -39,7 +39,7 @@ test("страница продукта — шаблон, а не отдельн
   for (const section of ["contactCta", "whatsNew", "aboutTitle"]) {
     assert.ok(view.includes(section), `в шаблоне есть секция ${section}`);
   }
-  assert.match(view, /preset="product"/, "фон шаблона — тот же, что у Line Launcher");
+  assert.match(view, /<GlowLayer preset="product"/, "фон шаблона — тот же, что у Line Launcher");
 });
 
 test("история версий подтягивается из репозитория продукта", () => {
@@ -162,15 +162,18 @@ test("главная: первый экран с одной фразой и бл
   assert.match(read("messages/ru.json"), /heroLine/, "фраза переводится");
 });
 
-test("фон продукта — готовый пресет, а не редактор градиентов", () => {
-  // Решение владельца: dither отменён, редактор ссылок на поле тоже. Страницы
-  // софта берут холодный пресет, и менять там нечего.
+test("фон продукта — один слой шейдера, без редактора градиентов", () => {
+  // Решение владельца: и редактор ссылок, и CSS-поле отменены. Страница
+  // продукта получает тот же живой свет, что и первый экран.
   for (const file of [
     "components/site/product-template-view.tsx",
     "components/site/line-launcher-view.tsx",
   ]) {
-    assert.match(read(file), /<GradientField preset="product"/, `${file}: холодный пресет продукта`);
-    assert.doesNotMatch(read(file), /backgroundUrl|linkConfig/, `${file}: ссылки на редактор нет`);
+    const source = read(file);
+    assert.match(source, /<GlowLayer preset="product"/, `${file}: свет продукта`);
+    assert.equal((source.match(/<GlowLayer/g) ?? []).length, 1, `${file}: фон один на страницу`);
+    assert.doesNotMatch(source, /backgroundUrl|linkConfig/, `${file}: ссылки на редактор нет`);
+    assert.doesNotMatch(source, /GradientField|radial-gradient/, `${file}: CSS-поля нет`);
   }
 
   const form = read("components/admin/studio-product-form.tsx");

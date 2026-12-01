@@ -1,3 +1,4 @@
+import { AdminForm } from "@/components/admin/pending";
 import { redirect } from "next/navigation";
 
 import { adminLabels } from "@/components/admin/labels";
@@ -78,7 +79,7 @@ export default async function AdminMediaPage({
                   {t.media.inUse.replace("{count}", String(item.usageCount))}
                 </p>
               ) : (
-                <form action={deleteMediaAction} className="mt-auto">
+                <AdminForm action={deleteMediaAction} className="mt-auto">
                   <input type="hidden" name="id" value={item.id} />
                   <button
                     type="submit"
@@ -86,7 +87,7 @@ export default async function AdminMediaPage({
                   >
                     {t.media.remove}
                   </button>
-                </form>
+                </AdminForm>
               )}
             </li>
           ))}

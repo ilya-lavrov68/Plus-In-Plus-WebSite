@@ -1,3 +1,4 @@
+import { AdminSubmit, AdminForm } from "@/components/admin/pending";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
@@ -82,7 +83,7 @@ export default async function AdminPostPage({
       ) : null}
 
       {canEdit ? (
-        <form action={savePost} className={adminFieldsetClass}>
+        <AdminForm action={savePost} className={adminFieldsetClass}>
           <input type="hidden" name="id" value={post.id} />
 
           <label className={labelClass}>
@@ -162,12 +163,7 @@ export default async function AdminPostPage({
           <p className="text-xs text-on-surface-variant">{t.post.hint}</p>
 
           <div className="flex gap-3">
-            <button
-              type="submit"
-              className={adminFilledButtonClass}
-            >
-              {t.table.save}
-            </button>
+            <AdminSubmit idle={t.table.save} busy={t.common.saving} className={adminFilledButtonClass} />
             <Link
               href="/admin/posts"
               className={adminTonalButtonClass}
@@ -175,13 +171,13 @@ export default async function AdminPostPage({
               {t.service.cancel}
             </Link>
           </div>
-        </form>
+        </AdminForm>
       ) : (
         <p className="text-sm text-on-surface-variant">{t.post.readOnly}</p>
       )}
 
       {staff?.isAdmin ? (
-        <form action={savePostGallery} className={adminInsetPanelClass}>
+        <AdminForm action={savePostGallery} className={adminInsetPanelClass}>
           <input type="hidden" name="id" value={post.id} />
           <div className="flex flex-col gap-1">
             <h2 className="text-sm font-semibold">{t.gallery.title}</h2>
@@ -215,7 +211,7 @@ export default async function AdminPostPage({
           >
             {t.table.save}
           </button>
-        </form>
+        </AdminForm>
       ) : null}
     </div>
   );

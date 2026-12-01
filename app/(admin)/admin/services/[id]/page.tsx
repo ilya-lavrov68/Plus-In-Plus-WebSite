@@ -1,3 +1,4 @@
+import { AdminSubmit, AdminForm } from "@/components/admin/pending";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
@@ -86,7 +87,7 @@ export default async function AdminServicePage({
       ) : null}
 
       {canEdit ? (
-        <form action={saveService} className={adminFieldsetClass}>
+        <AdminForm action={saveService} className={adminFieldsetClass}>
           <input type="hidden" name="id" value={service.id} />
 
           <label className={labelClass}>
@@ -182,12 +183,7 @@ export default async function AdminServicePage({
           ) : null}
 
           <div className="flex gap-3">
-            <button
-              type="submit"
-              className={adminFilledButtonClass}
-            >
-              {t.table.save}
-            </button>
+            <AdminSubmit idle={t.table.save} busy={t.common.saving} className={adminFilledButtonClass} />
             <Link
               href="/admin/services"
               className={adminTonalButtonClass}
@@ -195,7 +191,7 @@ export default async function AdminServicePage({
               {t.service.cancel}
             </Link>
           </div>
-        </form>
+        </AdminForm>
       ) : (
         <p className="text-sm text-on-surface-variant">{t.service.readOnly}</p>
       )}

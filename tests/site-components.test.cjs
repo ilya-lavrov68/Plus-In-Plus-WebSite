@@ -275,10 +275,14 @@ test("Hero138: утверждение на холсте, два действия
   assert.equal(view.root.findAllByType("figure").length, 1, "под первым экраном кадр продукта");
   assert.match(text, /Line Launcher/, "кадр подписан продуктом");
 
-  // Поле — CSS-слой, а не стеклянная плашка.
-  const field = view.root.findAll((node) => node.props?.["data-gradient-field"] !== undefined);
-  assert.equal(field.length, 1, "фон первого экрана — один слой");
-  assert.equal(field[0].props["data-gradient-field"], "hero", "у экрана свой пресет");
+  // Фон — один слой шейдера и ничего поверх него: CSS-поля и вуали больше нет.
+  const heroSource = fs.readFileSync(
+    path.resolve(__dirname, "../components/blocks/hero138.tsx"),
+    "utf8",
+  );
+  assert.match(heroSource, /<GlowLayer preset="hero"/, "у экрана свой пресет света");
+  assert.equal((heroSource.match(/<GlowLayer/g) ?? []).length, 1, "фон первого экрана — один слой");
+  assert.doesNotMatch(heroSource, /GradientField|radial-gradient/, "CSS-поля и кругов нет");
   assert.equal(view.root.findAll((node) => node.props?.className?.includes?.("pip-glass")).length, 0, "стеклянных плашек нет");
   act(() => view.unmount());
 });
@@ -1981,8 +1985,13 @@ test("меню шапки не закрывается при выходе кур
     /onPointerEnter=\{\(\) => keepSectionOpen\(MEGA_VALUE\)\}/,
     "вход в панель отменяет отложенное закрытие",
   );
-  assert.match(navbar, /}, 260\);/, "закрытие откладывается на 260 мс");
+  assert.match(navbar, /}, 160\);/, "закрытие откладывается на 160 мс");
   assert.match(navbar, /onPointerLeave=\{closeSectionDeferred\}/, "уход с триггера закрывает с задержкой");
+
+  // Мимо панели — закрываем сразу: под шапкой лежит зона закрытия.
+  assert.match(navbar, /data-mega-dismiss=""/, "под шапкой есть зона закрытия");
+  assert.match(navbar, /onPointerEnter=\{\(\) => setOpenSection\(""\)\}/, "наведение мимо панели закрывает меню");
+  assert.match(navbar, /onPointerDown=\{\(\) => setOpenSection\(""\)\}/, "клик мимо панели закрывает меню");
 });
 
 

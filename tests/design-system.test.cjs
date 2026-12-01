@@ -613,111 +613,52 @@ test("поле ввода читается: тёмная поверхность,
   );
 });
 
-test("фон страниц — градиент и один слой свечения, без растра", () => {
-  // Решение владельца: dither отменяется, hazeglow остаётся. Поэтому фон — два
-  // слоя: обычный CSS-градиент и мягкое свечение поверх него.
-  const fields = read("lib/gradient-fields.ts");
-  const field = read("components/site/gradient-field.tsx");
-
-  for (const preset of ["hero", "work", "services", "studio", "journal", "contact", "product", "legal", "quiet"]) {
-    assert.match(fields, new RegExp(`^  ${preset}: \\{`, "m"), `пресет ${preset} объявлен`);
-  }
-  for (const paint of ["#F4E4B8", "#6B4A2F", "#A0B2CF", "#2B292A"]) {
-    assert.ok(fields.toUpperCase().includes(paint), `палитра студии: ${paint}`);
-  }
-  assert.doesNotMatch(fields, /#fff\b|#ffffff|255, 255, 255/, "белого в поле нет — только прозрачность");
-  assert.match(fields, /radial-gradient/, "пятна — радиальные градиенты");
-  assert.match(fields, /transparent/, "край пятна уходит в прозрачность");
-
-  assert.match(field, /data-gradient-field/, "слой помечен пресетом");
-  assert.match(field, /aria-hidden="true"/, "поле декоративное");
-  assert.doesNotMatch(field, /< canvas|Hazeglow|"use client"/, "поле рисуется без canvas и без JS");
-  assert.match(field, /-inset-\[12%\]/, "слой шире секции: кромка пятна не читается полосой");
-
-  const theme = styles();
-  assert.match(theme, /@keyframes pip-field-drift/, "дрейф описан в теме");
-  assert.match(theme, /animation: pip-field-drift 52s/, "движение медленное: 52 секунды");
-  assert.match(
-    theme,
-    /prefers-reduced-motion: no-preference[\s\S]{0,400}animation: pip-field-drift/,
-    "при «меньше движения» поле статично",
-  );
-
-  const hero = read("components/blocks/hero138.tsx");
-  assert.match(hero, /<GradientField preset="hero"/, "первый экран получает свой пресет");
-  assert.match(
-    hero,
-    /<GlowLayer preset="hero"/,
-    "поверх градиента лежит единственный слой свечения",
-  );
-  // Яркое свечение не должно съедать контраст текста: под колонкой текста
-  // лежит мягкая затемняющая вуаль.
-  assert.match(
-    hero,
-    /radial-gradient\(100%_85%_at_20%_40%,rgba\(0,0,0,0\.68\)/,
-    "под текстом свет приглушён вуалью, иначе лид не читается",
-  );
-  const launcher = read("components/site/line-launcher-view.tsx");
-  assert.match(launcher, /<GradientField preset="product"/, "страница софта получает холодный пресет");
-  assert.doesNotMatch(launcher, /GradientField[\s\S]{0,200}GradientField/, "фон один на страницу");
-
-  // Обвязка вокруг растра остаётся снятой: пресеты, клетки, поверхности и
-  // холсты в карточках не возвращаются. Сама библиотека возвращается, но
-  // ровно в одном месте — GlowLayer.
-  for (const retired of [
-    "lib/hazeglow-presets.ts",
-    "lib/hazeglow-scale.ts",
-    "lib/hover-patterns.ts",
-    "components/ui/haze-surface.tsx",
-    "components/site/page-glow.tsx",
-    "components/site/section-glow.tsx",
-    "components/site/hover-glow.tsx",
-    "components/site/page-tail.tsx",
-  ]) {
+test("фон страниц — только шейдер hazeglow, без CSS-градиентов и кругов", () => {
+  // Решение владельца: круговые градиенты и CSS-свечения сняты целиком,
+  // градиент остаётся только у шейдера. Поэтому нет ни реестра пресетов поля,
+  // ни компонента: свет рисует единственный слой GlowLayer.
+  for (const retired of ["lib/gradient-fields.ts", "components/site/gradient-field.tsx"]) {
     assert.equal(fs.existsSync(path.resolve(__dirname, "..", retired)), false, `${retired} удалён`);
   }
-  assert.ok(
-    Object.keys(JSON.parse(read("package.json")).dependencies).includes("hazeglow"),
-    "зависимость hazeglow на месте: владелец просил вернуть свечение",
-  );
+  assert.doesNotMatch(styles(), /pip-field-drift/, "ключевые кадры CSS-поля удалены из темы");
 
-  // Пиксельные спрайты сняты с сайта целиком: компонент, генератор, ассеты и кадровая анимация.
-  for (const retired of [
-    "components/site/pixel-direction-sprite.tsx",
-    "scripts/generate-direction-sprites.cjs",
-    "tests/direction-sprites.test.cjs",
-    "public/assets/pixels",
-  ]) {
-    assert.equal(
-      fs.existsSync(path.join(root, retired)),
-      false,
-      `${retired} не должен возвращаться`,
-    );
+  // Краски света живут в одном модуле и совпадают с палитрой студии.
+  const palette = read("lib/glow-palette.ts");
+  assert.match(palette, /export const GLOW_PALETTE/, "палитра света — один реестр");
+  assert.match(palette, /export type GlowPreset/, "зоны страниц перечислены типом");
+  assert.match(palette, /export const DEFAULT_GLOW_PRESET: GlowPreset = "hero"/, "по умолчанию — первый экран");
+  for (const paint of ["#F4E4B8", "#6B4A2F", "#A0B2CF", "#2B292A"]) {
+    assert.ok(palette.toUpperCase().includes(paint), `краска студии на месте: ${paint}`);
   }
-  const globals = styles();
-  assert.doesNotMatch(
-    globals,
-    /pixel-direction|pixel-sprite/,
-    "CSS пиксельных спрайтов удалён",
-  );
-  assert.equal(
-    JSON.parse(read("package.json")).scripts["sprites:directions"],
-    undefined,
-    "скрипт генерации спрайтов удалён",
-  );
+  assert.doesNotMatch(palette, /#ffff01/i, "кислотного жёлтого нет");
+  assert.doesNotMatch(palette, /#fff\b|#ffffff|255, 255, 255/i, "белого в свете нет");
 
-  // Направления студии — список: ни растра, ни подсветки под курсором.
-  const directions = read("components/site/brand-directions.tsx");
-  assert.doesNotMatch(
-    directions,
-    /HoverGlow|HazeSurface|hazeglow/,
-    "направления больше не рисуют поле",
-  );
-  assert.doesNotMatch(
-    directions,
-    /Pixel|sprite/i,
-    "пиксельных спрайтов в направлениях нет",
-  );
+  // Круговых градиентов не осталось ни в компонентах, ни в теме.
+  const sources = [
+    ...filesUnder("components").map((file) => read(file)),
+    ...filesUnder("app").map((file) => read(file)),
+    styles(),
+    read("packages/design-system/src/styles/glass.css"),
+    read("packages/design-system/src/styles/components.css"),
+  ];
+  for (const source of sources) {
+    assert.doesNotMatch(source, /radial-gradient|conic-gradient/, "круговых градиентов и свечений нет");
+  }
+
+  // Свет стоит ровно там, где раньше было поле: первый экран и продукт.
+  const hero = read("components/blocks/hero138.tsx");
+  assert.match(hero, /<GlowLayer preset="hero"/, "первый экран получает свет шейдера");
+  assert.doesNotMatch(hero, /GradientField/, "CSS-поля на первом экране больше нет");
+
+  const launcher = read("components/site/line-launcher-view.tsx");
+  assert.match(launcher, /<GlowLayer preset="product"/, "страница софта получает свой свет");
+  assert.equal((launcher.match(/<GlowLayer/g) ?? []).length, 1, "фон один на страницу");
+
+  // Полосы и карточки своего поля не рисуют: только тон поверхности.
+  const cta = read("components/blocks/cta13.tsx");
+  assert.doesNotMatch(cta, /GlowLayer|GradientField|gradient/, "полоса призыва — плоский тон");
+  const placeholder = read("components/site/media-placeholder.tsx");
+  assert.doesNotMatch(placeholder, /GlowLayer|GradientField|gradient/, "заглушка кадра — плоская поверхность");
 });
 
 test("обложки-заглушки нарисованы в растровом стиле, а не пиксельными спрайтами", () => {
@@ -956,9 +897,11 @@ test("hazeglow живёт в одном слое и не рисует растр
   );
   assert.doesNotMatch(glow, /haze-surface|HazeSurface/, "старая поверхность не вернулась");
 
-  // Градиент остаётся серверным CSS-слоем: в нём нет ни canvas, ни JS.
-  const field = read("components/site/gradient-field.tsx");
-  assert.doesNotMatch(field, /"use client"|useEffect|canvas/, "поле — серверный CSS-слой");
+  // Если шейдер недоступен (нет WebGL2), библиотека сообщает об этом, и на
+  // месте света остаётся ровная тональная подложка — без кругов.
+  assert.match(glow, /onUnsupported=\{[^}]*setSupported\(false\)/, "слой слушает отказ библиотеки");
+  assert.match(glow, /data-glow-fallback/, "подложка помечена отдельно");
+  assert.doesNotMatch(glow, /radial-gradient|conic-gradient/, "подложка без круговых градиентов");
 });
 
 test("активная карточка админки отличается тоном, а не растром", () => {
@@ -976,7 +919,8 @@ test("шапка: форма и порядок пунктов зафиксиро
 
   // Форма: одна строка 4 rem, слой поверхности тянется на 14 px под вгиб.
   assert.match(navbar, /className="container relative z-50 flex h-16 items-center/, "строка шапки — 4 rem");
-  assert.match(navbar, /h-\[calc\(4rem\+14px\)\] \[--pip-header-height:4rem\]/, "слой поверхности по высоте шапки");
+  assert.match(navbar, /h-16 \[--pip-header-height:4rem\]/, "слой поверхности по высоте шапки");
+  assert.match(navbar, /data-lifted=\{megaOpen \? "true" : "false"\}/, "шапка поднимается вместе с панелью");
   assert.match(navbar, /top-16 h-px bg-white\/\[0\.08\]/, "волосяная линия кромки на 4 rem");
 
   // Расположение: логотип, затем меню, затем действия справа. Порядок в
@@ -1035,7 +979,9 @@ test("шапка: новости живут в открытой mega menu, а н
   assert.doesNotMatch(news, /setInterval|animationPlayState|DURATION/, "автолистания нет");
   assert.doesNotMatch(news, /HazeSurface|hazeglow/, "у виджета нет анимированного поля");
   assert.match(news, /aria-label/, "блок подписан для скринридера");
-  assert.match(news, /rounded-lg bg-white\/\[0\.035\]/, "виджет стоит на тоне поверхности");
+  // Карточка внутри панели берёт угол на ступень меньше — см. правило
+  // вложенного скругления в styles/globals.css.
+  assert.match(news, /rounded-md bg-white\/\[0\.035\]/, "виджет стоит на тоне поверхности");
   assert.doesNotMatch(news, /MediaPlaceholder|radial-gradient|linear-gradient/, "заглушек и своих градиентов нет");
   assert.match(news, /lead\.image \?/, "превью рисуется только при загруженном файле");
   assert.match(news, /allHref = "\/blog"/, "ссылка на весь журнал по умолчанию ведёт в архив");
@@ -1057,19 +1003,18 @@ test("шапка: новости живут в открытой mega menu, а н
   );
 });
 
-test("поле страниц описано в одном месте", () => {
+test("свет страниц описан в одном месте", () => {
   const tokens = read("packages/design-system/src/styles/tokens.css");
   // Тона кабинета остались: ими различаются плоскости админки.
   assert.match(tokens, /--admin-tone-3/, "тона кабинета объявлены в токенах");
-  // Пресеты поля живут в одном модуле, компонент только рисует слой.
-  const fields = read("lib/gradient-fields.ts");
-  assert.match(fields, /export const GRADIENT_FIELDS/, "реестр пресетов — один");
-  assert.match(fields, /export const FIELD_PALETTE/, "палитра поля объявлена рядом");
-  assert.match(
-    read("components/site/gradient-field.tsx"),
-    /GRADIENT_FIELDS\[preset\]/,
-    "компонент берёт пресет из реестра, а не собирает краски сам",
-  );
+
+  // Палитра — один модуль, компонент только собирает из неё конфигурацию.
+  const palette = read("lib/glow-palette.ts");
+  assert.match(palette, /export const GLOW_PALETTE/, "палитра света — один реестр");
+  assert.match(palette, /export const DEFAULT_GLOW_PRESET/, "пресет по умолчанию объявлен рядом");
+  const glow = read("components/site/glow-layer.tsx");
+  assert.match(glow, /MESH_TINTS\[color\]/, "точки сетки берутся из палитры");
+  assert.match(glow, /GLOW_PALETTE\.cream/, "в шейдер уходят краски студии, а не локальные hex");
 });
 
 test("отклик интерфейса: короткие переходы состояний", () => {

@@ -1,3 +1,4 @@
+import { AdminSubmit, AdminForm } from "@/components/admin/pending";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 
@@ -82,18 +83,14 @@ export default async function EditStudioProductPage({
             : copy.notSynced}
         </p>
         <div className="flex flex-wrap items-center gap-3">
-          <form action={syncStudioProductChangelogAction}>
+          <AdminForm action={syncStudioProductChangelogAction}>
             <input type="hidden" name="id" value={product.id} />
-            <button type="submit" className={adminTonalButtonClass}>
-              {copy.sync}
-            </button>
-          </form>
-          <form action={deleteStudioProductAction}>
+            <AdminSubmit idle={copy.sync} busy={t.common.syncing} className={adminTonalButtonClass} />
+          </AdminForm>
+          <AdminForm action={deleteStudioProductAction}>
             <input type="hidden" name="id" value={product.id} />
-            <button type="submit" className={adminDangerButtonClass}>
-              {copy.delete}
-            </button>
-          </form>
+            <AdminSubmit idle={copy.delete} busy={t.common.deleting} className={adminDangerButtonClass} />
+          </AdminForm>
         </div>
       </section>
 

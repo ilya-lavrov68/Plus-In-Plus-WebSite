@@ -46,7 +46,10 @@ function Swatch({ index }: { index: number }) {
     index === 2
       ? { backgroundColor: "var(--md-primary)", opacity: 0.75, backgroundImage: "repeating-linear-gradient(45deg, var(--md-surface-container-low) 0 2px, transparent 2px 5px)" }
       : index === 3
-        ? { backgroundColor: "var(--md-tertiary)", opacity: 0.8, backgroundImage: "radial-gradient(var(--md-surface-container-low) 1px, transparent 1.2px)", backgroundSize: "4px 4px" }
+        // Штриховка вместо точек: круговой градиент в проекте запрещён, а
+        // различать четвёртую серию от третьей всё равно нужно — у третьей
+        // диагональ, у этой горизонталь.
+        ? { backgroundColor: "var(--md-tertiary)", opacity: 0.8, backgroundImage: "repeating-linear-gradient(0deg, var(--md-surface-container-low) 0 1px, transparent 1px 4px)" }
         : { backgroundColor: base, opacity: index === 4 ? 0.45 : 0.8 };
   return <span aria-hidden="true" className="block size-3" style={style} />;
 }

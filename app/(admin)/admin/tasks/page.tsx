@@ -1,3 +1,4 @@
+import { AdminForm } from "@/components/admin/pending";
 import Link from "next/link";
 import {
   CalendarPlus,
@@ -366,7 +367,7 @@ export default async function AdminTasksPage({
         defaultOpen={open}
         footer={
           editing ? (
-            <form action={deleteTaskAction}>
+            <AdminForm action={deleteTaskAction}>
               <input type="hidden" name="id" value={editing.id} />
               <button
                 type="submit"
@@ -374,12 +375,12 @@ export default async function AdminTasksPage({
               >
                 {t.tasks.remove}
               </button>
-            </form>
+            </AdminForm>
           ) : null
         }
       >
         {editing || draftDate ? (
-          <form
+          <AdminForm
             id="task-form"
             action={editing ? updateTaskAction : createTaskAction}
             className="flex flex-col gap-3.5"
@@ -486,7 +487,7 @@ export default async function AdminTasksPage({
                 {t.tasks.statuses.done}
               </button>
             ) : null}
-          </form>
+          </AdminForm>
         ) : (
           <p className="text-[13px] text-on-surface-variant">{t.tasks.empty}</p>
         )}

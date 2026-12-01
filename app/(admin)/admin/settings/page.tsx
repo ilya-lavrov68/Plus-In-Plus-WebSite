@@ -1,3 +1,4 @@
+import { AdminSubmit, AdminForm } from "@/components/admin/pending";
 import { redirect } from "next/navigation";
 
 import { adminLabels } from "@/components/admin/labels";
@@ -193,7 +194,7 @@ export default async function AdminSettingsPage({
         </AdminStatus>
       ) : null}
 
-      <form action={saveSettings} className="flex flex-col gap-4">
+      <AdminForm action={saveSettings} className="flex flex-col gap-4">
         <AdminPanel
           title={settingsLabels.groups.public.title}
           description={settingsLabels.groups.public.hint}
@@ -230,12 +231,10 @@ export default async function AdminSettingsPage({
         </AdminPanel>
 
         <div className="sticky bottom-4 z-10 flex flex-wrap items-center gap-3 rounded-2xl bg-surface/85 px-5 py-4 backdrop-blur-xl">
-          <button type="submit" className={adminFilledButtonClass}>
-            {t.table.save}
-          </button>
+          <AdminSubmit idle={t.table.save} busy={t.common.saving} className={adminFilledButtonClass} />
           <p className={`${adminHintClass} min-w-0 flex-1`}>{settingsLabels.saveHint}</p>
         </div>
-      </form>
+      </AdminForm>
     </div>
   );
 }

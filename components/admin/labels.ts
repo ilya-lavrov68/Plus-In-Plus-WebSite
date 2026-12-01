@@ -9,6 +9,20 @@ export function adminLabels(locale: RequestLocale) {
   return {
     ru,
     brand: "Plus In Plus",
+    /**
+     * Общие подписи ожидания: экшены отвечают не мгновенно, и кнопка в это
+     * время говорит, что именно происходит, а не просто гаснет.
+     */
+    common: {
+      saving: ru ? "Сохраняем…" : "Saving…",
+      creating: ru ? "Создаём…" : "Creating…",
+      sending: ru ? "Отправляем…" : "Sending…",
+      syncing: ru ? "Обновляем…" : "Syncing…",
+      deleting: ru ? "Удаляем…" : "Deleting…",
+      updating: ru ? "Меняем…" : "Updating…",
+      rebooting: ru ? "Перезагружаем…" : "Restarting…",
+      uploading: ru ? "Загружаем…" : "Uploading…",
+    },
     shell: {
       title: ru ? "Админ-панель" : "Admin panel",
       // Подпись скелетона: «Загрузка раздела» — что именно происходит.

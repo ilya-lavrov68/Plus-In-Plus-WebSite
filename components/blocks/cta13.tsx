@@ -1,7 +1,6 @@
 import Link from "next/link";
 
 import { DecryptText } from "@/components/site/motion/decrypt-text";
-import { GradientField } from "@/components/site/gradient-field";
 import { Button } from "@/components/ui/button";
 
 export interface Cta13Props {
@@ -30,13 +29,13 @@ const Cta13 = ({
   },
 }: Cta13Props) => {
   return (
-    <section className="motion-section relative overflow-hidden py-24 md:py-32">
+    <section className="motion-section relative overflow-hidden bg-[var(--pip-elevated)] py-24 md:py-32">
       {/*
         Финальный бриф — типографическая полоса во всю ширину, без карточки:
         крупный заголовок и одно действие важнее, чем ещё одна «коробка».
-        Свет за заголовком мягкий: два пятна по краям полосы.
+        Полоса отличается от холста тоном, а не свечением: CSS-градиенты из
+        проекта убраны, свет живёт только в hazeglow первого экрана.
       */}
-      <GradientField preset="contact" intensity={0.5} />
       <div className="container relative z-10">
         <div
           data-reveal=""

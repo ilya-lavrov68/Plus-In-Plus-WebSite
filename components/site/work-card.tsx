@@ -30,18 +30,13 @@ export function WorkCard({ item, openLabel, featured = false, className }: WorkC
         className,
       )}
     >
-      <div
-        className={cn(
-          "relative overflow-hidden bg-white/[0.055] p-1.5",
-          featured && "p-2",
-        )}
-      >
+      <div className="pip-frame relative overflow-hidden">
         {item.frame === "app" ? (
-          <div className="relative aspect-video w-full overflow-hidden bg-[var(--pip-canvas)]">
+          <div className="nested-radius relative aspect-video w-full overflow-hidden bg-[var(--pip-canvas)]">
             <ProductFrame label={item.title} />
           </div>
         ) : item.frame === "site" ? (
-          <div className="relative aspect-video w-full overflow-hidden bg-[var(--pip-canvas)]">
+          <div className="nested-radius relative aspect-video w-full overflow-hidden bg-[var(--pip-canvas)]">
             <SiteFrame />
           </div>
         ) : hasPublicAsset(item.cover) ? (
@@ -50,10 +45,10 @@ export function WorkCard({ item, openLabel, featured = false, className }: WorkC
             alt={item.coverAlt ?? ""}
             loading="lazy"
             decoding="async"
-            className={cn("aspect-video w-full object-contain")}
+            className="nested-radius aspect-video w-full object-contain"
           />
         ) : (
-          <MediaPlaceholder className="aspect-video" />
+          <MediaPlaceholder className="nested-radius aspect-video" />
         )}
       </div>
 

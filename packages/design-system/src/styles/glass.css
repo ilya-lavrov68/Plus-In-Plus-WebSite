@@ -53,54 +53,49 @@
 /*
  * Шапка — плоская поверхность, а не стекло.
  *
- * Решение владельца: `backdrop-filter` уходит из шапки совсем. Он и был
- * источником мигания при прокрутке, а на плоских тонах размытие ничего не
- * добавляет: тон над тоном читается сам. Шапка стоит на ступень выше холста
- * (`--pip-surface-dark`), раскрытое меню поднимает её до тона панели
- * (`--pip-elevated`) — и тогда шапка с панелью становятся одной деталью.
+ * Высота постоянна: раскрытие меню не двигает страницу и не «толстит» шапку
+ * (раньше под кромку шёл вгиб на 14 px, и высота шапки прыгала). А вот тон —
+ * нет: пока лист меню открыт, шапка поднимается с `--pip-surface-dark` до
+ * `--pip-elevated`, одного тона с листом. Смена тона мгновенная для глаза
+ * (160 мс), но хорошо заметная: открытая шапка светлее закрытой.
  *
- * Высота слоя больше шапки: нижние 14 px нужны вгибанию кромки. Пока меню
- * закрыто, маска оставляет от слоя только полосу шапки.
+ * Никаких масок и радиальных вырезов: кромка шапки прямая, скругления живут
+ * только у самого листа меню.
  */
 .pip-header-surface {
   /* Высота шапки: слой и линия кромки считаются от неё. */
-  --pip-header-height: 4.5rem;
+  --pip-header-height: 4rem;
   position: absolute;
   inset-inline: 0;
   top: 0;
-  height: calc(var(--pip-header-height) + 14px);
+  height: var(--pip-header-height);
   pointer-events: none;
   background-color: var(--pip-surface-dark);
-  transition: background-color 200ms var(--md-sys-motion-easing-standard);
-  mask-image: linear-gradient(#000, #000);
-  -webkit-mask-image: linear-gradient(#000, #000);
-  mask-size: 100% var(--pip-header-height);
-  -webkit-mask-size: 100% var(--pip-header-height);
-  mask-repeat: no-repeat;
-  -webkit-mask-repeat: no-repeat;
+  transition: background-color 160ms var(--pip-motion-hover);
 }
 
-/* Открытое меню: шапка в тон панели, границу держит уже не линия, а вгиб. */
+/* Открытое меню: шапка в тон листа, кромка под ней не нужна. */
 .pip-header-surface[data-lifted="true"] {
   background-color: var(--pip-elevated);
 }
 
 /*
- * Волосяная линия под шапкой. Отдельный элемент, а не `border` и не
- * псевдоэлемент: слой шапки обрезан маской ровно по кромке, и линия внутри
- * него была бы срезана. С открытым меню линия гаснет — там кромку держит
- * вгибание.
+ * Волосяная линия кромки шапки. Отдельный элемент, а не `border` и не
+ * псевдоэлемент: слой шапки стоит ровно по высоте, и линия живёт на её
+ * границе. С открытым меню линия гаснет: шапка и лист — одна деталь, а линия
+ * разрезала бы её пополам.
  */
 .pip-header-hairline {
   position: absolute;
   inset-inline: 0;
-  top: var(--pip-header-height, 4.5rem);
+  top: var(--pip-header-height, 4rem);
   height: 1px;
   pointer-events: none;
   background-color: rgb(255 255 255 / 0.08);
-  transition: opacity 200ms var(--md-sys-motion-easing-standard);
+  transition: opacity 160ms var(--pip-motion-hover);
 }
 
+/* Открытое меню: кромку держит уже не линия, а тон листа. */
 .pip-header-hairline[data-lifted="true"] {
   opacity: 0;
 }
@@ -173,4 +168,40 @@ html[data-scrolling="1"] .pip-glass-lift {
 
 html[data-scrolling="1"] .pip-glass-lift {
   background-color: rgb(var(--pip-glass-tint-lift) / 0.94);
+}
+
+/*
+ * Лист мега-меню.
+ *
+ * Открытие быстрое (120–140 мс): меню идёт за курсором, но не
+ * «телепортируется». В закрытом состоянии панель снимается `visibility`:
+ * она не перехватывает указатель и не попадает в обход клавиатурой, поэтому
+ * невидимый лист под шапкой больше не мешает закрывать меню.
+ */
+.pip-mega {
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-4px);
+  transition:
+    opacity 120ms var(--pip-motion-hover),
+    transform 140ms var(--pip-motion-hover),
+    visibility 0s linear 140ms;
+}
+
+.pip-mega[data-open="true"] {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition:
+    opacity 120ms var(--pip-motion-hover),
+    transform 140ms var(--pip-motion-hover),
+    visibility 0s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pip-mega,
+  .pip-mega[data-open="true"] {
+    transform: none;
+    transition: none;
+  }
 }
