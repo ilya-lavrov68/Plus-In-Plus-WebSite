@@ -2,7 +2,6 @@ import Link from "next/link";
 
 import { MediaPlaceholder } from "@/components/site/media-placeholder";
 import { hasPublicAsset } from "@/lib/asset-exists";
-import { HoverGlow } from "@/components/site/hover-glow";
 import { ArrowUpRight } from "lucide-react";
 
 import type { LocalizedWorkCase } from "@/lib/work-cases";
@@ -48,9 +47,7 @@ export function WorkCard({ item, openLabel, featured = false, className }: WorkC
         )}
       </div>
 
-      {/* Подсветка живёт на поверхности карточки: кадр её не получает. */}
       <div className="relative flex flex-1 flex-col gap-3 overflow-hidden px-1 py-1">
-        <HoverGlow pattern={`work:${item.slug}`} />
         <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-medium tracking-[0.12em] text-muted-foreground uppercase">
           <span>{item.discipline}</span>
           <span className="tracking-normal normal-case">{item.year}</span>

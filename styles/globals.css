@@ -177,6 +177,38 @@
   transform-origin: left center;
 }
 
+/*
+ * Фоновое поле страницы: медленный дрейф большой формы.
+ *
+ * Никакого растра и canvas — только `transform` на слое с градиентом. Движение
+ * нужно, чтобы фон не выглядел наклейкой, поэтому амплитуда в проценты, а
+ * длительность — 52 секунды: за это время форма сдвигается на два процента и
+ * глаз не ловит цикл.
+ */
+@keyframes pip-field-drift {
+  0% {
+    transform: translate3d(-1.5%, -1%, 0) scale(1);
+  }
+
+  50% {
+    transform: translate3d(1.5%, 1.5%, 0) scale(1.05);
+  }
+
+  100% {
+    transform: translate3d(-1.5%, -1%, 0) scale(1);
+  }
+}
+
+.pip-field-drift {
+  will-change: transform;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .pip-field-drift {
+    animation: pip-field-drift 52s var(--md-sys-motion-easing-standard) infinite;
+  }
+}
+
 @media (prefers-reduced-motion: no-preference) {
   .hero-pulse {
     animation: hero-pulse 2.8s ease-in-out infinite;
@@ -1302,24 +1334,6 @@
   @media (prefers-reduced-motion: reduce) {
     .mobile-nav-menu-line {
       transition: none;
-    }
-  }
-
-  /*
-   * Стекло шапки сайта. Тонировка держится на 72%: текст читается на любом
-   * фоне, а блюр с лёгкой насыщенностью остаётся заметным при прокрутке.
-   * Если браузер не умеет backdrop-filter (или он выключен в системе),
-   * панель становится почти непрозрачной — читаемость важнее эффекта.
-   */
-  .site-header-glass {
-    background-color: hsl(var(--background) / 0.72);
-    -webkit-backdrop-filter: blur(24px) saturate(140%);
-    backdrop-filter: blur(24px) saturate(140%);
-  }
-
-  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-    .site-header-glass {
-      background-color: hsl(var(--background) / 0.96);
     }
   }
 

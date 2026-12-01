@@ -40,7 +40,7 @@ test("акцент — фисташковый, Butter Cream остаётся з�
 test("форма: капсул в интерфейсе нет, капсула осталась только аватару", () => {
   // Ни одной пилюли вне «настоящих кругов»: точек, аватаров, переключателей
   // и дорожек прогресса. Чипы, ярлыки, кнопки и фильтры — по шкале радиусов.
-  const allowCircle = /size-1\b|size-1\.5|size-2\.5|size-25|user-avatar|ui\/avatar|ui\/switch|cookie-banner|cart-icon|mobile-bottom-nav|h-\[2\.2px\]|admin-meter|story-timeline|rounded-full bg-destructive|animate-pulse|size-7 shrink-0 place-items-center|grid size-7/;
+  const allowCircle = /size-1\b|size-1\.5|size-2\.5|size-25|user-avatar|ui\/avatar|ui\/switch|cookie-banner|cart-icon|mobile-bottom-nav|h-\[2\.2px\]|admin-meter|story-timeline|rounded-full bg-destructive|animate-pulse|size-7 shrink-0 place-items-center|grid size-7|product-frame\.tsx/;
   const walk = (dir) =>
     fs.readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
       const full = path.join(dir, entry.name);
@@ -71,36 +71,40 @@ test("форма: капсул в интерфейсе нет, капсула о
   assert.doesNotMatch(components, /\.pip-badge \{[^}]*corner-full/, "метка — не таблетка");
 });
 
-test("площадь градиента уменьшена в 1.5 раза, клетка остаётся 4 px", () => {
-  const scale = read("lib/hazeglow-scale.ts");
-  assert.match(scale, /HAZEGLOW_FIELD_SCALE = 2 \/ 3/, "форма занимает 2/3 прежней площади");
-  assert.match(scale, /export function fieldRules/, "правило применяется одной функцией");
+test("dither отменён: поле — два CSS-градиента и медленный дрейф", () => {
+  const fields = read("lib/gradient-fields.ts");
+  const field = read("components/site/gradient-field.tsx");
 
-  for (const file of [
-    "components/site/section-glow.tsx",
-    "components/site/page-glow.tsx",
-    "components/ui/haze-surface.tsx",
-    "components/site/hover-glow.tsx",
-  ]) {
-    assert.match(read(file), /fieldRules\(/, `${file}: правила поля применены`);
-  }
+  // Пресеты по типам страниц: по одному на страницу плюс тихий для форм.
+  const presets = [...fields.matchAll(/^  ([a-z]+): \{/gm)].map((match) => match[1]);
+  assert.deepEqual(
+    presets.filter((name) => !["spots", "wash"].includes(name)).sort(),
+    ["contact", "hero", "journal", "legal", "product", "quiet", "services", "studio", "work"],
+    "восемь страниц плюс тихий пресет",
+  );
+  // Слои — только радиальные пятна и линейный подкрас, без сетки и точек.
+  assert.match(fields, /radial-gradient/, "пятна радиальные");
+  assert.doesNotMatch(fields, /conic-gradient|repeating-/, "сеток и полос в поле нет");
 
-  // Сжатая форма не обрывается прямоугольником: мягкость растёт вместе с ней.
-  assert.match(scale, /softness: Math\.min\(1, Math\.round\(\(config\.softness \* 1\.5/, "край поля растворяется");
-
-  // Клетка не тронута: решение владельца — «не пиксели, а градиент».
-  assert.match(scale, /section: 4,/, "клетка фона по-прежнему 4 px");
-  assert.match(scale, /hero: 4,/, "клетка первого экрана по-прежнему 4 px");
+  // Движение — один медленный дрейф на композиторском слое.
+  assert.match(field, /pip-field-drift/, "слой дрейфует");
+  assert.match(
+    globals,
+    /@keyframes pip-field-drift[\s\S]{0,300}translate3d/,
+    "дрейф двигает слой трансформом, а не перерисовывает краски",
+  );
+  assert.match(globals, /animation: pip-field-drift 52s/, "цикл длинный: 52 секунды");
 });
 
-test("жёлтый и белый в градиентах заменены кремовым и пустотой", () => {
-  const scale = read("lib/hazeglow-scale.ts");
-  assert.match(scale, /"#ffff01": "#dcf4ca"/, "жёлтая ступень стала фисташковой");
-  assert.match(scale, /"#ffffff": "#110f10"/, "белое стало пустотой — тоном поверхности");
-
-  const section = read("components/site/section-glow.tsx");
-  assert.match(section, /#f4e4b8/, "палитра полосы заканчивается кремом");
-  assert.doesNotMatch(section, /#ffff01/, "жёлтого в палитре нет");
+test("жёлтый и белый в градиентах заменены фисташкой и прозрачностью", () => {
+  const fields = read("lib/gradient-fields.ts");
+  const palette = read("lib/gradient-fields.ts").toUpperCase();
+  for (const paint of ["#F4E4B8", "#6B4A2F", "#A0B2CF", "#2B292A"]) {
+    assert.ok(palette.includes(paint), `краска студии на месте: ${paint}`);
+  }
+  assert.match(fields, /transparent/, "край пятна уходит в прозрачность");
+  assert.doesNotMatch(fields, /#ffff01/i, "кислотного жёлтого нет");
+  assert.doesNotMatch(fields, /#fff\b|#ffffff|255, 255, 255/i, "белого в поле нет");
 });
 
 test("мега-панель — продолжение шапки, по ширине контента, с вгибом кромки", () => {

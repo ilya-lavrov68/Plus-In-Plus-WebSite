@@ -7,14 +7,13 @@ import {
   type DownloadCopy,
 } from "@/components/site/line-launcher-download";
 import { InlineMarkdown } from "@/components/site/inline-markdown";
-import { PageGlow } from "@/components/site/page-glow";
+import { GradientField } from "@/components/site/gradient-field";
 import { ProductDownloads } from "@/components/site/product-downloads";
 import { Button } from "@/components/ui/button";
 import { formatChangelogDate } from "@/lib/changelog-format";
 import { getChangelog } from "@/lib/changelog";
 import { getRequestLocale } from "@/lib/request-locale";
 import { getRequestTranslations } from "@/lib/server-i18n";
-import { HAZEGLOW_CELL } from "@/lib/hazeglow-scale";
 import { MediaPlaceholder } from "@/components/site/media-placeholder";
 import { hasPublicAsset } from "@/lib/asset-exists";
 import { getStudioProductBySlug } from "@/lib/studio-products";
@@ -105,13 +104,7 @@ export async function LineLauncherView() {
   return (
     <div className="relative isolate bg-background">
       {/* Один фон на всю страницу: без швов между секциями и без повторов. */}
-      <PageGlow
-        preset="software"
-        link={product?.backgroundUrl ?? null}
-        variant="ascii"
-        cell={HAZEGLOW_CELL.ascii}
-        intensity={0.42}
-      />
+      <GradientField preset="product" intensity={0.5} className="-z-10" />
       <section className="relative border-0 pt-16 pb-20 md:pt-24 md:pb-28">
         <div className="container relative z-10">
           <div className="grid items-start gap-12 lg:grid-cols-[1.02fr_0.98fr] lg:gap-16">

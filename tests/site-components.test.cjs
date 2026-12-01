@@ -135,13 +135,6 @@ Module._load = function (name, parent, isMain) {
       },
     };
   }
-  if (name === "hazeglow") {
-    // Пакет поставляется только как ESM, а тестовый harness грузит CJS.
-    return {
-      Hazeglow: (props) =>
-        React.createElement("div", { "data-hazeglow-field": "stub", ...props }),
-    };
-  }
   if (name === "@/components/site/lazy-account-modal") {
     return {
       preloadAccountModal() {},
@@ -248,12 +241,14 @@ const textOf = (node) =>
     .map((child) => (typeof child === "string" ? child : textOf(child)))
     .join("");
 
-test("Hero138: имя студии, лид, одно действие и полоса фактов", () => {
+test("Hero138: утверждение на холсте, два действия, факты и кадр продукта", () => {
   let view;
   act(() => {
     view = create(
       React.createElement(Hero138, {
         lead: "Проектируем айдентику и сайты для брендов, которым нужно говорить ясно.",
+        secondaryCta: { label: "Смотреть работы", href: "/work" },
+        product: { name: "Line Launcher", meta: "В разработке | 0.15.4" },
         facts: [
           { label: "Услуги", value: "Айдентика и сайты" },
           { label: "Продукт", value: "Line Launcher" },
@@ -263,35 +258,39 @@ test("Hero138: имя студии, лид, одно действие и пол�
     );
   });
   const text = textOf(view.root);
-  // DecryptText рисует скрэмбл-слой, поэтому заголовок проверяем по структуре.
-  assert.equal(view.root.findAllByType("h1").length, 1);
-  // Направление B: под заголовком ровно один лид и ни одной подписи-заголовка.
-  const paragraphs = view.root.findAllByType("p");
-  assert.equal(paragraphs.length, 1, "в hero один абзац — лид");
-  assert.match(textOf(paragraphs[0]), /Проектируем айдентику/);
-  assert.equal(text.includes("Design Studio"), false, "подписи под кнопками нет");
-  const facts = view.root.findAllByType("dt");
-  assert.equal(facts.length, 3, "под действиями полоса из трёх фактов");
-  assert.deepEqual(
-    facts.map((node) => textOf(node)),
-    ["Услуги", "Продукт", "Процесс"],
-  );
-  const links = view.root.findAllByType("a").map((a) => ({
-    href: a.props.href,
-    text: textOf(a),
-  }));
-  assert.equal(links.length, 1, "на первом экране одно действие: заявка");
-  assert.ok(links.some((link) => link.href === "/contact" && link.text.includes("Обсудить проект")));
+  assert.equal(view.root.findAllByType("h1").length, 1, "на первом экране один заголовок");
+  assert.match(text, /Plus In Plus/, "заголовок читается как текст, без скрэмбла");
 
-  const primary = view.root.findAllByType("a").find((link) => link.props.href === "/contact");
-  // Главный CTA — оранжевая кнопка с тёмным текстом, при наведении она темнеет.
-  assert.match(primary.props.className, /bg-primary text-primary-foreground/);
-  assert.match(primary.props.className, /hover:bg-brand-signal-strong/);
-  assert.equal(primary.props.className.includes("text-signal"), false);
-  assert.ok(
-    view.root.findAll((node) => node.props?.["data-reveal"] !== undefined).length >= 1,
-    "действия появляются с задержкой",
+  // Под заголовком — ровно один лид.
+  const paragraphs = view.root.findAllByType("p");
+  assert.equal(paragraphs.length, 1, "под заголовком один лид");
+  assert.match(textOf(paragraphs[0]), /Проектируем айдентику/);
+
+  // Два действия: бриф и работы. Второе не спорит с главным.
+  const links = view.root
+    .findAllByType("a")
+    .map((a) => ({ href: a.props.href, text: textOf(a) }));
+  assert.deepEqual(
+    links.map((link) => link.href).sort(),
+    ["/contact", "/work"],
+    "на первом экране два действия",
   );
+  const primary = view.root.findAllByType("a").find((link) => link.props.href === "/contact");
+  assert.match(primary.props.className, /bg-primary text-primary-foreground/, "бриф — акцентная кнопка");
+  const secondary = view.root.findAllByType("a").find((link) => link.props.href === "/work");
+  assert.equal(secondary.props.className.includes("bg-primary"), false, "работы — тихое действие");
+
+  // Факты — строки справки, а не карточки.
+  const facts = view.root.findAllByType("dt");
+  assert.deepEqual(facts.map((node) => textOf(node)), ["Услуги", "Продукт", "Процесс"]);
+  assert.equal(view.root.findAllByType("figure").length, 1, "под первым экраном кадр продукта");
+  assert.match(text, /Line Launcher/, "кадр подписан продуктом");
+
+  // Поле — CSS-слой, а не стеклянная плашка.
+  const field = view.root.findAll((node) => node.props?.["data-gradient-field"] !== undefined);
+  assert.equal(field.length, 1, "фон первого экрана — один слой");
+  assert.equal(field[0].props["data-gradient-field"], "hero", "у экрана свой пресет");
+  assert.equal(view.root.findAll((node) => node.props?.className?.includes?.("pip-glass")).length, 0, "стеклянных плашек нет");
   act(() => view.unmount());
 });
 
@@ -340,7 +339,7 @@ test("BrandDirections presents the design practice and the Line Launcher product
   act(() => view.unmount());
 });
 
-test("ServicesBand: три практики карточками M3 лестницей и одна ссылка в каталог", async () => {
+test("ServicesBand: три практики списком строк и одна ссылка в каталог", async () => {
   const element = await ServicesBand({ section: "Услуги" });
   let view;
   act(() => {
@@ -353,27 +352,24 @@ test("ServicesBand: три практики карточками M3 лестни
     ["Identity", "Websites", "Signage"],
     "три практики студии, без выдуманных направлений",
   );
-  const links = view.root.findAllByType("a").map((link) => link.props.href);
-  assert.deepEqual(links, ["/services"], "единственное действие — каталог услуг");
-  const cards = view.root.findAllByType("article");
-  assert.equal(cards.length, 3, "каждая практика — карточка M3");
-  for (const card of cards) {
-    assert.match(
-      card.props.className,
-      /surface-container-high/,
-      "тон карточки — семантическая роль поверхности",
+
+  // Практики — строки списка: карточек-плиток и «лестницы» больше нет.
+  const items = view.root.findAllByType("li").filter((node) => node.findAllByType("h3").length === 1);
+  assert.equal(items.length, 3, "каждая практика — строка списка");
+  for (const row of items) {
+    const link = row.findAllByType("a")[0];
+    assert.equal(link.props.href, "/services", "строка ведёт в каталог услуг");
+    assert.doesNotMatch(
+      `${row.props.className ?? ""} ${link.props.className}`,
+      /rounded|shadow|col-span-3 lg:mt-24/,
+      "строки не карточки: ни радиусов, ни теней, ни лестницы",
     );
-    assert.match(
-      card.props.className,
-      /rounded-lg/,
-      "форма — ступень corner-large (16px), а не произвольный радиус",
-    );
-    assert.doesNotMatch(card.props.className, /shadow|border/, "без теней и обводок");
   }
-  // Карточки разной ширины и высоты: ряд не читается как равный список.
-  assert.match(cards[0].props.className, /lg:col-span-5/);
-  assert.match(cards[1].props.className, /lg:col-span-4 lg:mt-12/);
-  assert.match(cards[2].props.className, /lg:col-span-3 lg:mt-24/);
+  // Строки разделены волосяными линиями на холсте.
+  const hairlines = view.root.findAll(
+    (node) => node.props?.["aria-hidden"] === "true" && node.props?.className?.includes?.("bg-white/[0.08]"),
+  );
+  assert.ok(hairlines.length >= 3, "между строками волосяные линии");
   assert.equal(view.root.findAllByType("img").length, 0, "обложек и иконок нет");
   assert.match(text, /Branding/);
   assert.doesNotMatch(text, /₽|от \d/, "цен и обещаний в полосе нет");
@@ -522,14 +518,13 @@ test("ClosingBand: финал без отдельной плашки, один �
   );
   assert.match(source, /id="contact"/);
   assert.match(source, /section-y relative/);
-  // Поле финальной полосы теперь общее на хвост страницы: она сама его не рисует.
-  assert.doesNotMatch(source, /SectionGlow|HazeSurface/, "полоса не рисует собственный фон");
-  const tail = fs.readFileSync(
-    path.resolve(__dirname, "../components/site/page-tail.tsx"),
-    "utf8",
+  // Финальная полоса стоит на холсте: своего растра у неё нет.
+  assert.doesNotMatch(source, /SectionGlow|HazeSurface|GradientField/, "полоса не рисует фон");
+  assert.equal(
+    fs.existsSync(path.resolve(__dirname, "../components/site/page-tail.tsx")),
+    false,
+    "хвостовое поле удалено: подвал плоский и стоит на холсте",
   );
-  assert.match(tail, /preset="cta"/, "свет хвоста берётся из пресета студии");
-  assert.match(tail, /SectionGlow/, "хвост рисует одно поле hazeglow");
   assert.doesNotMatch(source, /field=|maskImage/, "секция не подменяет фон владельца");
   assert.match(source, /type-display-medium/, "финал набран ролью display — как концовка");
   assert.match(source, /hero\("startProject"\)/, "одна акцентная кнопка — бриф");
@@ -1044,12 +1039,13 @@ test("public UI uses neutral media slots instead of retired stock mockups", () =
     false,
   );
 
-  // Hero показывает нейтральную медиа-сцену: подпись и плейсхолдер, без стоковых макетов.
+  // Hero показывает кадр приложения, собранный из разметки: ни стоковых
+  // макетов, ни пустого прямоугольника.
   const heroSource = fs.readFileSync(
     path.resolve(__dirname, "../components/blocks/hero138.tsx"),
     "utf8",
   );
-  assert.match(heroSource, /MediaPlaceholder|DecryptText/);
+  assert.match(heroSource, /ProductFrame/);
   assert.doesNotMatch(heroSource, /\/assets\/shop\//);
 
   // Тени запрещены во всём интерфейсе.

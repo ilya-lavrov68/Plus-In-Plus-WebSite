@@ -4,8 +4,6 @@ import * as React from "react";
 import Link from "next/link";
 import { Search } from "lucide-react";
 
-import { HazeSurface } from "@/components/ui/haze-surface";
-import { HAZEGLOW_CELL } from "@/lib/hazeglow-scale";
 import { cn } from "@/lib/utils";
 
 export interface ListEntry {
@@ -127,17 +125,9 @@ export function ListColumn({
                     )}
                   >
                     {/*
-                      Выбранная заявка — та же градиентная карточка, что на
-                      референсе: заливка из hazeglow (неподвижный режим), а на
-                      ней снизу плашка с заметкой менеджера.
+                      Выбранная заявка отличается тоном, а не растром: рейл
+                      списка держит иерархию заливкой, как в плеере.
                     */}
-                    {active ? (
-                      <HazeSurface
-                        preset="violet"
-                        cell={HAZEGLOW_CELL.section}
-                        className="-z-10 rounded-lg"
-                      />
-                    ) : null}
                     <div className="flex items-center gap-2">
                       <span
                         className={cn(

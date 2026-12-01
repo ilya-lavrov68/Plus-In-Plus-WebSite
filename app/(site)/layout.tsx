@@ -4,7 +4,6 @@ import { NextIntlClientProvider } from "next-intl";
 import { Navbar } from "@/components/site/navbar";
 import { ClosingBand } from "@/components/site/closing-band";
 import { requestPathname } from "@/lib/request-pathname";
-import { PageTailGlow } from "@/components/site/page-tail";
 import { Footer } from "@/components/site/footer";
 import { ChunkRecovery } from "@/components/site/chunk-recovery";
 import { CookieBanner } from "@/components/site/cookie-banner";
@@ -115,11 +114,10 @@ export default async function RootLayout({
             <main className="flex-1 pt-20">{children}</main>
             <div className="relative isolate">
               {/*
-                Хвост страницы: одно поле под финальной полосой и подвалом.
                 Подвал плоский и стоит на всех страницах, в том числе там, где
-                полосы «Расскажите о задаче» нет.
+                полосы «Расскажите о задаче» нет. Своего фона под ним больше
+                нет: подвал держит холст, а свет живёт в полосах выше.
               */}
-              <PageTailGlow className="-z-10" />
               {isProductPage ? null : <ClosingBand section={tHome("sectionContact")} />}
               <Footer />
             </div>

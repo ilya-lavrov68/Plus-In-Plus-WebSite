@@ -1,11 +1,10 @@
 import Link from "next/link";
 import { ArrowUpRight, ExternalLink } from "lucide-react";
 
-import { PageGlow } from "@/components/site/page-glow";
+import { GradientField } from "@/components/site/gradient-field";
 import { ProductDownloads } from "@/components/site/product-downloads";
 import { Button } from "@/components/ui/button";
 import { formatChangelogDate, type ChangelogData } from "@/lib/changelog-format";
-import { HAZEGLOW_CELL } from "@/lib/hazeglow-scale";
 import { getRequestLocale } from "@/lib/request-locale";
 import { getRequestTranslations } from "@/lib/server-i18n";
 import type { StudioProduct } from "@/lib/studio-products";
@@ -31,12 +30,7 @@ export async function ProductTemplateView({ product }: { product: StudioProduct 
 
   return (
     <div className="relative isolate bg-background">
-      <PageGlow
-        preset="software"
-        link={product.backgroundUrl}
-        variant="ascii"
-        cell={HAZEGLOW_CELL.ascii}
-      />
+      <GradientField preset="product" intensity={0.5} className="-z-10" />
 
       <section className="relative pt-16 pb-16 md:pt-24 md:pb-20">
         <div className="container relative z-10">
