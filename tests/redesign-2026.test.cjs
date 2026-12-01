@@ -428,3 +428,23 @@ test("услуги: таблица и шторка вместо отдельны
   assert.match(actions, /startsWith\("\/admin\/services"\)/, "принимаются только пути кабинета услуг");
   assert.match(actions, /withParams\(back, \{ service: id, saved: "1" \}\)/, "успех ведёт в шторку той же услуги");
 });
+
+test("медиатека: поиск, страницы и удаление с ожиданием", () => {
+  const page = read("app/(admin)/admin/media/page.tsx");
+  const actions = read("app/(admin)/admin/media/actions.ts");
+  const ignore = read(".gitignore");
+
+  assert.match(page, /searchParams/, "поиск и страница приходят из адреса");
+  assert.match(page, /toLocaleLowerCase\(\)/, "поиск не зависит от регистра кириллицы");
+  assert.match(page, /PAGE_SIZE/, "список разбит на страницы");
+  assert.match(page, /t\.media\.notFound/, "пустой результат поиска отличается от пустой медиатеки");
+  assert.match(page, /<AdminSubmit[\s\S]{0,160}busy=\{t\.media\.deleting\}/, "удаление показывает ожидание");
+  assert.match(page, /name="returnTo"/, "адрес выборки уходит с формой удаления");
+  assert.match(page, /target="_blank"/, "картинка ведёт на сам файл");
+
+  assert.match(actions, /startsWith\("\/admin\/media"\)/, "возврат только в медиатеку");
+  assert.match(actions, /withDeleted/, "после удаления человек остаётся в той же выборке");
+
+  // Загруженные файлы не должны попадать в репозиторий.
+  assert.match(ignore, /\/public\/uploads\/media\/\*/, "медиафайлы игнорируются гитом");
+});

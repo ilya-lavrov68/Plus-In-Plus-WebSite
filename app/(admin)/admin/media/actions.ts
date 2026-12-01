@@ -18,11 +18,17 @@ export async function deleteMediaAction(formData: FormData): Promise<void> {
   const id = String(formData.get("id") ?? "").trim();
   if (!id) return;
 
+  // Возврат в ту же выборку: поиск и страница не должны теряться после удаления.
+  const rawBack = String(formData.get("returnTo") ?? "").trim();
+  const back = rawBack.startsWith("/admin/media") && !rawBack.startsWith("/admin/media/") ? rawBack : "/admin/media";
+  const withDeleted = `${back}${back.includes("?") ? "&" : "?"}deleted=1`;
+
   try {
     await deleteMedia(id);
   } catch (error) {
     if (error instanceof MediaRuleError) {
-      redirect(`/admin/media?error=${encodeURIComponent(error.message)}`);
+      // Ошибка возвращается в ту же выборку, где стояла карточка.
+      redirect(`${back}${back.includes("?") ? "&" : "?"}error=${encodeURIComponent(error.message)}`);
     }
     throw error;
   }
@@ -36,5 +42,5 @@ export async function deleteMediaAction(formData: FormData): Promise<void> {
   });
 
   revalidatePath("/admin/media");
-  redirect("/admin/media?deleted=1");
+  redirect(withDeleted);
 }

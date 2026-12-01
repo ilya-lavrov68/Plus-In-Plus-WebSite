@@ -52,6 +52,7 @@ next-env.d.ts
 /public/uploads/avatars/*
 /public/uploads/services/*
 /public/uploads/blog/*
+/public/uploads/media/*
 !/public/uploads/avatars/.gitkeep
 !/public/uploads/avatars/README.md
 !/public/uploads/services/.gitkeep
@@ -60,6 +61,7 @@ next-env.d.ts
 !/public/uploads/blog/README.md
 !/public/uploads/blog/albums/
 !/public/uploads/blog/albums/.gitkeep
+!/public/uploads/media/.gitkeep
 
 # scratch e2e harness (verification only)
 /.e2e/

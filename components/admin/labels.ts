@@ -480,13 +480,21 @@ export function adminLabels(locale: RequestLocale) {
         ? "Загруженные изображения. Удалить можно только файл, на который не ссылается ни одна услуга, товар или материал."
         : "Uploaded images. Only files that no service, product or post references can be deleted.",
       empty: ru ? "Файлов пока нет." : "No files yet.",
+      files: ru ? "Файлов: {count}" : "Files: {count}",
       kind: ru ? "Раздел" : "Section",
       size: ru ? "Размер" : "Size",
       dimensions: ru ? "Размер в пикселях" : "Dimensions",
       created: ru ? "Загружен" : "Uploaded",
       inUse: ru ? "Используется: {count}" : "Used by: {count}",
       remove: ru ? "Удалить файл" : "Delete file",
+      deleting: ru ? "Удаляем…" : "Deleting…",
       deleted: ru ? "Файл удалён." : "File deleted.",
+      open: ru ? "Открыть файл" : "Open file",
+      searchPlaceholder: ru ? "Поиск по описанию" : "Search by alt text",
+      notFound: ru ? "Ничего не найдено — измените запрос." : "Nothing found — change the query.",
+      lockedHint: ru
+        ? "Занятый файл удалить нельзя: сначала уберите ссылку в карточке."
+        : "A file in use cannot be deleted: remove the reference first.",
     },
     gallery: {
       title: ru ? "Галерея" : "Gallery",

@@ -35,7 +35,7 @@ const USAGE_SQL = `
   + (select count(*) from posts po where po.cover_image = m.url)
   + (select count(*) from posts_rels r where r.media_id = m.id)`;
 
-export async function listMedia(limit = 60): Promise<MediaItem[]> {
+export async function listMedia(limit = 200): Promise<MediaItem[]> {
   const found = await rows<{
     id: string;
     url: string | null;
@@ -54,7 +54,7 @@ export async function listMedia(limit = 60): Promise<MediaItem[]> {
      where m.url is not null
      order by m.created_at desc, m.id desc
      limit ?`,
-    [Math.min(Math.max(Math.trunc(limit) || 60, 1), 200)],
+    [Math.min(Math.max(Math.trunc(limit) || 200, 1), 500)],
   );
 
   return found.map((row) => ({
