@@ -409,3 +409,22 @@ test("материалы: правка и галерея в шторке пов�
   assert.match(actions, /withParams\(back, \{ post: id, saved: "1" \}\)/, "успех ведёт в шторку того же материала");
   assert.match(actions, /withParams\(back, \{ post: "new", error:/, "ошибка создания возвращает в пустую шторку");
 });
+
+test("услуги: таблица и шторка вместо отдельных страниц", () => {
+  const page = read("app/(admin)/admin/services/page.tsx");
+  const form = read("components/admin/services/service-form.tsx");
+  const actions = read("app/(admin)/admin/services/actions.ts");
+  const queries = read("lib/admin-queries.ts");
+
+  assert.match(queries, /export async function getServices\(query: AdminTableQuery/, "каталог услуг режется на сервере");
+  assert.match(page, /params\.service/, "шторка включается параметром адреса");
+  assert.match(page, /const isNew = sheet === "new"/, "создание — тоже шторка");
+  assert.match(page, /cancelHref=\{listHref\}/, "«Отмена» убирает параметр из адреса");
+  assert.ok(!exists("app/(admin)/admin/services/new/page.tsx"), "страницы создания больше нет");
+  assert.ok(!exists("app/(admin)/admin/services/[id]/page.tsx"), "карточки отдельной страницей больше нет");
+
+  assert.match(form, /<AdminSubmit idle=\{t\.table\.save\}/, "«Сохранить» внутри формы");
+  assert.match(form, /name="returnTo"/, "адрес возврата уходит с формой");
+  assert.match(actions, /startsWith\("\/admin\/services"\)/, "принимаются только пути кабинета услуг");
+  assert.match(actions, /withParams\(back, \{ service: id, saved: "1" \}\)/, "успех ведёт в шторку той же услуги");
+});

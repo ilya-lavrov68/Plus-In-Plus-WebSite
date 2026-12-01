@@ -171,12 +171,12 @@ export async function getRevenueSeries(days = 30): Promise<AdminRevenuePoint[]> 
   return rows.map((row) => ({ date: text(row.date), revenue: toRubles(num(row.revenue)), orders: num(row.orders) }));
 }
 
-export async function getServices(): Promise<AdminServiceRow[]> {
+export async function getServices(query: AdminTableQuery = {}): Promise<AdminTableSlice<AdminServiceRow>> {
   const rows = await queryPayloadRows<Record<string, unknown>>(
     `select id, title, slug, category, base_price, price_type, is_published, is_active
      from services order by sort_order asc, title asc limit 200`,
   );
-  return rows.map((row) => ({
+  const services = rows.map((row) => ({
     id: text(row.id),
     title: text(row.title),
     slug: text(row.slug),
@@ -186,6 +186,11 @@ export async function getServices(): Promise<AdminServiceRow[]> {
     published: bool(row.is_published),
     active: bool(row.is_active),
   }));
+  return sliceTable(services, query, {
+    search: (service, needle) =>
+      `${service.title} ${service.category} ${service.slug}`.toLocaleLowerCase().includes(needle),
+    status: (service, status) => (status === "published" ? service.published : !service.published),
+  });
 }
 
 export async function getProducts(query: AdminTableQuery = {}): Promise<AdminTableSlice<AdminProductRow>> {

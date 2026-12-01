@@ -18,6 +18,25 @@ function checkbox(formData: FormData, name: string): boolean {
 }
 
 /**
+ * Куда вернуться после сохранения: форма в шторке приносит адрес списка с
+ * поиском и фильтром. Принимаем только пути кабинета услуг — значение из формы,
+ * и открытый редирект здесь был бы даром.
+ */
+function backTo(formData: FormData, fallback: string): string {
+  const raw = field(formData, "returnTo");
+  return raw.startsWith("/admin/services") && !raw.startsWith("/admin/services/") ? raw : fallback;
+}
+
+/** Добавляет параметры к адресу, не ломая уже существующие. */
+function withParams(base: string, params: Record<string, string>): string {
+  const [path, query] = base.split("?");
+  const search = new URLSearchParams(query ?? "");
+  for (const [key, value] of Object.entries(params)) search.set(key, value);
+  return `${path}?${search.toString()}`;
+}
+
+
+/**
  * Сохранение услуги из админки. Доступно только ADMIN/FOUNDER, цена
  * проверяется правилами каталога, каждое изменение попадает в журнал.
  */
@@ -27,6 +46,7 @@ export async function saveService(formData: FormData): Promise<void> {
 
   const id = field(formData, "id");
   if (!id) return;
+  const back = backTo(formData, "/admin/services");
 
   const title = field(formData, "title");
   const basePrice = Number(field(formData, "basePrice").replace(",", "."));
@@ -35,10 +55,10 @@ export async function saveService(formData: FormData): Promise<void> {
   const category = field(formData, "category") === "large" ? "large" : "small";
 
   if (title.length < 2 || title.length > 120) {
-    redirect(`/admin/services/${encodeURIComponent(id)}?error=${encodeURIComponent("Название: от 2 до 120 символов.")}`);
+    redirect(withParams(back, { service: id, error: "Название: от 2 до 120 символов." }));
   }
   if (!Number.isFinite(basePrice) || basePrice < 0 || basePrice > 100_000_000) {
-    redirect(`/admin/services/${encodeURIComponent(id)}?error=${encodeURIComponent("Цена: от 0 до 100 000 000 ₽.")}`);
+    redirect(withParams(back, { service: id, error: "Цена: от 0 до 100 000 000 ₽." }));
   }
 
   try {
@@ -57,7 +77,7 @@ export async function saveService(formData: FormData): Promise<void> {
   } catch (error) {
     if (error instanceof ServiceRuleError) {
       revalidatePath("/admin/services");
-      redirect(`/admin/services/${encodeURIComponent(id)}?error=${encodeURIComponent(error.message)}`);
+      redirect(withParams(back, { service: id, error: error.message }));
     }
     throw error;
   }
@@ -70,7 +90,7 @@ export async function saveService(formData: FormData): Promise<void> {
     });
   } catch (error) {
     if (error instanceof UploadValidationError) {
-      redirect(`/admin/services/${encodeURIComponent(id)}?error=${encodeURIComponent(error.message)}`);
+      redirect(withParams(back, { service: id, error: error.message }));
     }
     throw error;
   }
@@ -87,17 +107,18 @@ export async function saveService(formData: FormData): Promise<void> {
   revalidatePath("/services");
   revalidatePath("/services");
   revalidatePath("/");
-  redirect(`/admin/services/${encodeURIComponent(id)}?saved=1`);
+  redirect(withParams(back, { service: id, saved: "1" }));
 }
 
 /**
- * Создание услуги. Форма живёт на /admin/services/new; после сохранения
- * открывается карточка, чтобы сразу видеть результат правил каталога.
+ * Создание услуги из шторки списка: после сохранения открывается тот же
+ * материал в шторке, чтобы сразу видеть результат правил каталога.
  */
 export async function createService(formData: FormData): Promise<void> {
   const admin = await requireAdmin();
   if (!admin) return;
 
+  const back = backTo(formData, "/admin/services");
   const title = field(formData, "title");
   const basePrice = Number(field(formData, "basePrice").replace(",", "."));
   const sortOrder = Number(field(formData, "sortOrder") || "0");
@@ -125,7 +146,7 @@ export async function createService(formData: FormData): Promise<void> {
       if (error instanceof UploadValidationError) {
         // Запись уже создана: ошибку показываем в её карточке, а не на пустой
         // форме, иначе админ заполнит всё заново и получит дубль.
-        redirect(`/admin/services/${encodeURIComponent(id)}?error=${encodeURIComponent(error.message)}`);
+        redirect(withParams(back, { service: id, error: error.message }));
       }
       throw error;
     }
@@ -142,10 +163,10 @@ export async function createService(formData: FormData): Promise<void> {
     revalidatePath("/services");
     revalidatePath("/services");
     revalidatePath("/");
-    redirect(`/admin/services/${encodeURIComponent(id)}?saved=1`);
+    redirect(withParams(back, { service: id, saved: "1" }));
   } catch (error) {
     if (error instanceof ServiceRuleError) {
-      redirect(`/admin/services/new?error=${encodeURIComponent(error.message)}`);
+      redirect(withParams(back, { service: "new", error: error.message }));
     }
     throw error;
   }
