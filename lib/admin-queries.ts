@@ -188,11 +188,11 @@ export async function getServices(): Promise<AdminServiceRow[]> {
   }));
 }
 
-export async function getProducts(): Promise<AdminProductRow[]> {
+export async function getProducts(query: AdminTableQuery = {}): Promise<AdminTableSlice<AdminProductRow>> {
   const rows = await queryPayloadRows<Record<string, unknown>>(
     `select id, name, slug, category, price, stock, is_active from products order by name asc limit 200`,
   );
-  return rows.map((row) => ({
+  const products = rows.map((row) => ({
     id: text(row.id),
     name: text(row.name),
     slug: text(row.slug),
@@ -201,14 +201,94 @@ export async function getProducts(): Promise<AdminProductRow[]> {
     stock: num(row.stock),
     active: bool(row.is_active),
   }));
+  return sliceTable(products, query, {
+    search: (product, needle) =>
+      `${product.name} ${product.category ?? ""} ${product.slug}`
+        .toLocaleLowerCase()
+        .includes(needle),
+    status: (product, status) => (status === "visible" ? product.active : !product.active),
+  });
 }
 
-export async function getPosts(): Promise<AdminPostRow[]> {
+/**
+ * Срез серверной таблицы: поиск, фильтр и страницы.
+ *
+ * Данные таблиц кабинета ограничены списком (200 товаров, 100 статей), поэтому
+ * фильтрация идёт в памяти: SQLite без ICU сравнивает `like` только по ASCII, и
+ * русские названия в поиске не находились бы. Когда список перерастёт страницу,
+ * сюда придёт `where` в запрос — интерфейс функции от этого не изменится.
+ */
+export type AdminTableQuery = {
+  search?: string;
+  status?: string;
+  page?: number;
+  perPage?: number;
+};
+
+export type AdminTableSlice<T> = {
+  rows: T[];
+  /** Сколько строк совпало с поиском (без учёта фильтра статуса). */
+  matched: number;
+  page: number;
+  pages: number;
+  from: number;
+  to: number;
+  /** Счётчики для вкладок-фильтров, считаются по поиску. */
+  facets: Record<string, number>;
+};
+
+export function sliceTable<T>(
+  rows: T[],
+  query: AdminTableQuery,
+  options: {
+    search: (row: T, needle: string) => boolean;
+    status?: (row: T, status: string) => boolean;
+    perPage?: number;
+  },
+): AdminTableSlice<T> {
+  const needle = (query.search ?? "").trim().toLocaleLowerCase();
+  const searched = needle ? rows.filter((row) => options.search(row, needle)) : rows;
+
+  const facets: Record<string, number> = { all: searched.length };
+  if (options.status) {
+    for (const key of ["visible", "hidden", "published", "draft"]) {
+      facets[key] = 0;
+    }
+    for (const row of searched) {
+      for (const key of Object.keys(facets)) {
+        if (key !== "all" && options.status(row, key)) facets[key] += 1;
+      }
+    }
+  }
+
+  const status = query.status && query.status !== "all" ? query.status : null;
+  const filtered =
+    status && options.status ? searched.filter((row) => options.status!(row, status)) : searched;
+
+  const perPage = Math.min(Math.max(query.perPage ?? options.perPage ?? 25, 1), 100);
+  const pages = Math.max(Math.ceil(filtered.length / perPage), 1);
+  const page = Math.min(Math.max(Math.trunc(query.page ?? 1), 1), pages);
+  const start = (page - 1) * perPage;
+  const rows_ = filtered.slice(start, start + perPage);
+
+  return {
+    rows: rows_,
+    matched: filtered.length,
+    page,
+    pages,
+    from: filtered.length === 0 ? 0 : start + 1,
+    to: start + rows_.length,
+    facets,
+  };
+}
+
+
+export async function getPosts(query: AdminTableQuery = {}): Promise<AdminTableSlice<AdminPostRow>> {
   const rows = await queryPayloadRows<Record<string, unknown>>(
     `select id, title, slug, is_published, coalesce(published_at, created_at) date, source
      from posts order by coalesce(published_at, created_at) desc limit 100`,
   );
-  return rows.map((row) => ({
+  const posts = rows.map((row) => ({
     id: text(row.id),
     title: text(row.title),
     slug: text(row.slug),
@@ -216,6 +296,11 @@ export async function getPosts(): Promise<AdminPostRow[]> {
     date: isoDate(row.date),
     source: text(row.source),
   }));
+  return sliceTable(posts, query, {
+    search: (post, needle) =>
+      `${post.title} ${post.slug} ${post.source}`.toLocaleLowerCase().includes(needle),
+    status: (post, status) => (status === "published" ? post.published : !post.published),
+  });
 }
 
 export async function getAccounts(limit = 50): Promise<AdminAccountRow[]> {

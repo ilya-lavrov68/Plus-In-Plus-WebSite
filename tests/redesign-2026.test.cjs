@@ -330,3 +330,29 @@ test("задачи: доска по статусам рядом с календ�
   // Переход статуса пишется в журнал: в доске он в один клик.
   assert.match(actions, /action: "task\.status_changed"/, "смена статуса задачи попадает в журнал");
 });
+
+test("каталог и контент: серверные таблицы с поиском и страницами", () => {
+  const tools = read("components/admin/shell/table-tools.tsx");
+  const queries = read("lib/admin-queries.ts");
+  const products = read("app/(admin)/admin/products/page.tsx");
+  const posts = read("app/(admin)/admin/posts/page.tsx");
+
+  // Поиск — обычный GET: работает до гидрации и пересылается ссылкой.
+  assert.match(tools, /export function TableSearch/, "есть поиск");
+  assert.match(tools, /<form action=\{action\}/, "поиск отправляется формой, без клиентского состояния");
+  assert.match(tools, /hidden\.map|Object\.entries\(hidden\)/, "фильтр сохраняется при новом поиске");
+  assert.match(tools, /export function TableTabs/, "есть вкладки-фильтры");
+  assert.match(tools, /aria-current=\{tab\.active \? "page"/, "активная вкладка отмечена");
+  assert.match(tools, /export function TablePager/, "есть переход по страницам");
+
+  // Данные режет серверная функция, а не страница.
+  assert.match(queries, /export function sliceTable/, "разбиение на страницы — в lib");
+  assert.match(queries, /toLocaleLowerCase\(\)/, "поиск учитывает регистр кириллицы");
+  assert.match(queries, /facets\[key\] \+= 1/, "счётчики вкладок считаются по поиску");
+  assert.match(queries, /Math\.min\(Math\.max\(Math\.trunc\(query\.page/, "страница не уезжает за пределы списка");
+  assert.match(products, /getProducts\(\{ search: q, status, page \}\)/, "товары фильтруются на сервере");
+  assert.match(posts, /getPosts\(\{ search: q, status, page \}\)/, "статьи тоже");
+  assert.doesNotMatch(products, /getProducts\(\)/, "страница не тянет весь список");
+  assert.match(products, /searchParams/, "запрос приходит из адреса");
+  assert.match(products, /t\.table\.notFound/, "пустой результат поиска отличается от пустой базы");
+});
