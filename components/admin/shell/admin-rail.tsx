@@ -76,7 +76,7 @@ const ICONS: Record<string, LucideIcon> = {
 const QUICK_CREATE = [
   { href: "/admin/tasks", label: "Задача" },
   { href: "/admin/services/new", label: "Услуга" },
-  { href: "/admin/products/new", label: "Продукт" },
+  { href: "/admin/products?product=new", label: "Продукт" },
   { href: "/admin/posts/new", label: "Запись" },
 ];
 

@@ -128,7 +128,7 @@ export default async function AdminLayout({ children }: { children: ReactNode })
       ? [
           { href: "/admin/tasks", label: t.tasks.newTask, group: t.shell.searchCreate },
           { href: "/admin/services/new", label: t.shell.newService, group: t.shell.searchCreate },
-          { href: "/admin/products/new", label: t.shell.newProduct, group: t.shell.searchCreate },
+          { href: "/admin/products?product=new", label: t.shell.newProduct, group: t.shell.searchCreate },
           { href: "/admin/posts/new", label: t.shell.newPost, group: t.shell.searchCreate },
         ]
       : []),

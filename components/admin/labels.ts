@@ -630,6 +630,9 @@ export function adminLabels(locale: RequestLocale) {
       saved: ru ? "Товар сохранён." : "Product saved.",
       readOnly: ru ? "Редактировать товары может только администратор." : "Only an admin can edit products.",
       create: ru ? "Новый товар" : "New product",
+      createHint: ru ? "Название, цена и остаток: остальное подставится." : "Name, price and stock: the rest fills in by itself.",
+      editHint: ru ? "Правка поверх списка: после сохранения вы останетесь здесь." : "Editing over the list: you stay here after saving.",
+      notFound: ru ? "Товар не найден — возможно, его удалили." : "Product not found — it may have been deleted.",
     },
     products: { title: ru ? "Товары" : "Products", subtitle: ru ? "Складской учёт: публичного магазина больше нет." : "Stock records: there is no public store anymore." },
     studioProduct: {

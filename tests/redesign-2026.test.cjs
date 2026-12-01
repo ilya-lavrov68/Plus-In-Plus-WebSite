@@ -11,6 +11,7 @@ const path = require("node:path");
 
 const root = path.join(__dirname, "..");
 const read = (file) => fs.readFileSync(path.join(root, file), "utf8");
+const exists = (file) => fs.existsSync(path.join(root, file));
 
 const tokens = read("packages/design-system/src/styles/tokens.css");
 const globals = read("styles/globals.css");
@@ -355,4 +356,34 @@ test("каталог и контент: серверные таблицы с п�
   assert.doesNotMatch(products, /getProducts\(\)/, "страница не тянет весь список");
   assert.match(products, /searchParams/, "запрос приходит из адреса");
   assert.match(products, /t\.table\.notFound/, "пустой результат поиска отличается от пустой базы");
+});
+
+test("товары: правка в шторке поверх списка, отдельных страниц нет", () => {
+  const page = read("app/(admin)/admin/products/page.tsx");
+  const form = read("components/admin/products/product-form.tsx");
+  const sheet = read("components/admin/shell/admin-sheet.tsx");
+  const actions = read("app/(admin)/admin/products/actions.ts");
+
+  // Шторка открывается из адреса и живёт рядом со списком.
+  assert.match(page, /params\.product/, "правка включается параметром адреса");
+  assert.match(page, /const isNew = sheet === "new"/, "создание — тоже шторка");
+  assert.match(page, /<AdminSheet/, "список рендерит шторку");
+  assert.match(page, /returnTo=\{listHref\}/, "форма помнит, откуда её открыли");
+  assert.match(page, /cancelHref=\{listHref\}/, "«Отмена» убирает параметр из адреса");
+  assert.ok(!exists("app/(admin)/admin/products/new/page.tsx"), "страницы создания больше нет");
+  assert.ok(!exists("app/(admin)/admin/products/[id]/page.tsx"), "карточки отдельной страницей больше нет");
+
+  // Главная кнопка — внутри формы: внешняя кнопка шторки не отправляла
+  // серверное действие на этой странице (проверено замером).
+  assert.match(form, /<AdminSubmit idle=\{t\.table\.save\}/, "«Сохранить» стоит внутри формы");
+  assert.match(form, /name="returnTo"/, "адрес возврата уходит вместе с формой");
+
+  // Возврат в список с сохранением поиска и фильтра.
+  assert.match(actions, /function backTo\(/, "адрес возврата проверяется");
+  assert.match(actions, /startsWith\("\/admin\/products"\)/, "принимаются только пути кабинета товаров");
+  assert.match(actions, /withParams\(back, \{ product: id, saved: "1" \}\)/, "успех ведёт в шторку того же товара");
+
+  // Шторка умеет закрываться ссылкой.
+  assert.match(sheet, /cancelHref\?: string/, "у шторки есть адрес отмены");
+  assert.match(sheet, /<Link href=\{cancelHref\}/, "отмена ведёт по ссылке, когда адрес задан");
 });

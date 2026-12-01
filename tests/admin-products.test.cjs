@@ -167,7 +167,7 @@ test("saveProduct stores the product, logs it and revalidates the shop", async (
           isActive: "on",
         }),
       ),
-    /redirect:\/admin\/products\/prd-1\?saved=1/,
+    /redirect:\/admin\/products\?product=prd-1&saved=1/,
   );
 
   const [row] = await database.rows(`select price, stock, is_active from products where id = 'prd-1'`);

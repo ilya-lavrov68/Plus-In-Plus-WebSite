@@ -212,7 +212,7 @@ test("create actions send validation errors back to the empty form", async () =>
   );
   await assert.rejects(
     () => productActions.createProduct(form({ name: "Товар", price: 10, stock: 2.5 })),
-    /\/admin\/products\/new\?error=/,
+    /\/admin\/products\?product=new&error=/,
   );
   const [services] = await database.rows(`select count(*) as total from services`);
   assert.equal(Number(services.total), 0);

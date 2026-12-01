@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import Link from "next/link";
 import { Loader2, PanelRight, X } from "lucide-react";
 
 const DESKTOP_QUERY = "(min-width: 1024px)";
@@ -30,6 +31,7 @@ export function AdminSheet({
   hint,
   quickActions,
   cancelLabel,
+  cancelHref,
   primaryLabel,
   busyLabel,
   formId,
@@ -45,6 +47,12 @@ export function AdminSheet({
   quickActions?: React.ReactNode;
   /** Вторая кнопка: закрывает панель, ничего не сохраняя. */
   cancelLabel?: string;
+  /**
+   * Куда уйти по «Отмена». Если панель открывается из адреса (`?product=…`),
+   * закрытие без перехода оставило бы параметр в строке — и панель вернулась бы
+   * после перезагрузки. Ссылка убирает его из адреса.
+   */
+  cancelHref?: string;
   /** Главная кнопка: отправляет форму с этим id. */
   primaryLabel?: string;
   /** Подпись ожидания: показывается, пока форма в полёте. */
@@ -103,23 +111,40 @@ export function AdminSheet({
             </div>
             {hint ? <p className="mt-0.5 text-[11px] text-on-surface-variant">{hint}</p> : null}
           </div>
-          <button
-            type="button"
-            onClick={() => setRequested(false)}
-            aria-label={cancelLabel ?? title}
-            className="grid size-9 shrink-0 cursor-pointer place-items-center rounded-xl bg-on-surface/6 text-on-surface-variant transition-colors hover:bg-on-surface/12 hover:text-white focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
-          >
-            <X className="size-4" aria-hidden="true" />
-          </button>
+          {cancelHref ? (
+            <Link
+              href={cancelHref}
+              onClick={() => setRequested(false)}
+              aria-label={cancelLabel ?? title}
+              className="grid size-9 shrink-0 cursor-pointer place-items-center rounded-xl bg-on-surface/6 text-on-surface-variant transition-colors hover:bg-on-surface/12 hover:text-white focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+            >
+              <X className="size-4" aria-hidden="true" />
+            </Link>
+          ) : (
+            <button
+              type="button"
+              onClick={() => setRequested(false)}
+              aria-label={cancelLabel ?? title}
+              className="grid size-9 shrink-0 cursor-pointer place-items-center rounded-xl bg-on-surface/6 text-on-surface-variant transition-colors hover:bg-on-surface/12 hover:text-white focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+            >
+              <X className="size-4" aria-hidden="true" />
+            </button>
+          )}
         </div>
 
         {/* Пилюли: отмена слева, главное действие справа. */}
         {showActions ? (
           <div className="flex items-center justify-end gap-2 px-4 pt-3">
             {cancelLabel ? (
-              <button type="button" onClick={() => setRequested(false)} className="admin-btn admin-btn-ghost">
-                {cancelLabel}
-              </button>
+              cancelHref ? (
+                <Link href={cancelHref} onClick={() => setRequested(false)} className="admin-btn admin-btn-ghost">
+                  {cancelLabel}
+                </Link>
+              ) : (
+                <button type="button" onClick={() => setRequested(false)} className="admin-btn admin-btn-ghost">
+                  {cancelLabel}
+                </button>
+              )
             ) : null}
             {primaryLabel ? (
               /*
