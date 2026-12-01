@@ -71,7 +71,7 @@ export function SiteFooter({
                       href={item.href}
                       target="_blank"
                       rel="noreferrer noopener"
-                      className="text-xs text-white/45 transition-colors duration-[var(--pip-motion-hover)] hover:text-white focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--pip-focus)]"
+                      className="text-sm text-white/55 transition-colors duration-[var(--pip-motion-hover)] hover:text-white focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--pip-focus)]"
                     >
                       {item.name}
                     </a>

@@ -102,7 +102,12 @@ export default async function RootLayout({
           />
         ) : null}
       </head>
-      <body className="flex min-h-screen flex-col bg-background pb-[var(--mobile-bottom-nav-clearance)] text-foreground antialiased lg:pb-0">
+      {/* `id="top"` — цель ссылки «Наверх» в подвале: якорь на body уводит
+          страницу в начало без прыжка к первому заголовку. */}
+      <body
+        id="top"
+        className="flex min-h-screen flex-col bg-background pb-[var(--mobile-bottom-nav-clearance)] text-foreground antialiased lg:pb-0"
+      >
         <NextIntlClientProvider locale={locale} messages={getClientMessages(locale)}>
           <Providers>
             <ChunkRecovery />
@@ -111,8 +116,8 @@ export default async function RootLayout({
             <div className="relative isolate">
               {/*
                 Хвост страницы: одно поле под финальной полосой и подвалом.
-                Подвал лежит на нём стеклянной панелью — на всех страницах, в
-                том числе там, где полосы «Расскажите о задаче» нет.
+                Подвал плоский и стоит на всех страницах, в том числе там, где
+                полосы «Расскажите о задаче» нет.
               */}
               <PageTailGlow className="-z-10" />
               {isProductPage ? null : <ClosingBand section={tHome("sectionContact")} />}
