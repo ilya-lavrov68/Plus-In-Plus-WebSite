@@ -305,3 +305,28 @@ test("очередь заказов: массовые действия с чес
   assert.match(page, /value: "cancelled"/, "«отменить» рядом");
   assert.doesNotMatch(page, /value: "in_progress", label: t\.orders\.bulk/, "платный переход не предлагается пачкой");
 });
+
+test("задачи: доска по статусам рядом с календарём", () => {
+  const board = read("components/admin/tasks/task-board.tsx");
+  const page = read("app/(admin)/admin/tasks/page.tsx");
+  const actions = read("app/(admin)/admin/tasks/actions.ts");
+  const nav = read("app/(admin)/admin/layout.tsx");
+
+  // Три колонки из тех же статусов, что и в словаре/схеме.
+  assert.match(board, /TASK_STATUSES\.map/, "колонки строятся из списка статусов");
+  assert.match(board, /aria-label=\{t\.statuses\[status\]\}/, "колонка подписана для скринридера");
+  assert.doesNotMatch(board, /draggable|onDragStart/, "нет перетаскивания: оно недоступно с клавиатуры");
+  assert.match(board, /action=\{toggleTaskAction\}/, "переход статуса — серверная операция");
+  assert.match(board, /name="status"/, "кнопка несёт целевой статус");
+  assert.match(board, /overdue/, "просроченный срок подсвечивается");
+
+  // Вид живёт в адресе: ссылки его сохраняют, шторка не выбрасывает в календарь.
+  assert.match(page, /params\.board === "1"/, "доска включается адресом");
+  assert.match(page, /const suffix =[\s\S]{0,120}board \? "&board=1"/, "вид переносится во все ссылки");
+  assert.match(page, /<TaskBoard/, "страница рендерит доску");
+  assert.match(page, /aria-current=\{board \? "page" : undefined\}/, "выбранный вид отмечен");
+  assert.match(nav, /\/admin\/tasks\?board=1/, "доска есть в навигации кабинета");
+
+  // Переход статуса пишется в журнал: в доске он в один клик.
+  assert.match(actions, /action: "task\.status_changed"/, "смена статуса задачи попадает в журнал");
+});

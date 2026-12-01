@@ -65,6 +65,7 @@ export default async function AdminLayout({ children }: { children: ReactNode })
       href: "/admin/tasks",
       items: [
         { href: "/admin/tasks", label: t.tasks.calendar },
+        { href: "/admin/tasks?board=1", label: t.tasks.board },
         { href: "/admin/tasks?view=done", label: t.tasks.done },
       ],
     },

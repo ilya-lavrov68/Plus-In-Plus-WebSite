@@ -319,8 +319,8 @@ export function adminLabels(locale: RequestLocale) {
     tasks: {
       title: ru ? "Задачи команды" : "Team tasks",
       subtitle: ru
-        ? "Сроки, исполнители и статусы: календарь на месяц, задачи без даты — ниже."
-        : "Due dates, assignees and statuses: a month calendar, undated tasks below.",
+        ? "Сроки, исполнители и статусы: календарь на месяц или доска по статусам."
+        : "Due dates, assignees and statuses: a month calendar or a board by status.",
       today: ru ? "Сегодня" : "Today",
       prevMonth: ru ? "Предыдущий месяц" : "Previous month",
       nextMonth: ru ? "Следующий месяц" : "Next month",
@@ -355,6 +355,10 @@ export function adminLabels(locale: RequestLocale) {
       create: ru ? "Создать" : "Create",
       remove: ru ? "Удалить" : "Delete",
       calendar: ru ? "Календарь" : "Calendar",
+      board: ru ? "Доска" : "Board",
+      boardEmpty: ru ? "Пусто" : "Nothing here",
+      saving: ru ? "Сохраняем…" : "Saving…",
+      reopen: ru ? "Вернуть" : "Reopen",
       done: ru ? "Выполненные" : "Completed",
       open: ru ? "Открыть" : "Open",
       allDone: ru ? "Готово" : "Done",

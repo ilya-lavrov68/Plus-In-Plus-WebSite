@@ -79,7 +79,12 @@ export async function updateTaskAction(formData: FormData): Promise<void> {
   revalidatePath("/admin/tasks");
 }
 
-/** Быстрый перевод задачи в «готово» прямо из календаря. */
+/**
+ * Быстрый перевод задачи в другой статус — из календаря и с доски.
+ *
+ * Пишется в журнал: в доске статус меняется одним кликом, и без записи в
+ * истории осталось бы незаметным, кто перевёл задачу в «готово».
+ */
 export async function toggleTaskAction(formData: FormData): Promise<void> {
   const staff = await requireStaff();
   if (!staff) return;
@@ -87,6 +92,13 @@ export async function toggleTaskAction(formData: FormData): Promise<void> {
   const status = asStatus(formData.get("status"));
   if (!id) return;
   await updateTeamTask(id, { status });
+  await logAdminAction({
+    action: "task.status_changed",
+    entityType: "task",
+    entityId: id,
+    title: status,
+    actorId: staff.id,
+  });
   revalidatePath("/admin/tasks");
 }
 
