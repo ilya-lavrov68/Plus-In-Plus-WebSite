@@ -71,10 +71,20 @@ const Hero138 = ({
       */}
       <GradientField preset="hero" intensity={0.65} fixed />
       {/*
-        Второй слой — свечение hazeglow: мягкое поле без растра, только в
-        браузере. Больше двух слоёв на странице нет.
+        Второй слой — живое свечение hazeglow: цветная сетка медленно
+        переливается и слегка тянется за курсором. Растра нет, библиотека
+        грузится только в браузере. Больше двух слоёв на странице нет.
       */}
-      <GlowLayer preset="hero" intensity={0.5} />
+      <GlowLayer preset="hero" intensity={0.62} />
+      {/*
+        Свет должен быть ярким по краям и тихим под текстом: иначе подзаголовок
+        теряет контраст на тёплом пятне. Это мягкая затемняющая вуаль по
+        колонке текста, а не стекло и не карточка — границ у неё не видно.
+      */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(100%_85%_at_20%_40%,rgba(0,0,0,0.68),transparent_68%)]"
+      />
 
       <div className="container relative z-10 flex flex-1 flex-col pt-10 pb-14 md:pt-16 md:pb-20">
         <h1 className="type-display max-w-[22ch] text-balance">

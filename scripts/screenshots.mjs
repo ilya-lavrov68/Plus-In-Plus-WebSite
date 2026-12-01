@@ -240,13 +240,13 @@ async function waitForHydration(page, label) {
 /** Hazeglow раскрывает canvas после первого кадра; ждём, но не считаем это ошибкой. */
 async function waitForStage(page, label) {
   const hasStage = await page.evaluate(() =>
-    Boolean(document.querySelector("[data-hazeglow]")),
+    Boolean(document.querySelector("[data-glow-layer] canvas")),
   );
   if (!hasStage) return;
   try {
     await page.waitForFunction(
       () => {
-        const canvas = document.querySelector("[data-hazeglow] canvas");
+        const canvas = document.querySelector("[data-glow-layer] canvas");
         if (!canvas) return true; // резервная сцена без WebGL — тоже валидный кадр
         return Number.parseFloat(getComputedStyle(canvas).opacity) > 0.99;
       },
@@ -319,9 +319,9 @@ async function capture(browser, route, viewport) {
 
   await prepare(page, target);
   await page.setViewport(viewport);
-  // `glow=full` разворачивает общий фон страницы на всю её высоту: на полном
-  // кадре закреплённый по вьюпорту слой иначе виден только в первом экране.
-  await page.goto(`${target}${route.path}?glow=full`, {
+  // Свечение живёт в своей полосе (`absolute` в первом экране), поэтому
+  // полный кадр показывает его там же, где его видит посетитель.
+  await page.goto(`${target}${route.path}`, {
     waitUntil: "domcontentloaded",
     timeout: 90_000,
   });

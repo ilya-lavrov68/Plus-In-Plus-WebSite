@@ -225,11 +225,18 @@ test("состояние читается подложкой, а не рамко
     "вариант outline стал тихой подложкой",
   );
 
-  const accountModal = read("components/site/account-modal.tsx");
+  // Кабинет — страница, а не диалог: состояние читается тоном подложки.
+  const logout = read("components/site/account/logout-button.tsx");
   assert.match(
-    accountModal,
-    /adminMode && "bg-secondary"/,
-    "включённый режим админа подсвечен фоном",
+    logout,
+    /variant="ghost"/,
+    "выход — тихая кнопка без рамки",
+  );
+  const avatarPicker = read("components/site/account/profile-details-form.tsx");
+  assert.match(
+    avatarPicker,
+    /bg-white\/\[0\.06\][^"]*hover:bg-white\/\[0\.10\]/,
+    "выбор фото отделяется подложкой, а не обводкой",
   );
 
   const serviceCard = read("components/site/service-card.tsx");
@@ -643,6 +650,13 @@ test("фон страниц — градиент и один слой свече
     /<GlowLayer preset="hero"/,
     "поверх градиента лежит единственный слой свечения",
   );
+  // Яркое свечение не должно съедать контраст текста: под колонкой текста
+  // лежит мягкая затемняющая вуаль.
+  assert.match(
+    hero,
+    /radial-gradient\(100%_85%_at_20%_40%,rgba\(0,0,0,0\.68\)/,
+    "под текстом свет приглушён вуалью, иначе лид не читается",
+  );
   const launcher = read("components/site/line-launcher-view.tsx");
   assert.match(launcher, /<GradientField preset="product"/, "страница софта получает холодный пресет");
   assert.doesNotMatch(launcher, /GradientField[\s\S]{0,200}GradientField/, "фон один на страницу");
@@ -925,7 +939,13 @@ test("hazeglow живёт в одном слое и не рисует растр
   const glow = read("components/site/glow-layer.tsx");
   assert.match(glow, /"use client"/, "слой свечения — клиентский компонент");
   assert.match(glow, /effect: "none"/, "растровые эффекты библиотеки выключены");
-  assert.match(glow, /motion: "none"/, "свечение не двигается и не мигает");
+  // Владелец просил не статику, а живой шейдер: сетка переливается и слегка
+  // тянется за курсором.
+  assert.match(glow, /shape: "mesh"/, "свечение — цветная сетка, а не одно пятно");
+  assert.match(glow, /motion: "flow"/, "свечение переливается");
+  assert.match(glow, /speed: 0\.\d+/, "движение медленнее единицы: не мигает");
+  assert.match(glow, /hover: 0\.\d+/, "свет реагирует на указатель");
+  assert.match(glow, /absolute inset-0/, "слой живёт в своей полосе, а не поверх всей страницы");
   assert.match(glow, /ssr: false/, "на сервере холст не нужен: разметка не ждёт библиотеку");
   // В конфигурации выбирается только «нет эффекта»: растровые режимы
   // библиотеки не включаются ни одним пресетом.
