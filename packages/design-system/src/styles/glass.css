@@ -94,7 +94,7 @@
   height: 1px;
   pointer-events: none;
   background-color: rgb(255 255 255 / 0.08);
-  transition: opacity 160ms var(--pip-motion-hover);
+  transition: opacity 120ms ease-out;
 }
 
 /* Открытое меню: кромку держит уже не линия, а тон листа. */
@@ -229,6 +229,73 @@ html[data-scrolling="1"] .pip-glass-lift {
 }
 
 /*
+ * Воротник стыка: прозрачная полоса с тем же размытием, что у стекла, лежит
+ * поверх шва шапки и листа. Два `backdrop-filter` не продолжают друг друга:
+ * у каждого размытие обрезано по его коробке, и на границе остаётся неразмытая
+ * щель — глаз читает её светлой линией. Воротник растирает шов, а фона у него
+ * нет, поэтому тон не меняется.
+ */
+.pip-mega-collar {
+  position: absolute;
+  inset-inline: 0;
+  top: calc(var(--pip-mega-collar, 12px) * -1);
+  height: var(--pip-mega-collar, 12px);
+  pointer-events: none;
+  -webkit-backdrop-filter: blur(var(--pip-glass-blur)) saturate(var(--pip-glass-saturate));
+  backdrop-filter: blur(var(--pip-glass-blur)) saturate(var(--pip-glass-saturate));
+  opacity: 0;
+  transition: opacity 140ms ease-out;
+}
+
+.pip-mega[data-open="true"] .pip-mega-collar {
+  opacity: 1;
+}
+
+/*
+ * Сварка стыка в покое. Масса налива живёт одну анимацию, а после неё от неё
+ * остаётся стекло: без этих наплывов стык снова читался бы прямым углом.
+ * Наплыв — четверть окружности радиусом в глубину: материал листа остаётся
+ * снаружи дуги, поэтому кромка заворачивается вогнуто, а не выпирает уголком.
+ */
+.pip-notch {
+  --pip-notch-depth: 14px;
+  position: absolute;
+  top: 0;
+  width: var(--pip-notch-depth);
+  height: var(--pip-notch-depth);
+  overflow: visible;
+  pointer-events: none;
+  transform: scale(0);
+  transform-origin: 100% 0;
+  transition: transform 320ms var(--pip-motion-jelly);
+}
+
+.pip-notch path {
+  /* Тот же тон, что у стекла шапки и листа: третьего цвета на стыке нет. */
+  fill: rgb(var(--pip-glass-tint) / var(--pip-glass-alpha-strong));
+}
+
+.pip-mega[data-open="true"] .pip-notch {
+  transform: scale(1);
+}
+
+.pip-notch-left {
+  left: calc(var(--pip-notch-depth) * -1);
+}
+
+.pip-notch-right {
+  right: calc(var(--pip-notch-depth) * -1);
+  transform-origin: 0 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pip-notch,
+  .pip-mega-collar {
+    transition: none;
+  }
+}
+
+/*
  * Лист меню — тот же материал, что у шапки: одно стекло, без своих цветов.
  * Скруглён только низ: верх листа уходит под шапку, и шов держит масса налива.
  */
@@ -263,12 +330,22 @@ html[data-scrolling="1"] .pip-glass-lift {
   height: calc(var(--pip-header-height, 4rem) + var(--pip-mega-height, 0px));
   pointer-events: none;
   filter: url("#pip-goo");
-  /* Появление мгновенное: масса — это кадр анимации, а не украшение. */
+  /*
+   * Появляется масса мгновенно — это кадр анимации, а не украшение. А уходит
+   * плавно, вместе с проявлением стекла: иначе на 320-й миллисекунде картинка
+   * дёргается — сваренная масса исчезает и на её месте оказывается панель.
+   */
+  opacity: 0;
   visibility: hidden;
+  transition:
+    opacity 200ms ease-out,
+    visibility 0s linear 200ms;
 }
 
 .pip-goo[data-visible="true"] {
+  opacity: 1;
   visibility: visible;
+  transition: none;
 }
 
 .pip-goo-bar {
@@ -301,7 +378,9 @@ html[data-scrolling="1"] .pip-glass-lift {
  * отсчитывается от первого отрисованного кадра и теряет начало, а анимация
  * стартует вместе с ним и всегда отыгрывает целиком.
  */
-.pip-goo[data-visible="true"][data-pour="true"] .pip-goo-sheet {
+.pip-goo[data-pour="true"] .pip-goo-sheet {
+  /* `both` держит конечную форму и после анимации: иначе в момент снятия массы
+     тело схлопнулось бы в ноль, и на кадр лист остался бы пустым. */
   animation: pip-goo-pour 320ms var(--pip-motion-jelly) both;
 }
 
@@ -332,7 +411,7 @@ html[data-scrolling="1"] .pip-glass-lift {
 /* Пока масса видна, стекло уступает ей место: два тона на стыке не складываются. */
 .pip-mega-sheet,
 .pip-mega-body {
-  transition: opacity 120ms var(--pip-motion-hover);
+  transition: opacity 180ms ease-out;
 }
 
 .pip-mega[data-goo="true"] .pip-mega-sheet,
