@@ -247,7 +247,7 @@ export function MobileBottomNav({
                   "relative flex size-8 shrink-0 items-center justify-center rounded-xl transition-colors duration-[var(--pip-motion-hover)] ease-out motion-reduce:transition-none",
                   active
                     ? "text-signal"
-                    : "group-hover:bg-accent group-hover:text-foreground"
+                    : "group-hover:bg-white/[0.08] group-hover:text-foreground"
                 )}
               >
                 <MobileNavIcon name={item.label} active={active} />
@@ -285,7 +285,7 @@ export function MobileBottomNav({
               "flex size-8 shrink-0 items-center justify-center rounded-xl transition-colors duration-[var(--pip-motion-hover)] ease-out motion-reduce:transition-none",
               menuOpen
                 ? "text-signal"
-                : "group-hover:bg-accent group-hover:text-foreground"
+                : "group-hover:bg-white/[0.08] group-hover:text-foreground"
             )}
           >
             <MobileMenuIcon open={menuOpen} />

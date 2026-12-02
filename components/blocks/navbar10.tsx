@@ -732,8 +732,9 @@ const NavLink = forwardRef<HTMLAnchorElement, NavLinkProps>(
   ({ link, onClick, onMouseEnter, onMouseLeave }, ref) => {
     const inner = (
       <>
+        {/* Плашка знака — светлая вуаль, а не серый `accent`: пункт лежит на стеклянном листе. */}
         {link.icon && (
-          <div className="flex size-6 shrink-0 rounded-md transition-colors duration-[var(--pip-motion-hover)] group-hover/navlink:bg-accent">
+          <div className="flex size-6 shrink-0 rounded-md transition-colors duration-[var(--pip-motion-hover)] group-hover/navlink:bg-white/[0.08]">
             <link.icon className="m-auto size-3.5" />
           </div>
         )}
