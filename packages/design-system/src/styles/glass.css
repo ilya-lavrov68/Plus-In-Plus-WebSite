@@ -194,19 +194,19 @@ html[data-scrolling="1"] .pip-glass-lift {
 .pip-mega {
   opacity: 0;
   visibility: hidden;
-  transition: visibility 0s linear 320ms, opacity 140ms var(--pip-motion-hover);
+  transition: visibility 0s linear 200ms, opacity 110ms var(--pip-motion-hover);
 }
 
 .pip-mega[data-open="true"] {
   opacity: 1;
   visibility: visible;
-  transition: visibility 0s, opacity 140ms var(--pip-motion-hover);
+  transition: visibility 0s, opacity 120ms var(--pip-motion-hover);
 }
 
 .pip-unfurl {
   display: grid;
   grid-template-rows: 0fr;
-  transition: grid-template-rows 320ms var(--pip-motion-jelly);
+  transition: grid-template-rows 200ms var(--pip-motion-jelly);
 }
 
 .pip-mega[data-open="true"] .pip-unfurl {
@@ -244,7 +244,7 @@ html[data-scrolling="1"] .pip-glass-lift {
   -webkit-backdrop-filter: blur(var(--pip-glass-blur)) saturate(var(--pip-glass-saturate));
   backdrop-filter: blur(var(--pip-glass-blur)) saturate(var(--pip-glass-saturate));
   opacity: 0;
-  transition: opacity 140ms ease-out;
+  transition: opacity 120ms ease-out;
 }
 
 .pip-mega[data-open="true"] .pip-mega-collar {
@@ -267,7 +267,7 @@ html[data-scrolling="1"] .pip-glass-lift {
   pointer-events: none;
   transform: scale(0);
   transform-origin: 100% 0;
-  transition: transform 320ms var(--pip-motion-jelly);
+  transition: transform 200ms var(--pip-motion-jelly);
 }
 
 .pip-notch path {
@@ -316,10 +316,13 @@ html[data-scrolling="1"] .pip-glass-lift {
  * где фигуры встречаются, они свариваются в одно тело. Стык перетекает вогнутой
  * дугой, а не обрывом под 90° — лист не приклеен под шапкой, а вытекает из неё.
  *
- * Масса живёт ровно столько, сколько длится раскрытие. Пока она видна, стекло
- * шапки и листа погашено: полупрозрачные фигуры фильтр не сваривает, а
- * складывает — на стыке проступила бы вторая полоса того же тона. По окончании
- * масса уступает место стеклу того же тона, и подмены не видно.
+ * Всё раскрытие — 200 мс, уход массы — ещё 140 мс и внахлёст:
+ * владелец просил не тянуть смену фонов. Ни одного кадра, где лист пуст
+ * (проверено замером перекрытия), при этом всё заканчивается за ~340 мс.
+ *
+ * Стекло листа и шапки на время налива не гаснет: масса лежит выше и сама
+ * закрывает его, а уходя — открывает. Поэтому подмены «масса → стекло» больше
+ * нет вовсе, есть только уход одного слоя с другого.
  *
  * Ни масок, ни теней, ни замера краёв: только геометрия и фильтр.
  */
@@ -327,25 +330,68 @@ html[data-scrolling="1"] .pip-glass-lift {
   position: absolute;
   inset-inline: 0;
   top: 0;
+  /*
+   * Масса лежит НАД листом (z-20) и ПОД строкой шапки (z-30).
+   *
+   * Так стекло листа не нужно гасить на время налива: оно уже стоит под массой
+   * и открывается само, когда масса уходит. Из расписания исчезает рендер
+   * React — смена фона больше не ждёт состояния.
+   */
+  z-index: 25;
   height: calc(var(--pip-header-height, 4rem) + var(--pip-mega-height, 0px));
   pointer-events: none;
   filter: url("#pip-goo");
   /*
-   * Появляется масса мгновенно — это кадр анимации, а не украшение. А уходит
-   * плавно, вместе с проявлением стекла: иначе на 320-й миллисекунде картинка
-   * дёргается — сваренная масса исчезает и на её месте оказывается панель.
+   * Появляется масса мгновенно — это кадр анимации, а не украшение. Уходит она
+   * по своей анимации (ниже), а эта пара переходов — запасной путь: закрытие,
+   * `reduced-motion` и случай, когда событие анимации не пришло.
    */
   opacity: 0;
   visibility: hidden;
   transition:
-    opacity 200ms ease-out,
-    visibility 0s linear 200ms;
+    opacity 140ms ease-out,
+    visibility 0s linear 140ms;
 }
 
 .pip-goo[data-visible="true"] {
   opacity: 1;
   visibility: visible;
   transition: none;
+}
+
+/*
+ * Уход массы задан анимацией с задержкой, а не ожиданием `animationend`.
+ *
+ * Раньше слой снимался только по событию: конец налива → состояние React →
+ * смена атрибута → переход. Между наливом и проявлением стекла оставался
+ * пустой промежуток (замер: 160–330 мс кадр не менялся), и смена фона читалась
+ * как тормоз. Теперь масса начинает уходить по расписанию CSS, ещё до того как
+ * React перерисуется, а стекло встаёт из-под неё переходом. `visibility`
+ * гаснет в последнем ключевом кадре, поэтому слой не остаётся ловушкой.
+ *
+ * Стекло листа намеренно НЕ анимируется через `@keyframes opacity`: Chrome
+ * перестаёт рисовать такой слой вместе с `backdrop-filter` (проверено: пиксель
+ * под листом оставался фоном страницы). Масса просто лежит выше — и всё.
+ */
+.pip-goo[data-visible="true"][data-pour="true"] {
+  animation: pip-goo-give-way 140ms ease-out 170ms both;
+}
+
+@keyframes pip-goo-give-way {
+  0% {
+    opacity: 1;
+    visibility: visible;
+  }
+
+  99% {
+    opacity: 0;
+    visibility: visible;
+  }
+
+  100% {
+    opacity: 0;
+    visibility: hidden;
+  }
 }
 
 .pip-goo-bar {
@@ -381,11 +427,11 @@ html[data-scrolling="1"] .pip-glass-lift {
 .pip-goo[data-pour="true"] .pip-goo-sheet {
   /* `both` держит конечную форму и после анимации: иначе в момент снятия массы
      тело схлопнулось бы в ноль, и на кадр лист остался бы пустым. */
-  animation: pip-goo-pour 320ms var(--pip-motion-jelly) both;
+  animation: pip-goo-pour 200ms var(--pip-motion-jelly) both;
 }
 
 .pip-goo[data-visible="true"][data-pour="false"] .pip-goo-sheet {
-  animation: pip-goo-drain 200ms var(--pip-motion-hover) both;
+  animation: pip-goo-drain 130ms var(--pip-motion-hover) both;
 }
 
 @keyframes pip-goo-pour {
@@ -408,16 +454,12 @@ html[data-scrolling="1"] .pip-glass-lift {
   }
 }
 
-/* Пока масса видна, стекло уступает ей место: два тона на стыке не складываются. */
-.pip-mega-sheet,
-.pip-mega-body {
-  transition: opacity 180ms ease-out;
-}
+/*
+ * Стекло листа больше не гаснет на время налива: масса лежит выше и сама
+ * закрывает его. Поэтому у листа нет ни перехода прозрачности, ни зависимости
+ * от состояния React — он готов с первого кадра.
+ */
 
-.pip-mega[data-goo="true"] .pip-mega-sheet,
-.pip-mega[data-goo="true"] .pip-mega-body {
-  opacity: 0;
-}
 
 @media (prefers-reduced-motion: reduce) {
   .pip-goo {

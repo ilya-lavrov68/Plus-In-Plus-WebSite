@@ -349,11 +349,11 @@ const Navbar10 = ({
     }
     setGooVisible(true);
     /*
-     * Массу снимает конец её собственной анимации: так она живёт ровно столько,
-     * сколько длится налив, а не «примерно 340 мс». Таймер остаётся страховкой
-     * на случай, если анимации отключены (reduced-motion) и событие не придёт.
+     * Уход массы расписан в CSS (`pip-goo-give-way`), чтобы смена фона не ждала
+     * рендера React. Таймер остаётся страховкой: он сбрасывает состояние, если
+     * анимации отключены (reduced-motion) или событие не пришло.
      */
-    const timer = setTimeout(() => setGooVisible(false), 900);
+    const timer = setTimeout(() => setGooVisible(false), 700);
     return () => clearTimeout(timer);
   }, [megaOpen]);
 
@@ -433,7 +433,18 @@ const Navbar10 = ({
             <div className="pip-goo-bar" />
             <div className="container">
               <div className="relative">
-                <div className="pip-goo-sheet" onAnimationEnd={() => setGooVisible(false)} />
+                {/*
+                  Массу после налива снимает сам CSS (анимация с задержкой
+                  гаснет в `visibility: hidden`), поэтому реакция на конец
+                  нужна только для втягивания: иначе тёмное тело осталось бы
+                  висеть над страницей.
+                */}
+                <div
+                  className="pip-goo-sheet"
+                  onAnimationEnd={(event) => {
+                    if (event.animationName === "pip-goo-drain") setGooVisible(false);
+                  }}
+                />
               </div>
             </div>
           </div>
@@ -571,7 +582,6 @@ const Navbar10 = ({
         <div
           id="header-mega-panel"
           data-open={megaOpen ? "true" : "false"}
-          data-goo={gooVisible ? "true" : "false"}
           aria-hidden={!megaOpen}
           inert={!megaOpen}
           className="pip-mega pointer-events-auto absolute inset-x-0 top-16 z-20 hidden lg:block"
@@ -592,8 +602,10 @@ const Navbar10 = ({
                 Сварка стыка в покое. Пока лист выливается, дугу держит масса,
                 но после анимации от неё остаётся стекло — и без этих двух
                 наплывов стык снова читался бы прямым углом, а не перетеканием.
-                Наплыв — четверть окружности радиусом в глубину, материал
-                остаётся снаружи дуги: кромка заворачивается вогнуто.
+                Наплыв — четверть окружности, вписанная в угол стыка: дуга
+                касается и нижней кромки шапки, и боковой кромки листа, поэтому
+                материал расширяется к шапке и сходит на нет к листу. Обратный
+                (расширяющийся книзу) наплыв читался бы загнутым шипом.
               */}
               <svg
                 aria-hidden="true"
@@ -603,7 +615,7 @@ const Navbar10 = ({
                 width={14}
                 height={14}
               >
-                <path d="M14 0A14 14 0 0 1 0 14L14 14Z" />
+                <path d="M0 0A14 14 0 0 1 14 14L14 0Z" />
               </svg>
               <svg
                 aria-hidden="true"
@@ -613,7 +625,7 @@ const Navbar10 = ({
                 width={14}
                 height={14}
               >
-                <path d="M0 0A14 14 0 0 0 14 14L0 14Z" />
+                <path d="M14 0A14 14 0 0 0 0 14L0 0Z" />
               </svg>
               <div className="pip-unfurl">
                 <div className="pip-unfurl-inner">

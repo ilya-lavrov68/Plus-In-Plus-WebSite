@@ -148,10 +148,18 @@ test("мега-панель — лист, который разворачива�
   // Сварку держат двое: массу — фильтр, покой — наплывы-пути того же тона.
   assert.match(navbar, /className="pip-notch pip-notch-left"/, "левый наплыв кромки");
   assert.match(navbar, /className="pip-notch pip-notch-right"/, "правый наплыв кромки");
+  // Левая дуга идёт от нижней кромки шапки к боковой кромке листа, касаясь
+  // обеих: материал расширяется к шапке и сходит на нет к листу. Обратный
+  // наплыв (широкий внизу, шип вверху) читался загнутым углом.
   assert.match(
     navbar,
-    /viewBox="0 0 14 14"[\s\S]{0,160}<path d="M14 0A14 14 0 0 1 0 14L14 14Z" \/>/,
-    "наплыв — четверть окружности, вырезанная из угла",
+    /viewBox="0 0 14 14"[\s\S]{0,160}<path d="M0 0A14 14 0 0 1 14 14L14 0Z" \/>/,
+    "левый наплыв вписан в угол стыка",
+  );
+  assert.match(
+    navbar,
+    /pip-notch pip-notch-right[\s\S]{0,200}<path d="M14 0A14 14 0 0 0 0 14L0 0Z" \/>/,
+    "правый наплыв — зеркало левого",
   );
   assert.match(
     glass,
@@ -160,7 +168,7 @@ test("мега-панель — лист, который разворачива�
   );
   assert.match(
     glass,
-    /\.pip-notch \{[\s\S]{0,260}transition: transform 320ms var\(--pip-motion-jelly\)/,
+    /\.pip-notch \{[\s\S]{0,260}transition: transform 200ms var\(--pip-motion-jelly\)/,
     "наплывы растут вместе с листом",
   );
   assert.match(navbar, /className="pip-mega-collar"/, "шов между двумя backdrop-filter растирает воротник");
@@ -177,10 +185,11 @@ test("мега-панель — лист, который разворачива�
     /\.pip-mega\[data-open="true"\] \.pip-unfurl \{\n  grid-template-rows: 1fr;/,
     "лист растёт строкой сетки: он выезжает из шапки, а не накрывает её",
   );
+  assert.match(glass, /transition: grid-template-rows 200ms var\(--pip-motion-jelly\)/, "раскрытие — 200 мс");
   assert.doesNotMatch(glass, /999px/, "огромной тени, обрезанной квадратом, больше нет");
   assert.match(
     glass,
-    /\.pip-goo \{[\s\S]{0,320}filter: url\("#pip-goo"\)/,
+    /\.pip-goo \{[\s\S]{0,900}filter: url\("#pip-goo"\)/,
     "стык собран одним фильтром",
   );
 
@@ -217,15 +226,20 @@ test("gooey: лист выливается из шапки единым мате
 
   // Масса налива — тело шапки и тело листа одного тона.
   assert.match(navbar, /<div className="pip-goo-bar" \/>/, "в массе есть тело шапки");
-  assert.match(navbar, /className="pip-goo-sheet" onAnimationEnd/, "и тело листа, которое снимает себя по концу налива");
+  assert.match(navbar, /className="pip-goo-sheet"/, "и тело листа");
   assert.match(
     navbar,
-    /<div className="container">\s*<div className="relative">\s*<div className="pip-goo-sheet"/,
+    /className="pip-goo-sheet"[\s\S]{0,220}animationName === "pip-goo-drain"/,
+    "тело листа снимает себя только по концу втягивания",
+  );
+  assert.match(
+    navbar,
+    /<div className="container">\s*<div className="relative">[\s\S]{0,400}className="pip-goo-sheet"/,
     "тело листа лежит в том же контейнере, что и лист: шов не съезжает",
   );
   assert.match(
     glass,
-    /\.pip-goo \{[\s\S]{0,320}height: calc\(var\(--pip-header-height, 4rem\) \+ var\(--pip-mega-height, 0px\)\)/,
+    /\.pip-goo \{[\s\S]{0,900}height: calc\(var\(--pip-header-height, 4rem\) \+ var\(--pip-mega-height, 0px\)\)/,
     "масса считается от шапки и высоты листа",
   );
   for (const part of ["pip-goo-bar", "pip-goo-sheet"]) {
@@ -240,30 +254,42 @@ test("gooey: лист выливается из шапки единым мате
   assert.match(navbar, /const sheetRef = useRef<HTMLDivElement \| null>\(null\)/, "лист измеряется ссылкой");
   assert.match(navbar, /new ResizeObserver/, "высоту отдаёт ResizeObserver");
   assert.match(navbar, /"--pip-mega-height": `\$\{sheetHeight\}px`/, "масса получает высоту листа");
-  assert.match(navbar, /onAnimationEnd=\{\(\) => setGooVisible\(false\)\}/, "массу снимает конец её анимации");
-  assert.match(navbar, /setGooVisible\(false\), 900/, "и страховочный таймер, если анимации отключены");
-
-  // Пока масса видна, стекло погашено: два полупрозрачных тона не складываются.
-  assert.match(navbar, /data-visible=\{gooVisible \? "true" : "false"\}/, "видимость массы — атрибут");
-  assert.match(navbar, /data-goo=\{gooVisible \? "true" : "false"\}/, "состояние стекла — атрибут листа");
   assert.match(
+    navbar,
+    /onAnimationEnd=\{\(event\) => \{\s*if \(event\.animationName === "pip-goo-drain"\) setGooVisible\(false\);/,
+    "по событию снимается только втягивание: налив снимает CSS",
+  );
+  assert.match(navbar, /setGooVisible\(false\), 700/, "и страховочный таймер, если анимации отключены");
+
+  // Масса лежит над листом и не требует гасить его стекло: подмены слоёв нет.
+  assert.match(navbar, /data-visible=\{gooVisible \? "true" : "false"\}/, "видимость массы — атрибут");
+  assert.match(glass, /\.pip-goo \{[\s\S]{0,700}z-index: 25;/, "масса выше листа (z-20)");
+  assert.doesNotMatch(glass, /data-goo/, "стекло листа больше не гасится на время налива");
+  assert.doesNotMatch(
     glass,
-    /\.pip-mega\[data-goo="true"\] \.pip-mega-sheet,[\s\S]{0,120}\.pip-mega\[data-goo="true"\] \.pip-mega-body \{\s*opacity: 0;/,
-    "на время налива стекло листа погашено",
+    /\.pip-mega\[data-open="true"\] \.pip-mega-sheet[\s\S]{0,80}animation:/,
+    "стекло листа не анимируется ключевыми кадрами: с backdrop-filter Chrome его не рисует",
   );
 
   // Налив — анимация: она стартует вместе со слоем и отыгрывает целиком.
   assert.match(glass, /\.pip-goo-sheet \{[\s\S]{0,600}transform: scaleX\(0\.94\) scaleY\(0\)/, "в покое тело стянуто");
-  assert.match(glass, /animation: pip-goo-pour 320ms var\(--pip-motion-jelly\) both/, "налив идёт по пружинной кривой");
+  assert.match(glass, /animation: pip-goo-pour 200ms var\(--pip-motion-jelly\) both/, "налив идёт по пружинной кривой");
   assert.match(
     glass,
     /\.pip-goo\[data-pour="true"\] \.pip-goo-sheet \{\s*\/\*[\s\S]{0,300}animation: pip-goo-pour/,
     "налив держится на конечной форме, пока виден слой: иначе тело схлопывается",
   );
+  // Уход массы расписан в CSS и не ждёт рендера React: иначе между наливом и
+  // стеклом оставался пустой промежуток, и смена фона читалась как тормоз.
   assert.match(
     glass,
-    /\.pip-goo \{[\s\S]{0,600}opacity 200ms ease-out,[\s\S]{0,80}visibility 0s linear 200ms/,
-    "масса уходит плавно, вместе с проявлением стекла",
+    /animation: pip-goo-give-way 140ms ease-out 170ms both/,
+    "масса уходит по расписанию CSS, с задержкой на конец налива",
+  );
+  assert.match(
+    glass,
+    /@keyframes pip-goo-give-way \{\s*0% \{\s*opacity: 1;\s*visibility: visible;/,
+    "в начале ухода масса ещё видна",
   );
   assert.match(
     glass,
@@ -275,7 +301,7 @@ test("gooey: лист выливается из шапки единым мате
     /@keyframes pip-goo-pour \{\s*0% \{\s*transform: scaleX\(0\.94\) scaleY\(0\)/,
     "тело выходит уже и вытягивается",
   );
-  assert.match(glass, /animation: pip-goo-drain 200ms var\(--pip-motion-hover\) both/, "втягивание короче налива");
+  assert.match(glass, /animation: pip-goo-drain 130ms var\(--pip-motion-hover\) both/, "втягивание короче налива");
   assert.match(navbar, /data-pour=\{megaOpen \? "true" : "false"\}/, "направление налива — атрибут");
 
   // Запасные режимы: без движения масса не нужна вовсе.
