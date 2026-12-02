@@ -73,6 +73,21 @@ export function CookieBanner() {
     { key: "functional", label: t("functional"), description: t("functionalDesc") },
   ];
 
+  /* Разметка ссылки одна на обе формулировки: короткую и полную. */
+  const cookieText = (key: "body" | "bodyShort") =>
+    t.rich(key, {
+      link: (chunks) => (
+        /* Link, а не <a>: переход в политику не должен перезагружать
+           страницу и терять открытую панель. */
+        <Link
+          href="/privacy"
+          className="underline underline-offset-4 transition-colors hover:text-foreground"
+        >
+          {chunks}
+        </Link>
+      ),
+    });
+
   return (
     <div
       role="dialog"
@@ -80,28 +95,30 @@ export function CookieBanner() {
       aria-label={t("title")}
       className="fixed inset-x-0 bottom-[var(--mobile-bottom-nav-clearance)] z-50 p-4 animate-in fade-in slide-in-from-bottom-6 duration-300 lg:bottom-0"
     >
-      <div className="glass-panel mx-auto max-w-4xl overflow-hidden rounded-xl bg-background/80 ">
+      {/*
+        На телефоне баннер был в треть экрана: p-6, кегль 14 и три кнопки в
+        столбик. Теперь он компактнее (p-4, кегль 12) и никогда не выше 78 %
+        экрана — остальное прокручивается внутри.
+      */}
+      <div className="glass-panel mx-auto max-h-[78svh] max-w-4xl overflow-y-auto rounded-xl bg-background/80 ">
         {/* Основная часть */}
-        <div className="p-6">
+        <div className="p-4 sm:p-6">
           <div className="flex items-start justify-between gap-4">
             <div className="min-w-0 flex-1">
-              <h3 className="mb-2 flex items-center gap-2 text-lg font-semibold">
-                <Cookie aria-hidden="true" className="h-6 w-6" />
+              <h3 className="mb-2 flex items-center gap-2 text-base font-semibold sm:text-lg">
+                <Cookie aria-hidden="true" className="size-5 shrink-0 sm:size-6" />
                 {t("title")}
               </h3>
-              <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-                {t.rich("body", {
-                  link: (chunks) => (
-                    /* Link, а не <a>: переход в политику не должен
-                       перезагружать страницу и терять открытую панель. */
-                    <Link
-                      href="/privacy"
-                      className="underline underline-offset-4 transition-colors hover:text-foreground"
-                    >
-                      {chunks}
-                    </Link>
-                  ),
-                })}
+              {/*
+                На телефоне — короткая формулировка: полный абзац занимал семь
+                строк кегля 12 и растягивал баннер на треть экрана. Правовая
+                часть не потеряна: она в политике, ссылка рядом.
+              */}
+              <p className="mt-2 text-xs leading-relaxed text-muted-foreground sm:hidden">
+                {cookieText("bodyShort")}
+              </p>
+              <p className="mt-2 hidden text-sm leading-relaxed text-muted-foreground sm:block">
+                {cookieText("body")}
               </p>
             </div>
             {/* Крестик: баннер легко закрыть, не делая выбор. */}
@@ -115,15 +132,24 @@ export function CookieBanner() {
             </button>
           </div>
 
-          <div className="mt-4 flex flex-wrap gap-3">
-            <Button onClick={acceptAll}>{t("acceptAll")}</Button>
-            <Button onClick={rejectAll} variant="outline">
+          {/* На телефоне кнопки ниже на ступень, с планшета — прежние. */}
+          <div className="mt-3 flex flex-wrap items-center gap-2 sm:mt-4 sm:gap-3">
+            <Button size="sm" className="sm:h-10 sm:px-5 sm:text-sm" onClick={acceptAll}>
+              {t("acceptAll")}
+            </Button>
+            <Button
+              size="sm"
+              className="sm:h-10 sm:px-5 sm:text-sm"
+              onClick={rejectAll}
+              variant="outline"
+            >
               {t("rejectAll")}
             </Button>
             <Button
               onClick={() => setShowDetails((value) => !value)}
               variant="ghost"
-              className="gap-2"
+              size="sm"
+              className="gap-2 sm:h-10 sm:px-3.5 sm:text-sm"
               aria-expanded={showDetails}
             >
               <Settings aria-hidden="true" className="size-4" />
@@ -134,7 +160,7 @@ export function CookieBanner() {
 
         {/* Детальные настройки (раскрываются по «Настроить») */}
         {showDetails ? (
-          <div className="bg-muted/40 p-6">
+          <div className="bg-muted/40 p-4 sm:p-6">
             <h4 className="font-semibold">{t("preferencesTitle")}</h4>
 
             <div className="mt-4 space-y-4">

@@ -114,8 +114,9 @@ export default function GlobalError({
                 borderRadius: "0.5rem",
                 fontSize: "0.9375rem",
                 fontWeight: 500,
-                background: "#f4f4f5",
-                color: "#18181b",
+                background: "#DCF4CA",
+                color: "#10140D",
+                border: 0,
                 outlineOffset: "2px",
               }}
             >
@@ -132,6 +133,7 @@ export default function GlobalError({
                 fontWeight: 500,
                 background: "transparent",
                 color: "#f4f4f5",
+                border: "1px solid #3f3f46",
                 outlineOffset: "2px",
               }}
             >
@@ -140,7 +142,7 @@ export default function GlobalError({
           </div>
 
           <p style={{ margin: "2rem 0 0" }}>
-            <Link href="/" style={{ color: "#f4f4f5", fontSize: "0.9375rem" }}>
+            <Link href="/" style={{ color: "#DCF4CA", fontSize: "0.9375rem" }}>
               На главную / Home
             </Link>
           </p>
