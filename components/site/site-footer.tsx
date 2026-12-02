@@ -59,7 +59,7 @@ export function SiteFooter({
           <div className="md:col-span-4">
             <Link
               href="/"
-              className="inline-flex items-center rounded-[var(--radius-sm)] focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--pip-focus)]"
+              className="inline-flex min-h-9 items-center rounded-[var(--radius-sm)] focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--pip-focus)]"
             >
               <WordmarkLogo className="h-4 w-auto opacity-90" />
             </Link>
@@ -74,7 +74,7 @@ export function SiteFooter({
                       href={item.href}
                       target="_blank"
                       rel="noreferrer noopener"
-                      className="inline-flex items-center gap-2 text-sm text-white/55 transition-colors duration-[var(--pip-motion-hover)] hover:text-white focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--pip-focus)]"
+                      className="inline-flex items-center gap-2 py-1.5 text-sm text-white/55 transition-colors duration-[var(--pip-motion-hover)] hover:text-white focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--pip-focus)]"
                     >
                       {item.brand ? (
                         <SocialIcon brand={item.brand} className="size-5 shrink-0" aria-hidden="true" />
@@ -88,7 +88,7 @@ export function SiteFooter({
             {email ? (
               <a
                 href={`mailto:${email}`}
-                className="mt-4 inline-block text-xs text-white/50 transition-colors duration-[var(--pip-motion-hover)] hover:text-white focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--pip-focus)]"
+                className="mt-4 inline-flex items-center py-1.5 text-xs text-white/50 transition-colors duration-[var(--pip-motion-hover)] hover:text-white focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--pip-focus)]"
               >
                 {email}
               </a>
@@ -96,7 +96,7 @@ export function SiteFooter({
             {phone ? (
               <a
                 href={`tel:${phone.replace(/[^+\d]/g, "")}`}
-                className="mt-2 block text-xs text-white/50 transition-colors duration-[var(--pip-motion-hover)] hover:text-white focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--pip-focus)]"
+                className="mt-2 flex items-center py-1.5 text-xs text-white/50 transition-colors duration-[var(--pip-motion-hover)] hover:text-white focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--pip-focus)]"
               >
                 {phone}
               </a>
@@ -113,12 +113,13 @@ export function SiteFooter({
                 <h2 className="font-mono text-[11px] leading-none font-normal tracking-[0.08em] text-white/50 uppercase">
                   {column.title}
                 </h2>
-                <ul className="mt-4 space-y-2.5">
+                {/* Ссылка — цель не меньше 32 px: в столбик палец попадает без прицела. */}
+                <ul className="mt-4 space-y-1.5">
                   {column.links.map((link) => (
                     <li key={`${column.title}-${link.href}-${link.name}`}>
                       <Link
                         href={link.href}
-                        className="text-sm text-white/70 transition-colors duration-[var(--pip-motion-hover)] hover:text-white focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--pip-focus)]"
+                        className="inline-flex min-h-8 items-center text-sm text-white/70 transition-colors duration-[var(--pip-motion-hover)] hover:text-white focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--pip-focus)]"
                       >
                         {link.name}
                       </Link>
@@ -138,7 +139,7 @@ export function SiteFooter({
             <LanguageSwitcher />
             <a
               href="#top"
-              className="inline-flex items-center gap-1.5 transition-colors duration-[var(--pip-motion-hover)] hover:text-white focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--pip-focus)]"
+              className="inline-flex items-center gap-1.5 py-2 transition-colors duration-[var(--pip-motion-hover)] hover:text-white focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--pip-focus)]"
             >
               {backToTopLabel}
               <svg

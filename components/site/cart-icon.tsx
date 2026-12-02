@@ -82,7 +82,7 @@ export function CartIcon({
       data-testid="cart-icon"
       aria-label={count > 0 ? t("openWithCount", { count }) : t("open")}
       className={cn(
-        "relative inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-foreground transition-colors duration-[var(--pip-motion-hover)] ease-out hover:bg-accent focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
+        "relative inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-foreground transition-[background-color,color] duration-[var(--pip-motion-hover)] ease-out hover:bg-white/[0.08] focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
         className
       )}
     >

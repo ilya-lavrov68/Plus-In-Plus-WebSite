@@ -3,7 +3,17 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
+import { useEffect, useRef } from "react";
 
+import {
+  Document,
+  FileText,
+  Home,
+  HomeSmile,
+  TilesRound,
+  TilesSquare,
+  type IconComponent,
+} from "@/components/ui/icons";
 import { cn } from "@/lib/utils";
 
 interface MobileBottomNavProps {
@@ -48,6 +58,101 @@ export function isMobileNavigationActive(pathname: string, href: string) {
   return current === href || current.startsWith(`${href}/`);
 }
 
+type NavGlyphPair = { idle: IconComponent; active: IconComponent };
+
+/**
+ * У вкладки не одна картинка, а пара: спокойный знак и выбранный.
+ *
+ * Пары подобраны так, чтобы менялась именно форма, а не только цвет: у
+ * «Главной» дом меняет внутреннюю деталь на улыбку, у «Услуг» круглые плитки
+ * становятся квадратными, у «Заявки» на листе проступают строки. Оба знака —
+ * Solar Bold, поэтому вес и цвет совпадают, и переход читается как морфинг
+ * одной иконки, а не как подмена картинки.
+ */
+const GLYPHS: Record<MobileNavigationIcon, NavGlyphPair> = {
+  home: { idle: Home, active: HomeSmile },
+  services: { idle: TilesRound, active: TilesSquare },
+  request: { idle: Document, active: FileText },
+};
+
+/**
+ * Волна, которая проходит по знаку при выборе вкладки.
+ *
+ * `feTurbulence` даёт шум, `feDisplacementMap` смещает по нему пиксели знака —
+ * форма буквально изгибается, как жидкость, а не просто выезжает снизу. Оба
+ * параметра (частота шума и сила смещения) ждут команды: SMIL-анимации с
+ * `begin="indefinite"` запускает `beginElement()` из `useNavWave`. Фильтр в
+ * документе один — на всю навигацию.
+ */
+function NavWaveFilter() {
+  return (
+    <svg aria-hidden="true" focusable="false" width="0" height="0" className="absolute">
+      <defs>
+        <filter id="pip-nav-wave" x="-40%" y="-40%" width="180%" height="180%">
+          <feTurbulence
+            type="fractalNoise"
+            baseFrequency="0.015 0.04"
+            numOctaves="1"
+            seed="7"
+            result="wave"
+          >
+            <animate
+              id="pip-nav-wave-noise"
+              attributeName="baseFrequency"
+              dur="0.46s"
+              values="0.015 0.04;0.07 0.1;0.015 0.04"
+              begin="indefinite"
+            />
+          </feTurbulence>
+          <feDisplacementMap
+            in="SourceGraphic"
+            in2="wave"
+            scale="0"
+            xChannelSelector="R"
+            yChannelSelector="G"
+          >
+            <animate
+              id="pip-nav-wave-scale"
+              attributeName="scale"
+              dur="0.46s"
+              values="0;9;0"
+              begin="indefinite"
+            />
+          </feDisplacementMap>
+        </filter>
+      </defs>
+    </svg>
+  );
+}
+
+/**
+ * Запуск волны. Класс `is-morphing` живёт только на время перехода: фильтр —
+ * самая дорогая часть эффекта, держать его на знаке постоянно незачем.
+ * При `prefers-reduced-motion: reduce` остаётся обычная смена состояний.
+ */
+function useNavWave(active: boolean, glyph: React.RefObject<HTMLSpanElement | null>) {
+  useEffect(() => {
+    if (!active) return;
+    const node = glyph.current;
+    if (!node) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    node.classList.add("is-morphing");
+    for (const id of ["pip-nav-wave-noise", "pip-nav-wave-scale"]) {
+      const animation = document.getElementById(id) as
+        | (HTMLElement & { beginElement?: () => void })
+        | null;
+      animation?.beginElement?.();
+    }
+
+    const timer = window.setTimeout(() => node.classList.remove("is-morphing"), 480);
+    return () => {
+      window.clearTimeout(timer);
+      node.classList.remove("is-morphing");
+    };
+  }, [active, glyph]);
+}
+
 function MobileNavIcon({
   name,
   active,
@@ -55,82 +160,45 @@ function MobileNavIcon({
   name: MobileNavigationIcon;
   active: boolean;
 }) {
-  const paths = {
-    home: (
-      <>
-        <path
-          pathLength={1}
-          className="mobile-nav-animate-stroke"
-          d="m3 11 9-8 9 8"
-        />
-        <path d="M5 10v10h14V10" />
-        <path
-          className="mobile-nav-animate-bottom mobile-nav-delay-1"
-          d="M9 20v-6h6v6"
-        />
-      </>
-    ),
-    services: (
-      <>
-        <rect className="mobile-nav-animate-bottom"x="3"y="3"width="7"height="7"rx="1" />
-        <rect className="mobile-nav-animate-bottom mobile-nav-delay-1"x="14"y="3"width="7"height="7"rx="1" />
-        <rect className="mobile-nav-animate-bottom mobile-nav-delay-2"x="14"y="14"width="7"height="7"rx="1" />
-        <rect className="mobile-nav-animate-bottom mobile-nav-delay-3"x="3"y="14"width="7"height="7"rx="1" />
-      </>
-    ),
-    // Заявка — это документ, а не магазинная корзина: иконка читается как бланк.
-    request: (
-      <>
-        <path
-          pathLength={1}
-          className="mobile-nav-animate-stroke"
-          d="M13.5 3H6.5A1.5 1.5 0 0 0 5 4.5v15A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5V8.5z"
-        />
-        <path className="mobile-nav-animate-bottom mobile-nav-delay-1" d="M13.5 3v5.5H19" />
-        <path className="mobile-nav-animate-bottom mobile-nav-delay-2" d="M8.5 13h7" />
-        <path className="mobile-nav-animate-bottom mobile-nav-delay-3" d="M8.5 16.5h7" />
-      </>
-    ),
-  }[name];
+  const { idle: Idle, active: Active } = GLYPHS[name];
+  const glyphRef = useRef<HTMLSpanElement>(null);
+  useNavWave(active, glyphRef);
 
   return (
-    <svg
+    <span
+      ref={glyphRef}
       aria-hidden="true"
-      focusable="false"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth={1.8}
-      strokeLinecap="round"
-      strokeLinejoin="round"
       data-icon={name}
-      className={cn("mobile-nav-icon size-5", active && "is-active")}
+      data-nav-state={active ? "active" : "idle"}
+      className={cn("mobile-nav-glyph", active && "is-active")}
     >
-      {paths}
-    </svg>
+      <Idle data-nav-layer="idle" className="mobile-nav-layer mobile-nav-layer-idle" />
+      <Active data-nav-layer="active" className="mobile-nav-layer mobile-nav-layer-active" />
+      {/* Рябь вокруг знака — та самая волна, что расходится рядом. */}
+      <span className="mobile-nav-ripple" aria-hidden="true" />
+    </span>
   );
 }
 
+/**
+ * Меню: три плотные полосы расходятся в крестик. Полосы — заливка, а не
+ * штрих: толщина та же, что у знаков Solar Bold, поэтому крестик не тоньше
+ * остальных иконок панели.
+ */
 function MobileMenuIcon({ open }: { open: boolean }) {
   return (
-    <svg
+    <span
       aria-hidden="true"
-      focusable="false"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth={1.8}
-      strokeLinecap="round"
       data-icon="menu"
-      className={cn(
-        "mobile-nav-icon mobile-nav-menu-icon size-5",
-        open && "is-open"
-      )}
+      data-nav-state={open ? "open" : "closed"}
+      className={cn("mobile-nav-glyph mobile-nav-menu-glyph", open && "is-open")}
     >
-      <path className="mobile-nav-menu-line mobile-nav-menu-top"d="M4 6h16" />
-      <path className="mobile-nav-menu-line mobile-nav-menu-middle"d="M4 12h16" />
-      <path className="mobile-nav-menu-line mobile-nav-menu-bottom"d="M4 18h16" />
-    </svg>
+      <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false">
+        <rect className="mobile-nav-bar mobile-nav-bar-top" x="3" y="6.2" width="18" height="2.6" rx="1.3" />
+        <rect className="mobile-nav-bar mobile-nav-bar-middle" x="3" y="10.7" width="18" height="2.6" rx="1.3" />
+        <rect className="mobile-nav-bar mobile-nav-bar-bottom" x="3" y="15.2" width="18" height="2.6" rx="1.3" />
+      </svg>
+    </span>
   );
 }
 
@@ -154,6 +222,7 @@ export function MobileBottomNav({
       data-testid="mobile-bottom-nav"
       className="fixed inset-x-0 bottom-0 z-50 bg-background/90 pr-[env(safe-area-inset-right)] pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)] backdrop-blur-2xl lg:hidden"
     >
+      <NavWaveFilter />
       <div className="mx-auto grid h-[var(--mobile-bottom-nav-height)] max-w-xl grid-cols-4 items-stretch gap-1 px-2">
         {ITEMS.map((item) => {
           const active = isMobileNavigationActive(pathname, item.href);

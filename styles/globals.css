@@ -191,25 +191,32 @@
   }
 }
 
-@keyframes mobile-nav-stroke-in {
-  from {
-    opacity: 0.35;
-    stroke-dashoffset: 1;
+@keyframes mobile-nav-morph-in {
+  0% {
+    opacity: 0;
+    transform: scale(0.6) rotate(-10deg);
   }
-  to {
+  55% {
     opacity: 1;
-    stroke-dashoffset: 0;
+    transform: scale(1.14) rotate(3deg);
+  }
+  78% {
+    transform: scale(0.97) rotate(-1deg);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) rotate(0deg);
   }
 }
 
-@keyframes mobile-nav-part-from-bottom {
-  from {
-    opacity: 0;
-    transform: translate3d(0, 3px, 0);
+@keyframes mobile-nav-ripple {
+  0% {
+    opacity: 0.45;
+    transform: scale(0.35);
   }
-  to {
-    opacity: 1;
-    transform: translate3d(0, 0, 0);
+  100% {
+    opacity: 0;
+    transform: scale(1.7);
   }
 }
 
@@ -1334,63 +1341,112 @@
     animation: decrypt-character-lock 240ms ease-out;
   }
 
-  /* One-shot motion inside the selected mobile navigation glyph. */
-  .mobile-nav-icon {
-    overflow: visible;
+  /*
+   * Мобильная навигация: знак меняет форму.
+   *
+   * У вкладки два знака — спокойный и выбранный (см. GLYPHS в
+   * `components/site/mobile-bottom-nav.tsx`). При выборе новый знак всплывает
+   * с пружиной: масштаб перелетает единицу и возвращается, как желе. Пока
+   * идёт перелёт, по знаку проходит волна-дисторсия (`filter: url(#pip-nav-wave)`),
+   * а вокруг расходится рябь. Старый знак уходит быстрее, чем приходит новый,
+   * поэтому в глазу остаётся одна фигура, меняющая очертания.
+   */
+  .mobile-nav-glyph {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 1.25rem;
+    height: 1.25rem;
   }
 
-  .mobile-nav-icon > * {
+  .mobile-nav-layer {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    transition:
+      opacity 140ms ease-out,
+      transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .mobile-nav-layer-idle {
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  .mobile-nav-layer-active {
+    opacity: 0;
+    transform: scale(0.62) rotate(-8deg);
+  }
+
+  .mobile-nav-glyph.is-active .mobile-nav-layer-idle {
+    opacity: 0;
+    transform: scale(0.72) rotate(6deg);
+  }
+
+  .mobile-nav-glyph.is-active .mobile-nav-layer-active {
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  /* Фильтр включается только на время перехода: он самый дорогой. */
+  .mobile-nav-glyph.is-morphing .mobile-nav-layer-active {
+    filter: url(#pip-nav-wave);
+  }
+
+  /*
+   * Рябь — расходящееся кольцо, а не светящееся пятно: круговая заливка
+   * запрещена правилами фона, а кольцо читается как волна и стоит дешевле.
+   */
+  .mobile-nav-ripple {
+    position: absolute;
+    inset: -0.375rem;
+    border: 1.5px solid currentColor;
+    border-radius: 50%;
+    opacity: 0;
+    transform: scale(0.35);
+    pointer-events: none;
+  }
+
+  /* Крестик меню: три полосы сходятся в две перекладины. */
+  .mobile-nav-bar {
+    fill: currentColor;
     transform-box: fill-box;
     transform-origin: center;
-  }
-
-  .mobile-nav-icon > .mobile-nav-animate-stroke {
-    stroke-dasharray: 1;
-    stroke-dashoffset: 0;
-  }
-
-  .mobile-nav-menu-line {
     transition:
-      transform 240ms cubic-bezier(0.22, 1, 0.36, 1),
+      transform 260ms cubic-bezier(0.22, 1, 0.36, 1),
       opacity 160ms ease-out;
   }
 
-  .mobile-nav-menu-icon.is-open .mobile-nav-menu-top {
-    transform: translateY(6px) rotate(45deg);
+  .mobile-nav-menu-glyph.is-open .mobile-nav-bar-top {
+    transform: translateY(4.5px) rotate(45deg);
   }
 
-  .mobile-nav-menu-icon.is-open .mobile-nav-menu-middle {
+  .mobile-nav-menu-glyph.is-open .mobile-nav-bar-middle {
     opacity: 0;
+    transform: scaleX(0.3);
   }
 
-  .mobile-nav-menu-icon.is-open .mobile-nav-menu-bottom {
-    transform: translateY(-6px) rotate(-45deg);
+  .mobile-nav-menu-glyph.is-open .mobile-nav-bar-bottom {
+    transform: translateY(-4.5px) rotate(-45deg);
   }
 
   @media (prefers-reduced-motion: no-preference) {
-    .mobile-nav-icon.is-active > .mobile-nav-animate-stroke {
-      animation: mobile-nav-stroke-in 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    .mobile-nav-glyph.is-active.is-morphing .mobile-nav-layer-active {
+      animation: mobile-nav-morph-in 460ms cubic-bezier(0.22, 1, 0.36, 1) both;
     }
 
-    .mobile-nav-icon.is-active > .mobile-nav-animate-bottom {
-      animation: mobile-nav-part-from-bottom 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
-    }
-
-    .mobile-nav-icon.is-active > .mobile-nav-delay-1 {
-      animation-delay: 45ms;
-    }
-
-    .mobile-nav-icon.is-active > .mobile-nav-delay-2 {
-      animation-delay: 90ms;
-    }
-
-    .mobile-nav-icon.is-active > .mobile-nav-delay-3 {
-      animation-delay: 135ms;
+    .mobile-nav-glyph.is-active.is-morphing .mobile-nav-ripple {
+      animation: mobile-nav-ripple 520ms 40ms ease-out both;
     }
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .mobile-nav-menu-line {
+    .mobile-nav-glyph.is-morphing .mobile-nav-layer-active {
+      filter: none;
+    }
+
+    .mobile-nav-bar {
       transition: none;
     }
   }

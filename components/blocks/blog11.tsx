@@ -174,7 +174,9 @@ const Blog11 = ({
                         type="button"
                         onClick={() => setActiveCategory(category)}
                         aria-pressed={isActive}
-                        className={`relative w-fit pb-1 text-left text-xs font-medium tracking-wider uppercase transition-colors duration-[var(--pip-motion-hover)] ${
+                        /* Строка фильтра — цель не меньше 36 px по высоте: */
+                        /* на телефоне по подписи в 12 px не попасть пальцем. */
+                        className={`relative inline-flex min-h-9 w-fit items-center pb-1 text-left text-xs font-medium tracking-wider uppercase transition-colors duration-[var(--pip-motion-hover)] ${
                           isActive ? "text-foreground" : "text-muted-foreground hover:text-foreground"
                         }`}
                       >
