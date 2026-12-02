@@ -132,10 +132,21 @@ test("стекло: один рецепт, четыре роли и резерв
   );
   assert.doesNotMatch(surface, /data-lifted|--pip-elevated/, "тон шапки не зависит от меню: маски нет");
   assert.doesNotMatch(surface, /box-shadow|drop-shadow/, "шапка без тени");
+  // Одно тело вместо сварки: у шапки и листа общий слой, поэтому стыка нет.
   assert.match(
     css,
-    /\.pip-goo \{[\s\S]{0,320}filter: url\("#pip-goo"\)/,
-    "gooey-фильтр собирает шапку и лист в одно тело",
+    /\.pip-header-body \{[\s\S]{0,900}backdrop-filter: blur\(var\(--pip-glass-blur\)\)/,
+    "шапка и лист — одно стеклянное тело",
+  );
+  assert.match(
+    css,
+    /\.pip-header-body\[data-open="true"\] \{\s*height: calc\(var\(--pip-header-height\) \+ var\(--pip-mega-height/,
+    "тело морфится по высоте листа",
+  );
+  assert.doesNotMatch(
+    css,
+    /pip-goo|pip-notch|pip-mega-collar|pip-unfurl/,
+    "сварки, наплывов и воротника больше нет: объект один",
   );
   assert.match(
     css,
@@ -259,7 +270,7 @@ test("контраст ключевых пар системы проходит W
     );
   }
 
-  // Текст на главном действии: чёрный на жёлтом.
+  // Текст на главном действии: тёмный на фисташке.
   assert.ok(
     ratio(hex["on-primary"], hex["primary"]) >= 7,
     "текст на главном действии читается",

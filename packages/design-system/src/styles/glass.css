@@ -82,6 +82,67 @@
 }
 
 /*
+ * Тело шапки — ОДИН стеклянный объект: строка шапки и лист меню живут в нём.
+ *
+ * Владелец (итерация 35): «чтобы не было несколько объектов, а чтобы был единый
+ * объект который морфится». Поэтому у шапки и листа одна поверхность: один
+ * `backdrop-filter`, один тон, одна граница. Морфинг — высота от 4rem до
+ * 4rem + высота листа пружинной кривой, а нижние углы растут от 0 до `lg`:
+ * лист не приставляется снизу, а выдвигается из шапки, оставаясь её частью.
+ *
+ * Стека нет вовсе: пока лист закрыт, тело просто обрезает его по своей высоте
+ * (`overflow: hidden`), а не прячет второй слой.
+ */
+.pip-header-body {
+  --pip-header-height: 4rem;
+  position: relative;
+  overflow: hidden;
+  pointer-events: none;
+  height: var(--pip-header-height);
+  /*
+   * Пружинная кривая при закрытии заходит ниже цели (высота падала до 41 px) и
+   * на кадр срезала строку шапки. Нижняя граница держит 4rem: подскок остаётся
+   * у листа, у шапки — нет.
+   */
+  min-height: var(--pip-header-height);
+  border-bottom-left-radius: 0;
+  border-bottom-right-radius: 0;
+  background-color: rgb(var(--pip-glass-tint) / var(--pip-glass-alpha-strong));
+  -webkit-backdrop-filter: blur(var(--pip-glass-blur)) saturate(var(--pip-glass-saturate));
+  backdrop-filter: blur(var(--pip-glass-blur)) saturate(var(--pip-glass-saturate));
+  transition:
+    height 200ms var(--pip-motion-jelly),
+    border-bottom-left-radius 200ms var(--pip-motion-jelly),
+    border-bottom-right-radius 200ms var(--pip-motion-jelly);
+}
+
+.pip-header-body[data-open="true"] {
+  height: calc(var(--pip-header-height) + var(--pip-mega-height, 0px));
+  border-bottom-left-radius: var(--radius-lg);
+  border-bottom-right-radius: var(--radius-lg);
+}
+
+/*
+ * Мега-меню живёт только на `lg+`. Если окно сузили с открытым меню,
+ * состояние остаётся «открыто», а лист уже скрыт — тело не должно тянуться в
+ * пустоту: на телефоне оно всегда высотой в шапку.
+ */
+@media (max-width: 1023px) {
+  .pip-header-body,
+  .pip-header-body[data-open="true"] {
+    height: var(--pip-header-height);
+    border-bottom-left-radius: 0;
+    border-bottom-right-radius: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pip-header-body {
+    transition: none;
+  }
+}
+
+/*
  * Волосяная линия кромки шапки. Отдельный элемент, а не `border` и не
  * псевдоэлемент: слой шапки стоит ровно по высоте, и линия живёт на её
  * границе. С открытым меню линия гаснет: шапка и лист — одна деталь, а линия
@@ -133,7 +194,7 @@
   .pip-glass-quiet,
   .pip-glass-chip,
   .pip-header-surface,
-  .pip-mega-sheet {
+  .pip-header-body {
     background-color: rgb(var(--pip-glass-tint) / var(--pip-glass-fallback-alpha));
   }
 
@@ -146,7 +207,7 @@
   .pip-glass-quiet,
   .pip-glass-chip,
   .pip-header-surface,
-  .pip-mega-sheet {
+  .pip-header-body {
     background-color: rgb(var(--pip-glass-tint) / 0.96);
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
@@ -177,293 +238,35 @@ html[data-scrolling="1"] .pip-glass-lift {
 }
 
 /*
- * Лист мега-меню.
- *
- * Открытие быстрое (120–140 мс): меню идёт за курсором, но не
- * «телепортируется». В закрытом состоянии панель снимается `visibility`:
- * она не перехватывает указатель и не попадает в обход клавиатурой, поэтому
- * невидимый лист под шапкой больше не мешает закрывать меню.
- */
-/*
- * Мега-меню: лист, который разворачивается из шапки.
- *
- * Раскрытие — не сдвиг и не проявление поверх шапки, а рост собственной
- * высоты листа: строка сетки идёт от `0fr` к `1fr`, содержимое обрезается по
- * мере роста. Поэтому меню «выезжает» из-под шапки, а не накрывает её.
+ * Лист меню. Материала у него своего нет: поверхность даёт тело шапки, а лист
+ * отвечает только за содержимое и за то, чтобы закрытый пункт не читался
+ * скринридером. Радиус нижних углов тоже у тела: лист и шапка — одна деталь.
  */
 .pip-mega {
+  position: relative;
   opacity: 0;
   visibility: hidden;
-  transition: visibility 0s linear 200ms, opacity 110ms var(--pip-motion-hover);
+  transition:
+    visibility 0s linear 200ms,
+    opacity 120ms var(--pip-motion-hover);
 }
 
 .pip-mega[data-open="true"] {
   opacity: 1;
   visibility: visible;
-  transition: visibility 0s, opacity 120ms var(--pip-motion-hover);
+  transition:
+    visibility 0s,
+    opacity 120ms var(--pip-motion-hover);
 }
 
-.pip-unfurl {
-  display: grid;
-  grid-template-rows: 0fr;
-  transition: grid-template-rows 200ms var(--pip-motion-jelly);
-}
-
-.pip-mega[data-open="true"] .pip-unfurl {
-  grid-template-rows: 1fr;
-}
-
-.pip-unfurl-inner {
-  position: relative;
+.pip-mega-sheet {
   min-height: 0;
-  overflow: hidden;
 }
 
 @media (prefers-reduced-motion: reduce) {
   .pip-mega,
-  .pip-mega[data-open="true"],
-  .pip-unfurl,
-  .pip-mega[data-open="true"] .pip-unfurl {
+  .pip-mega[data-open="true"] {
     transition: none;
-  }
-}
-
-/*
- * Воротник стыка: прозрачная полоса с тем же размытием, что у стекла, лежит
- * поверх шва шапки и листа. Два `backdrop-filter` не продолжают друг друга:
- * у каждого размытие обрезано по его коробке, и на границе остаётся неразмытая
- * щель — глаз читает её светлой линией. Воротник растирает шов, а фона у него
- * нет, поэтому тон не меняется.
- */
-.pip-mega-collar {
-  position: absolute;
-  inset-inline: 0;
-  top: calc(var(--pip-mega-collar, 12px) * -1);
-  height: var(--pip-mega-collar, 12px);
-  pointer-events: none;
-  -webkit-backdrop-filter: blur(var(--pip-glass-blur)) saturate(var(--pip-glass-saturate));
-  backdrop-filter: blur(var(--pip-glass-blur)) saturate(var(--pip-glass-saturate));
-  opacity: 0;
-  transition: opacity 120ms ease-out;
-}
-
-.pip-mega[data-open="true"] .pip-mega-collar {
-  opacity: 1;
-}
-
-/*
- * Сварка стыка в покое. Масса налива живёт одну анимацию, а после неё от неё
- * остаётся стекло: без этих наплывов стык снова читался бы прямым углом.
- * Наплыв — четверть окружности радиусом в глубину: материал листа остаётся
- * снаружи дуги, поэтому кромка заворачивается вогнуто, а не выпирает уголком.
- */
-.pip-notch {
-  --pip-notch-depth: 14px;
-  position: absolute;
-  top: 0;
-  width: var(--pip-notch-depth);
-  height: var(--pip-notch-depth);
-  overflow: visible;
-  pointer-events: none;
-  transform: scale(0);
-  transform-origin: 100% 0;
-  transition: transform 200ms var(--pip-motion-jelly);
-}
-
-.pip-notch path {
-  /* Тот же тон, что у стекла шапки и листа: третьего цвета на стыке нет. */
-  fill: rgb(var(--pip-glass-tint) / var(--pip-glass-alpha-strong));
-}
-
-.pip-mega[data-open="true"] .pip-notch {
-  transform: scale(1);
-}
-
-.pip-notch-left {
-  left: calc(var(--pip-notch-depth) * -1);
-}
-
-.pip-notch-right {
-  right: calc(var(--pip-notch-depth) * -1);
-  transform-origin: 0 0;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .pip-notch,
-  .pip-mega-collar {
-    transition: none;
-  }
-}
-
-/*
- * Лист меню — тот же материал, что у шапки: одно стекло, без своих цветов.
- * Скруглён только низ: верх листа уходит под шапку, и шов держит масса налива.
- */
-.pip-mega-sheet {
-  overflow: hidden;
-  border-bottom-right-radius: var(--radius-lg);
-  border-bottom-left-radius: var(--radius-lg);
-  background-color: rgb(var(--pip-glass-tint) / var(--pip-glass-alpha-strong));
-  -webkit-backdrop-filter: blur(var(--pip-glass-blur)) saturate(var(--pip-glass-saturate));
-  backdrop-filter: blur(var(--pip-glass-blur)) saturate(var(--pip-glass-saturate));
-}
-
-/*
- * ── Gooey: лист выливается из шапки ─────────────────────────────────────────
- *
- * Масса налива — две фигуры одного тона: тело шапки и тело листа. Обе проходят
- * через фильтр `#pip-goo`: он размывает края и поднимает контраст альфы, и там,
- * где фигуры встречаются, они свариваются в одно тело. Стык перетекает вогнутой
- * дугой, а не обрывом под 90° — лист не приклеен под шапкой, а вытекает из неё.
- *
- * Всё раскрытие — 200 мс, уход массы — ещё 140 мс и внахлёст:
- * владелец просил не тянуть смену фонов. Ни одного кадра, где лист пуст
- * (проверено замером перекрытия), при этом всё заканчивается за ~340 мс.
- *
- * Стекло листа и шапки на время налива не гаснет: масса лежит выше и сама
- * закрывает его, а уходя — открывает. Поэтому подмены «масса → стекло» больше
- * нет вовсе, есть только уход одного слоя с другого.
- *
- * Ни масок, ни теней, ни замера краёв: только геометрия и фильтр.
- */
-.pip-goo {
-  position: absolute;
-  inset-inline: 0;
-  top: 0;
-  /*
-   * Масса лежит НАД листом (z-20) и ПОД строкой шапки (z-30).
-   *
-   * Так стекло листа не нужно гасить на время налива: оно уже стоит под массой
-   * и открывается само, когда масса уходит. Из расписания исчезает рендер
-   * React — смена фона больше не ждёт состояния.
-   */
-  z-index: 25;
-  height: calc(var(--pip-header-height, 4rem) + var(--pip-mega-height, 0px));
-  pointer-events: none;
-  filter: url("#pip-goo");
-  /*
-   * Появляется масса мгновенно — это кадр анимации, а не украшение. Уходит она
-   * по своей анимации (ниже), а эта пара переходов — запасной путь: закрытие,
-   * `reduced-motion` и случай, когда событие анимации не пришло.
-   */
-  opacity: 0;
-  visibility: hidden;
-  transition:
-    opacity 140ms ease-out,
-    visibility 0s linear 140ms;
-}
-
-.pip-goo[data-visible="true"] {
-  opacity: 1;
-  visibility: visible;
-  transition: none;
-}
-
-/*
- * Уход массы задан анимацией с задержкой, а не ожиданием `animationend`.
- *
- * Раньше слой снимался только по событию: конец налива → состояние React →
- * смена атрибута → переход. Между наливом и проявлением стекла оставался
- * пустой промежуток (замер: 160–330 мс кадр не менялся), и смена фона читалась
- * как тормоз. Теперь масса начинает уходить по расписанию CSS, ещё до того как
- * React перерисуется, а стекло встаёт из-под неё переходом. `visibility`
- * гаснет в последнем ключевом кадре, поэтому слой не остаётся ловушкой.
- *
- * Стекло листа намеренно НЕ анимируется через `@keyframes opacity`: Chrome
- * перестаёт рисовать такой слой вместе с `backdrop-filter` (проверено: пиксель
- * под листом оставался фоном страницы). Масса просто лежит выше — и всё.
- */
-.pip-goo[data-visible="true"][data-pour="true"] {
-  animation: pip-goo-give-way 140ms ease-out 170ms both;
-}
-
-@keyframes pip-goo-give-way {
-  0% {
-    opacity: 1;
-    visibility: visible;
-  }
-
-  99% {
-    opacity: 0;
-    visibility: visible;
-  }
-
-  100% {
-    opacity: 0;
-    visibility: hidden;
-  }
-}
-
-.pip-goo-bar {
-  position: absolute;
-  inset-inline: 0;
-  top: 0;
-  height: var(--pip-header-height, 4rem);
-  background-color: rgb(var(--pip-glass-tint) / var(--pip-glass-alpha-strong));
-}
-
-/*
- * Тело листа лежит в том же `.container`, что и настоящий лист: шов совпадает
- * с ним по ширине без арифметики по полям и пределам.
- */
-.pip-goo-sheet {
-  position: absolute;
-  top: var(--pip-header-height, 4rem);
-  inset-inline: 0;
-  height: var(--pip-mega-height, 0px);
-  border-bottom-right-radius: var(--radius-lg);
-  border-bottom-left-radius: var(--radius-lg);
-  background-color: rgb(var(--pip-glass-tint) / var(--pip-glass-alpha-strong));
-  /* В покое тела нет: масса живёт только на время анимации. */
-  transform: scaleX(0.94) scaleY(0);
-  transform-origin: top center;
-}
-
-/*
- * Налив — анимация, а не переход: у только что показанного слоя переход
- * отсчитывается от первого отрисованного кадра и теряет начало, а анимация
- * стартует вместе с ним и всегда отыгрывает целиком.
- */
-.pip-goo[data-pour="true"] .pip-goo-sheet {
-  /* `both` держит конечную форму и после анимации: иначе в момент снятия массы
-     тело схлопнулось бы в ноль, и на кадр лист остался бы пустым. */
-  animation: pip-goo-pour 200ms var(--pip-motion-jelly) both;
-}
-
-.pip-goo[data-visible="true"][data-pour="false"] .pip-goo-sheet {
-  animation: pip-goo-drain 130ms var(--pip-motion-hover) both;
-}
-
-@keyframes pip-goo-pour {
-  0% {
-    transform: scaleX(0.94) scaleY(0);
-  }
-
-  100% {
-    transform: scaleX(1) scaleY(1);
-  }
-}
-
-@keyframes pip-goo-drain {
-  0% {
-    transform: scaleX(1) scaleY(1);
-  }
-
-  100% {
-    transform: scaleX(0.94) scaleY(0);
-  }
-}
-
-/*
- * Стекло листа больше не гаснет на время налива: масса лежит выше и сама
- * закрывает его. Поэтому у листа нет ни перехода прозрачности, ни зависимости
- * от состояния React — он готов с первого кадра.
- */
-
-
-@media (prefers-reduced-motion: reduce) {
-  .pip-goo {
-    display: none;
   }
 }
 

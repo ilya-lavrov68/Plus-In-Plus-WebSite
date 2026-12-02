@@ -214,14 +214,9 @@ const Navbar10 = ({
   const [openSection, setOpenSection] = useState<string>("");
   const closeSectionTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   /*
-   * Gooey-налив: пока лист раскрывается, шапку и лист рисует одна масса. Стекло
-   * на это время гасится — полупрозрачные фигуры фильтр не сваривает, а
-   * складывает, и на стыке появлялась бы вторая полоса тона.
-   */
-  const [gooVisible, setGooVisible] = useState(false);
-  /*
-   * Высота листа для массы: слой отдельный, поэтому размер берётся замером.
-   * `ResizeObserver` отдаёт настоящую высоту содержимого — без магических чисел.
+   * Высота листа — единственное число, которое нужно морфу: тело шапки растёт
+   * от 4rem до 4rem + высота листа. `ResizeObserver` отдаёт настоящую высоту
+   * содержимого, поэтому в CSS нет магических чисел и лист не обрезается.
    */
   const sheetRef = useRef<HTMLDivElement | null>(null);
   const [sheetHeight, setSheetHeight] = useState(0);
@@ -339,25 +334,6 @@ const Navbar10 = ({
     return () => observer.disconnect();
   }, []);
 
-  // Масса показывается на каждом переходе: и налив, и втягивание. Первый
-  // рендер не считаем — там меню ещё закрыто.
-  const firstRender = useRef(true);
-  useEffect(() => {
-    if (firstRender.current) {
-      firstRender.current = false;
-      return;
-    }
-    setGooVisible(true);
-    /*
-     * Уход массы расписан в CSS (`pip-goo-give-way`), чтобы смена фона не ждала
-     * рендера React. Таймер остаётся страховкой: он сбрасывает состояние, если
-     * анимации отключены (reduced-motion) или событие не пришло.
-     */
-    const timer = setTimeout(() => setGooVisible(false), 700);
-    return () => clearTimeout(timer);
-  }, [megaOpen]);
-
-
   /**
    * Закрытие по клику мимо меню.
    *
@@ -393,71 +369,23 @@ const Navbar10 = ({
         строка шапки и сам лист меню.
       */}
       <section className="pointer-events-none fixed top-0 z-50 w-full">
-        <div ref={headerRef} className="relative">
-          {/*
-            Шапка — плоский слой без стекла и размытия. Тон постоянный: при
-            открытии меню шапка не перекрашивается и не накрывается маской,
-            меняется только линия-волосок под ней.
-          */}
-          {/*
-            Определение gooey-фильтра: размытие сваривает фигуры, матрица
-            поднимает контраст альфы. На выходе — одно тело с вогнутыми
-            переходами вместо двух приставленных прямоугольников.
-          */}
-          <svg aria-hidden="true" focusable="false" className="absolute size-0 overflow-hidden">
-            <defs>
-              <filter id="pip-goo" colorInterpolationFilters="sRGB">
-                <feGaussianBlur in="SourceGraphic" stdDeviation="9" result="pip-goo-blur" />
-                <feColorMatrix
-                  in="pip-goo-blur"
-                  type="matrix"
-                  values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 22 -9"
-                  result="pip-goo-body"
-                />
-              </filter>
-            </defs>
-          </svg>
-
-          {/*
-            Масса налива: тело шапки и тело листа одним тоном, сваренные
-            фильтром. Пока она видна, стекло шапки и листа погашено — иначе
-            полупрозрачный тон сложился бы вдвое и на стыке проступила полоса.
-          */}
-          <div
-            aria-hidden="true"
-            className="pip-goo"
-            data-visible={gooVisible ? "true" : "false"}
-            data-pour={megaOpen ? "true" : "false"}
-            style={{ "--pip-mega-height": `${sheetHeight}px` } as CSSProperties}
-          >
-            <div className="pip-goo-bar" />
-            <div className="container">
-              <div className="relative">
-                {/*
-                  Массу после налива снимает сам CSS (анимация с задержкой
-                  гаснет в `visibility: hidden`), поэтому реакция на конец
-                  нужна только для втягивания: иначе тёмное тело осталось бы
-                  висеть над страницей.
-                */}
-                <div
-                  className="pip-goo-sheet"
-                  onAnimationEnd={(event) => {
-                    if (event.animationName === "pip-goo-drain") setGooVisible(false);
-                  }}
-                />
-              </div>
-            </div>
-          </div>
-
-          <div
-            aria-hidden="true"
-            className="pip-header-surface pointer-events-none absolute inset-x-0 top-0 h-16 [--pip-header-height:4rem]"
-          />
+        {/*
+          Тело шапки — один стеклянный объект: строка шапки и лист меню лежат в
+          нём, и при открытии оно морфится по высоте, а нижние углы растут от 0
+          до `lg`. Отдельных слоёв (стекло шапки, масса налива, наплывы кромки,
+          воротник шва) больше нет — поэтому и стыка, который нужно варить, нет.
+        */}
+        <div
+          ref={headerRef}
+          className="pip-header-body"
+          data-open={megaOpen ? "true" : "false"}
+          style={{ "--pip-mega-height": `${sheetHeight}px` } as CSSProperties}
+        >
           {/* Волосок гаснет при открытом меню: шапка и лист читаются как одна деталь. */}
           <div
             aria-hidden="true"
             data-lifted={megaOpen ? "true" : "false"}
-            className="pip-header-hairline pointer-events-none absolute inset-x-0 top-16 h-px bg-white/[0.08]"
+            className="pip-header-hairline pointer-events-none absolute inset-x-0 top-[var(--pip-header-height)] h-px bg-white/[0.08]"
           />
           <div className="container pointer-events-auto relative z-30 flex h-16 items-center gap-4 lg:gap-6 2xl:gap-10">
             <Link
@@ -571,87 +499,41 @@ const Navbar10 = ({
               </div>
             </div>
           </div>
-        </div>
 
-        {/*
-          Мега-панель — лист, который разворачивается из шапки.
-          Живёт в той же секции, выровнена по ширине контента, `absolute` —
-          поэтому не участвует в раскладке: секция шапки остаётся высотой в
-          4rem и не накрывает первый экран.
-        */}
-        <div
-          id="header-mega-panel"
-          data-open={megaOpen ? "true" : "false"}
-          aria-hidden={!megaOpen}
-          inert={!megaOpen}
-          className="pip-mega pointer-events-auto absolute inset-x-0 top-16 z-20 hidden lg:block"
-          onPointerEnter={() => keepSectionOpen(MEGA_VALUE)}
-          onPointerLeave={closeSectionDeferred}
-        >
-          <div className="container">
-            <div className="relative">
-              {/*
-                Воротник стыка: прозрачная полоса с тем же размытием, что у
-                стекла. Два backdrop-filter не продолжают друг друга — на
-                границе остаётся неразмытая щель и у кромки вспыхивает светлая
-                линия. Воротник лежит поверх шва и растирает его, не добавляя
-                тона: фона у него нет.
-              */}
-              <div aria-hidden="true" className="pip-mega-collar" />
-              {/*
-                Сварка стыка в покое. Пока лист выливается, дугу держит масса,
-                но после анимации от неё остаётся стекло — и без этих двух
-                наплывов стык снова читался бы прямым углом, а не перетеканием.
-                Наплыв — четверть окружности, вписанная в угол стыка: дуга
-                касается и нижней кромки шапки, и боковой кромки листа, поэтому
-                материал расширяется к шапке и сходит на нет к листу. Обратный
-                (расширяющийся книзу) наплыв читался бы загнутым шипом.
-              */}
-              <svg
-                aria-hidden="true"
-                focusable="false"
-                className="pip-notch pip-notch-left"
-                viewBox="0 0 14 14"
-                width={14}
-                height={14}
-              >
-                <path d="M0 0A14 14 0 0 1 14 14L14 0Z" />
-              </svg>
-              <svg
-                aria-hidden="true"
-                focusable="false"
-                className="pip-notch pip-notch-right"
-                viewBox="0 0 14 14"
-                width={14}
-                height={14}
-              >
-                <path d="M14 0A14 14 0 0 0 0 14L0 0Z" />
-              </svg>
-              <div className="pip-unfurl">
-                <div className="pip-unfurl-inner">
-                  <div ref={sheetRef} className="pip-mega-sheet">
-                    <div className="pip-mega-body">
-                    {/*
-                      Три равные колонки: продукт, разделы, журнал. В равной
-                      сетке колонки читаются как оглавление, а не как «список
-                      и сирота». Отступ панели и радиус — по правилу
-                      вложенного скругления: внутренние строки получают радиус
-                      на ступень меньше.
-                    */}
-                    <div className="grid items-start gap-x-8 gap-y-6 px-6 py-6 lg:grid-cols-3 [--pip-radius-outer:var(--radius-lg)] [--pip-nest-gap:1.5rem]">
-                      <MegaMenuColumn title={megaItem?.title ?? ""} links={megaItem?.links} />
-                      <MegaMenuColumn title={t("menuSections")} links={menuSections} />
-                      {journal?.length ? (
-                        <HeaderNews
-                          posts={journal}
-                          label={t("journal")}
-                          allHref="/blog"
-                          allLabel={t("journalAll")}
-                          onNavigate={() => setOpenSection("")}
-                        />
-                      ) : null}
-                    </div>
-                    </div>
+          {/*
+            Лист меню лежит в том же теле, что и строка шапки: своего материала
+            у него нет, тело обрезает его по своей высоте, пока меню закрыто.
+          */}
+          <div
+            id="header-mega-panel"
+            data-open={megaOpen ? "true" : "false"}
+            aria-hidden={!megaOpen}
+            inert={!megaOpen}
+            className="pip-mega pointer-events-auto hidden lg:block"
+            onPointerEnter={() => keepSectionOpen(MEGA_VALUE)}
+            onPointerLeave={closeSectionDeferred}
+          >
+            <div className="container">
+              <div ref={sheetRef} className="pip-mega-sheet">
+                <div className="pip-mega-body">
+                  {/*
+                    Три равные колонки: продукт, разделы, журнал. В равной сетке
+                    колонки читаются как оглавление, а не как «список и сирота».
+                    Отступ панели и радиус — по правилу вложенного скругления:
+                    внутренние строки получают радиус на ступень меньше.
+                  */}
+                  <div className="grid items-start gap-x-8 gap-y-6 px-6 py-6 lg:grid-cols-3 [--pip-radius-outer:var(--radius-lg)] [--pip-nest-gap:1.5rem]">
+                    <MegaMenuColumn title={megaItem?.title ?? ""} links={megaItem?.links} />
+                    <MegaMenuColumn title={t("menuSections")} links={menuSections} />
+                    {journal?.length ? (
+                      <HeaderNews
+                        posts={journal}
+                        label={t("journal")}
+                        allHref="/blog"
+                        allLabel={t("journalAll")}
+                        onNavigate={() => setOpenSection("")}
+                      />
+                    ) : null}
                   </div>
                 </div>
               </div>

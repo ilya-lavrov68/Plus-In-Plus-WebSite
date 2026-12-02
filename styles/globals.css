@@ -1078,7 +1078,7 @@
   }
 
   .admin-md .admin-btn-primary:hover {
-    background-color: var(--pip-accent-signal-strong, #c4e8a8);
+    background-color: var(--pip-accent-signal-strong, #bfd6ad);
   }
 
   .admin-md .admin-btn-ghost {

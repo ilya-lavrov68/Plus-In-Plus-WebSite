@@ -83,9 +83,9 @@ test("акцентная заливка живёт у действий, а не 
   );
 });
 
-test("главное действие — жёлтая кнопка с тёмным текстом", () => {
-  // Контраст пары #0E1015 на #FFFF01 — 16.6:1: текст читается и на заливке,
-  // и на ховере #E2E200. Оттенок при наведении не меняется, только темнеет.
+test("главное действие — фисташковая кнопка с тёмным текстом", () => {
+  // Пара #10140D на #DCF4CA даёт 14.9:1: текст читается и на заливке, и на
+  // наведении #BFD6AD — это та же фисташка, только на ступень темнее.
   const variants = read("components/ui/button-variants.ts");
   for (const variant of ["default", "primary", "cta"]) {
     const match = variants.match(new RegExp(`\\b${variant}:\\s*"([^"]*)"`));
@@ -250,8 +250,8 @@ test("состояние читается подложкой, а не рамко
 test("меню шапки — нейтральный текст без чипов и рамок", () => {
   const navbar = read("components/blocks/navbar10.tsx");
   assert.ok(
-    navbar.includes("pip-header-surface"),
-    "шапка сайта — плоская поверхность дизайн-системы с волосяной линией",
+    navbar.includes("pip-header-body"),
+    "шапка сайта и лист меню — одно тело дизайн-системы с волосяной линией",
   );
   assert.equal(
     navbar.includes("backdrop-blur"),
@@ -918,10 +918,14 @@ test("шапка: форма и порядок пунктов зафиксиро
     /className="container pointer-events-auto relative z-30 flex h-16 items-center/,
     "строка шапки — 4 rem и она же единственный слой, который ловит указатель",
   );
-  assert.match(navbar, /h-16 \[--pip-header-height:4rem\]/, "слой поверхности по высоте шапки");
+  assert.match(navbar, /className="pip-header-body"/, "тело шапки — один стеклянный элемент");
   assert.match(navbar, /data-lifted=\{megaOpen \? "true" : "false"\}/, "волосок гаснет вместе с панелью");
   assert.doesNotMatch(navbar, /data-mega-dismiss/, "полноэкранной зоны-перехватчика нет: она съедала клики");
-  assert.match(navbar, /top-16 h-px bg-white\/\[0\.08\]/, "волосяная линия кромки на 4 rem");
+  assert.match(
+    navbar,
+    /top-\[var\(--pip-header-height\)\] h-px bg-white\/\[0\.08\]/,
+    "волосяная линия кромки на 4 rem",
+  );
 
   // Расположение: логотип, затем меню, затем действия справа. Порядок в
   // разметке — это и есть расположение; тест ловит случайную перестановку.
