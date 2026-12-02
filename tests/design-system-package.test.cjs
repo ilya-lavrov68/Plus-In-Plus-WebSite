@@ -131,16 +131,9 @@ test("стекло: один рецепт, четыре роли и резерв
 
   assert.match(css, /prefers-reduced-transparency: reduce/, "уважается настройка прозрачности");
 
-  // Светлячков нет: ни свечения, ни тени, ни рамки, ни блика. Единственная
-  // тень в теме — материал кромки шапки: наплыв закрашивает площадь вокруг
-  // окружности, то есть рисует геометрию, а не свет. Она проверена отдельно.
-  const withoutNotch = css.replace(/\.pip-notch::before \{[^}]*\}/g, "");
-  assert.doesNotMatch(withoutNotch, /box-shadow|drop-shadow|text-shadow/, "стекло без теней и свечения");
-  assert.match(
-    css,
-    /\.pip-notch::before \{[^}]*box-shadow: 0 0 0 999px var\(--pip-elevated\)/,
-    "тень наплыва — материал кромки, а не свечение",
-  );
+  // Светлячков нет: ни свечения, ни тени, ни рамки, ни блика. Кромка шапки
+  // нарисована путём, поэтому теней в теме не осталось вовсе.
+  assert.doesNotMatch(css, /box-shadow|drop-shadow|text-shadow/, "стекло без теней и свечения");
   assert.doesNotMatch(css, /\bborder:\s*\d/, "стекло без рамок");
   assert.doesNotMatch(css, /inset 0 1px/, "нет блика по кромке");
 });

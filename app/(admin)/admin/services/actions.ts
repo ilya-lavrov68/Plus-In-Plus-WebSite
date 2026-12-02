@@ -8,6 +8,7 @@ import { requireAdmin } from "@/lib/admin-session";
 import { applyCoverChange, coverFileFrom } from "@/lib/cover-images";
 import { insertService, ServiceRuleError, updateService } from "@/lib/service-rules";
 import { UploadValidationError } from "@/lib/uploads";
+import { returnTo, withParams } from "@/lib/admin-return";
 
 function field(formData: FormData, name: string): string {
   return String(formData.get(name) ?? "").trim();
@@ -17,23 +18,6 @@ function checkbox(formData: FormData, name: string): boolean {
   return formData.get(name) === "on" || formData.get(name) === "true";
 }
 
-/**
- * Куда вернуться после сохранения: форма в шторке приносит адрес списка с
- * поиском и фильтром. Принимаем только пути кабинета услуг — значение из формы,
- * и открытый редирект здесь был бы даром.
- */
-function backTo(formData: FormData, fallback: string): string {
-  const raw = field(formData, "returnTo");
-  return raw.startsWith("/admin/services") && !raw.startsWith("/admin/services/") ? raw : fallback;
-}
-
-/** Добавляет параметры к адресу, не ломая уже существующие. */
-function withParams(base: string, params: Record<string, string>): string {
-  const [path, query] = base.split("?");
-  const search = new URLSearchParams(query ?? "");
-  for (const [key, value] of Object.entries(params)) search.set(key, value);
-  return `${path}?${search.toString()}`;
-}
 
 
 /**
@@ -46,7 +30,7 @@ export async function saveService(formData: FormData): Promise<void> {
 
   const id = field(formData, "id");
   if (!id) return;
-  const back = backTo(formData, "/admin/services");
+  const back = returnTo(formData, "/admin/services");
 
   const title = field(formData, "title");
   const basePrice = Number(field(formData, "basePrice").replace(",", "."));
@@ -118,7 +102,7 @@ export async function createService(formData: FormData): Promise<void> {
   const admin = await requireAdmin();
   if (!admin) return;
 
-  const back = backTo(formData, "/admin/services");
+  const back = returnTo(formData, "/admin/services");
   const title = field(formData, "title");
   const basePrice = Number(field(formData, "basePrice").replace(",", "."));
   const sortOrder = Number(field(formData, "sortOrder") || "0");

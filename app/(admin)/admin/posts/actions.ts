@@ -9,6 +9,7 @@ import { applyCoverChange, coverFileFrom } from "@/lib/cover-images";
 import { appendGalleryImages, GalleryRuleError, removeGalleryImage } from "@/lib/post-gallery";
 import { insertPost, PostRuleError, updatePost } from "@/lib/post-rules";
 import { UploadValidationError } from "@/lib/uploads";
+import { returnTo, withParams } from "@/lib/admin-return";
 
 function field(formData: FormData, name: string): string {
   return String(formData.get(name) ?? "").trim();
@@ -18,23 +19,6 @@ function checkbox(formData: FormData, name: string): boolean {
   return formData.get(name) === "on" || formData.get(name) === "true";
 }
 
-/**
- * Куда вернуться после сохранения: форма в шторке приносит адрес списка с
- * поиском и фильтром. Принимаем только пути кабинета материалов — значение
- * приходит из формы, и открытый редирект здесь был бы даром.
- */
-function backTo(formData: FormData, fallback: string): string {
-  const raw = field(formData, "returnTo");
-  return raw.startsWith("/admin/posts") && !raw.startsWith("/admin/posts/") ? raw : fallback;
-}
-
-/** Добавляет параметры к адресу, не ломая уже существующие. */
-function withParams(base: string, params: Record<string, string>): string {
-  const [path, query] = base.split("?");
-  const search = new URLSearchParams(query ?? "");
-  for (const [key, value] of Object.entries(params)) search.set(key, value);
-  return `${path}?${search.toString()}`;
-}
 
 
 /**
@@ -48,7 +32,7 @@ export async function savePost(formData: FormData): Promise<void> {
   const id = field(formData, "id");
   if (!id) return;
 
-  const back = backTo(formData, "/admin/posts");
+  const back = returnTo(formData, "/admin/posts");
   const title = field(formData, "title");
   if (title.length < 2 || title.length > 160) {
     redirect(withParams(back, { post: id, error: "Заголовок: от 2 до 160 символов." }));
@@ -106,7 +90,7 @@ export async function createPost(formData: FormData): Promise<void> {
   const admin = await requireAdmin();
   if (!admin) return;
 
-  const back = backTo(formData, "/admin/posts");
+  const back = returnTo(formData, "/admin/posts");
   const title = field(formData, "title");
   if (title.length < 2 || title.length > 160) {
     redirect(withParams(back, { post: "new", error: "Заголовок: от 2 до 160 символов." }));
@@ -164,7 +148,7 @@ export async function savePostGallery(formData: FormData): Promise<void> {
 
   const id = field(formData, "id");
   if (!id) return;
-  const back = backTo(formData, "/admin/posts");
+  const back = returnTo(formData, "/admin/posts");
 
   const files = formData.getAll("gallery").filter((item): item is File => item instanceof File && item.size > 0);
   const removals = formData

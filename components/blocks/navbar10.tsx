@@ -376,7 +376,7 @@ const Navbar10 = ({
               <HeaderWordmarkLogo />
             </Link>
 
-            <nav aria-label={tc("mobileMainNavigation")} className="hidden lg:block">
+            <nav aria-label={tc("mainNavigation")} className="hidden lg:block">
               <ul className="flex items-center gap-0.5">
                 {navigation.map((item) => {
                   if (item.id === MEGA_MENU_ITEM_ID) {
@@ -505,8 +505,32 @@ const Navbar10 = ({
                 вогнутая дуга (касательная и к низу шапки, и к борту листа),
                 а не выпуклый уголок. Наплывы растут вместе с раскрытием.
               */}
-              <span aria-hidden="true" className="pip-notch pip-notch-left" />
-              <span aria-hidden="true" className="pip-notch pip-notch-right" />
+              {/*
+                Кромка вгиба нарисована путём, а не тенью и не маской: четверть
+                окружности радиусом в глубину наплыва вырезает угол квадрата.
+                Дуга касательна и к низу шапки, и к борту листа — поэтому кромка
+                заворачивается вогнуто, а не выпирает уголком.
+              */}
+              <svg
+                aria-hidden="true"
+                focusable="false"
+                className="pip-notch pip-notch-left"
+                viewBox="0 0 14 14"
+                width="14"
+                height="14"
+              >
+                <path d="M14 0A14 14 0 0 1 0 14L14 14Z" />
+              </svg>
+              <svg
+                aria-hidden="true"
+                focusable="false"
+                className="pip-notch pip-notch-right"
+                viewBox="0 0 14 14"
+                width="14"
+                height="14"
+              >
+                <path d="M0 0A14 14 0 0 0 14 14L0 14Z" />
+              </svg>
               <div className="pip-unfurl">
                 <div className="pip-unfurl-inner">
                   <div className="overflow-hidden rounded-b-[var(--radius-lg)] bg-[var(--pip-elevated)]">

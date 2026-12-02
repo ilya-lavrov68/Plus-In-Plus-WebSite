@@ -8,31 +8,11 @@ import { requireAdmin } from "@/lib/admin-session";
 import { applyCoverChange, coverFileFrom } from "@/lib/cover-images";
 import { insertProduct, ProductRuleError, updateProduct } from "@/lib/product-rules";
 import { UploadValidationError } from "@/lib/uploads";
+import { returnTo, withParams } from "@/lib/admin-return";
 
 function field(formData: FormData, name: string): string {
   return String(formData.get(name) ?? "").trim();
 }
-
-/**
- * Куда вернуться после сохранения.
- *
- * Форма живёт в шторке поверх списка и приносит свой адрес (`returnTo`), чтобы
- * поиск и фильтр не терялись. Принимаем только пути кабинета товаров: значение
- * приходит из формы, и открытый редирект здесь был бы подарком.
- */
-function backTo(formData: FormData, fallback: string): string {
-  const raw = field(formData, "returnTo");
-  return raw.startsWith("/admin/products") && !raw.startsWith("/admin/products/") ? raw : fallback;
-}
-
-/** Добавляет параметры к адресу, не ломая уже существующие (`?page=2`). */
-function withParams(base: string, params: Record<string, string>): string {
-  const [path, query] = base.split("?");
-  const search = new URLSearchParams(query ?? "");
-  for (const [key, value] of Object.entries(params)) search.set(key, value);
-  return `${path}?${search.toString()}`;
-}
-
 
 /**
  * Сохранение товара из админки. Доступно ADMIN/FOUNDER, значения проверяются
@@ -45,7 +25,7 @@ export async function saveProduct(formData: FormData): Promise<void> {
   const id = field(formData, "id");
   if (!id) return;
 
-  const back = backTo(formData, "/admin/products");
+  const back = returnTo(formData, "/admin/products");
   const name = field(formData, "name");
   if (name.length < 2 || name.length > 120) {
     redirect(withParams(back, { product: id, error: "Название: от 2 до 120 символов." }));
@@ -101,7 +81,7 @@ export async function createProduct(formData: FormData): Promise<void> {
   const admin = await requireAdmin();
   if (!admin) return;
 
-  const back = backTo(formData, "/admin/products");
+  const back = returnTo(formData, "/admin/products");
   const name = field(formData, "name");
 
   try {

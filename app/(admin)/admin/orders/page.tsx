@@ -108,7 +108,7 @@ export default async function AdminOrdersPage({
   const totalOfStatuses = [...totalByStatus.entries()].reduce((sum, [, count]) => sum + count, 0);
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col lg:h-[calc(100svh-1.25rem)] lg:flex-row lg:overflow-hidden">
+    <div className="flex min-h-0 flex-1 flex-col lg:h-[var(--admin-viewport)] lg:flex-row lg:overflow-hidden">
       <ListColumn
         heading={t.nav.orders}
         searchPlaceholder={t.dashboard.table.search}

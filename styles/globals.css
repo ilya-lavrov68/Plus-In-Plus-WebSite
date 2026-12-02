@@ -766,10 +766,20 @@
    * отдельными панелями с общим скруглением. Никаких градиентных подложек и
    * теней: только шаг тона и волосяная кромка.
    */
+  /*
+   * Высота рабочей области: окно минус отступ каркаса. Отступ объявлен здесь
+   * один раз, поэтому страницы берут готовую переменную, а не повторяют
+   * `calc(100svh - 1.25rem)` каждая по-своему.
+   */
+  .admin-md {
+    --admin-frame-gap: 0.625rem;
+    --admin-viewport: calc(100svh - var(--admin-frame-gap) * 2);
+  }
+
   .admin-md .admin-shell {
     display: flex;
-    gap: 0.625rem;
-    padding: 0.625rem;
+    gap: var(--admin-frame-gap);
+    padding: var(--admin-frame-gap);
     min-height: 100svh;
     background-color: var(--admin-canvas);
   }

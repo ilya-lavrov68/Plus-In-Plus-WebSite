@@ -923,7 +923,8 @@ test("шапка: форма и порядок пунктов зафиксиро
   // Расположение: логотип, затем меню, затем действия справа. Порядок в
   // разметке — это и есть расположение; тест ловит случайную перестановку.
   const logo = navbar.indexOf("<HeaderWordmarkLogo />");
-  const nav = navbar.indexOf('<nav aria-label={tc("mobileMainNavigation")}');
+  // У настольной навигации своя подпись: «мобильная» осталась у диалога.
+  const nav = navbar.indexOf('<nav aria-label={tc("mainNavigation")}');
   const controls = navbar.indexOf('className="ml-auto"');
   assert.ok(logo > 0 && nav > logo && controls > nav, "логотип → меню → действия справа");
   assert.match(navbar, /<Button variant="primary" size="sm" asChild>\s*<Link href="\/contact">/, "бриф — главная кнопка шапки");

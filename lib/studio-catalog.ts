@@ -573,12 +573,16 @@ export function mergeCatalogPosts(dbPosts: PostView[]): CatalogBlogPost[] {
     // article. Preserve its authored four-section translation only for that
     // exact, untouched legacy row. Any CMS edit switches the body back to the
     // database immediately; presets never override an editor's content.
-    const useLegacyLaunchCopy = Boolean(
+    // Сужение вместо `preset!`: одна проверка — одна переменная, и все поля
+    // пресета читаются из неё, а не через восклицательный знак в шести местах.
+    const legacyCopy =
       preset?.slug === "we-re-up-and-running" &&
-        post.title === preset.title &&
-        post.excerpt === preset.excerpt &&
-        post.content.trim() === `<p>${preset.excerpt}</p>`
-    );
+      post.title === preset.title &&
+      post.excerpt === preset.excerpt &&
+      post.content.trim() === `<p>${preset.excerpt}</p>`
+        ? preset
+        : null;
+    const useLegacyLaunchCopy = legacyCopy !== null;
 
     return {
       id: post.id,
@@ -591,14 +595,14 @@ export function mergeCatalogPosts(dbPosts: PostView[]): CatalogBlogPost[] {
       readTime: readMins,
       image: validCover,
       excerpt: post.excerpt,
-      lead: useLegacyLaunchCopy ? preset!.lead : post.excerpt,
+      lead: legacyCopy ? legacyCopy.lead : post.excerpt,
       // Ordinary CMS articles render only what their author put in the body.
       // The untouched legacy preset retains its own explicitly authored quote.
-      quote: useLegacyLaunchCopy ? preset!.quote : undefined,
-      quoteAttribution: useLegacyLaunchCopy ? preset!.quoteAttribution : undefined,
-      author: useLegacyLaunchCopy ? preset!.author : undefined,
-      sections: useLegacyLaunchCopy ? preset!.sections : [],
-      closing: useLegacyLaunchCopy ? preset!.closing : "",
+      quote: legacyCopy ? legacyCopy.quote : undefined,
+      quoteAttribution: legacyCopy ? legacyCopy.quoteAttribution : undefined,
+      author: legacyCopy ? legacyCopy.author : undefined,
+      sections: legacyCopy ? legacyCopy.sections : [],
+      closing: legacyCopy ? legacyCopy.closing : "",
       htmlContent: useLegacyLaunchCopy ? undefined : post.content,
       useLegacyLaunchCopy,
     };

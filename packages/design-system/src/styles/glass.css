@@ -217,12 +217,13 @@ html[data-scrolling="1"] .pip-glass-lift {
 /*
  * Вгибание кромки — часть листа, а не полоса под шапкой.
  *
- * Наплыв — квадрат тона листа вплотную к верхнему углу панели. Внутри
- * квадрата лежит окружность радиусом в его сторону, и квадрат закрашивается
- * только снаружи неё (тень с огромным spread, обрезанная размером квадрата).
- * Материал остаётся над дугой: дуга касательна и к низу шапки, и к борту
- * листа, поэтому кромка заворачивается вниз вогнуто — это вгиб, а не
- * выпуклый уголок. Ни масок, ни круговых градиентов здесь нет.
+ * Наплыв — маленький SVG у верхнего угла панели: четверть окружности
+ * радиусом в его сторону вырезает угол квадрата. Материал листа остаётся
+ * снаружи дуги; дуга касательна и к низу шапки, и к борту листа, поэтому
+ * кромка заворачивается вогнуто — это вгиб, а не выпуклый уголок.
+ *
+ * Геометрия нарисована путём: ни масок, ни круговых градиентов, ни
+ * «тени на тысячу пикселей, обрезанной квадратом» здесь нет.
  *
  * Наплывы растут из угла листа по пружинной кривой: вгиб появляется вместе с
  * меню и слегка перелетает, как желе.
@@ -233,47 +234,30 @@ html[data-scrolling="1"] .pip-glass-lift {
   top: 0;
   width: var(--pip-notch-depth);
   height: var(--pip-notch-depth);
-  overflow: hidden;
+  overflow: visible;
   pointer-events: none;
   transform: scale(0);
   transform-origin: 100% 0;
   transition: transform 320ms var(--pip-motion-jelly);
 }
 
-.pip-notch-right {
-  transform-origin: 0 0;
+.pip-notch path {
+  fill: var(--pip-elevated);
 }
 
 .pip-mega[data-open="true"] .pip-notch {
   transform: scale(1);
 }
 
-.pip-notch::before {
-  content: "";
-  position: absolute;
-  top: calc(var(--pip-notch-depth) * -1);
-  width: calc(var(--pip-notch-depth) * 2);
-  height: calc(var(--pip-notch-depth) * 2);
-  border-radius: 50%;
-  box-shadow: 0 0 0 999px var(--pip-elevated);
-}
-
-/* Левый наплыв: окружность сидит в его нижнем левом углу. */
+/* Левый наплыв стоит слева от верхнего угла листа. */
 .pip-notch-left {
   left: calc(var(--pip-notch-depth) * -1);
 }
 
-.pip-notch-left::before {
-  left: calc(var(--pip-notch-depth) * -1);
-}
-
-/* Правый — зеркально: окружность в его нижнем правом углу. */
+/* Правый — зеркально. */
 .pip-notch-right {
   right: calc(var(--pip-notch-depth) * -1);
-}
-
-.pip-notch-right::before {
-  left: 0;
+  transform-origin: 0 0;
 }
 
 @media (prefers-reduced-motion: reduce) {

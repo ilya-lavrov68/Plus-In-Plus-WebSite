@@ -176,7 +176,7 @@ export default async function AdminLayout({ children }: { children: ReactNode })
               />
               <main
                 id="admin-main"
-                className="admin-workspace min-h-[calc(100svh-1.25rem)] flex-1"
+                className="admin-workspace min-h-[var(--admin-viewport)] flex-1"
                 data-lenis-prevent=""
               >
                 {children}

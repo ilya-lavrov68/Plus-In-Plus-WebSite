@@ -162,11 +162,19 @@ test("мега-панель — лист, который разворачива�
     /\.pip-mega\[data-open="true"\] \.pip-unfurl \{\n  grid-template-rows: 1fr;/,
     "лист растёт строкой сетки: он выезжает из шапки, а не накрывает её",
   );
+  // Наплыв — это путь, а не «тень на тысячу пикселей, обрезанная квадратом».
   assert.match(
-    glass,
-    /\.pip-notch::before \{[\s\S]{0,220}box-shadow: 0 0 0 999px var\(--pip-elevated\)/,
-    "наплыв — материал вокруг окружности: дуга вогнутая",
+    navbar,
+    /viewBox="0 0 14 14"[\s\S]{0,160}<path d="M14 0A14 14 0 0 1 0 14L14 14Z" \/>/,
+    "левый наплыв — четверть окружности, вырезанная из угла",
   );
+  assert.match(
+    navbar,
+    /viewBox="0 0 14 14"[\s\S]{0,160}<path d="M0 0A14 14 0 0 0 14 14L0 14Z" \/>/,
+    "правый наплыв — зеркальная дуга",
+  );
+  assert.match(glass, /\.pip-notch path \{\s*fill: var\(--pip-elevated\);/, "дуга залита тоном листа");
+  assert.doesNotMatch(glass, /999px|pip-notch::before/, "огромной тени и обрезки квадратом больше нет");
   assert.match(
     glass,
     /\.pip-notch \{[\s\S]{0,260}transition: transform 320ms var\(--pip-motion-jelly\)/,
@@ -379,8 +387,8 @@ test("товары: правка в шторке поверх списка, от
   assert.match(form, /name="returnTo"/, "адрес возврата уходит вместе с формой");
 
   // Возврат в список с сохранением поиска и фильтра.
-  assert.match(actions, /function backTo\(/, "адрес возврата проверяется");
-  assert.match(actions, /startsWith\("\/admin\/products"\)/, "принимаются только пути кабинета товаров");
+  assert.match(actions, /returnTo\(formData, "\/admin\/products"\)/, "адрес возврата проверяется");
+  assert.match(read("lib/admin-return.ts"), /raw === section \|\| raw\.startsWith\(`\$\{section\}\?`\)/, "принимаются только пути этого раздела");
   assert.match(actions, /withParams\(back, \{ product: id, saved: "1" \}\)/, "успех ведёт в шторку того же товара");
 
   // Шторка умеет закрываться ссылкой.
@@ -405,7 +413,7 @@ test("материалы: правка и галерея в шторке пов�
   assert.match(form, /export function PostGalleryForm/, "есть отдельная форма галереи");
   assert.equal(form.match(/<AdminSubmit idle=\{t\.table\.save\}/g)?.length, 2, "кнопки сохранения внутри обеих форм");
 
-  assert.match(actions, /function backTo\(/, "адрес возврата проверяется");
+  assert.match(actions, /returnTo\(formData, "\/admin\/posts"\)/, "адрес возврата проверяется");
   assert.match(actions, /withParams\(back, \{ post: id, saved: "1" \}\)/, "успех ведёт в шторку того же материала");
   assert.match(actions, /withParams\(back, \{ post: "new", error:/, "ошибка создания возвращает в пустую шторку");
 });
@@ -425,7 +433,7 @@ test("услуги: таблица и шторка вместо отдельны
 
   assert.match(form, /<AdminSubmit idle=\{t\.table\.save\}/, "«Сохранить» внутри формы");
   assert.match(form, /name="returnTo"/, "адрес возврата уходит с формой");
-  assert.match(actions, /startsWith\("\/admin\/services"\)/, "принимаются только пути кабинета услуг");
+  assert.match(actions, /returnTo\(formData, "\/admin\/services"\)/, "принимаются только пути кабинета услуг");
   assert.match(actions, /withParams\(back, \{ service: id, saved: "1" \}\)/, "успех ведёт в шторку той же услуги");
 });
 
@@ -442,8 +450,8 @@ test("медиатека: поиск, страницы и удаление с о
   assert.match(page, /name="returnTo"/, "адрес выборки уходит с формой удаления");
   assert.match(page, /target="_blank"/, "картинка ведёт на сам файл");
 
-  assert.match(actions, /startsWith\("\/admin\/media"\)/, "возврат только в медиатеку");
-  assert.match(actions, /withDeleted/, "после удаления человек остаётся в той же выборке");
+  assert.match(actions, /returnTo\(formData, "\/admin\/media"\)/, "возврат только в медиатеку");
+  assert.match(actions, /withParams\(back, \{ deleted: "1" \}\)/, "после удаления человек остаётся в той же выборке");
 
   // Загруженные файлы не должны попадать в репозиторий.
   assert.match(ignore, /\/public\/uploads\/media\/\*/, "медиафайлы игнорируются гитом");
