@@ -103,6 +103,14 @@ export function adminLabels(locale: RequestLocale) {
         visitors: ru ? "Посетители" : "Visitors",
         period: ru ? "Период" : "Period",
         empty: ru ? "Пока нет данных" : "No data yet",
+      /*
+       * Пустая шторка объясняет, что произойдёт дальше, вместо трёх подряд
+       * «Пока нет данных» под заголовками «Заказы по статусам», «Источники»
+       * и «Устройства».
+       */
+      statusEmptyHint: ru
+        ? "Заказов пока нет. Как только клиент отправит заявку, она появится здесь: разбивка по статусам, источники переходов и устройства."
+        : "No orders yet. As soon as a customer sends a request it appears here: status breakdown, traffic sources and devices.",
       },
       trend: {
         up: ru ? "рост" : "up",
@@ -258,6 +266,7 @@ export function adminLabels(locale: RequestLocale) {
         : "Orders, revenue and traffic over the last 30 days.",
       queue: ru ? "В очереди" : "In queue",
       queueHint: ru ? "Заявки и заказы без финального статуса" : "Requests and orders not yet finished",
+      paidHint: ru ? "Оплаченные заказы за 30 дней" : "Paid orders in the last 30 days",
       revenue: ru ? "Выручка" : "Revenue",
       revenueHint: ru ? "Оплачено и в работе" : "Paid and in progress",
       paidOrders: ru ? "Оплаченных заказов" : "Paid orders",
@@ -284,6 +293,14 @@ export function adminLabels(locale: RequestLocale) {
       allOrders: ru ? "Все заказы" : "All orders",
       contentTitle: ru ? "Контент" : "Content",
       empty: ru ? "Пока нет данных" : "No data yet",
+      /*
+       * Пустая шторка объясняет, что произойдёт дальше, вместо трёх подряд
+       * «Пока нет данных» под заголовками «Заказы по статусам», «Источники»
+       * и «Устройства».
+       */
+      statusEmptyHint: ru
+        ? "Заказов пока нет. Как только клиент отправит заявку, она появится здесь: разбивка по статусам, источники переходов и устройства."
+        : "No orders yet. As soon as a customer sends a request it appears here: status breakdown, traffic sources and devices.",
     },
     table: {
       order: ru ? "Заказ" : "Order",

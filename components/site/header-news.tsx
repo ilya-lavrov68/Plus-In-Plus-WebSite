@@ -67,14 +67,14 @@ export function HeaderNews({
       )}
     >
       <div className="flex items-center justify-between gap-3 px-4 pt-3.5 pb-2">
-        <p className="font-mono text-[10px] tracking-[0.16em] text-white/45 uppercase">
+        <p className="font-mono text-[10px] tracking-[0.16em] text-white/50 uppercase">
           {label}
         </p>
         {allLabel ? (
           <Link
             href={allHref}
             onClick={onNavigate}
-            className="group/all inline-flex items-center gap-1 text-[11px] font-medium text-white/45 transition-colors duration-[var(--pip-motion-hover)] hover:text-foreground focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+            className="group/all inline-flex items-center gap-1 text-[11px] font-medium text-white/50 transition-colors duration-[var(--pip-motion-hover)] hover:text-foreground focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
           >
             {allLabel}
             <ArrowUpRight
@@ -92,7 +92,7 @@ export function HeaderNews({
         className="group/lead flex items-start gap-3 px-4 pb-3.5 transition-colors duration-[var(--pip-motion-hover)] focus-visible:outline-solid focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
       >
         <span className="min-w-0 flex-1">
-          <span className="flex items-center gap-2 font-mono text-[10px] tracking-[0.08em] text-white/40 uppercase">
+          <span className="flex items-center gap-2 font-mono text-[10px] tracking-[0.08em] text-white/50 uppercase">
             {lead.fresh ? (
               <span
                 aria-hidden="true"

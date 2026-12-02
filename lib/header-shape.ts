@@ -36,9 +36,14 @@ const round = (value: number) => Math.round(value * 100) / 100;
 /**
  * Открытая форма: полоса шапки, выгибы и лист.
  *
- * Обход по часовой стрелке: верхняя кромка → правый бок шапки → правый выгиб
- * (вогнутая дуга, вписанная в угол) → правый бок листа → нижнее скругление →
- * низ листа → левое скругление → левый бок листа → левый выгиб → кромка шапки.
+ * Обход по часовой стрелке: верхняя кромка → правый бок шапки → правый выгиб →
+ * правый бок листа → нижнее скругление → низ листа → левое скругление → левый
+ * бок листа → левый выгиб → кромка шапки.
+ *
+ * Выгибы — зеркальные дуги с одним и тем же `sweep 0`: у левого и правого угла
+ * центр дуги лежит на одной горизонтали с низом шапки, поэтому кромка из шапки
+ * перетекает в бок листа без ступеньки. У нижних скруглений наоборот `sweep 1`:
+ * там дуга выгнута наружу.
  */
 export function headerShapePath(shape: HeaderShape): string {
   const { width, height, panelLeft, panelRight, panelHeight, bottomRadius, filletRadius } = shape;
@@ -57,7 +62,12 @@ export function headerShapePath(shape: HeaderShape): string {
     `H ${round(width)}`,
     `V ${round(height)}`,
     `H ${round(panelRight + fillet)}`,
-    `A ${round(fillet)} ${round(fillet)} 0 0 1 ${round(panelRight)} ${round(height + fillet)}`,
+    /*
+     * Правый выгиб идёт против часовой (`sweep 0`) — как и левый. С `sweep 1`
+     * дуга выбирала второй из двух возможных центров и заворачивалась крючком:
+     * на кромке появлялась ступенька вместо перетекания.
+     */
+    `A ${round(fillet)} ${round(fillet)} 0 0 0 ${round(panelRight)} ${round(height + fillet)}`,
     `V ${round(bottom - corner)}`,
     `A ${round(corner)} ${round(corner)} 0 0 1 ${round(panelRight - corner)} ${round(bottom)}`,
     `H ${round(panelLeft + corner)}`,
@@ -81,7 +91,7 @@ export function headerShapeRect(shape: Pick<HeaderShape, "width" | "height">): s
     `H ${round(width)}`,
     `V ${round(height)}`,
     `H ${round(width)}`,
-    `A 0 0 0 0 1 ${round(width)} ${round(height)}`,
+    `A 0 0 0 0 0 ${round(width)} ${round(height)}`,
     `V ${round(height)}`,
     `A 0 0 0 0 1 ${round(width)} ${round(height)}`,
     `H 0`,

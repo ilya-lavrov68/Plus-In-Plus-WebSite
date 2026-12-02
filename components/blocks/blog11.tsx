@@ -130,6 +130,12 @@ const Blog11 = ({
     categoryLabels[category as BlogCardData["category"]] ?? category;
 
   const HeadingTag = asPageHeading ? "h1" : "h2";
+  /*
+   * Карточки материалов — следующий уровень после заголовка страницы: на
+   * индексе это h2 (между h1 и анонсами нет других заголовков), внутри статьи
+   * секция уже имеет h2, поэтому там h3.
+   */
+  const CardHeading = asPageHeading ? "h2" : "h3";
 
   return (
     <section id={id} className="motion-section section-y bg-background">
@@ -217,9 +223,9 @@ const Blog11 = ({
               */
               <div data-reveal="" className="flex flex-col gap-6 py-4 sm:py-8">
                 <div className="max-w-xl">
-                  <h3 className="text-2xl font-semibold tracking-tight text-balance sm:text-3xl">
+                  <CardHeading className="text-2xl font-semibold tracking-tight text-balance sm:text-3xl">
                     {emptyTitle}
-                  </h3>
+                  </CardHeading>
                   <p className="mt-4 text-base leading-[1.75] text-muted-foreground">
                     {emptyDescription}
                   </p>
@@ -270,9 +276,9 @@ const Blog11 = ({
                           <span className="w-fit rounded-sm bg-signal/12 px-3 py-1 text-xs font-medium text-signal">
                             {featuredLabel}
                           </span>
-                          <h3 className="text-2xl leading-tight font-semibold tracking-tight sm:text-3xl md:text-4xl">
+                          <CardHeading className="text-2xl leading-tight font-semibold tracking-tight sm:text-3xl md:text-4xl">
                             {leadPost.title}
-                          </h3>
+                          </CardHeading>
                           {leadPost.excerpt ? (
                             <p className="line-clamp-3 text-base leading-[1.75] text-muted-foreground">
                               {leadPost.excerpt}
@@ -331,7 +337,7 @@ const Blog11 = ({
                             minutes={post.readTime}
                             readTimeTemplate={readTimeTemplate}
                           />
-                          <h3 className="text-xl leading-snug font-semibold tracking-tight">{post.title}</h3>
+                          <CardHeading className="text-xl leading-snug font-semibold tracking-tight">{post.title}</CardHeading>
                           {post.excerpt ? (
                             <p className="line-clamp-2 text-sm leading-[1.7] text-muted-foreground">
                               {post.excerpt}

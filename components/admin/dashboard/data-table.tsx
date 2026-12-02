@@ -289,7 +289,16 @@ export function DataTable({ rows, labels, moneyColumnHint }: { rows: DataTableRo
         </p>
       ) : null}
 
-      <div className="-mx-5 overflow-x-auto px-5 sm:-mx-6 sm:px-6">
+      {/*
+        Прокрутка по горизонтали доступна и с клавиатуры: у области есть
+        tabIndex и имя, иначе axe ругается scrollable-region-focusable, а
+        пользователь без мыши не увидит правые колонки.
+      */}
+      <div
+        className="-mx-5 overflow-x-auto px-5 sm:-mx-6 sm:px-6"
+        role="group"
+        tabIndex={0}
+      >
         <table className="w-full min-w-[46rem] text-sm">
           <caption className="sr-only">{labels.title}</caption>
           <thead>

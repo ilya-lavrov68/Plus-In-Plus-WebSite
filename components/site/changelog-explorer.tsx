@@ -230,7 +230,7 @@ export function ChangelogExplorer({
                     <span
                       className={cn(
                         "hidden tabular-nums sm:inline",
-                        active ? "text-[var(--pip-ink-light)]/60" : "text-muted-foreground/70",
+                        active ? "text-[var(--pip-ink-light)]/60" : "text-muted-foreground/80",
                       )}
                     >
                       {counts[filter]}
@@ -392,7 +392,7 @@ export function ChangelogExplorer({
                         <ExternalLink aria-hidden="true" className="size-3.5" />
                       </a>
                       {entry.release.tag ? (
-                        <span className="font-mono text-xs text-muted-foreground/70">{entry.release.tag}</span>
+                        <span className="font-mono text-xs text-muted-foreground/80">{entry.release.tag}</span>
                       ) : null}
                       {entry.release.assets.length > 0 ? (
                         <ul className="flex flex-wrap gap-x-4 gap-y-1">

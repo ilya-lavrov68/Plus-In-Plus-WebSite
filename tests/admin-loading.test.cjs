@@ -25,7 +25,11 @@ function walk(dir) {
   });
 }
 
-const pages = walk(adminRoot).sort();
+// Catch-all страницы (`[...rest]`) не читают данные: они только отдают 404
+// внутри оболочки панели, поэтому правило про Promise.all к ним не относится.
+const pages = walk(adminRoot)
+  .filter((file) => !file.includes("[..."))
+  .sort();
 
 test("каждый раздел админки грузит данные одним Promise.all", () => {
   // Формы товаров, материалов и услуг переехали в шторки, отдельных страниц

@@ -426,7 +426,11 @@ const Navbar10 = ({
         переставали нажиматься ссылки и кнопки. Указатель получают только
         строка шапки и сам лист меню.
       */}
-      <section className="pointer-events-none fixed top-0 z-50 w-full">
+      {/*
+        <header>, а не <section>: шапка — ориентир страницы, и без него axe
+        ругается «Some page content is not contained by landmarks».
+      */}
+      <header className="pointer-events-none fixed top-0 z-50 w-full">
         {/*
           Тело шапки — координаты и содержимое. Стекло у него одно и лежит
           отдельным слоем: у этого слоя не прямоугольная форма, а силуэт
@@ -613,7 +617,7 @@ const Navbar10 = ({
             </div>
           </div>
         </div>
-      </section>
+      </header>
       <MobileBottomNav
         cartCount={cartCount}
         menuOpen={open}

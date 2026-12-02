@@ -31,7 +31,11 @@ export default async function TermsPage() {
         <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
           {isRu ? "Правовая информация" : "Legal"}
         </p>
-        <h1 className="mt-3 text-4xl font-semibold tracking-tight md:text-5xl">
+        {/*
+          На телефоне 36 px не вмещают «конфиденциальности»: слово шире
+          колонки и рвалось посреди строки. 30 px помещаются целиком.
+        */}
+        <h1 className="mt-3 text-3xl font-semibold tracking-tight sm:text-4xl md:text-5xl">
           {isRu ? "Условия использования" : "Terms of Use"}
         </h1>
         <p className="mt-5 max-w-[62ch] text-lg leading-[1.75] text-muted-foreground">

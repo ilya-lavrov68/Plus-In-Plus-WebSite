@@ -86,7 +86,9 @@ test("подвал плоский: hairline вместо рамок и ни од
 
 test("подвал читается сверху вниз: моно-заголовки, приглушённые ссылки", () => {
   assert.match(source, /font-mono text-\[11px\][^"]*uppercase/, "заголовки колонок набраны моно и мелко");
-  assert.match(source, /text-white\/45/, "заголовки приглушены");
+  // 45 % белого на чёрном давало контраст 4.4:1 при кегле 11 px — ниже AA.
+  // Приглушение теперь 50 %: 5.3:1, тот же визуальный шаг.
+  assert.match(source, /text-white\/50/, "заголовки приглушены до читаемого контраста");
   assert.match(source, /text-sm text-white\/70/, "ссылки — обычный текст");
   assert.match(source, /hover:text-white/, "наведение осветляет ссылку");
   assert.doesNotMatch(source, /rounded-full/, "круглых подложек в подвале нет");

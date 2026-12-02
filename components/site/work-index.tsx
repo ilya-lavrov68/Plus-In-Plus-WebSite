@@ -80,6 +80,7 @@ export async function WorkIndex({
               key={item.slug}
               item={item}
               openLabel={t("open")}
+              headingLevel={compact ? "h3" : "h2"}
               featured={!compact && index === 0}
               className={!compact && index === 0 ? "sm:col-span-2" : undefined}
             />

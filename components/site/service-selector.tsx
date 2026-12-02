@@ -71,7 +71,8 @@ export function ServiceSelector({
 
   const renderSection = (title: string, items: PublicServiceItem[]) => (
     <div>
-      <h3 className="mb-3 text-lg font-semibold tracking-tight">{title}</h3>
+      {/* Группы услуг — второй уровень под h1 «Оформление заказа». */}
+      <h2 className="mb-3 text-lg font-semibold tracking-tight">{title}</h2>
       {items.length > 0 ? (
         <div className="grid gap-3 sm:grid-cols-2">
           {items.map((service) => {

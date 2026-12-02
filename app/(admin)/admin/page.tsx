@@ -146,7 +146,7 @@ export default async function AdminOverviewPage() {
       value: number.format(orders30 || orderStats.paidCount),
       ...trend(ordersWeek, ordersPrevWeek),
       hint: trendHint,
-      footer: `${t.dashboard.trend.period} · ${t.overview.queueHint}`,
+      footer: `${t.dashboard.trend.period} · ${t.overview.paidHint}`,
       spark: revenue.map((point) => point.orders),
     },
     {
@@ -259,6 +259,11 @@ export default async function AdminOverviewPage() {
         entries={listEntries}
         activeId={listEntries[0]?.id}
         emptyLabel={t.overview.empty}
+        /*
+         * На телефоне пустая колонка «Входящие» занимала первый экран и
+         * отодвигала обзор: без записей ей там нечего показывать.
+         */
+        className={listEntries.length === 0 ? "max-lg:hidden" : undefined}
       />
 
       <div className="admin-sheet-split relative flex min-w-0 flex-1 flex-col xl:flex-row">
@@ -430,6 +435,18 @@ export default async function AdminOverviewPage() {
           }
         >
           <div className="flex flex-col gap-5">
+            {/*
+              Пока заказов нет, три списка подряд показывали одно и то же «Пока
+              нет данных». В этом случае шторка объясняет, что здесь появится.
+            */}
+            {statusCounts.every((item) => item.count === 0) &&
+            (sources?.length ?? 0) === 0 &&
+            (devices?.length ?? 0) === 0 ? (
+              <p className="max-w-[34ch] text-sm leading-relaxed text-on-surface-variant">
+                {t.overview.statusEmptyHint}
+              </p>
+            ) : (
+              <>
             <StageList
               items={statusCounts
                 .filter((item) => item.count > 0)
@@ -463,6 +480,8 @@ export default async function AdminOverviewPage() {
                 />
               </div>
             ) : null}
+              </>
+            )}
 
           </div>
         </AdminSheet>

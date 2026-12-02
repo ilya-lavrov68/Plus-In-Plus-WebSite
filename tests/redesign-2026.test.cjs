@@ -168,6 +168,11 @@ test("мега-панель — силуэт стекла, а не набор о
     /\.pip-header-glass \{[\s\S]{0,900}transition:\s*height 200ms var\(--pip-motion-jelly\),\s*clip-path 200ms var\(--pip-motion-jelly\)/,
     "высота и силуэт морфятся одной кривой",
   );
+  assert.match(
+    glass,
+    /\.pip-header-glass \{[\s\S]{0,900}min-height: var\(--pip-header-height, 4rem\)/,
+    "кромка шапки не подпрыгивает на закрытии: высота не ниже 4rem",
+  );
 
   // Телефон и планшет: тело шапки ничего не обрезает, иначе выпадающие меню
   // строки шапки (язык, счёт) срезались по высоте 4rem.

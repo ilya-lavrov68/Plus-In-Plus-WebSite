@@ -102,7 +102,7 @@ const Hero138 = ({
           <dl className="mt-12 grid gap-x-8 gap-y-6 border-t-0 pt-8 sm:grid-cols-3 md:mt-16">
             {facts.map((fact) => (
               <div key={fact.label}>
-                <dt className="font-mono text-[11px] tracking-[0.14em] text-white/45 uppercase">
+                <dt className="font-mono text-[11px] tracking-[0.14em] text-white/50 uppercase">
                   {fact.label}
                 </dt>
                 <dd className="mt-2 max-w-[28ch] text-[15px] leading-[1.45] text-white/85">

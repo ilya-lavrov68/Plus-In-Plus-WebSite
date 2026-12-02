@@ -12,7 +12,12 @@ import { cn } from "@/lib/utils";
  */
 function Table({ className, ...props }: React.ComponentProps<"table">) {
   return (
-    <div className="admin-card relative w-full overflow-x-auto">
+    /*
+      Таблица шире колонки прокручивается по горизонтали — с клавиатуры это
+      возможно только у элемента с tabIndex. role="group" не делает контейнер
+      ориентиром страницы, поэтому подписи не задваиваются с section-заголовками.
+    */
+    <div className="admin-card relative w-full overflow-x-auto" role="group" tabIndex={0}>
       <table
         className={cn("w-full caption-bottom text-sm text-on-surface", className)}
         {...props}
@@ -55,7 +60,7 @@ function TableHead({ className, ...props }: React.ComponentProps<"th">) {
   return (
     <th
       className={cn(
-        "h-9 px-4 text-left align-middle font-mono text-[11px] font-medium tracking-[0.12em] whitespace-nowrap text-white/45 uppercase",
+        "h-9 px-4 text-left align-middle font-mono text-[11px] font-medium tracking-[0.12em] whitespace-nowrap text-white/50 uppercase",
         className,
       )}
       {...props}

@@ -99,7 +99,7 @@ export function ServicesCatalogView({
                   <li key={service.id}>
                     <div aria-hidden="true" className="h-px w-full bg-white/[0.08]" />
                     <div className="grid grid-cols-[auto_1fr_auto] items-start gap-x-5 gap-y-2 py-6 md:grid-cols-12 md:items-center md:gap-x-8 md:py-7">
-                      <span className="hidden font-mono text-xs text-white/40 md:col-span-1 md:block">
+                      <span className="hidden font-mono text-xs text-white/50 md:col-span-1 md:block">
                         {String(index + 1).padStart(2, "0")}
                       </span>
 

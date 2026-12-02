@@ -87,7 +87,11 @@ export function LanguageSwitcher() {
     <div ref={rootRef} className="relative block" {...hoverProps}>
       <button
         type="button"
-        aria-label={`${labels[locale]} — ${t("language")}`}
+        /*
+         * Видимая подпись — «RU», и она обязана попасть в доступное имя
+         * (axe: label-content-name-mismatch). Поэтому язык назван sr-only
+         * текстом внутри кнопки, а не aria-label поверх него.
+         */
         title={t("language")}
         aria-expanded={open}
         aria-haspopup="listbox"
@@ -96,8 +100,11 @@ export function LanguageSwitcher() {
         onClick={() => setOpen((value) => !value)}
         className="inline-flex h-9 items-center justify-center gap-1.5 rounded-md px-2.5 text-xs font-medium text-muted-foreground uppercase transition-colors duration-[var(--pip-motion-hover)] ease-out hover:bg-accent hover:text-foreground focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
       >
-        <Languages aria-hidden="true" className="h-4 w-4"strokeWidth={1.8} />
+        <Languages aria-hidden="true" className="h-4 w-4" strokeWidth={1.8} />
         <span>{locale}</span>
+        <span className="sr-only">
+          {t("language")}: {labels[locale]}
+        </span>
       </button>
       {open ? (
         <div

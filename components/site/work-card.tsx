@@ -14,13 +14,25 @@ interface WorkCardProps {
   openLabel: string;
   featured?: boolean;
   className?: string;
+  /**
+   * Уровень заголовка карточки. На странице «Работы» карточки — это разделы
+   * под h1, поэтому h2; внутри секции с собственным h2 — h3.
+   */
+  headingLevel?: "h2" | "h3";
 }
 
 /**
  * Карточка работы. Кликабельна целиком и не использует масштабирование при
  * наведении: движение только в стрелке и подложке.
  */
-export function WorkCard({ item, openLabel, featured = false, className }: WorkCardProps) {
+export function WorkCard({
+  item,
+  openLabel,
+  featured = false,
+  className,
+  headingLevel = "h3",
+}: WorkCardProps) {
+  const CardHeading = headingLevel;
   return (
     <Link
       href={`/work/${item.slug}`}
@@ -57,14 +69,14 @@ export function WorkCard({ item, openLabel, featured = false, className }: WorkC
           <span>{item.discipline}</span>
           <span className="tracking-normal normal-case">{item.year}</span>
         </p>
-        <h3
+        <CardHeading
           className={cn(
             "font-medium tracking-tight text-balance",
             featured ? "text-3xl md:text-4xl" : "text-xl md:text-2xl",
           )}
         >
           {item.title}
-        </h3>
+        </CardHeading>
         <p className="line-clamp-3 text-sm leading-relaxed text-muted-foreground md:text-base">
           {item.summary}
         </p>

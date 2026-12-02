@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import { Check, Cookie, Settings, X } from "lucide-react";
 import { useTranslations } from "next-intl";
 
@@ -91,12 +92,14 @@ export function CookieBanner() {
               <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
                 {t.rich("body", {
                   link: (chunks) => (
-                    <a
+                    /* Link, а не <a>: переход в политику не должен
+                       перезагружать страницу и терять открытую панель. */
+                    <Link
                       href="/privacy"
                       className="underline underline-offset-4 transition-colors hover:text-foreground"
                     >
                       {chunks}
-                    </a>
+                    </Link>
                   ),
                 })}
               </p>

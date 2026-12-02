@@ -80,7 +80,7 @@ export async function WorkCaseView({ slug }: { slug: string }) {
         <dl className="mt-6 grid grid-cols-1 gap-x-8 gap-y-6 sm:grid-cols-2 lg:grid-cols-4">
           {view.facts.map((fact) => (
             <div key={fact.label}>
-              <dt className="font-mono text-[11px] tracking-[0.14em] text-white/45 uppercase">
+              <dt className="font-mono text-[11px] tracking-[0.14em] text-white/50 uppercase">
                 {fact.label}
               </dt>
               <dd className="mt-2 text-[15px] leading-[1.45] text-white/85">{fact.value}</dd>

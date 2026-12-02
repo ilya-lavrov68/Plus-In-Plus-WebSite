@@ -82,7 +82,7 @@ export function SiteFooter({
             {email ? (
               <a
                 href={`mailto:${email}`}
-                className="mt-4 inline-block text-xs text-white/45 transition-colors duration-[var(--pip-motion-hover)] hover:text-white focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--pip-focus)]"
+                className="mt-4 inline-block text-xs text-white/50 transition-colors duration-[var(--pip-motion-hover)] hover:text-white focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--pip-focus)]"
               >
                 {email}
               </a>
@@ -90,7 +90,7 @@ export function SiteFooter({
             {phone ? (
               <a
                 href={`tel:${phone.replace(/[^+\d]/g, "")}`}
-                className="mt-2 block text-xs text-white/45 transition-colors duration-[var(--pip-motion-hover)] hover:text-white focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--pip-focus)]"
+                className="mt-2 block text-xs text-white/50 transition-colors duration-[var(--pip-motion-hover)] hover:text-white focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--pip-focus)]"
               >
                 {phone}
               </a>
@@ -104,7 +104,7 @@ export function SiteFooter({
           >
             {columns.map((column) => (
               <div key={column.title}>
-                <h2 className="font-mono text-[11px] leading-none font-normal tracking-[0.08em] text-white/45 uppercase">
+                <h2 className="font-mono text-[11px] leading-none font-normal tracking-[0.08em] text-white/50 uppercase">
                   {column.title}
                 </h2>
                 <ul className="mt-4 space-y-2.5">
@@ -126,7 +126,7 @@ export function SiteFooter({
 
         {/* Нижняя строка: копирайт слева, язык и «наверх» справа. */}
         <div className="mt-12 h-px w-full bg-white/[0.08]" aria-hidden="true" />
-        <div className="flex flex-col gap-4 pt-6 text-xs text-white/45 md:flex-row md:items-center md:justify-between">
+        <div className="flex flex-col gap-4 pt-6 text-xs text-white/50 md:flex-row md:items-center md:justify-between">
           <p className="m-0">{copyright}</p>
           <div className="flex items-center gap-6">
             <LanguageSwitcher />

@@ -101,6 +101,12 @@
   inset-inline: 0;
   top: 0;
   height: var(--pip-header-height, 4rem);
+  /*
+   * Пружинная кривая при закрытии заходит ниже цели (высота падала до 41 px):
+   * кромка шапки подпрыгивала вверх на последних кадрах. Нижняя граница держит
+   * полосу шапки целой — подскок остаётся только у листа.
+   */
+  min-height: var(--pip-header-height, 4rem);
   pointer-events: none;
   background-color: rgb(var(--pip-glass-tint) / var(--pip-glass-alpha-strong));
   -webkit-backdrop-filter: blur(var(--pip-glass-blur)) saturate(var(--pip-glass-saturate));

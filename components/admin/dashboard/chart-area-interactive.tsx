@@ -70,7 +70,7 @@ export function ChartAreaInteractive({ data, labels }: { data: InteractiveChartP
         </div>
       </div>
 
-      {visible.length === 0 ? (
+      {visible.length === 0 || !visible.some((point) => point.views > 0 || point.visitors > 0) ? (
         <p className="text-sm text-on-surface-variant">{labels.empty}</p>
       ) : (
         <>
