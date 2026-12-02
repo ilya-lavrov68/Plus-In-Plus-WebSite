@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowUpRight } from "lucide-react";
+import { ArrowUpRight } from "@/components/ui/icons";
 
 import { ProcessSteps, type ProcessStep } from "@/components/site/process-steps";
 import { Story } from "@/components/site/story";

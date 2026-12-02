@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight } from "@/components/ui/icons";
 
 import { WorkCard } from "@/components/site/work-card";
 import { Button } from "@/components/ui/button";

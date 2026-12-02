@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight } from "@/components/ui/icons";
 
 import { Button } from "@/components/ui/button";
 import { getRequestTranslations } from "@/lib/server-i18n";

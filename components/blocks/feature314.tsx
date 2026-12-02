@@ -1,6 +1,6 @@
 import { Fragment } from "react";
 import Link from "next/link";
-import { ArrowUpRight, Plus } from "lucide-react";
+import { ArrowUpRight, Plus } from "@/components/ui/icons";
 
 import { BrandMark } from "@/components/site/logo";
 import { DecryptText } from "@/components/site/motion/decrypt-text";

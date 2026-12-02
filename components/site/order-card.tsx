@@ -12,7 +12,7 @@ import {
   Plus,
   Wrench,
   XCircle,
-} from "lucide-react";
+} from "@/components/ui/icons";
 import { useLocale, useTranslations } from "next-intl";
 
 import { cancelMyOrder } from "@/app/actions/orders";

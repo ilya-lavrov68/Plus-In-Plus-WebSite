@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowUpRight, ExternalLink } from "lucide-react";
+import { ArrowUpRight, ExternalLink } from "@/components/ui/icons";
 
 import { AuroraLayer } from "@/components/site/aurora-layer";
 import { ProductDownloads } from "@/components/site/product-downloads";

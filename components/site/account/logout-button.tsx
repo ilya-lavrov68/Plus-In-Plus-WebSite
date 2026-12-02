@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import { signOut } from "next-auth/react";
 import { useState } from "react";
-import { LogOut } from "lucide-react";
+import { LogOut } from "@/components/ui/icons";
 import { useTranslations } from "next-intl";
 
 import { logout } from "@/app/actions/auth";

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
-import { FileText } from "lucide-react";
+import { FileText } from "@/components/ui/icons";
 
 import { auth } from "@/auth";
 import { CartPanel } from "@/components/site/cart-panel";

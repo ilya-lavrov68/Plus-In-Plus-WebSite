@@ -1,4 +1,4 @@
-import { Download } from "lucide-react";
+import { Download } from "@/components/ui/icons";
 
 import { groupDownloads, type StudioProductDownload } from "@/lib/studio-products";
 

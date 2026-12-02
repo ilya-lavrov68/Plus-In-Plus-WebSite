@@ -4,7 +4,7 @@ import { MediaPlaceholder } from "@/components/site/media-placeholder";
 import { ProductFrame } from "@/components/site/product-frame";
 import { SiteFrame } from "@/components/site/site-frame";
 import { hasPublicAsset } from "@/lib/asset-exists";
-import { ArrowUpRight } from "lucide-react";
+import { ArrowUpRight } from "@/components/ui/icons";
 
 import type { LocalizedWorkCase } from "@/lib/work-cases";
 import { cn } from "@/lib/utils";

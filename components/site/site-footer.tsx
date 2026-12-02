@@ -2,10 +2,13 @@ import Link from "next/link";
 
 import { WordmarkLogo } from "@/components/site/logo";
 import { LanguageSwitcher } from "@/components/site/language-switcher";
+import { SocialIcon, type SocialBrand } from "@/components/ui/social-icons";
 
 export interface FooterLink {
   name: string;
   href: string;
+  /** Бренд соцсети: подвал рисует двухцветную иконку MingCute. */
+  brand?: SocialBrand;
 }
 
 export interface FooterColumn {
@@ -71,8 +74,11 @@ export function SiteFooter({
                       href={item.href}
                       target="_blank"
                       rel="noreferrer noopener"
-                      className="text-sm text-white/55 transition-colors duration-[var(--pip-motion-hover)] hover:text-white focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--pip-focus)]"
+                      className="inline-flex items-center gap-2 text-sm text-white/55 transition-colors duration-[var(--pip-motion-hover)] hover:text-white focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--pip-focus)]"
                     >
+                      {item.brand ? (
+                        <SocialIcon brand={item.brand} className="size-5 shrink-0" aria-hidden="true" />
+                      ) : null}
                       {item.name}
                     </a>
                   </li>

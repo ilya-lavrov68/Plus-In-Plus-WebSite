@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { ArrowRight, Check } from "lucide-react";
+import { ArrowRight, Check } from "@/components/ui/icons";
 import { useLocale, useTranslations } from "next-intl";
 
 import type { ServiceCardData } from "@/components/site/service-card";

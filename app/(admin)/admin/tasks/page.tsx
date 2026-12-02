@@ -6,7 +6,7 @@ import {
   ChevronLeft,
   ChevronRight,
   Plus,
-} from "lucide-react";
+} from "@/components/ui/icons";
 
 import { AdminSheet } from "@/components/admin/shell/admin-sheet";
 import { TaskBoard } from "@/components/admin/tasks/task-board";

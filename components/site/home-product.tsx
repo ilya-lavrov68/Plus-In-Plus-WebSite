@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowUpRight, ExternalLink } from "lucide-react";
+import { ArrowUpRight, ExternalLink } from "@/components/ui/icons";
 
 import { Button } from "@/components/ui/button";
 import { PRODUCTS, productTagline } from "@/lib/products";

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight, Check } from "lucide-react";
+import { ArrowRight, Check } from "@/components/ui/icons";
 import type { ReactNode } from "react";
 
 import type { CatalogServiceItem } from "@/lib/studio-catalog";

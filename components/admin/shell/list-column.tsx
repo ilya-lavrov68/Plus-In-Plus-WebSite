@@ -3,7 +3,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { useLinkStatus } from "next/link";
-import { Search, X } from "lucide-react";
+import { Search, X } from "@/components/ui/icons";
 
 import { AdminSubmit } from "@/components/admin/pending";
 import { cn } from "@/lib/utils";

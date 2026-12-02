@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useSession } from "next-auth/react";
 import { useCallback, useMemo, useState, type FormEvent } from "react";
-import { ArrowUpRight, Calendar, Layers, LogIn } from "lucide-react";
+import { ArrowUpRight, Calendar, Layers, LogIn } from "@/components/ui/icons";
 import { useLocale, useTranslations } from "next-intl";
 
 import { createOrder } from "@/app/actions/orders";

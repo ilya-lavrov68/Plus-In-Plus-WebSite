@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { ChevronRight, FileText } from "lucide-react";
+import { ChevronRight, FileText } from "@/components/ui/icons";
 
 import { auth } from "@/auth";
 import { LogoutButton } from "@/components/site/account/logout-button";

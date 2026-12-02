@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useSession } from "next-auth/react";
 import { useEffect, useState, type FormEvent } from "react";
-import { Upload } from "lucide-react";
+import { Upload } from "@/components/ui/icons";
 import { useTranslations } from "next-intl";
 
 import { updateUserProfile } from "@/app/actions/user";

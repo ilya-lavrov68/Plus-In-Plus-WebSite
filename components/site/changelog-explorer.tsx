@@ -1,7 +1,7 @@
 "use client";
 
 import { useLocale, useTranslations } from "next-intl";
-import { Check, Copy, ExternalLink, Search, X } from "lucide-react";
+import { Check, Copy, ExternalLink, Search, X } from "@/components/ui/icons";
 import { useEffect, useMemo, useState } from "react";
 
 import { InlineMarkdown } from "@/components/site/inline-markdown";

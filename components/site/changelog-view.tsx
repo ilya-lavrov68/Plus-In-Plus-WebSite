@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowLeft, ExternalLink } from "lucide-react";
+import { ArrowLeft, ExternalLink } from "@/components/ui/icons";
 
 import { ChangelogExplorer } from "@/components/site/changelog-explorer";
 import { formatChangelogDate } from "@/lib/changelog-format";

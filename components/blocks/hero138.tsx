@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight } from "@/components/ui/icons";
 
 import { HeroHaze } from "@/components/site/hero-haze";
 import { HERO_HAZE } from "@/lib/haze-preset";

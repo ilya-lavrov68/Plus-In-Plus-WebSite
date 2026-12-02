@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft } from "@/components/ui/icons";
 
 import { MediaPlaceholder } from "@/components/site/media-placeholder";
 import { ProductFrame } from "@/components/site/product-frame";

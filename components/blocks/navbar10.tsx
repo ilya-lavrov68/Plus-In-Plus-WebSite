@@ -14,8 +14,8 @@ import {
   Rocket,
   Users,
   X,
-  type LucideIcon,
-} from "lucide-react";
+  type IconComponent,
+} from "@/components/ui/icons";
 import {
   forwardRef,
   Fragment,
@@ -52,7 +52,7 @@ export interface MenuLink {
   badge?: string;
   url: string;
   external?: boolean;
-  icon?: LucideIcon;
+  icon?: IconComponent;
   image?: string;
   background?: string;
 }
@@ -656,7 +656,7 @@ const MEGA_VALUE = "products";
 const MEGA_MENU_ITEM_ID = 5;
 
 /** Иконка раздела по адресу: строки панели читаются как список, а не абзац. */
-const SECTION_ICONS: Record<string, LucideIcon> = {
+const SECTION_ICONS: Record<string, IconComponent> = {
   "/work": Briefcase,
   "/services": Layers,
   "/studio": Users,

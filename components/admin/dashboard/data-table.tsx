@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { ArrowDown, ArrowUp, ChevronsUpDown, Columns3, GripVertical, RotateCcw, Search } from "lucide-react";
+import { ArrowDown, ArrowUp, ChevronsUpDown, Columns3, GripVertical, RotateCcw, Search } from "@/components/ui/icons";
 
 import { adminInputClass } from "@/components/admin/ui";
 import { useHoverMenu } from "@/components/ui/use-hover-menu";

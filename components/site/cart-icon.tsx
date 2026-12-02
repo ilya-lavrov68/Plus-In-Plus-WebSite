@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useSession } from "next-auth/react";
 import { useCallback, useEffect, useState } from "react";
-import { FileText } from "lucide-react";
+import { FileText } from "@/components/ui/icons";
 import { useTranslations } from "next-intl";
 
 import { cn } from "@/lib/utils";

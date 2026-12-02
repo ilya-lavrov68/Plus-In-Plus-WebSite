@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowUpRight, RefreshCw, ShoppingCart } from "lucide-react";
+import { ArrowUpRight, RefreshCw, ShoppingCart } from "@/components/ui/icons";
 
 import { AdminSheet } from "@/components/admin/shell/admin-sheet";
 import { entryInitials } from "@/components/admin/shell/initials";

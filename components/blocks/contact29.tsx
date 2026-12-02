@@ -15,8 +15,8 @@ import {
   MessageSquare,
   ShoppingBag,
   Sparkles,
-  type LucideIcon,
-} from "lucide-react";
+  type IconComponent,
+} from "@/components/ui/icons";
 import { type FormEvent, useEffect, useMemo, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 
@@ -38,10 +38,10 @@ interface TopicOption {
   slug: string;
   title: string;
   description: string;
-  icon: LucideIcon;
+  icon: IconComponent;
 }
 
-const SLUG_ICONS: Record<string, LucideIcon> = {
+const SLUG_ICONS: Record<string, IconComponent> = {
   "sign-design": Frame,
   "bag-design": ShoppingBag,
   "outdoor-glass-poster": Layers,

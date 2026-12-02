@@ -28,8 +28,8 @@ import {
   ShoppingCart,
   Users,
   X,
-  type LucideIcon,
-} from "lucide-react";
+  type IconComponent,
+} from "@/components/ui/icons";
 
 import { logout } from "@/app/actions/auth";
 import { AdminCommandTrigger } from "@/components/admin/shell/command-menu";
@@ -51,7 +51,7 @@ export interface RailSection {
   items: RailItem[];
 }
 
-const ICONS: Record<string, LucideIcon> = {
+const ICONS: Record<string, IconComponent> = {
   overview: LayoutDashboard,
   orders: ShoppingCart,
   tasks: CalendarDays,
@@ -82,7 +82,7 @@ const QUICK_CREATE = [
 ];
 
 /** Иконка пункта: сначала полная ссылка, затем раздел, и только потом точка. */
-function iconFor(href: string): LucideIcon {
+function iconFor(href: string): IconComponent {
   return ICONS[href] ?? ICONS[href.split("?")[0]] ?? Circle;
 }
 

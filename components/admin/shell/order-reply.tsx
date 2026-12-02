@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { useRouter } from "next/navigation";
-import { Mail } from "lucide-react";
+import { Mail } from "@/components/ui/icons";
 
 import { AdminForm, AdminSubmit } from "@/components/admin/pending";
 import type { OrderMessage } from "@/lib/order-messages";

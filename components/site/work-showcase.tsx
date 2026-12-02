@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowUpRight } from "lucide-react";
+import { ArrowUpRight } from "@/components/ui/icons";
 import { useState } from "react";
 
 import { MediaPlaceholder } from "@/components/site/media-placeholder";

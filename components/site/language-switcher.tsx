@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useTransition } from "react";
-import { Check, Languages } from "lucide-react";
+import { Check, Languages } from "@/components/ui/icons";
 import { usePathname, useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 
@@ -100,7 +100,7 @@ export function LanguageSwitcher() {
         onClick={() => setOpen((value) => !value)}
         className="inline-flex h-9 items-center justify-center gap-1.5 rounded-md px-2.5 text-xs font-medium text-muted-foreground uppercase transition-colors duration-[var(--pip-motion-hover)] ease-out hover:bg-accent hover:text-foreground focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
       >
-        <Languages aria-hidden="true" className="h-4 w-4" strokeWidth={1.8} />
+        <Languages aria-hidden="true" className="h-4 w-4" />
         <span>{locale}</span>
         <span className="sr-only">
           {t("language")}: {labels[locale]}
