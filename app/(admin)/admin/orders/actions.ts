@@ -1,12 +1,30 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
 
 import { logAdminAction, saveOrderNote } from "@/lib/admin-queries";
 import { saveOrderMessage } from "@/lib/order-messages";
 import { requireAdmin } from "@/lib/admin-session";
 import { ORDER_STATUSES } from "@/lib/order-status";
 import { OrderRuleError, changeOrderStatus } from "@/lib/order-guards";
+
+/**
+ * Куда вернуться после сохранения: форма в шторке приносит адрес списка с
+ * фильтром. Принимаем только пути раздела заказов — значение из формы.
+ */
+function backTo(formData: FormData, fallback: string): string {
+  const raw = String(formData.get("returnTo") ?? "").trim();
+  return raw.startsWith("/admin/orders") && !raw.startsWith("/admin/orders/") ? raw : fallback;
+}
+
+/** Добавляет параметры к адресу, не ломая уже существующие. */
+function withParams(base: string, params: Record<string, string>): string {
+  const [path, query] = base.split("?");
+  const search = new URLSearchParams(query ?? "");
+  for (const [key, value] of Object.entries(params)) search.set(key, value);
+  return `${path}?${search.toString()}`;
+}
 
 /**
  * Смена статуса заказа. Доступна только ADMIN/FOUNDER, статус сверяется с
@@ -18,6 +36,7 @@ export async function updateOrderStatus(formData: FormData): Promise<void> {
   if (!admin) return;
 
   const orderId = String(formData.get("orderId") ?? "");
+  const back = backTo(formData, "/admin/orders");
   // Кнопка «что дальше» шлёт `nextStatus`, селект в шторке — `status`.
   // Одно поле на оба случая ломалось: при отправке кнопкой в форме оказывались
   // два `status`, и первым читался старый статус из селекта.
@@ -35,8 +54,9 @@ export async function updateOrderStatus(formData: FormData): Promise<void> {
     await changeOrderStatus({ orderId, status, actor: { id: admin.id, role: admin.role } });
   } catch (error) {
     if (error instanceof OrderRuleError) {
-      console.warn(`[admin] order status rejected: ${error.message}`);
-      return;
+      // Отказ правил нельзя проглатывать: раньше кнопка «Сохранить» просто
+      // ничего не делала, и было непонятно, сохранилось ли что-нибудь.
+      redirect(withParams(back, { order: orderId, error: error.message }));
     }
     throw error;
   }
@@ -52,6 +72,7 @@ export async function updateOrderStatus(formData: FormData): Promise<void> {
 
   revalidatePath("/admin/orders");
   revalidatePath("/admin");
+  redirect(withParams(back, { order: orderId, saved: "1" }));
 }
 
 /**

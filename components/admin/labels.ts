@@ -406,6 +406,7 @@ export function adminLabels(locale: RequestLocale) {
       replyOpen: ru ? "Открыть в почте" : "Open in mail",
       replySave: ru ? "В историю" : "Save",
       replySaving: ru ? "Сохраняем…" : "Saving…",
+      statusSaved: ru ? "Статус заказа сохранён." : "Order status saved.",
       replySaved: ru ? "Сохранено в историю" : "Saved to history",
       replyHistory: ru ? "Прошлые ответы" : "Previous replies",
       replyNoAddress: ru ? "у клиента нет адреса" : "no address on file",

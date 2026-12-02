@@ -503,3 +503,20 @@ test("выход из кабинета — действие, а не ссылк�
   assert.match(rail, /router\.replace\("\/login"\)/, "после выхода человек попадает на вход");
   assert.match(rail, /aria-busy=\{loggingOut\}/, "кнопка сообщает, что сессия закрывается");
 });
+
+test("заказы: шторка предлагает только допустимые шаги и отвечает на сохранение", () => {
+  const page = read("app/(admin)/admin/orders/page.tsx");
+  const actions = read("app/(admin)/admin/orders/actions.ts");
+
+  // Селект строится из правил перехода, а не из полного списка статусов.
+  assert.match(page, /\[selected\.status, \.\.\.\(ORDER_TRANSITIONS\[selected\.status\] \?\? \[\]\)\]/, "в списке только разрешённые шаги");
+  assert.ok(!/ORDER_STATUSES\.map\(/.test(page.split("id=\"order-status\"")[1] ?? ""), "недопустимые статусы не предлагаются");
+  assert.match(page, /name="returnTo"/, "адрес списка уходит с формой");
+  assert.match(page, /t\.orders\.statusSaved/, "после сохранения видно подтверждение");
+  assert.match(page, /AdminStatus tone="error"/, "отказ правил тоже виден");
+
+  // Отказ правил больше не проглатывается молча.
+  assert.ok(!/order status rejected/.test(actions), "отказ не уходит только в консоль");
+  assert.match(actions, /redirect\(withParams\(back, \{ order: orderId, error: error\.message \}\)\)/, "отказ ведёт обратно в шторку с текстом");
+  assert.match(actions, /redirect\(withParams\(back, \{ order: orderId, saved: "1" \}\)\)/, "успех подтверждается адресом");
+});

@@ -2,7 +2,7 @@ import { AdminSubmit, AdminForm } from "@/components/admin/pending";
 import Link from "next/link";
 import { ArrowUpRight, ChevronDown, Mail, Phone, Receipt, RefreshCw, User } from "lucide-react";
 
-import { AdminChip, AdminPageHeader } from "@/components/admin/ui";
+import { AdminChip, AdminPageHeader, AdminStatus } from "@/components/admin/ui";
 import { OrderTimeline } from "@/components/admin/orders/status-timeline";
 import { AdminSheet } from "@/components/admin/shell/admin-sheet";
 import { CopyTile } from "@/components/admin/shell/copy-tile";
@@ -27,7 +27,7 @@ import { bulkOrderStatus, saveOrderReply, updateOrderStatus } from "./actions";
 export default async function AdminOrdersPage({
   searchParams,
 }: {
-  searchParams: Promise<{ status?: string; order?: string }>;
+  searchParams: Promise<{ status?: string; order?: string; saved?: string; error?: string }>;
 }) {
   const staff = await requireStaff();
 
@@ -53,6 +53,8 @@ export default async function AdminOrdersPage({
   ]);
   const t = adminLabels(locale);
   const { order: orderParam, status } = query;
+  const saved = query.saved === "1";
+  const error = typeof query.error === "string" && query.error ? query.error : null;
   const filter =
     typeof status === "string" && (ORDER_STATUSES as readonly string[]).includes(status) ? status : undefined;
   const totalByStatus = new Map(counts.map((item) => [item.status, item.count]));
@@ -76,6 +78,9 @@ export default async function AdminOrdersPage({
   const messages = presetMessages ?? (selected ? await listOrderMessages(selected.id) : []);
   // История шагов: журнал активности по этому заказу, самый старый шаг первым.
   const timeline = selected ? await listOrderTimeline(selected.id) : [];
+
+  // Адрес списка без выбранного заказа: к нему возвращаются формы шторки.
+  const listHref = filter ? `/admin/orders?status=${filter}` : "/admin/orders";
 
   const tabs: ListTab[] = [
     { id: "all", label: t.dashboard.table.tabsAll, href: "/admin/orders" },
@@ -296,20 +301,29 @@ export default async function AdminOrdersPage({
             }
           >
             <div className="flex flex-col gap-3.5">
+              {/* Отклик на сохранение: без него кнопка шторки выглядела немой. */}
+              {saved ? <AdminStatus tone="success">{t.orders.statusSaved}</AdminStatus> : null}
+              {error ? <AdminStatus tone="error">{error}</AdminStatus> : null}
+
               {canEdit ? (
                 <AdminForm id="order-status-form" action={updateOrderStatus} className="flex flex-col gap-3.5">
                   <input type="hidden" name="orderId" value={selected.id} />
+                  {/* Адрес списка: после сохранения человек остаётся в фильтре. */}
+                  <input type="hidden" name="returnTo" value={listHref} />
                   <div className="grid grid-cols-2 gap-2.5">
                     <label className="admin-label" htmlFor="order-status">
                       {t.table.status}
                       <span className="relative mt-1.5 flex items-center">
+                        {/* В списке только текущий статус и разрешённые шаги:
+                            выбрать заведомо недопустимый переход нельзя, а
+                            подсказка объясняет, куда заказ может пойти. */}
                         <select
                           id="order-status"
                           name="status"
                           defaultValue={selected.status}
                           className="admin-field h-10 appearance-none pr-8"
                         >
-                          {ORDER_STATUSES.map((value) => (
+                          {[selected.status, ...(ORDER_TRANSITIONS[selected.status] ?? [])].map((value) => (
                             <option key={value} value={value}>
                               {statusLabel(value)}
                             </option>
