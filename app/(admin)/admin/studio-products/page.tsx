@@ -1,7 +1,8 @@
-import { AdminForm } from "@/components/admin/pending";
+import { AdminForm, AdminSubmit } from "@/components/admin/pending";
 import Link from "next/link";
 
 import { adminLabels } from "@/components/admin/labels";
+import { AdminTableEmpty } from "@/components/admin/shell/empty-state";
 import {
   AdminChip,
   AdminPageHeader,
@@ -94,11 +95,7 @@ export default async function AdminStudioProductsPage({
         </TableHeader>
         <TableBody>
           {products.length === 0 ? (
-            <TableRow>
-              <TableCell colSpan={5} className="text-on-surface-variant">
-                {copy.create}
-              </TableCell>
-            </TableRow>
+            <AdminTableEmpty colSpan={5} title={copy.empty} hint={copy.emptyHint} />
           ) : (
             products.map((product) => (
               <TableRow key={product.id}>
@@ -126,11 +123,15 @@ export default async function AdminStudioProductsPage({
                   {staff?.isAdmin ? (
                     <AdminForm action={toggleStudioProductPublishedAction}>
                       <input type="hidden" name="id" value={product.id} />
-                      <button type="submit" className={adminTonalButtonClass}>
+                      <AdminSubmit
+                        idle={product.published ? copy.published : "—"}
+                        busy={t.common.saving}
+                        className={adminTonalButtonClass}
+                      >
                         <AdminChip tone={product.published ? "primary" : "neutral"}>
                           {product.published ? copy.published : "—"}
                         </AdminChip>
-                      </button>
+                      </AdminSubmit>
                     </AdminForm>
                   ) : (
                     <AdminChip tone={product.published ? "primary" : "neutral"}>

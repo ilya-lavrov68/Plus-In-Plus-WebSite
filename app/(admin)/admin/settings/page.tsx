@@ -213,13 +213,19 @@ export default async function AdminSettingsPage({
           </div>
         </AdminPanel>
 
+        {/* Кнопка «Проверить отправку» стоит внутри формы, поэтому ожидание
+            берётся из её состояния, а не из внешней кнопки шторки. */}
         <AdminPanel
           title={settingsLabels.groups.notification.title}
           description={settingsLabels.groups.notification.hint}
           actions={
-            <button type="submit"formAction={testNotifications} formNoValidate className={adminTonalButtonClass}>
-              {settingsLabels.test.button}
-            </button>
+            <AdminSubmit
+              idle={settingsLabels.test.button}
+              busy={t.common.saving}
+              formAction={testNotifications}
+              formNoValidate
+              className={adminTonalButtonClass}
+            />
           }
         >
           <div className="grid gap-5 sm:grid-cols-2">

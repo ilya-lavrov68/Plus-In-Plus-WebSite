@@ -17,6 +17,12 @@ export interface AdminOrderRow {
   total: number;
   currency: string;
   createdAt: string;
+  /** Последнее изменение записи: по нему датируется текущий шаг таймлайна. */
+  updatedAt: string;
+  /** Срок из брифа, если клиент его указал. */
+  deadline: string | null;
+  /** Момент оплаты: шаг «оплачен» на таймлайне. */
+  paidAt: string | null;
   customer: string;
   email: string;
   /** Заметка менеджера к заказу: поле формы в шторке. */
@@ -114,6 +120,7 @@ export async function getOrders(options: { limit?: number; status?: string } = {
   const rows = await queryPayloadRows<Record<string, unknown>>(
     `select o.id, coalesce(o.order_number, o.number, substr(o.id, 1, 8)) order_number,
             o.status, o.total, o.currency, coalesce(o.created_at, o.updated_at) created_at,
+            o.updated_at updated_at, o.deadline deadline, o.paid_at paid_at,
             coalesce(o.manager_note, '') note, coalesce(o.description, '') description,
             a.email, trim(coalesce(a.first_name, '') || ' ' || coalesce(a.last_name, '')) customer
      from orders o
@@ -131,6 +138,9 @@ export async function getOrders(options: { limit?: number; status?: string } = {
     total: toRubles(num(row.total)),
     currency: text(row.currency) || "RUB",
     createdAt: isoDate(row.created_at),
+    updatedAt: isoDate(row.updated_at),
+    deadline: row.deadline ? isoDate(row.deadline) : null,
+    paidAt: row.paid_at ? isoDate(row.paid_at) : null,
     customer: text(row.customer),
     email: text(row.email),
     note: text(row.note),
@@ -161,12 +171,12 @@ export async function getRevenueSeries(days = 30): Promise<AdminRevenuePoint[]> 
   return rows.map((row) => ({ date: text(row.date), revenue: toRubles(num(row.revenue)), orders: num(row.orders) }));
 }
 
-export async function getServices(): Promise<AdminServiceRow[]> {
+export async function getServices(query: AdminTableQuery = {}): Promise<AdminTableSlice<AdminServiceRow>> {
   const rows = await queryPayloadRows<Record<string, unknown>>(
     `select id, title, slug, category, base_price, price_type, is_published, is_active
      from services order by sort_order asc, title asc limit 200`,
   );
-  return rows.map((row) => ({
+  const services = rows.map((row) => ({
     id: text(row.id),
     title: text(row.title),
     slug: text(row.slug),
@@ -176,13 +186,18 @@ export async function getServices(): Promise<AdminServiceRow[]> {
     published: bool(row.is_published),
     active: bool(row.is_active),
   }));
+  return sliceTable(services, query, {
+    search: (service, needle) =>
+      `${service.title} ${service.category} ${service.slug}`.toLocaleLowerCase().includes(needle),
+    status: (service, status) => (status === "published" ? service.published : !service.published),
+  });
 }
 
-export async function getProducts(): Promise<AdminProductRow[]> {
+export async function getProducts(query: AdminTableQuery = {}): Promise<AdminTableSlice<AdminProductRow>> {
   const rows = await queryPayloadRows<Record<string, unknown>>(
     `select id, name, slug, category, price, stock, is_active from products order by name asc limit 200`,
   );
-  return rows.map((row) => ({
+  const products = rows.map((row) => ({
     id: text(row.id),
     name: text(row.name),
     slug: text(row.slug),
@@ -191,14 +206,94 @@ export async function getProducts(): Promise<AdminProductRow[]> {
     stock: num(row.stock),
     active: bool(row.is_active),
   }));
+  return sliceTable(products, query, {
+    search: (product, needle) =>
+      `${product.name} ${product.category ?? ""} ${product.slug}`
+        .toLocaleLowerCase()
+        .includes(needle),
+    status: (product, status) => (status === "visible" ? product.active : !product.active),
+  });
 }
 
-export async function getPosts(): Promise<AdminPostRow[]> {
+/**
+ * Срез серверной таблицы: поиск, фильтр и страницы.
+ *
+ * Данные таблиц кабинета ограничены списком (200 товаров, 100 статей), поэтому
+ * фильтрация идёт в памяти: SQLite без ICU сравнивает `like` только по ASCII, и
+ * русские названия в поиске не находились бы. Когда список перерастёт страницу,
+ * сюда придёт `where` в запрос — интерфейс функции от этого не изменится.
+ */
+export type AdminTableQuery = {
+  search?: string;
+  status?: string;
+  page?: number;
+  perPage?: number;
+};
+
+export type AdminTableSlice<T> = {
+  rows: T[];
+  /** Сколько строк совпало с поиском (без учёта фильтра статуса). */
+  matched: number;
+  page: number;
+  pages: number;
+  from: number;
+  to: number;
+  /** Счётчики для вкладок-фильтров, считаются по поиску. */
+  facets: Record<string, number>;
+};
+
+export function sliceTable<T>(
+  rows: T[],
+  query: AdminTableQuery,
+  options: {
+    search: (row: T, needle: string) => boolean;
+    status?: (row: T, status: string) => boolean;
+    perPage?: number;
+  },
+): AdminTableSlice<T> {
+  const needle = (query.search ?? "").trim().toLocaleLowerCase();
+  const searched = needle ? rows.filter((row) => options.search(row, needle)) : rows;
+
+  const facets: Record<string, number> = { all: searched.length };
+  if (options.status) {
+    for (const key of ["visible", "hidden", "published", "draft"]) {
+      facets[key] = 0;
+    }
+    for (const row of searched) {
+      for (const key of Object.keys(facets)) {
+        if (key !== "all" && options.status(row, key)) facets[key] += 1;
+      }
+    }
+  }
+
+  const status = query.status && query.status !== "all" ? query.status : null;
+  const filtered =
+    status && options.status ? searched.filter((row) => options.status!(row, status)) : searched;
+
+  const perPage = Math.min(Math.max(query.perPage ?? options.perPage ?? 25, 1), 100);
+  const pages = Math.max(Math.ceil(filtered.length / perPage), 1);
+  const page = Math.min(Math.max(Math.trunc(query.page ?? 1), 1), pages);
+  const start = (page - 1) * perPage;
+  const rows_ = filtered.slice(start, start + perPage);
+
+  return {
+    rows: rows_,
+    matched: filtered.length,
+    page,
+    pages,
+    from: filtered.length === 0 ? 0 : start + 1,
+    to: start + rows_.length,
+    facets,
+  };
+}
+
+
+export async function getPosts(query: AdminTableQuery = {}): Promise<AdminTableSlice<AdminPostRow>> {
   const rows = await queryPayloadRows<Record<string, unknown>>(
     `select id, title, slug, is_published, coalesce(published_at, created_at) date, source
      from posts order by coalesce(published_at, created_at) desc limit 100`,
   );
-  return rows.map((row) => ({
+  const posts = rows.map((row) => ({
     id: text(row.id),
     title: text(row.title),
     slug: text(row.slug),
@@ -206,6 +301,11 @@ export async function getPosts(): Promise<AdminPostRow[]> {
     date: isoDate(row.date),
     source: text(row.source),
   }));
+  return sliceTable(posts, query, {
+    search: (post, needle) =>
+      `${post.title} ${post.slug} ${post.source}`.toLocaleLowerCase().includes(needle),
+    status: (post, status) => (status === "published" ? post.published : !post.published),
+  });
 }
 
 export async function getAccounts(limit = 50): Promise<AdminAccountRow[]> {
@@ -269,7 +369,8 @@ export async function saveOrderNote(input: { orderId: string; note: string; acto
     action: "order.note_saved",
     entityType: "order",
     entityId: input.orderId,
-    title: "Заметка к заказу обновлена",
+    // Код вместо фразы: подпись шага берётся из словаря админки.
+    title: "",
     actorId: input.actorId,
   });
   return true;
@@ -306,4 +407,41 @@ export async function logAdminAction(input: {
       new Date().toISOString(),
     ],
   );
+}
+
+/**
+ * История заказа для таймлайна.
+ *
+ * Источник — журнал активности: смена статуса и сохранённый ответ клиенту
+ * пишутся туда серверными экшенами (`app/(admin)/admin/orders/actions.ts`).
+ * У статуса `title` хранит код статуса, а не текст: подпись подставляет
+ * словарь, иначе английская локаль получила бы русскую строку из базы.
+ */
+export interface AdminOrderEvent {
+  id: string;
+  action: string;
+  /** Код статуса для `order.status_changed`, иначе — как есть. */
+  title: string;
+  at: string;
+  actor: string;
+}
+
+export async function listOrderTimeline(orderId: string): Promise<AdminOrderEvent[]> {
+  const rows = await queryPayloadRows<Record<string, unknown>>(
+    `select l.id, l.action, l.title, l.created_at,
+            coalesce(nullif(l.actor_pseudonym, ''), a.email, '') actor
+     from activity_logs l
+     left join accounts a on a.id = l.actor_id_id
+     where l.entity_type = 'order' and l.entity_id = ?
+     order by l.created_at asc
+     limit 100`,
+    [orderId],
+  );
+  return rows.map((row) => ({
+    id: text(row.id),
+    action: text(row.action),
+    title: text(row.title),
+    at: isoDate(row.created_at),
+    actor: text(row.actor),
+  }));
 }

@@ -1,4 +1,4 @@
-import { AdminForm } from "@/components/admin/pending";
+import { AdminForm, AdminSubmit } from "@/components/admin/pending";
 import Link from "next/link";
 import {
   CalendarPlus,
@@ -9,6 +9,7 @@ import {
 } from "lucide-react";
 
 import { AdminSheet } from "@/components/admin/shell/admin-sheet";
+import { TaskBoard } from "@/components/admin/tasks/task-board";
 import { AdminPageHeader } from "@/components/admin/ui";
 import { adminLabels } from "@/components/admin/labels";
 import { getRequestLocale } from "@/lib/request-locale";
@@ -89,6 +90,7 @@ export default async function AdminTasksPage({
     date?: string;
     task?: string;
     view?: string;
+    board?: string;
   }>;
 }) {
   /*
@@ -118,6 +120,10 @@ export default async function AdminTasksPage({
       ? params.date
       : null;
   const onlyDone = params.view === "done";
+  const board = params.board === "1";
+  // Вид и фильтр переносятся во все ссылки страницы: переход в шторку и обратно
+  // не должен выбрасывать человека из доски в календарь.
+  const suffix = `${onlyDone ? "&view=done" : ""}${board ? "&board=1" : ""}`;
 
   const tasks = onlyDone
     ? allTasks.filter((task) => task.status === "done")
@@ -166,22 +172,44 @@ export default async function AdminTasksPage({
           title={t.tasks.title}
           description={t.tasks.subtitle}
           actions={
-            <div className="flex items-center gap-1.5">
+            <div className="flex flex-wrap items-center gap-1.5">
+              <div className="flex items-center gap-0.5 rounded-xl bg-on-surface/6 p-0.5">
+                <Link
+                  href={`/admin/tasks?month=${month}${onlyDone ? "&view=done" : ""}`}
+                  aria-current={board ? undefined : "page"}
+                  className={`inline-flex h-8 items-center rounded-lg px-3 text-xs transition-colors focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${
+                    board ? "text-on-surface-variant hover:text-white" : "bg-on-surface/10 text-white"
+                  }`}
+                >
+                  {t.tasks.calendar}
+                </Link>
+                <Link
+                  href={`/admin/tasks?month=${month}${onlyDone ? "&view=done" : ""}&board=1`}
+                  aria-current={board ? "page" : undefined}
+                  className={`inline-flex h-8 items-center rounded-lg px-3 text-xs transition-colors focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${
+                    board ? "bg-on-surface/10 text-white" : "text-on-surface-variant hover:text-white"
+                  }`}
+                >
+                  {t.tasks.board}
+                </Link>
+              </div>
+              {board ? null : (
+              <>
               <Link
-                href={`/admin/tasks?month=${shiftMonth(month, -1)}${onlyDone ? "&view=done" : ""}`}
+                href={`/admin/tasks?month=${shiftMonth(month, -1)}${suffix}`}
                 aria-label={t.tasks.prevMonth}
                 className="grid size-9 place-items-center rounded-xl bg-on-surface/6 text-on-surface-variant transition-colors hover:bg-on-surface/12 hover:text-white focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
               >
                 <ChevronLeft className="size-4" aria-hidden="true" />
               </Link>
               <Link
-                href={`/admin/tasks?month=${monthKey(new Date())}${onlyDone ? "&view=done" : ""}`}
+                href={`/admin/tasks?month=${monthKey(new Date())}${suffix}`}
                 className="inline-flex h-9 items-center rounded-sm bg-on-surface/6 px-3.5 text-xs text-white transition-colors hover:bg-on-surface/12 focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
               >
                 {t.tasks.today}
               </Link>
               <Link
-                href={`/admin/tasks?month=${shiftMonth(month, 1)}${onlyDone ? "&view=done" : ""}`}
+                href={`/admin/tasks?month=${shiftMonth(month, 1)}${suffix}`}
                 aria-label={t.tasks.nextMonth}
                 className="grid size-9 place-items-center rounded-xl bg-on-surface/6 text-on-surface-variant transition-colors hover:bg-on-surface/12 hover:text-white focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
               >
@@ -194,10 +222,21 @@ export default async function AdminTasksPage({
                 <CalendarPlus className="size-3.5" aria-hidden="true" />
                 {t.tasks.newTask}
               </Link>
+              </>
+              )}
             </div>
           }
         />
 
+        {board ? (
+          <TaskBoard
+            tasks={tasks}
+            t={t.tasks}
+            locale={locale === "ru" ? "ru" : "en"}
+            hrefFor={(taskId) => `/admin/tasks?month=${month}&task=${taskId}${suffix}`}
+            emptyLabel={t.tasks.boardEmpty}
+          />
+        ) : (
         <section className="mt-5 flex flex-col gap-3" aria-label={monthLabel}>
           <div className="flex items-baseline justify-between gap-3 px-1">
             <h2 className="text-[15px] font-medium text-white first-letter:uppercase">
@@ -238,7 +277,7 @@ export default async function AdminTasksPage({
                   >
                     <div className="flex items-center justify-between">
                       <Link
-                        href={`/admin/tasks?month=${month}&date=${cell.iso}${onlyDone ? "&view=done" : ""}`}
+                        href={`/admin/tasks?month=${month}&date=${cell.iso}${suffix}`}
                         aria-label={`${t.tasks.newTask}: ${dayLabel.format(new Date(`${cell.iso}T00:00:00Z`))}`}
                         className={`grid size-5 place-items-center rounded-xs text-[11px] tabular-nums transition-colors ${
                           isToday
@@ -251,7 +290,7 @@ export default async function AdminTasksPage({
                         {cell.day}
                       </Link>
                       <Link
-                        href={`/admin/tasks?month=${month}&date=${cell.iso}${onlyDone ? "&view=done" : ""}`}
+                        href={`/admin/tasks?month=${month}&date=${cell.iso}${suffix}`}
                         aria-label={`${t.tasks.newTask}: ${dayLabel.format(new Date(`${cell.iso}T00:00:00Z`))}`}
                         className="grid size-5 place-items-center rounded-xs text-on-surface-variant/0 transition-colors hover:bg-on-surface/12 hover:text-white group-hover:text-on-surface-variant/70"
                       >
@@ -263,7 +302,7 @@ export default async function AdminTasksPage({
                       {dayTasks.slice(0, 3).map((task) => (
                         <Link
                           key={task.id}
-                          href={`/admin/tasks?month=${month}&task=${task.id}${onlyDone ? "&view=done" : ""}`}
+                          href={`/admin/tasks?month=${month}&task=${task.id}${suffix}`}
                           className={`flex items-center gap-1 rounded-md px-1 py-[3px] transition-colors hover:brightness-125 ${
                             task.status === "done"
                               ? "bg-[var(--admin-mint)]/10"
@@ -345,6 +384,7 @@ export default async function AdminTasksPage({
             </div>
           ) : null}
         </section>
+        )}
       </div>
 
       <AdminSheet
@@ -369,12 +409,11 @@ export default async function AdminTasksPage({
           editing ? (
             <AdminForm action={deleteTaskAction}>
               <input type="hidden" name="id" value={editing.id} />
-              <button
-                type="submit"
+              <AdminSubmit
+                idle={t.tasks.remove}
+                busy={t.tasks.saving}
                 className="admin-btn admin-btn-ghost text-[12px]"
-              >
-                {t.tasks.remove}
-              </button>
+              />
             </AdminForm>
           ) : null
         }
@@ -476,8 +515,9 @@ export default async function AdminTasksPage({
             )}
 
             {editing && editing.status !== "done" ? (
-              <button
-                type="submit"
+              <AdminSubmit
+                idle={t.tasks.statuses.done}
+                busy={t.tasks.saving}
                 formAction={toggleTaskAction}
                 name="status"
                 value="done"
@@ -485,7 +525,7 @@ export default async function AdminTasksPage({
               >
                 <Check className="size-3.5" aria-hidden="true" />
                 {t.tasks.statuses.done}
-              </button>
+              </AdminSubmit>
             ) : null}
           </AdminForm>
         ) : (

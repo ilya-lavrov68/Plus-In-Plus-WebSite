@@ -613,10 +613,10 @@ test("поле ввода читается: тёмная поверхность,
   );
 });
 
-test("фон страниц — только шейдер hazeglow, без CSS-градиентов и кругов", () => {
-  // Решение владельца: круговые градиенты и CSS-свечения сняты целиком,
-  // градиент остаётся только у шейдера. Поэтому нет ни реестра пресетов поля,
-  // ни компонента: свет рисует единственный слой GlowLayer.
+test("фон страниц — градиентная подложка под размытием, без кругов", () => {
+  // Решение владельца: «нужен просто градиент на фоне с размытием».
+  // Круговые градиенты сняты целиком, свет рисует один слой AuroraLayer:
+  // линейные переливы разного наклона плюс вуаль с размытием поверх них.
   for (const retired of ["lib/gradient-fields.ts", "components/site/gradient-field.tsx"]) {
     assert.equal(fs.existsSync(path.resolve(__dirname, "..", retired)), false, `${retired} удалён`);
   }
@@ -645,20 +645,24 @@ test("фон страниц — только шейдер hazeglow, без CSS-�
     assert.doesNotMatch(source, /radial-gradient|conic-gradient/, "круговых градиентов и свечений нет");
   }
 
-  // Свет стоит ровно там, где раньше было поле: первый экран и продукт.
+  // Слой света один и стоит там же, где раньше было поле: первый экран и продукт.
   const hero = read("components/blocks/hero138.tsx");
-  assert.match(hero, /<GlowLayer preset="hero"/, "первый экран получает свет шейдера");
-  assert.doesNotMatch(hero, /GradientField/, "CSS-поля на первом экране больше нет");
+  assert.match(hero, /<AuroraLayer preset="hero"/, "первый экран получает свет");
+  assert.doesNotMatch(hero, /GradientField|GlowLayer/, "старых слоёв на первом экране нет");
 
   const launcher = read("components/site/line-launcher-view.tsx");
-  assert.match(launcher, /<GlowLayer preset="product"/, "страница софта получает свой свет");
-  assert.equal((launcher.match(/<GlowLayer/g) ?? []).length, 1, "фон один на страницу");
+  assert.match(launcher, /<AuroraLayer preset="product"/, "страница софта получает свой свет");
+  assert.equal((launcher.match(/<AuroraLayer/g) ?? []).length, 1, "фон один на страницу");
 
   // Полосы и карточки своего поля не рисуют: только тон поверхности.
   const cta = read("components/blocks/cta13.tsx");
-  assert.doesNotMatch(cta, /GlowLayer|GradientField|gradient/, "полоса призыва — плоский тон");
+  assert.doesNotMatch(cta, /AuroraLayer|GlowLayer|GradientField|gradient/, "полоса призыва — плоский тон");
   const placeholder = read("components/site/media-placeholder.tsx");
-  assert.doesNotMatch(placeholder, /GlowLayer|GradientField|gradient/, "заглушка кадра — плоская поверхность");
+  assert.doesNotMatch(
+    placeholder,
+    /AuroraLayer|GlowLayer|GradientField|gradient/,
+    "заглушка кадра — плоская поверхность",
+  );
 });
 
 test("обложки-заглушки нарисованы в растровом стиле, а не пиксельными спрайтами", () => {
@@ -855,16 +859,12 @@ test("шапки полос главной: один компонент и бе�
   assert.match(read("components/site/closing-band.tsx"), /type-display-medium/);
 });
 
-test("hazeglow живёт в одном слое и не рисует растр", () => {
-  // Решение владельца: dither отменён, но библиотека нужна. Значит, холст
-  // разрешён ровно одному файлу — GlowLayer; карточки, полосы и строки своего
-  // поля по-прежнему не рисуют, и растровых эффектов нет ни у кого.
+test("свет фона — градиент и вуаль, без холста и растра", () => {
+  // Холст и WebGL из проекта ушли: фон рисует CSS, поэтому шейдера нет ни в
+  // одном компоненте, и библиотеку не импортирует никто.
   const files = filesUnder("components").filter((file) => /\.tsx$/.test(file));
   for (const file of files) {
     const source = read(file);
-    if (file === "components/site/glow-layer.tsx") continue;
-    // Растровые обёртки прошлой итерации и любой собственный холст закрыты;
-    // библиотеку разрешено импортировать только слою свечения.
     assert.doesNotMatch(
       source,
       /HazeSurface|HoverGlow|SectionGlow|PageGlow|<canvas/,
@@ -873,45 +873,27 @@ test("hazeglow живёт в одном слое и не рисует растр
     assert.doesNotMatch(
       source,
       /from "hazeglow"|require\("hazeglow"\)/,
-      `${file}: библиотеку импортирует только GlowLayer`,
+      `${file}: библиотеку не импортирует никто`,
     );
   }
+  assert.equal(/hazeglow/.test(read("package.json")), false, "зависимость снята из package.json");
 
-  const glow = read("components/site/glow-layer.tsx");
-  assert.match(glow, /"use client"/, "слой свечения — клиентский компонент");
-  assert.match(glow, /effect: "none"/, "растровые эффекты библиотеки выключены");
-  // Владелец просил не статику, а живой шейдер: сетка переливается и слегка
-  // тянется за курсором.
-  assert.match(glow, /shape: "mesh"/, "свечение — цветная сетка, а не одно пятно");
-  assert.match(glow, /motion: "flow"/, "свечение переливается");
-  assert.match(glow, /speed: 0\.\d+/, "движение медленнее единицы: не мигает");
-  assert.match(glow, /hover: 0\.\d+/, "свет реагирует на указатель");
-  assert.match(glow, /absolute inset-0/, "слой живёт в своей полосе, а не поверх всей страницы");
-  assert.match(glow, /ssr: false/, "на сервере холст не нужен: разметка не ждёт библиотеку");
-  // В конфигурации выбирается только «нет эффекта»: растровые режимы
-  // библиотеки не включаются ни одним пресетом.
-  assert.doesNotMatch(
-    glow,
-    /effect: "(dither|ascii|halftone|pixelate|glass)"/,
-    "ни dither, ни прочих растровых эффектов",
-  );
-  assert.doesNotMatch(glow, /haze-surface|HazeSurface/, "старая поверхность не вернулась");
+  const aurora = read("components/site/aurora-layer.tsx");
+  assert.doesNotMatch(aurora, /"use client"/, "фон есть в первом кадре: клиентский слой не нужен");
+  assert.match(aurora, /data-aurora-paint/, "подложка помечена отдельно");
+  assert.match(aurora, /data-aurora-veil/, "поверх подложки лежит вуаль");
+  assert.match(aurora, /pip-aurora-veil/, "вуаль — материал системы, а не локальный стиль");
+  assert.match(aurora, /absolute inset-0/, "слой живёт в своей полосе, а не поверх всей страницы");
+  assert.doesNotMatch(aurora, /radial-gradient|conic-gradient/, "подложка без круговых градиентов");
 
-  // Если шейдер недоступен (нет WebGL2), библиотека сообщает об этом, и на
-  // месте света остаётся ровная тональная подложка — без кругов.
-  // Вуаль: прозрачный слой с размытием поверх света — свет читается мягким
-  // пятном, а не полосами.
-  assert.match(glow, /data-glow-veil/, "поверх света лежит вуаль");
-  assert.match(glow, /pip-glow-veil/, "вуаль — материал системы, а не локальный стиль");
-  const veil = styles();
+  const glass = read("packages/design-system/src/styles/glass.css");
+  assert.match(glass, /\.pip-aurora \{[^}]*background-image:/, "краску рисует линейный градиент");
   assert.match(
-    veil,
-    /\.pip-glow-veil \{[^}]*backdrop-filter: blur\(56px\)/,
+    glass,
+    /\.pip-aurora-veil \{[^}]*backdrop-filter: blur\(64px\)/,
     "вуаль размывает то, что под ней",
   );
-  assert.match(glow, /onUnsupported=\{[^}]*setSupported\(false\)/, "слой слушает отказ библиотеки");
-  assert.match(glow, /data-glow-fallback/, "подложка помечена отдельно");
-  assert.doesNotMatch(glow, /radial-gradient|conic-gradient/, "подложка без круговых градиентов");
+  assert.match(glass, /@supports not \(\(backdrop-filter/, "без размытия вуаль тише, но не исчезает");
 });
 
 test("активная карточка админки отличается тоном, а не растром", () => {
@@ -928,15 +910,21 @@ test("шапка: форма и порядок пунктов зафиксиро
   const navbar = read("components/blocks/navbar10.tsx");
 
   // Форма: одна строка 4 rem, слой поверхности тянется на 14 px под вгиб.
-  assert.match(navbar, /className="container relative z-50 flex h-16 items-center/, "строка шапки — 4 rem");
+  assert.match(
+    navbar,
+    /className="container pointer-events-auto relative z-30 flex h-16 items-center/,
+    "строка шапки — 4 rem и она же единственный слой, который ловит указатель",
+  );
   assert.match(navbar, /h-16 \[--pip-header-height:4rem\]/, "слой поверхности по высоте шапки");
-  assert.match(navbar, /data-lifted=\{megaOpen \? "true" : "false"\}/, "шапка поднимается вместе с панелью");
+  assert.match(navbar, /data-lifted=\{megaOpen \? "true" : "false"\}/, "волосок гаснет вместе с панелью");
+  assert.doesNotMatch(navbar, /data-mega-dismiss/, "полноэкранной зоны-перехватчика нет: она съедала клики");
   assert.match(navbar, /top-16 h-px bg-white\/\[0\.08\]/, "волосяная линия кромки на 4 rem");
 
   // Расположение: логотип, затем меню, затем действия справа. Порядок в
   // разметке — это и есть расположение; тест ловит случайную перестановку.
   const logo = navbar.indexOf("<HeaderWordmarkLogo />");
-  const nav = navbar.indexOf('<nav aria-label={tc("mobileMainNavigation")}');
+  // У настольной навигации своя подпись: «мобильная» осталась у диалога.
+  const nav = navbar.indexOf('<nav aria-label={tc("mainNavigation")}');
   const controls = navbar.indexOf('className="ml-auto"');
   assert.ok(logo > 0 && nav > logo && controls > nav, "логотип → меню → действия справа");
   assert.match(navbar, /<Button variant="primary" size="sm" asChild>\s*<Link href="\/contact">/, "бриф — главная кнопка шапки");
@@ -1022,9 +1010,9 @@ test("свет страниц описан в одном месте", () => {
   const palette = read("lib/glow-palette.ts");
   assert.match(palette, /export const GLOW_PALETTE/, "палитра света — один реестр");
   assert.match(palette, /export const DEFAULT_GLOW_PRESET/, "пресет по умолчанию объявлен рядом");
-  const glow = read("components/site/glow-layer.tsx");
-  assert.match(glow, /MESH_TINTS\[color\]/, "точки сетки берутся из палитры");
-  assert.match(glow, /GLOW_PALETTE\.cream/, "в шейдер уходят краски студии, а не локальные hex");
+  const aurora = read("components/site/aurora-layer.tsx");
+  assert.match(aurora, /DEFAULT_GLOW_PRESET/, "пресет по умолчанию берётся из реестра");
+  assert.match(aurora, /data-aurora-layer=\{preset\}/, "зона подписана атрибутом, а не локальным стилем");
 });
 
 test("отклик интерфейса: короткие переходы состояний", () => {

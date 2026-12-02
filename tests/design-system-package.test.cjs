@@ -116,16 +116,26 @@ test("стекло: один рецепт, четыре роли и резерв
   for (const role of ["pip-glass", "pip-glass-strong", "pip-glass-quiet", "pip-glass-chip"]) {
     assert.match(css, new RegExp(`\\.${role}\\b`), `роль ${role} объявлена`);
   }
-  // Шапка из стекла выведена: у неё своя плоская поверхность.
-  // Шапка из стекла выведена: у неё своя плоская поверхность.
   assert.doesNotMatch(css, /pip-glass-rail/, "стеклянной рейки в системе больше нет");
-  const surface = css.slice(css.indexOf(".pip-header-surface"), css.indexOf(".pip-header-surface[data-lifted"));
-  assert.match(surface, /background-color: var\(--pip-surface-dark\)/, "шапка — плоский тон");
-  assert.doesNotMatch(surface, /backdrop-filter/, "в шапке нет размытия");
+  // Шапка — стекло, а не плоская плашка: владелец вернул размытие в шапку
+  // (итерация 27), чтобы лист меню выливался из того же материала.
+  const surface = css.slice(css.indexOf(".pip-header-surface"), css.indexOf(".pip-header-hairline {"));
+  assert.match(
+    surface,
+    /background-color: rgb\(var\(--pip-glass-tint\) \/ var\(--pip-glass-alpha-strong\)\)/,
+    "шапка — тон стекла системы",
+  );
+  assert.match(
+    surface,
+    /backdrop-filter: blur\(var\(--pip-glass-blur\)\) saturate\(var\(--pip-glass-saturate\)\)/,
+    "в шапке есть размытие подложки",
+  );
+  assert.doesNotMatch(surface, /data-lifted|--pip-elevated/, "тон шапки не зависит от меню: маски нет");
+  assert.doesNotMatch(surface, /box-shadow|drop-shadow/, "шапка без тени");
   assert.match(
     css,
-    /\.pip-header-surface\[data-lifted="true"\] \{[\s\S]{0,80}var\(--pip-elevated\)/,
-    "открытая шапка поднимается в тон панели",
+    /\.pip-goo \{[\s\S]{0,320}filter: url\("#pip-goo"\)/,
+    "gooey-фильтр собирает шапку и лист в одно тело",
   );
   assert.match(
     css,
@@ -135,7 +145,8 @@ test("стекло: один рецепт, четыре роли и резерв
 
   assert.match(css, /prefers-reduced-transparency: reduce/, "уважается настройка прозрачности");
 
-  // Светлячков нет: ни свечения, ни тени, ни рамки, ни блика.
+  // Светлячков нет: ни свечения, ни тени, ни рамки, ни блика. Кромка шапки
+  // нарисована путём, поэтому теней в теме не осталось вовсе.
   assert.doesNotMatch(css, /box-shadow|drop-shadow|text-shadow/, "стекло без теней и свечения");
   assert.doesNotMatch(css, /\bborder:\s*\d/, "стекло без рамок");
   assert.doesNotMatch(css, /inset 0 1px/, "нет блика по кромке");

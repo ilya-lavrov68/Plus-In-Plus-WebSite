@@ -224,7 +224,7 @@ test("savePost stores the post, logs the action and revalidates the blog", async
           isPublished: "on",
         }),
       ),
-    /redirect:\/admin\/posts\/post-1\?saved=1/,
+    /redirect:\/admin\/posts\?post=post-1&saved=1/,
   );
 
   const [row] = await database.rows(`select title, slug, is_published, published_at from posts where id = 'post-1'`);
@@ -246,7 +246,7 @@ test("savePost refuses to feature a draft and explains why", async () => {
   await insertPost();
   await assert.rejects(
     () => savePost(form({ id: "post-1", title: "Signage that works", isFeatured: "on" })),
-    /redirect:\/admin\/posts\/post-1\?error=/,
+    /redirect:\/admin\/posts\?post=post-1&error=/,
   );
   const [row] = await database.rows(`select is_featured from posts where id = 'post-1'`);
   assert.equal(Number(row.is_featured), 0);

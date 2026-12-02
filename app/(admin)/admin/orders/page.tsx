@@ -2,21 +2,22 @@ import { AdminSubmit, AdminForm } from "@/components/admin/pending";
 import Link from "next/link";
 import { ArrowUpRight, ChevronDown, Mail, Phone, Receipt, RefreshCw, User } from "lucide-react";
 
-import { AdminChip, AdminPageHeader } from "@/components/admin/ui";
+import { AdminChip, AdminPageHeader, AdminStatus } from "@/components/admin/ui";
+import { OrderTimeline } from "@/components/admin/orders/status-timeline";
 import { AdminSheet } from "@/components/admin/shell/admin-sheet";
 import { CopyTile } from "@/components/admin/shell/copy-tile";
 import { OrderReply } from "@/components/admin/shell/order-reply";
 import { entryInitials } from "@/components/admin/shell/initials";
 import { ListColumn, type ListEntry, type ListTab } from "@/components/admin/shell/list-column";
 import { adminLabels } from "@/components/admin/labels";
-import { getOrders, getOrderStatusCounts } from "@/lib/admin-queries";
+import { getOrders, getOrderStatusCounts, listOrderTimeline } from "@/lib/admin-queries";
 import { listOrderMessages } from "@/lib/order-messages";
 import { requireStaff } from "@/lib/admin-session";
 import { ORDER_TRANSITIONS } from "@/lib/order-guards";
 import { ORDER_STATUSES } from "@/lib/order-status";
 import { getRequestLocale } from "@/lib/request-locale";
 
-import { saveOrderReply, updateOrderStatus } from "./actions";
+import { bulkOrderStatus, saveOrderReply, updateOrderStatus } from "./actions";
 
 /**
  * Заказы в языке «тёмной почты»: слева список заявок, в центре — выбранная,
@@ -26,7 +27,7 @@ import { saveOrderReply, updateOrderStatus } from "./actions";
 export default async function AdminOrdersPage({
   searchParams,
 }: {
-  searchParams: Promise<{ status?: string; order?: string }>;
+  searchParams: Promise<{ status?: string; order?: string; saved?: string; error?: string }>;
 }) {
   const staff = await requireStaff();
 
@@ -52,6 +53,8 @@ export default async function AdminOrdersPage({
   ]);
   const t = adminLabels(locale);
   const { order: orderParam, status } = query;
+  const saved = query.saved === "1";
+  const error = typeof query.error === "string" && query.error ? query.error : null;
   const filter =
     typeof status === "string" && (ORDER_STATUSES as readonly string[]).includes(status) ? status : undefined;
   const totalByStatus = new Map(counts.map((item) => [item.status, item.count]));
@@ -73,6 +76,11 @@ export default async function AdminOrdersPage({
   // Переписка уже пришла вместе с заказом, если он выбран в ссылке. Для
   // заказа «по умолчанию» (первый в списке) её id известен только теперь.
   const messages = presetMessages ?? (selected ? await listOrderMessages(selected.id) : []);
+  // История шагов: журнал активности по этому заказу, самый старый шаг первым.
+  const timeline = selected ? await listOrderTimeline(selected.id) : [];
+
+  // Адрес списка без выбранного заказа: к нему возвращаются формы шторки.
+  const listHref = filter ? `/admin/orders?status=${filter}` : "/admin/orders";
 
   const tabs: ListTab[] = [
     { id: "all", label: t.dashboard.table.tabsAll, href: "/admin/orders" },
@@ -100,7 +108,7 @@ export default async function AdminOrdersPage({
   const totalOfStatuses = [...totalByStatus.entries()].reduce((sum, [, count]) => sum + count, 0);
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col lg:h-[calc(100svh-1.25rem)] lg:flex-row lg:overflow-hidden">
+    <div className="flex min-h-0 flex-1 flex-col lg:h-[var(--admin-viewport)] lg:flex-row lg:overflow-hidden">
       <ListColumn
         heading={t.nav.orders}
         searchPlaceholder={t.dashboard.table.search}
@@ -109,6 +117,25 @@ export default async function AdminOrdersPage({
         entries={entries}
         activeId={selected?.id}
         emptyLabel={t.table.empty}
+        bulk={
+          canEdit
+            ? {
+                action: bulkOrderStatus,
+                // Только переходы, которые правила разрешают из большинства
+                // открытых статусов. «В работу» и «Выполнен» требуют оплаты,
+                // поэтому пачкой они почти всегда пропускались бы.
+                options: [
+                  { value: "negotiating", label: t.orders.bulkTake },
+                  { value: "cancelled", label: t.orders.bulkCancel },
+                ],
+                summary: t.orders.bulkSelected,
+                clear: t.orders.bulkClear,
+                busy: t.common.saving,
+                selectLabel: t.orders.bulkSelect,
+                hint: t.orders.bulkHint,
+              }
+            : undefined
+        }
       />
 
       <div className="admin-sheet-split relative flex min-w-0 flex-1 flex-col xl:flex-row">
@@ -192,28 +219,42 @@ export default async function AdminOrdersPage({
                 </ul>
               </div>
 
-              {/* Переходы статуса берутся из правил жизненного цикла, а не
-                  из вёрстки: подсказка совпадает с тем, что разрешит сервер. */}
-              <div className="admin-card flex flex-col gap-2 p-4">
-                <p className="admin-label mb-1">
-                  {t.orders.nextStep}
-                </p>
-                <div className="flex flex-wrap gap-1.5">
-                  {(ORDER_TRANSITIONS[selected.status] ?? []).length === 0 ? (
-                    <AdminChip>{t.orders.finalStatus}</AdminChip>
-                  ) : (
-                    (ORDER_TRANSITIONS[selected.status] ?? []).map((value) => (
-                      <AdminChip key={value}>{statusLabel(value)}</AdminChip>
-                    ))
-                  )}
-                </div>
-              </div>
+              {/* История шагов: что уже произошло с заказом и кто это сделал. */}
+              <OrderTimeline
+                events={timeline}
+                createdAt={selected.createdAt}
+                currentStatus={selected.status}
+                labels={{
+                  created: t.orders.timelineCreated,
+                  statusChanged: t.orders.timelineStatus,
+                  replySaved: t.orders.timelineReply,
+                  noteSaved: t.orders.noteSaved,
+                  noActor: "",
+                  empty: t.orders.timelineEmpty,
+                  statusTitle: t.orders.timeline,
+                  statuses: t.statuses,
+                }}
+                dateTime={dateTime}
+                emptyLabel={t.orders.timelineEmpty}
+              />
 
-              <div className="admin-card flex flex-col gap-2 p-4">
-                <p className="admin-label mb-1">
-                  {t.orders.filter}
+              {/* Запрос клиента: описание, срок и служебная заметка. Раньше на
+                  этом месте стоял дубль фильтра — он уже есть в колонке списка. */}
+              <div className="admin-card flex flex-col gap-2.5 p-4">
+                <div className="flex items-center justify-between gap-3">
+                  <p className="admin-label">{t.orders.request}</p>
+                  <span className="text-[11px] text-on-surface-variant">
+                    {t.orders.deadline}:{" "}
+                    {selected.deadline ? dateOnly.format(new Date(selected.deadline)) : t.orders.noDeadline}
+                  </span>
+                </div>
+                <p className="text-[13px] leading-relaxed text-on-surface">
+                  {selected.description || t.orders.noDescription}
                 </p>
-                <div className="flex flex-wrap gap-1.5">
+                {selected.note ? (
+                  <p className="text-[11px] leading-relaxed text-on-surface-variant">{selected.note}</p>
+                ) : null}
+                <div className="mt-1 flex flex-wrap gap-1.5">
                   {ORDER_STATUSES.filter((value) => totalByStatus.get(value)).map((value) => (
                     <Link key={value} href={`/admin/orders?status=${value}`}>
                       <AdminChip>{`${statusLabel(value)} · ${totalByStatus.get(value)}`}</AdminChip>
@@ -232,6 +273,7 @@ export default async function AdminOrdersPage({
             hint={selected.customer || t.overview.emptyCustomer}
             cancelLabel={t.orders.cancel}
             primaryLabel={canEdit ? t.table.save : undefined}
+            busyLabel={t.common.saving}
             formId="order-status-form"
             quickActions={
               <>
@@ -259,20 +301,29 @@ export default async function AdminOrdersPage({
             }
           >
             <div className="flex flex-col gap-3.5">
+              {/* Отклик на сохранение: без него кнопка шторки выглядела немой. */}
+              {saved ? <AdminStatus tone="success">{t.orders.statusSaved}</AdminStatus> : null}
+              {error ? <AdminStatus tone="error">{error}</AdminStatus> : null}
+
               {canEdit ? (
                 <AdminForm id="order-status-form" action={updateOrderStatus} className="flex flex-col gap-3.5">
                   <input type="hidden" name="orderId" value={selected.id} />
+                  {/* Адрес списка: после сохранения человек остаётся в фильтре. */}
+                  <input type="hidden" name="returnTo" value={listHref} />
                   <div className="grid grid-cols-2 gap-2.5">
                     <label className="admin-label" htmlFor="order-status">
                       {t.table.status}
                       <span className="relative mt-1.5 flex items-center">
+                        {/* В списке только текущий статус и разрешённые шаги:
+                            выбрать заведомо недопустимый переход нельзя, а
+                            подсказка объясняет, куда заказ может пойти. */}
                         <select
                           id="order-status"
                           name="status"
                           defaultValue={selected.status}
                           className="admin-field h-10 appearance-none pr-8"
                         >
-                          {ORDER_STATUSES.map((value) => (
+                          {[selected.status, ...(ORDER_TRANSITIONS[selected.status] ?? [])].map((value) => (
                             <option key={value} value={value}>
                               {statusLabel(value)}
                             </option>
@@ -343,7 +394,9 @@ export default async function AdminOrdersPage({
                         <AdminSubmit
                           key={value}
                           idle={statusLabel(value)}
-                          name="status"
+                          /* Своё имя поля: у формы уже есть `status` в селекте,
+                             и при отправке кнопкой дубль перекрывал бы её значение. */
+                          name="nextStatus"
                           value={value}
                           className="admin-btn admin-btn-ghost h-8 px-3 text-[11px]"
                         />
@@ -373,6 +426,7 @@ export default async function AdminOrdersPage({
                   body: t.orders.replyBody,
                   open: t.orders.replyOpen,
                   save: t.orders.replySave,
+                  saving: t.orders.replySaving,
                   placeholder: t.orders.replyPlaceholder,
                   history: t.orders.replySaved,
                   empty: t.orders.replyNoAddress,

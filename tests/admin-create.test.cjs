@@ -208,11 +208,11 @@ test("create actions log the new record and redirect to its card", async () => {
 test("create actions send validation errors back to the empty form", async () => {
   await assert.rejects(
     () => serviceActions.createService(form({ title: "x", basePrice: 500, priceType: "from", category: "small" })),
-    /\/admin\/services\/new\?error=/,
+    /\/admin\/services\?service=new&error=/,
   );
   await assert.rejects(
     () => productActions.createProduct(form({ name: "Товар", price: 10, stock: 2.5 })),
-    /\/admin\/products\/new\?error=/,
+    /\/admin\/products\?product=new&error=/,
   );
   const [services] = await database.rows(`select count(*) as total from services`);
   assert.equal(Number(services.total), 0);

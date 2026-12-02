@@ -280,8 +280,8 @@ test("Hero138: утверждение на холсте, два действия
     path.resolve(__dirname, "../components/blocks/hero138.tsx"),
     "utf8",
   );
-  assert.match(heroSource, /<GlowLayer preset="hero"/, "у экрана свой пресет света");
-  assert.equal((heroSource.match(/<GlowLayer/g) ?? []).length, 1, "фон первого экрана — один слой");
+  assert.match(heroSource, /<AuroraLayer preset="hero"/, "у экрана свой пресет света");
+  assert.equal((heroSource.match(/<AuroraLayer/g) ?? []).length, 1, "фон первого экрана — один слой");
   assert.doesNotMatch(heroSource, /GradientField|radial-gradient/, "CSS-поля и кругов нет");
   assert.equal(view.root.findAll((node) => node.props?.className?.includes?.("pip-glass")).length, 0, "стеклянных плашек нет");
   act(() => view.unmount());
@@ -1988,10 +1988,15 @@ test("меню шапки не закрывается при выходе кур
   assert.match(navbar, /}, 160\);/, "закрытие откладывается на 160 мс");
   assert.match(navbar, /onPointerLeave=\{closeSectionDeferred\}/, "уход с триггера закрывает с задержкой");
 
-  // Мимо панели — закрываем сразу: под шапкой лежит зона закрытия.
-  assert.match(navbar, /data-mega-dismiss=""/, "под шапкой есть зона закрытия");
-  assert.match(navbar, /onPointerEnter=\{\(\) => setOpenSection\(""\)\}/, "наведение мимо панели закрывает меню");
-  assert.match(navbar, /onPointerDown=\{\(\) => setOpenSection\(""\)\}/, "клик мимо панели закрывает меню");
+  // Мимо панели — закрываем сразу, но без зоны-перехватчика: слушаем документ,
+  // поэтому клик закрывает меню и в то же время доходит до страницы.
+  assert.doesNotMatch(navbar, /data-mega-dismiss/, "полноэкранной зоны закрытия в разметке нет");
+  assert.match(navbar, /document\.addEventListener\("pointerdown", onPointerDown\)/, "клик мимо ловит документ");
+  assert.match(
+    navbar,
+    /headerRef\.current\?\.contains\(target\)/,
+    "клик внутри шапки и панели меню не закрывает",
+  );
 });
 
 

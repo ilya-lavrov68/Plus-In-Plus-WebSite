@@ -7,7 +7,7 @@ import {
   type DownloadCopy,
 } from "@/components/site/line-launcher-download";
 import { InlineMarkdown } from "@/components/site/inline-markdown";
-import { GlowLayer } from "@/components/site/glow-layer";
+import { AuroraLayer } from "@/components/site/aurora-layer";
 import { ProductDownloads } from "@/components/site/product-downloads";
 import { Button } from "@/components/ui/button";
 import { formatChangelogDate } from "@/lib/changelog-format";
@@ -104,7 +104,7 @@ export async function LineLauncherView() {
   return (
     <div className="relative isolate bg-background">
       {/* Свет тот же, что был у страницы продукта: тон даёт только шейдер. */}
-      <GlowLayer preset="product" intensity={0.5} />
+      <AuroraLayer preset="product" intensity={0.5} />
       {/* Один фон на всю страницу: без швов между секциями и без повторов. */}
       <section className="relative border-0 pt-16 pb-20 md:pt-24 md:pb-28">
         <div className="container relative z-10">

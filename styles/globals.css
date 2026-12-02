@@ -766,10 +766,20 @@
    * отдельными панелями с общим скруглением. Никаких градиентных подложек и
    * теней: только шаг тона и волосяная кромка.
    */
+  /*
+   * Высота рабочей области: окно минус отступ каркаса. Отступ объявлен здесь
+   * один раз, поэтому страницы берут готовую переменную, а не повторяют
+   * `calc(100svh - 1.25rem)` каждая по-своему.
+   */
+  .admin-md {
+    --admin-frame-gap: 0.625rem;
+    --admin-viewport: calc(100svh - var(--admin-frame-gap) * 2);
+  }
+
   .admin-md .admin-shell {
     display: flex;
-    gap: 0.625rem;
-    padding: 0.625rem;
+    gap: var(--admin-frame-gap);
+    padding: var(--admin-frame-gap);
     min-height: 100svh;
     background-color: var(--admin-canvas);
   }
@@ -781,6 +791,16 @@
     flex-shrink: 0;
     flex-direction: column;
     border-radius: var(--radius-xl);
+    transition: width 180ms var(--pip-motion-hover);
+  }
+
+  /*
+   * Свёрнутая панель: на широком экране от неё остаётся узкий рельс с кнопкой
+   * возврата. Рабочая область забирает освободившуюся ширину — панель не
+   * «исчезает», а именно сворачивается.
+   */
+  .admin-md .admin-sidebar[data-collapsed="true"] {
+    width: 3.25rem;
   }
 
   /* Нижний док главных разделов: пилюля на стекле. */
@@ -817,6 +837,31 @@
     background-color: var(--admin-workspace);
     overflow-y: auto;
     overflow-x: hidden;
+  }
+
+  /*
+   * Главная кнопка шторки, пока её форма в полёте.
+   *
+   * Форма живёт внутри `children`, кнопка — в шапке шторки, поэтому React-хук
+   * состояния формы до неё не достаёт. `AdminForm` ставит `aria-busy` на саму
+   * форму, а `:has()` переносит это состояние на кнопку: подпись меняется на
+   * индикатор, повторный клик не проходит.
+   */
+  .admin-md .admin-sheet:has(form[aria-busy="true"]) [data-sheet-primary] {
+    pointer-events: none;
+    opacity: 0.7;
+  }
+
+  .admin-md [data-sheet-primary] [data-sheet-busy] {
+    display: none;
+  }
+
+  .admin-md .admin-sheet:has(form[aria-busy="true"]) [data-sheet-primary] [data-sheet-idle] {
+    display: none;
+  }
+
+  .admin-md .admin-sheet:has(form[aria-busy="true"]) [data-sheet-primary] [data-sheet-busy] {
+    display: inline-flex;
   }
 
   /* Колонка-список: вторая плоскость окна, чуть светлее рабочей области. */

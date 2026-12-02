@@ -8,6 +8,7 @@ import { requireAdmin } from "@/lib/admin-session";
 import { applyCoverChange, coverFileFrom } from "@/lib/cover-images";
 import { insertService, ServiceRuleError, updateService } from "@/lib/service-rules";
 import { UploadValidationError } from "@/lib/uploads";
+import { returnTo, withParams } from "@/lib/admin-return";
 
 function field(formData: FormData, name: string): string {
   return String(formData.get(name) ?? "").trim();
@@ -16,6 +17,8 @@ function field(formData: FormData, name: string): string {
 function checkbox(formData: FormData, name: string): boolean {
   return formData.get(name) === "on" || formData.get(name) === "true";
 }
+
+
 
 /**
  * Сохранение услуги из админки. Доступно только ADMIN/FOUNDER, цена
@@ -27,6 +30,7 @@ export async function saveService(formData: FormData): Promise<void> {
 
   const id = field(formData, "id");
   if (!id) return;
+  const back = returnTo(formData, "/admin/services");
 
   const title = field(formData, "title");
   const basePrice = Number(field(formData, "basePrice").replace(",", "."));
@@ -35,10 +39,10 @@ export async function saveService(formData: FormData): Promise<void> {
   const category = field(formData, "category") === "large" ? "large" : "small";
 
   if (title.length < 2 || title.length > 120) {
-    redirect(`/admin/services/${encodeURIComponent(id)}?error=${encodeURIComponent("Название: от 2 до 120 символов.")}`);
+    redirect(withParams(back, { service: id, error: "Название: от 2 до 120 символов." }));
   }
   if (!Number.isFinite(basePrice) || basePrice < 0 || basePrice > 100_000_000) {
-    redirect(`/admin/services/${encodeURIComponent(id)}?error=${encodeURIComponent("Цена: от 0 до 100 000 000 ₽.")}`);
+    redirect(withParams(back, { service: id, error: "Цена: от 0 до 100 000 000 ₽." }));
   }
 
   try {
@@ -57,7 +61,7 @@ export async function saveService(formData: FormData): Promise<void> {
   } catch (error) {
     if (error instanceof ServiceRuleError) {
       revalidatePath("/admin/services");
-      redirect(`/admin/services/${encodeURIComponent(id)}?error=${encodeURIComponent(error.message)}`);
+      redirect(withParams(back, { service: id, error: error.message }));
     }
     throw error;
   }
@@ -70,7 +74,7 @@ export async function saveService(formData: FormData): Promise<void> {
     });
   } catch (error) {
     if (error instanceof UploadValidationError) {
-      redirect(`/admin/services/${encodeURIComponent(id)}?error=${encodeURIComponent(error.message)}`);
+      redirect(withParams(back, { service: id, error: error.message }));
     }
     throw error;
   }
@@ -87,17 +91,18 @@ export async function saveService(formData: FormData): Promise<void> {
   revalidatePath("/services");
   revalidatePath("/services");
   revalidatePath("/");
-  redirect(`/admin/services/${encodeURIComponent(id)}?saved=1`);
+  redirect(withParams(back, { service: id, saved: "1" }));
 }
 
 /**
- * Создание услуги. Форма живёт на /admin/services/new; после сохранения
- * открывается карточка, чтобы сразу видеть результат правил каталога.
+ * Создание услуги из шторки списка: после сохранения открывается тот же
+ * материал в шторке, чтобы сразу видеть результат правил каталога.
  */
 export async function createService(formData: FormData): Promise<void> {
   const admin = await requireAdmin();
   if (!admin) return;
 
+  const back = returnTo(formData, "/admin/services");
   const title = field(formData, "title");
   const basePrice = Number(field(formData, "basePrice").replace(",", "."));
   const sortOrder = Number(field(formData, "sortOrder") || "0");
@@ -125,7 +130,7 @@ export async function createService(formData: FormData): Promise<void> {
       if (error instanceof UploadValidationError) {
         // Запись уже создана: ошибку показываем в её карточке, а не на пустой
         // форме, иначе админ заполнит всё заново и получит дубль.
-        redirect(`/admin/services/${encodeURIComponent(id)}?error=${encodeURIComponent(error.message)}`);
+        redirect(withParams(back, { service: id, error: error.message }));
       }
       throw error;
     }
@@ -142,10 +147,10 @@ export async function createService(formData: FormData): Promise<void> {
     revalidatePath("/services");
     revalidatePath("/services");
     revalidatePath("/");
-    redirect(`/admin/services/${encodeURIComponent(id)}?saved=1`);
+    redirect(withParams(back, { service: id, saved: "1" }));
   } catch (error) {
     if (error instanceof ServiceRuleError) {
-      redirect(`/admin/services/new?error=${encodeURIComponent(error.message)}`);
+      redirect(withParams(back, { service: "new", error: error.message }));
     }
     throw error;
   }

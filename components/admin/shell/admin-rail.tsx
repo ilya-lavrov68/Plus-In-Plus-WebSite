@@ -2,12 +2,13 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { usePathname, useSearchParams } from "next/navigation";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import {
   Activity,
   Boxes,
   CalendarDays,
   CheckCheck,
+  Columns3,
   ChevronDown,
   Circle,
   ExternalLink,
@@ -19,6 +20,8 @@ import {
   LogOut,
   Menu,
   Package,
+  PanelLeftClose,
+  PanelLeftOpen,
   Plus,
   Rocket,
   Settings,
@@ -28,6 +31,8 @@ import {
   type LucideIcon,
 } from "lucide-react";
 
+import { logout } from "@/app/actions/auth";
+import { AdminCommandTrigger } from "@/components/admin/shell/command-menu";
 import { cn } from "@/lib/utils";
 
 export interface RailItem {
@@ -56,6 +61,7 @@ const ICONS: Record<string, LucideIcon> = {
   "/admin": LayoutDashboard,
   "/admin/orders": ShoppingCart,
   "/admin/tasks": ListChecks,
+  "/admin/tasks?board=1": Columns3,
   "/admin/tasks?view=done": CheckCheck,
   "/admin/services": Boxes,
   "/admin/products": Package,
@@ -70,9 +76,9 @@ const ICONS: Record<string, LucideIcon> = {
 
 const QUICK_CREATE = [
   { href: "/admin/tasks", label: "Задача" },
-  { href: "/admin/services/new", label: "Услуга" },
-  { href: "/admin/products/new", label: "Продукт" },
-  { href: "/admin/posts/new", label: "Запись" },
+  { href: "/admin/services?service=new", label: "Услуга" },
+  { href: "/admin/products?product=new", label: "Продукт" },
+  { href: "/admin/posts?post=new", label: "Запись" },
 ];
 
 /** Иконка пункта: сначала полная ссылка, затем раздел, и только потом точка. */
@@ -85,6 +91,34 @@ function pathMatches(href: string, pathname: string) {
   return href === "/admin"
     ? pathname === "/admin"
     : pathname === base || pathname.startsWith(`${base}/`);
+}
+
+const RAIL_KEY = "pip-admin-rail";
+const railListeners = new Set<() => void>();
+
+function subscribeRailCollapsed(onChange: () => void) {
+  railListeners.add(onChange);
+  return () => {
+    railListeners.delete(onChange);
+  };
+}
+
+function railCollapsedSnapshot() {
+  try {
+    return window.localStorage.getItem(RAIL_KEY) === "collapsed";
+  } catch {
+    // Приватный режим без хранилища: панель остаётся раскрытой.
+    return false;
+  }
+}
+
+function setRailCollapsed(next: boolean) {
+  try {
+    window.localStorage.setItem(RAIL_KEY, next ? "collapsed" : "open");
+  } catch {
+    // Запоминать некуда — состояние всё равно применится в этой вкладке.
+  }
+  for (const listener of railListeners) listener();
 }
 
 /**
@@ -131,6 +165,8 @@ export function AdminRail({
   navLabel,
   quickCreateHint,
   toggleLabel,
+  collapseLabel,
+  searchLabel,
   dockLabel,
 }: {
   sections: RailSection[];
@@ -139,17 +175,45 @@ export function AdminRail({
   navLabel: string;
   quickCreateHint: string;
   toggleLabel: string;
+  /** Подпись кнопки «свернуть панель». */
+  collapseLabel: string;
+  /** Подпись кнопки поиска: она открывает командную палитру. */
+  searchLabel: string;
   /** Подпись группы в подвале панели: у простого сайдбара она не нужна. */
   dockLabel?: string;
 }) {
   const { active, activeItemHref } = useActiveSection(sections);
+  const router = useRouter();
   const [open, setOpen] = React.useState(false);
+  /*
+   * Выход — серверный экшен, а не ссылка: страницы /logout нет, и переход по
+   * такой ссылке упирался в 404 (а предзагрузка ещё и сыпала ошибками в
+   * консоль). Кнопка не должна жать дважды, пока сессия закрывается.
+   */
+  const [loggingOut, setLoggingOut] = React.useState(false);
+  const handleLogout = async () => {
+    if (loggingOut) return;
+    setLoggingOut(true);
+    const result = await logout();
+    if (!result.ok) {
+      setLoggingOut(false);
+      return;
+    }
+    router.replace("/login");
+    router.refresh();
+  };
   // Раскрытая группа: по умолчанию та, в которой находится посетитель. При
   // переходе группа открывается сама — состояние выводится из пути, а не
   // синхронизируется эффектом.
   const [manualKey, setManualKey] = React.useState<string | null>(null);
   const expandedKey = manualKey === null ? (active?.key ?? "") : manualKey;
   const initials = (user.email.split("@")[0] ?? "PIP").slice(0, 2).toUpperCase();
+
+  // Свёрнутый сайдбар: на широком экране панель можно убрать в узкий рельс.
+  // Состояние живёт в localStorage и читается как внешний источник — поэтому
+  // разметка на сервере и после гидрации совпадает, а лишних рендеров нет.
+  const collapsed = React.useSyncExternalStore(subscribeRailCollapsed, railCollapsedSnapshot, () => false);
+  const toggleCollapsed = () => setRailCollapsed(!collapsed);
 
   const body = (
     <>
@@ -173,9 +237,27 @@ export function AdminRail({
         >
           <X className="size-4" aria-hidden="true" />
         </button>
+        {/*
+          Свернуть панель на широком экране: рабочая область получает всю
+          ширину, а вернуть панель можно той же кнопкой из узкого рельса.
+        */}
+        <button
+          type="button"
+          aria-label={collapseLabel}
+          aria-expanded={!collapsed}
+          aria-controls="admin-rail-body"
+          onClick={toggleCollapsed}
+          className="hidden size-8 shrink-0 place-items-center rounded-[var(--radius-sm)] text-on-surface-variant transition-colors hover:bg-white/[0.06] hover:text-on-surface lg:grid"
+        >
+          <PanelLeftClose className="size-4" aria-hidden="true" />
+        </button>
       </div>
 
       <div className="mt-3 px-3">
+        <AdminCommandTrigger label={searchLabel} />
+      </div>
+
+      <div className="mt-1.5 px-3">
         <QuickCreate hint={quickCreateHint} />
       </div>
 
@@ -318,13 +400,17 @@ export function AdminRail({
         >
           {initials}
         </span>
-        <Link
-          href="/logout"
+        <button
+          type="button"
+          onClick={handleLogout}
+          disabled={loggingOut}
+          aria-busy={loggingOut}
           aria-label={user.roleLabel}
-          className="grid size-7 shrink-0 place-items-center rounded-[var(--radius-sm)] text-on-surface-variant transition-colors hover:bg-white/[0.08] hover:text-on-surface focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+          title={user.roleLabel}
+          className="grid size-7 shrink-0 place-items-center rounded-[var(--radius-sm)] text-on-surface-variant transition-colors hover:bg-white/[0.08] hover:text-on-surface focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:opacity-50"
         >
           <LogOut className="size-3.5" aria-hidden="true" />
-        </Link>
+        </button>
       </div>
     </>
   );
@@ -350,8 +436,25 @@ export function AdminRail({
         </Link>
       </div>
 
-      <aside className="admin-sidebar hidden lg:flex" aria-label={navLabel}>
-        {body}
+      <aside
+        className="admin-sidebar hidden lg:flex"
+        aria-label={navLabel}
+        data-collapsed={collapsed ? "true" : "false"}
+        id="admin-rail-body"
+      >
+        {collapsed ? (
+          <button
+            type="button"
+            aria-label={collapseLabel}
+            aria-expanded={false}
+            onClick={toggleCollapsed}
+            className="mx-auto mt-3 grid size-8 place-items-center rounded-[var(--radius-sm)] text-on-surface-variant transition-colors hover:bg-white/[0.06] hover:text-on-surface"
+          >
+            <PanelLeftOpen className="size-4" aria-hidden="true" />
+          </button>
+        ) : (
+          body
+        )}
       </aside>
 
       {open ? (

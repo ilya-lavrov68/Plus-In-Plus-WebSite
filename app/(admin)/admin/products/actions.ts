@@ -8,6 +8,7 @@ import { requireAdmin } from "@/lib/admin-session";
 import { applyCoverChange, coverFileFrom } from "@/lib/cover-images";
 import { insertProduct, ProductRuleError, updateProduct } from "@/lib/product-rules";
 import { UploadValidationError } from "@/lib/uploads";
+import { returnTo, withParams } from "@/lib/admin-return";
 
 function field(formData: FormData, name: string): string {
   return String(formData.get(name) ?? "").trim();
@@ -24,9 +25,10 @@ export async function saveProduct(formData: FormData): Promise<void> {
   const id = field(formData, "id");
   if (!id) return;
 
+  const back = returnTo(formData, "/admin/products");
   const name = field(formData, "name");
   if (name.length < 2 || name.length > 120) {
-    redirect(`/admin/products/${encodeURIComponent(id)}?error=${encodeURIComponent("Название: от 2 до 120 символов.")}`);
+    redirect(withParams(back, { product: id, error: "Название: от 2 до 120 символов." }));
   }
 
   try {
@@ -43,7 +45,7 @@ export async function saveProduct(formData: FormData): Promise<void> {
   } catch (error) {
     if (error instanceof ProductRuleError) {
       revalidatePath("/admin/products");
-      redirect(`/admin/products/${encodeURIComponent(id)}?error=${encodeURIComponent(error.message)}`);
+      redirect(withParams(back, { product: id, error: error.message }));
     }
     throw error;
   }
@@ -56,7 +58,7 @@ export async function saveProduct(formData: FormData): Promise<void> {
     });
   } catch (error) {
     if (error instanceof UploadValidationError) {
-      redirect(`/admin/products/${encodeURIComponent(id)}?error=${encodeURIComponent(error.message)}`);
+      redirect(withParams(back, { product: id, error: error.message }));
     }
     throw error;
   }
@@ -71,7 +73,7 @@ export async function saveProduct(formData: FormData): Promise<void> {
 
   revalidatePath("/admin/products");
   revalidatePath("/services");
-  redirect(`/admin/products/${encodeURIComponent(id)}?saved=1`);
+  redirect(withParams(back, { product: id, saved: "1" }));
 }
 
 /** Создание товара: цена в рублях, остаток — целое число. */
@@ -79,6 +81,7 @@ export async function createProduct(formData: FormData): Promise<void> {
   const admin = await requireAdmin();
   if (!admin) return;
 
+  const back = returnTo(formData, "/admin/products");
   const name = field(formData, "name");
 
   try {
@@ -98,7 +101,7 @@ export async function createProduct(formData: FormData): Promise<void> {
       if (error instanceof UploadValidationError) {
         // Запись уже создана: ошибку показываем в её карточке, а не на пустой
         // форме, иначе админ заполнит всё заново и получит дубль.
-        redirect(`/admin/products/${encodeURIComponent(id)}?error=${encodeURIComponent(error.message)}`);
+        redirect(withParams(back, { product: id, error: error.message }));
       }
       throw error;
     }
@@ -113,10 +116,10 @@ export async function createProduct(formData: FormData): Promise<void> {
 
     revalidatePath("/admin/products");
     revalidatePath("/services");
-    redirect(`/admin/products/${encodeURIComponent(id)}?saved=1`);
+    redirect(withParams(back, { product: id, saved: "1" }));
   } catch (error) {
     if (error instanceof ProductRuleError) {
-      redirect(`/admin/products/new?error=${encodeURIComponent(error.message)}`);
+      redirect(withParams(back, { product: "new", error: error.message }));
     }
     throw error;
   }

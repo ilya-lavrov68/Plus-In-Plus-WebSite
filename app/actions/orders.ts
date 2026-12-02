@@ -246,7 +246,7 @@ export async function createOrder(data: CreateOrderInput) {
     total: 0,
     finalPrice: null,
     services: orderedServices.map((service) => ({
-      id: `${created!.id}:${service.id}`,
+      id: `${created.id}:${service.id}`,
       serviceId: service.id,
       quantity: 1,
       service: {

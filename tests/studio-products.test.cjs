@@ -39,7 +39,7 @@ test("страница продукта — шаблон, а не отдельн
   for (const section of ["contactCta", "whatsNew", "aboutTitle"]) {
     assert.ok(view.includes(section), `в шаблоне есть секция ${section}`);
   }
-  assert.match(view, /<GlowLayer preset="product"/, "фон шаблона — тот же, что у Line Launcher");
+  assert.match(view, /<AuroraLayer preset="product"/, "фон шаблона — тот же, что у Line Launcher");
 });
 
 test("история версий подтягивается из репозитория продукта", () => {
@@ -162,16 +162,17 @@ test("главная: первый экран с одной фразой и бл
   assert.match(read("messages/ru.json"), /heroLine/, "фраза переводится");
 });
 
-test("фон продукта — один слой шейдера, без редактора градиентов", () => {
+test("фон продукта — одна градиентная подложка, без редактора градиентов", () => {
   // Решение владельца: и редактор ссылок, и CSS-поле отменены. Страница
-  // продукта получает тот же живой свет, что и первый экран.
+  // продукта получает тот же свет, что и первый экран: линейные переливы и
+  // вуаль с размытием.
   for (const file of [
     "components/site/product-template-view.tsx",
     "components/site/line-launcher-view.tsx",
   ]) {
     const source = read(file);
-    assert.match(source, /<GlowLayer preset="product"/, `${file}: свет продукта`);
-    assert.equal((source.match(/<GlowLayer/g) ?? []).length, 1, `${file}: фон один на страницу`);
+    assert.match(source, /<AuroraLayer preset="product"/, `${file}: свет продукта`);
+    assert.equal((source.match(/<AuroraLayer/g) ?? []).length, 1, `${file}: фон один на страницу`);
     assert.doesNotMatch(source, /backgroundUrl|linkConfig/, `${file}: ссылки на редактор нет`);
     assert.doesNotMatch(source, /GradientField|radial-gradient/, `${file}: CSS-поля нет`);
   }

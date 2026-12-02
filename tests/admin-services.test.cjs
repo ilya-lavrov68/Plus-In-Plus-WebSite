@@ -262,11 +262,11 @@ test("saveService validates input and reports the reason", async () => {
   await insertService();
   await assert.rejects(
     () => saveService(form({ id: "svc-sign", title: "X", basePrice: 100 })),
-    /redirect:\/admin\/services\/svc-sign\?error=/,
+    /redirect:\/admin\/services\?service=svc-sign&error=/,
   );
   await assert.rejects(
     () => saveService(form({ id: "svc-sign", title: "Valid name", basePrice: -5 })),
-    /redirect:\/admin\/services\/svc-sign\?error=/,
+    /redirect:\/admin\/services\?service=svc-sign&error=/,
   );
   const [row] = await database.rows(`select title from services where id = 'svc-sign'`);
   assert.equal(row.title, "Sign Design");
@@ -290,7 +290,7 @@ test("saveService writes the service, logs the action and revalidates the site",
           isActive: "on",
         }),
       ),
-    /redirect:\/admin\/services\/svc-sign\?saved=1/,
+    /redirect:\/admin\/services\?service=svc-sign&saved=1/,
   );
 
   const [row] = await database.rows(`select title, category, base_price from services where id = 'svc-sign'`);
@@ -326,7 +326,7 @@ test("saveService blocks a price change when active orders exist", async () => {
           isActive: "on",
         }),
       ),
-    /redirect:\/admin\/services\/svc-sign\?error=/,
+    /redirect:\/admin\/services\?service=svc-sign&error=/,
   );
   const [row] = await database.rows(`select base_price from services where id = 'svc-sign'`);
   assert.equal(Number(row.base_price), 500000);

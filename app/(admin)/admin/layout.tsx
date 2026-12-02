@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { NextIntlClientProvider } from "next-intl";
 
 import { AdminRail, type RailSection } from "@/components/admin/shell/admin-rail";
+import { AdminCommandMenu } from "@/components/admin/shell/command-menu";
 import { adminLabels } from "@/components/admin/labels";
 import { ChunkRecovery } from "@/components/site/chunk-recovery";
 import { Providers } from "@/app/providers";
@@ -64,6 +65,7 @@ export default async function AdminLayout({ children }: { children: ReactNode })
       href: "/admin/tasks",
       items: [
         { href: "/admin/tasks", label: t.tasks.calendar },
+        { href: "/admin/tasks?board=1", label: t.tasks.board },
         { href: "/admin/tasks?view=done", label: t.tasks.done },
       ],
     },
@@ -99,6 +101,39 @@ export default async function AdminLayout({ children }: { children: ReactNode })
     },
   ].filter((section) => section.items.length > 0 || section.key === "overview" || section.key === "orders");
 
+  /**
+   * Записи командной палитры.
+   *
+   * Источник тот же, что у сайдбара: разделы и их страницы. Отдельного списка
+   * адресов нет — иначе палитра и навигация разошлись бы при первой правке.
+   * Сверху — переходы по разделам, ниже — их страницы, в конце — создание.
+   */
+  const commandEntries = [
+    ...sections
+      .filter((section) => section.items.length > 0 && section.href !== section.items[0]?.href)
+      .map((section) => ({
+        href: section.href,
+        label: section.label,
+        group: t.shell.searchJump,
+      })),
+    ...sections.flatMap((section) =>
+      section.items.map((item) => ({
+        href: item.href,
+        label: item.label,
+        group: t.shell.searchJump,
+        hint: section.label,
+      })),
+    ),
+    ...(staff.isAdmin
+      ? [
+          { href: "/admin/tasks", label: t.tasks.newTask, group: t.shell.searchCreate },
+          { href: "/admin/services?service=new", label: t.shell.newService, group: t.shell.searchCreate },
+          { href: "/admin/products?product=new", label: t.shell.newProduct, group: t.shell.searchCreate },
+          { href: "/admin/posts?post=new", label: t.shell.newPost, group: t.shell.searchCreate },
+        ]
+      : []),
+  ];
+
   return (
     <html lang={locale} data-locale={locale} className="dark" data-scroll-behavior="smooth">
       <head>
@@ -121,6 +156,13 @@ export default async function AdminLayout({ children }: { children: ReactNode })
             >
               {t.shell.skip}
             </a>
+            <AdminCommandMenu
+              entries={commandEntries}
+              label={t.shell.searchLabel}
+              placeholder={t.shell.searchPlaceholder}
+              emptyLabel={t.shell.searchEmpty}
+              createGroup={t.shell.searchCreate}
+            />
             <div className="admin-shell flex-col lg:flex-row">
               <AdminRail
                 sections={sections}
@@ -129,10 +171,12 @@ export default async function AdminLayout({ children }: { children: ReactNode })
                 navLabel={t.shell.title}
                 quickCreateHint={t.shell.quickCreate}
                 toggleLabel={t.shell.toggle}
+                collapseLabel={t.shell.collapse}
+                searchLabel={t.shell.search}
               />
               <main
                 id="admin-main"
-                className="admin-workspace min-h-[calc(100svh-1.25rem)] flex-1"
+                className="admin-workspace min-h-[var(--admin-viewport)] flex-1"
                 data-lenis-prevent=""
               >
                 {children}

@@ -172,7 +172,7 @@ test("savePostGallery stores additions and removals in one submit", async () => 
   const added = await pngFile("new.png");
   await assert.rejects(
     () => savePostGallery(form({ id: "post-1", removeGallery: removing.mediaId }, { gallery: [added] })),
-    /redirect:\/admin\/posts\/post-1\?saved=1/,
+    /redirect:\/admin\/posts\?post=post-1&saved=1/,
   );
 
   images = await listGallery("post-1");

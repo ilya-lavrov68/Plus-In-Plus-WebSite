@@ -28,7 +28,9 @@ function walk(dir) {
 const pages = walk(adminRoot).sort();
 
 test("каждый раздел админки грузит данные одним Promise.all", () => {
-  assert.ok(pages.length >= 18, `найдены страницы кабинета (${pages.length})`);
+  // Формы товаров, материалов и услуг переехали в шторки, отдельных страниц
+  // стало меньше: порог держим по числу самих разделов, чтобы тест ловил пропажу.
+  assert.ok(pages.length >= 14, `найдены страницы кабинета (${pages.length})`);
 
   for (const file of pages) {
     const source = read(file);

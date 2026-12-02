@@ -39,6 +39,13 @@ export function adminLabels(locale: RequestLocale) {
         system: ru ? "Система" : "System",
       },
       quickCreate: ru ? "Быстрое создание" : "Quick create",
+      // Командная палитра: поиск, переход и создание с клавиатуры.
+      search: ru ? "Поиск или переход" : "Search or jump to",
+      searchLabel: ru ? "Команды кабинета" : "Admin commands",
+      searchPlaceholder: ru ? "Раздел, запись или адрес…" : "Section, record or path…",
+      searchEmpty: ru ? "Ничего не найдено" : "Nothing found",
+      searchJump: ru ? "Перейти" : "Go to",
+      searchCreate: ru ? "Создать" : "Create",
       dock: ru ? "Главные разделы" : "Main sections",
       quickCreateHint: ru ? "Создать запись в разделе" : "Create an entry",
       newService: ru ? "Новая услуга" : "New service",
@@ -46,6 +53,7 @@ export function adminLabels(locale: RequestLocale) {
       newPost: ru ? "Новый материал" : "New post",
       account: ru ? "Аккаунт" : "Account",
       toggle: ru ? "Свернуть или раскрыть панель" : "Toggle sidebar",
+      collapse: ru ? "Свернуть панель" : "Collapse sidebar",
     },
     dashboard: {
       range: ru ? "Диапазон" : "Range",
@@ -302,6 +310,19 @@ export function adminLabels(locale: RequestLocale) {
       action: ru ? "Действие" : "Action",
       entity: ru ? "Объект" : "Entity",
       empty: ru ? "Записей нет" : "No records",
+      emptyHint: ru
+        ? "Измените запрос или фильтр — либо создайте первую запись."
+        : "Change the query or filter — or create the first record.",
+      notFound: ru ? "Ничего не найдено — измените запрос или фильтр." : "Nothing found — change the query or the filter.",
+      draft: ru ? "Черновики" : "Drafts",
+      all: ru ? "Все" : "All",
+      filter: ru ? "Фильтр" : "Filter",
+      search: ru ? "Поиск" : "Search",
+      searchPlaceholder: ru ? "Поиск по названию" : "Search by title",
+      searchClear: ru ? "Сбросить" : "Clear",
+      prevPage: ru ? "Назад" : "Previous",
+      nextPage: ru ? "Вперёд" : "Next",
+      shown: ru ? "{from}–{to} из {total}" : "{from}–{to} of {total}",
       yes: ru ? "Да" : "Yes",
       no: ru ? "Нет" : "No",
       quote: ru ? "по запросу" : "on request",
@@ -311,8 +332,8 @@ export function adminLabels(locale: RequestLocale) {
     tasks: {
       title: ru ? "Задачи команды" : "Team tasks",
       subtitle: ru
-        ? "Сроки, исполнители и статусы: календарь на месяц, задачи без даты — ниже."
-        : "Due dates, assignees and statuses: a month calendar, undated tasks below.",
+        ? "Сроки, исполнители и статусы: календарь на месяц или доска по статусам."
+        : "Due dates, assignees and statuses: a month calendar or a board by status.",
       today: ru ? "Сегодня" : "Today",
       prevMonth: ru ? "Предыдущий месяц" : "Previous month",
       nextMonth: ru ? "Следующий месяц" : "Next month",
@@ -347,6 +368,10 @@ export function adminLabels(locale: RequestLocale) {
       create: ru ? "Создать" : "Create",
       remove: ru ? "Удалить" : "Delete",
       calendar: ru ? "Календарь" : "Calendar",
+      board: ru ? "Доска" : "Board",
+      boardEmpty: ru ? "Пусто" : "Nothing here",
+      saving: ru ? "Сохраняем…" : "Saving…",
+      reopen: ru ? "Вернуть" : "Reopen",
       done: ru ? "Выполненные" : "Completed",
       open: ru ? "Открыть" : "Open",
       allDone: ru ? "Готово" : "Done",
@@ -380,6 +405,8 @@ export function adminLabels(locale: RequestLocale) {
         : "Say hello and answer the question: what happens next, when and what it costs.",
       replyOpen: ru ? "Открыть в почте" : "Open in mail",
       replySave: ru ? "В историю" : "Save",
+      replySaving: ru ? "Сохраняем…" : "Saving…",
+      statusSaved: ru ? "Статус заказа сохранён." : "Order status saved.",
       replySaved: ru ? "Сохранено в историю" : "Saved to history",
       replyHistory: ru ? "Прошлые ответы" : "Previous replies",
       replyNoAddress: ru ? "у клиента нет адреса" : "no address on file",
@@ -389,6 +416,25 @@ export function adminLabels(locale: RequestLocale) {
         ? "Что важно помнить по этому заказу"
         : "What matters about this order",
       noteSaved: ru ? "Заметка сохранена" : "Note saved",
+      // Таймлайн заказа: история шагов, а не только текущий статус.
+      timeline: ru ? "История заказа" : "Order history",
+      timelineCreated: ru ? "Заявка создана" : "Request created",
+      timelineStatus: ru ? "Статус" : "Status",
+      timelineReply: ru ? "Ответ клиенту сохранён" : "Reply saved to history",
+      timelineEmpty: ru ? "Пока только создание заявки." : "So far only the request itself.",
+      request: ru ? "Запрос клиента" : "Client request",
+      deadline: ru ? "Срок" : "Due date",
+      noDeadline: ru ? "срок не указан" : "no due date",
+      noDescription: ru ? "Клиент не описал задачу." : "The client left no description.",
+      // Массовые действия в очереди заказов.
+      bulkTake: ru ? "В работу" : "Take on",
+      bulkCancel: ru ? "Отменить" : "Cancel",
+      bulkSelected: ru ? "Выбрано" : "Selected",
+      bulkClear: ru ? "Сбросить" : "Clear",
+      bulkSelect: ru ? "Отметить заказ" : "Select order",
+      bulkHint: ru
+        ? "Недопустимые переходы пропускаются: правила статусов главнее."
+        : "Invalid transitions are skipped: status rules win.",
     },
     services: { title: ru ? "Услуги" : "Services", subtitle: ru ? "Каталог услуг и цены." : "Service catalog and pricing." },
     service: {
@@ -397,6 +443,8 @@ export function adminLabels(locale: RequestLocale) {
       fullDesc: ru ? "Полное описание" : "Full description",
       priceType: ru ? "Тип цены" : "Price type",
       priceFrom: ru ? "от" : "from",
+      priceQuote: ru ? "по запросу" : "on request",
+      basePrice: ru ? "Базовая цена, ₽" : "Base price, RUB",
       priceRubles: ru ? "Цена, ₽" : "Price, RUB",
       sortOrder: ru ? "Порядок вывода" : "Sort order",
       categorySmall: ru ? "Малый дизайн" : "Small design",
@@ -410,6 +458,8 @@ export function adminLabels(locale: RequestLocale) {
       pricingLocked: ru ? "Снимите блокировку цены может только основатель — либо дождитесь закрытия активных заказов." : "Only the founder can override the price lock, or wait until the active orders are closed.",
       edit: ru ? "Изменить" : "Edit",
       create: ru ? "Новая услуга" : "New service",
+      createHint: ru ? "Название и цена: описание можно дополнить позже." : "Title and price: the description can follow.",
+      notFound: ru ? "Услуга не найдена — возможно, её удалили." : "Service not found — it may have been deleted.",
     },
     post: {
       title: ru ? "Заголовок" : "Title",
@@ -426,6 +476,8 @@ export function adminLabels(locale: RequestLocale) {
       saved: ru ? "Материал сохранён." : "Post saved.",
       readOnly: ru ? "Редактировать материалы может только администратор." : "Only an admin can edit posts.",
       create: ru ? "Новый материал" : "New post",
+      createHint: ru ? "Заголовок и текст: slug и дата подставятся." : "Title and text: slug and date fill in by themselves.",
+      notFound: ru ? "Материал не найден — возможно, его удалили." : "Post not found — it may have been deleted.",
     },
     media: {
       title: ru ? "Медиатека" : "Media library",
@@ -433,13 +485,24 @@ export function adminLabels(locale: RequestLocale) {
         ? "Загруженные изображения. Удалить можно только файл, на который не ссылается ни одна услуга, товар или материал."
         : "Uploaded images. Only files that no service, product or post references can be deleted.",
       empty: ru ? "Файлов пока нет." : "No files yet.",
+      emptyHint: ru
+        ? "Изображения появляются здесь после загрузки в карточке услуги, товара или материала."
+        : "Images land here once they are uploaded in a service, product or post.",
+      files: ru ? "Файлов: {count}" : "Files: {count}",
       kind: ru ? "Раздел" : "Section",
       size: ru ? "Размер" : "Size",
       dimensions: ru ? "Размер в пикселях" : "Dimensions",
       created: ru ? "Загружен" : "Uploaded",
       inUse: ru ? "Используется: {count}" : "Used by: {count}",
       remove: ru ? "Удалить файл" : "Delete file",
+      deleting: ru ? "Удаляем…" : "Deleting…",
       deleted: ru ? "Файл удалён." : "File deleted.",
+      open: ru ? "Открыть файл" : "Open file",
+      searchPlaceholder: ru ? "Поиск по описанию" : "Search by alt text",
+      notFound: ru ? "Ничего не найдено — измените запрос." : "Nothing found — change the query.",
+      lockedHint: ru
+        ? "Занятый файл удалить нельзя: сначала уберите ссылку в карточке."
+        : "A file in use cannot be deleted: remove the reference first.",
     },
     gallery: {
       title: ru ? "Галерея" : "Gallery",
@@ -590,6 +653,9 @@ export function adminLabels(locale: RequestLocale) {
       saved: ru ? "Товар сохранён." : "Product saved.",
       readOnly: ru ? "Редактировать товары может только администратор." : "Only an admin can edit products.",
       create: ru ? "Новый товар" : "New product",
+      createHint: ru ? "Название, цена и остаток: остальное подставится." : "Name, price and stock: the rest fills in by itself.",
+      editHint: ru ? "Правка поверх списка: после сохранения вы останетесь здесь." : "Editing over the list: you stay here after saving.",
+      notFound: ru ? "Товар не найден — возможно, его удалили." : "Product not found — it may have been deleted.",
     },
     products: { title: ru ? "Товары" : "Products", subtitle: ru ? "Складской учёт: публичного магазина больше нет." : "Stock records: there is no public store anymore." },
     studioProduct: {
@@ -622,6 +688,10 @@ export function adminLabels(locale: RequestLocale) {
       published: ru ? "Опубликован" : "Published",
       sortOrder: ru ? "Порядок в меню" : "Menu order",
       create: ru ? "Новый продукт" : "New product",
+      empty: ru ? "Продуктов студии пока нет." : "No studio products yet.",
+      emptyHint: ru
+        ? "Продукт студии — это отдельная страница с описанием, версией и журналом изменений."
+        : "A studio product is its own page with a description, version and changelog.",
       saved: ru ? "Продукт сохранён." : "Product saved.",
       readOnly: ru ? "Публиковать продукты может только администратор." : "Only an admin can publish products.",
       delete: ru ? "Удалить продукт" : "Delete product",
@@ -636,9 +706,27 @@ export function adminLabels(locale: RequestLocale) {
       deleteConfirm: ru ? "Удалить продукт вместе с историей версий?" : "Delete the product and its version history?",
     },
     studioProducts: { title: ru ? "Продукты студии" : "Studio products", subtitle: ru ? "Витрина продуктов: страница-шаблон, репозиторий и история версий." : "Product showcase: template page, repository and version history." },
-    posts: { title: ru ? "Материалы" : "Posts", subtitle: ru ? "Блог и публикации." : "Blog and publications." },
-    accounts: { title: ru ? "Аккаунты" : "Accounts", subtitle: ru ? "Пользователи и роли." : "Users and roles." },
-    activity: { title: ru ? "Активность" : "Activity", subtitle: ru ? "Журнал действий." : "Action log." },
+    posts: {
+      title: ru ? "Материалы" : "Posts",
+      subtitle: ru ? "Блог и публикации." : "Blog and publications.",
+      drafts: ru ? "Черновики" : "Drafts",
+      createHint: ru ? "Заголовок и текст: slug и дата подставятся." : "Title and text: slug and date fill in by themselves.",
+      notFound: ru ? "Материал не найден — возможно, его удалили." : "Post not found — it may have been deleted.",
+    },
+    accounts: {
+      title: ru ? "Аккаунты" : "Accounts",
+      subtitle: ru ? "Пользователи и роли." : "Users and roles.",
+      empty: ru ? "Аккаунтов пока нет." : "No accounts yet.",
+      emptyHint: ru ? "Новые аккаунты появляются после регистрации на сайте." : "Accounts appear here after sign-up on the site.",
+    },
+    activity: {
+      title: ru ? "Активность" : "Activity",
+      subtitle: ru ? "Журнал действий." : "Action log.",
+      empty: ru ? "Журнал пуст." : "The log is empty.",
+      emptyHint: ru
+        ? "Сюда попадают изменения каталога, заказов и настроек — пока их не было."
+        : "Catalog, order and settings changes land here — there have been none yet.",
+    },
   };
 }
 
