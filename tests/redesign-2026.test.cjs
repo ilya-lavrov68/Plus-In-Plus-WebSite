@@ -144,7 +144,26 @@ test("мега-панель — лист, который разворачива�
 
   // Стык шапки и листа варит gooey-фильтр: отдельных наплывов-путей больше нет.
   assert.match(navbar, /className="pip-unfurl"/, "лист разворачивается по своей высоте");
-  assert.doesNotMatch(navbar, /pip-notch/, "наплывы-пути убраны: дугу рисует фильтр");
+  const glass = read("packages/design-system/src/styles/glass.css");
+  // Сварку держат двое: массу — фильтр, покой — наплывы-пути того же тона.
+  assert.match(navbar, /className="pip-notch pip-notch-left"/, "левый наплыв кромки");
+  assert.match(navbar, /className="pip-notch pip-notch-right"/, "правый наплыв кромки");
+  assert.match(
+    navbar,
+    /viewBox="0 0 14 14"[\s\S]{0,160}<path d="M14 0A14 14 0 0 1 0 14L14 14Z" \/>/,
+    "наплыв — четверть окружности, вырезанная из угла",
+  );
+  assert.match(
+    glass,
+    /\.pip-notch path \{[\s\S]{0,200}fill: rgb\(var\(--pip-glass-tint\) \/ var\(--pip-glass-alpha-strong\)\)/,
+    "наплыв залит тем же тоном, что стекло",
+  );
+  assert.match(
+    glass,
+    /\.pip-notch \{[\s\S]{0,260}transition: transform 320ms var\(--pip-motion-jelly\)/,
+    "наплывы растут вместе с листом",
+  );
+  assert.match(navbar, /className="pip-mega-collar"/, "шов между двумя backdrop-filter растирает воротник");
   assert.doesNotMatch(navbar, /--pip-notch-left|--pip-notch-right/, "края листа не измеряются скриптом");
   assert.doesNotMatch(navbar, /notchRef|--pip-notch/, "края листа не измеряются скриптом");
   assert.doesNotMatch(
@@ -153,7 +172,6 @@ test("мега-панель — лист, который разворачива�
     "масок на шапке нет: стык варит фильтр",
   );
 
-  const glass = read("packages/design-system/src/styles/glass.css");
   assert.match(
     glass,
     /\.pip-mega\[data-open="true"\] \.pip-unfurl \{\n  grid-template-rows: 1fr;/,
@@ -237,6 +255,21 @@ test("gooey: лист выливается из шапки единым мате
   // Налив — анимация: она стартует вместе со слоем и отыгрывает целиком.
   assert.match(glass, /\.pip-goo-sheet \{[\s\S]{0,600}transform: scaleX\(0\.94\) scaleY\(0\)/, "в покое тело стянуто");
   assert.match(glass, /animation: pip-goo-pour 320ms var\(--pip-motion-jelly\) both/, "налив идёт по пружинной кривой");
+  assert.match(
+    glass,
+    /\.pip-goo\[data-pour="true"\] \.pip-goo-sheet \{\s*\/\*[\s\S]{0,300}animation: pip-goo-pour/,
+    "налив держится на конечной форме, пока виден слой: иначе тело схлопывается",
+  );
+  assert.match(
+    glass,
+    /\.pip-goo \{[\s\S]{0,600}opacity 200ms ease-out,[\s\S]{0,80}visibility 0s linear 200ms/,
+    "масса уходит плавно, вместе с проявлением стекла",
+  );
+  assert.match(
+    glass,
+    /\.pip-mega-collar \{[\s\S]{0,400}backdrop-filter: blur\(var\(--pip-glass-blur\)\) saturate\(var\(--pip-glass-saturate\)\)/,
+    "воротник растирает шов тем же размытием",
+  );
   assert.match(
     glass,
     /@keyframes pip-goo-pour \{\s*0% \{\s*transform: scaleX\(0\.94\) scaleY\(0\)/,

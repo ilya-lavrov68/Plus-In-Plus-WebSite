@@ -580,6 +580,41 @@ const Navbar10 = ({
         >
           <div className="container">
             <div className="relative">
+              {/*
+                Воротник стыка: прозрачная полоса с тем же размытием, что у
+                стекла. Два backdrop-filter не продолжают друг друга — на
+                границе остаётся неразмытая щель и у кромки вспыхивает светлая
+                линия. Воротник лежит поверх шва и растирает его, не добавляя
+                тона: фона у него нет.
+              */}
+              <div aria-hidden="true" className="pip-mega-collar" />
+              {/*
+                Сварка стыка в покое. Пока лист выливается, дугу держит масса,
+                но после анимации от неё остаётся стекло — и без этих двух
+                наплывов стык снова читался бы прямым углом, а не перетеканием.
+                Наплыв — четверть окружности радиусом в глубину, материал
+                остаётся снаружи дуги: кромка заворачивается вогнуто.
+              */}
+              <svg
+                aria-hidden="true"
+                focusable="false"
+                className="pip-notch pip-notch-left"
+                viewBox="0 0 14 14"
+                width={14}
+                height={14}
+              >
+                <path d="M14 0A14 14 0 0 1 0 14L14 14Z" />
+              </svg>
+              <svg
+                aria-hidden="true"
+                focusable="false"
+                className="pip-notch pip-notch-right"
+                viewBox="0 0 14 14"
+                width={14}
+                height={14}
+              >
+                <path d="M0 0A14 14 0 0 0 14 14L0 14Z" />
+              </svg>
               <div className="pip-unfurl">
                 <div className="pip-unfurl-inner">
                   <div ref={sheetRef} className="pip-mega-sheet">
