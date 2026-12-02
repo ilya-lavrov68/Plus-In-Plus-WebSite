@@ -34,7 +34,8 @@ export const buttonVariants = cva(
           "bg-white/[0.10] text-foreground hover:bg-white/[0.14] hover:text-foreground",
         ghost:
           "text-foreground hover:bg-white/[0.07] hover:text-foreground",
-        link: "text-signal underline-offset-4 hover:underline",
+        // Ссылка-кнопка: подчёркивание у кнопок не рисуем вообще — меняется цвет.
+        link: "text-signal hover:text-signal/80",
       },
       size: {
         // Радиус задаётся размером, а не базой: иначе крупная кнопка

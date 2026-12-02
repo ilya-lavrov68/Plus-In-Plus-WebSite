@@ -21,6 +21,7 @@ const mingcute = require("@iconify-json/mingcute/icons.json");
  */
 const MAP = {
   Activity: "pulse-2-bold",
+  Archive: "archive-bold",
   ArrowDown: "arrow-down-bold",
   ArrowDownRight: "arrow-right-down-bold",
   ArrowLeft: "arrow-left-bold",
@@ -259,6 +260,80 @@ export function SocialIcon({ brand, size, width, height, ...props }: SocialIconP
 
 ${brandExports}
 `;
+
+/**
+ * Платформы для блока загрузки: Windows, Apple, Linux.
+ *
+ * В Solar марок платформ нет, а MingCute держит их заливкой — одноцветный
+ * знак, который наследует цвет текста так же, как остальные иконки.
+ */
+const PLATFORMS = {
+  windows: "windows",
+  apple: "apple",
+  linux: "linux",
+};
+
+const platformMissing = Object.entries(PLATFORMS).filter(
+  ([, slug]) => !mingcute.icons[`${slug}-fill`],
+);
+if (platformMissing.length) {
+  throw new Error(`В MingCute нет платформ: ${platformMissing.map(([name]) => name).join(", ")}`);
+}
+
+const platformBodies = Object.entries(PLATFORMS)
+  .map(([name, slug]) => {
+    const body = mingcute.icons[`${slug}-fill`].body.replace(/'/g, "\\'");
+    return `  ${name}: '${body}',`;
+  })
+  .join("\n");
+
+const platformExports = Object.entries(PLATFORMS)
+  .map(
+    ([name]) =>
+      `/** MingCute, одноцветная марка платформы. */\nexport const ${name[0].toUpperCase()}${name.slice(1)}Mark = (props: PlatformIconProps) => (\n  <PlatformIcon platform="${name}" {...props} />\n);`,
+  )
+  .join("\n");
+
+const platformFile = `/**
+ * Марки платформ для блока загрузки — MingCute, один тон.
+ *
+ * Пользователь скачивает файл под свою систему, поэтому система должна
+ * читаться знаком, а не словом в подписи. Файл сгенерирован:
+ * \`node scripts/generate-icons.mjs\`.
+ */
+import type { SVGProps } from "react";
+
+export type PlatformName = ${Object.keys(PLATFORMS).map((name) => `"${name}"`).join(" | ")};
+
+export interface PlatformIconProps extends Omit<SVGProps<SVGSVGElement>, "children"> {
+  platform?: PlatformName;
+  /** Размер в пикселях: классы размеров перекрывают атрибуты. */
+  size?: number | string;
+}
+
+const REGISTRY: Record<PlatformName, string> = {
+${platformBodies}
+};
+
+export function PlatformIcon({ platform, size, width, height, ...props }: PlatformIconProps) {
+  const body = platform ? REGISTRY[platform] : "";
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      width={size ?? width ?? 24}
+      height={size ?? height ?? 24}
+      xmlns="http://www.w3.org/2000/svg"
+      {...props}
+      dangerouslySetInnerHTML={{ __html: body }}
+    />
+  );
+}
+
+${platformExports}
+`;
+
+writeFileSync("components/ui/platform-icons.tsx", platformFile);
+console.log(`components/ui/platform-icons.tsx: ${Object.keys(PLATFORMS).length} платформы`);
 
 writeFileSync("components/ui/social-icons.tsx", socialFile);
 console.log(`components/ui/social-icons.tsx: ${Object.keys(BRANDS).length} брендов`);

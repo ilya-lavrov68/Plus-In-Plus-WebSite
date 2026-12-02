@@ -1,5 +1,6 @@
 "use server";
 
+import { parseDownloadFields } from "@/lib/studio-downloads";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
@@ -33,24 +34,6 @@ function checkbox(formData: FormData, name: string): boolean {
  * `формат | ссылка` для архива кода и файлов, `платформа | формат | ссылка`
  * для установщиков. Лишние пробелы и пустые строки просто отбрасываются.
  */
-function parseDownloads(
-  value: string,
-  kind: "source" | "file" | "installer",
-): StudioProductInput["downloads"] {
-  return value
-    .split("\n")
-    .map((line) => line.split("|").map((part) => part.trim()))
-    .map((parts) => {
-      if (kind === "installer") {
-        const [platform, format, url] = parts;
-        return platform && format && url ? { kind, platform, format, url } : null;
-      }
-      const [format, url] = parts;
-      return format && url ? { kind, platform: "", format, url } : null;
-    })
-    .filter((row): row is NonNullable<typeof row> => row !== null);
-}
-
 function inputFrom(formData: FormData): StudioProductInput {
   return {
     slug: normalizeSlug(field(formData, "slug") || field(formData, "name")),
@@ -67,9 +50,13 @@ function inputFrom(formData: FormData): StudioProductInput {
     // Три вида загрузки живут в трёх полях, чтобы их нельзя было перепутать.
     // Архивы кода и файлы: «формат | ссылка». Установщики: «платформа | формат | ссылка».
     downloads: [
-      ...parseDownloads(field(formData, "downloadsSource"), "source"),
-      ...parseDownloads(field(formData, "downloadsFiles"), "file"),
-      ...parseDownloads(field(formData, "downloadsInstallers"), "installer"),
+      // Разбор строк общий с превью в админке: иначе редактор и витрина
+      // понимали бы «формат | ссылка | размер» по-разному.
+      ...parseDownloadFields({
+        source: field(formData, "downloadsSource"),
+        files: field(formData, "downloadsFiles"),
+        installers: field(formData, "downloadsInstallers"),
+      }),
     ],
     pagePath: field(formData, "pagePath"),
     // Поле ссылки на фон убрано вместе с растром: страница продукта берёт

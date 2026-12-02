@@ -3,6 +3,7 @@ import { ArrowUpRight, ExternalLink } from "@/components/ui/icons";
 
 import { AuroraLayer } from "@/components/site/aurora-layer";
 import { ProductDownloads } from "@/components/site/product-downloads";
+import { ProductFrame } from "@/components/site/product-frame";
 import { Button } from "@/components/ui/button";
 import { formatChangelogDate, type ChangelogData } from "@/lib/changelog-format";
 import { getRequestLocale } from "@/lib/request-locale";
@@ -34,7 +35,14 @@ export async function ProductTemplateView({ product }: { product: StudioProduct 
       <AuroraLayer preset="product" intensity={0.5} />
       <section className="relative pt-16 pb-16 md:pt-24 md:pb-20">
         <div className="container relative z-10">
-          <div className="bg-card px-6 py-8 md:px-10 md:py-12">
+          {/*
+            Первый экран продукта — две колонки: слева имя, фраза, действия и
+            строка фактов, справа кадр приложения. Раньше карточка тянулась на
+            всю ширину, и правая половина полосы пустовала: у продукта без
+            снимков экран выглядел недоделанным.
+          */}
+          <div className="grid items-start gap-6 lg:grid-cols-[1.05fr_0.95fr] lg:gap-8">
+          <div className="rounded-lg bg-card px-6 py-8 md:px-10 md:py-12">
             <h1 className="text-4xl font-medium tracking-tight sm:text-5xl lg:text-6xl">
               {product.name}
             </h1>
@@ -79,6 +87,13 @@ export async function ProductTemplateView({ product }: { product: StudioProduct 
               </div>
             ) : null}
           </div>
+
+            <div className="pip-frame relative overflow-hidden rounded-lg">
+              <div className="relative aspect-[16/10] w-full">
+                <ProductFrame label={product.name} />
+              </div>
+            </div>
+          </div>
         </div>
       </section>
 
@@ -90,6 +105,7 @@ export async function ProductTemplateView({ product }: { product: StudioProduct 
               title={t("downloadCta")}
               version={product.version}
               locale={locale}
+              repoUrl={product.repoUrl}
             />
           </div>
         </section>
@@ -115,7 +131,7 @@ export async function ProductTemplateView({ product }: { product: StudioProduct 
 
             <ul className="mt-8 grid gap-4 md:grid-cols-3">
               {recent.map((entry) => (
-                <li key={entry.version} className="bg-card px-5 py-5">
+                <li key={entry.version} className="rounded-lg bg-card px-5 py-5">
                   <p className="flex items-baseline gap-3 text-sm">
                     <span className="font-medium tabular-nums">{entry.version}</span>
                     <span className="text-muted-foreground">
@@ -148,13 +164,16 @@ export async function ProductTemplateView({ product }: { product: StudioProduct 
       {recent.length === 0 ? (
         <section className="relative pb-16 md:pb-20">
           <div className="container relative z-10">
-            <p className="text-sm text-muted-foreground">{t("emptyChangelog")}</p>
+            {/* Пустая история — не отдельная пустая полоса, а тихая плашка. */}
+            <p className="rounded-lg bg-card px-5 py-4 text-sm text-muted-foreground">
+              {t("emptyChangelog")}
+            </p>
           </div>
         </section>
       ) : null}
 
       <section className="relative pb-20 md:pb-28">
-        <div className="container relative z-10 flex flex-wrap items-center justify-between gap-6 bg-card px-6 py-8 md:px-10">
+        <div className="container relative z-10 flex flex-wrap items-center justify-between gap-6 rounded-lg bg-card px-6 py-8 md:px-10">
           <p className="max-w-lg text-lg leading-snug">
             {tagline || product.name}
           </p>

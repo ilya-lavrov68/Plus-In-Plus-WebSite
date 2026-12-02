@@ -14,7 +14,7 @@ import { formatChangelogDate } from "@/lib/changelog-format";
 import { getChangelog } from "@/lib/changelog";
 import { getRequestLocale } from "@/lib/request-locale";
 import { getRequestTranslations } from "@/lib/server-i18n";
-import { MediaPlaceholder } from "@/components/site/media-placeholder";
+import { ProductFrame } from "@/components/site/product-frame";
 import { hasPublicAsset } from "@/lib/asset-exists";
 import { getStudioProductBySlug } from "@/lib/studio-products";
 import { cn } from "@/lib/utils";
@@ -30,15 +30,28 @@ function Shot({
   src,
   alt,
   sizes,
+  label,
   className,
 }: {
   src: string;
   alt: string;
   sizes: string;
+  /** Имя продукта для строки окна, если снимка ещё нет. */
+  label?: string;
   className?: string;
 }) {
   if (!hasPublicAsset(src)) {
-    return <MediaPlaceholder className={cn("aspect-[16/9]", className)} />;
+    /*
+     * Снимка нет — рисуем кадр приложения разметкой. Пустой тёмный
+     * прямоугольник на первом экране читался как сломанная картинка и
+     * оставлял половину полосы пустой; кадр занимает ту же площадь, но
+     * показывает интерфейс продукта.
+     */
+    return (
+      <div className={cn("relative aspect-[16/9] w-full", className)}>
+        <ProductFrame label={label} />
+      </div>
+    );
   }
   return (
     <Image
@@ -158,6 +171,7 @@ export async function LineLauncherView() {
                 <Shot
                   src={`${SCREENSHOT_DIR}/line-server.webp`}
                   alt={gallery[2]?.alt ?? ""}
+                  label={t("title")}
                   sizes="(min-width: 1280px) 600px, 100vw"
                   className="h-auto w-full"
                 />
@@ -195,6 +209,7 @@ export async function LineLauncherView() {
               title={download.title}
               version={product.version}
               locale={locale}
+              repoUrl={product.repoUrl}
             />
           ) : (
             <LineLauncherDownload copy={download} />
