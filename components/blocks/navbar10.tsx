@@ -32,6 +32,7 @@ import { HeaderNews } from "@/components/site/header-news";
 import { LanguageSwitcher } from "@/components/site/language-switcher";
 import { MobileBottomNav } from "@/components/site/mobile-bottom-nav";
 import { HeaderWordmarkLogo } from "@/components/site/logo";
+import { headerRectClip, headerShapeClip } from "@/lib/header-shape";
 import { PRODUCTS, productTagline } from "@/lib/products";
 import { UserAvatar } from "@/components/site/user-avatar";
 import { cn } from "@/lib/utils";
@@ -214,12 +215,20 @@ const Navbar10 = ({
   const [openSection, setOpenSection] = useState<string>("");
   const closeSectionTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   /*
-   * Высота листа — единственное число, которое нужно морфу: тело шапки растёт
-   * от 4rem до 4rem + высота листа. `ResizeObserver` отдаёт настоящую высоту
-   * содержимого, поэтому в CSS нет магических чисел и лист не обрезается.
+   * Геометрия силуэта. Шапка и лист — одна стеклянная фигура, поэтому ей нужны
+   * четыре числа: ширина окна, высота строки шапки и края листа. Всё это
+   * приходит из раскладки через `ResizeObserver`, а не из констант: лист
+   * выровнен по сетке контента, и его края меняются вместе с полями.
    */
   const sheetRef = useRef<HTMLDivElement | null>(null);
-  const [sheetHeight, setSheetHeight] = useState(0);
+  const rowRef = useRef<HTMLDivElement | null>(null);
+  const [geometry, setGeometry] = useState({
+    width: 0,
+    height: 0,
+    panelLeft: 0,
+    panelRight: 0,
+    panelHeight: 0,
+  });
   const { data: session } = useSession();
   const cartCount = useCartCount();
   const t = useTranslations("header");
@@ -325,14 +334,63 @@ const Navbar10 = ({
   }, []);
 
   useEffect(() => {
-    const node = sheetRef.current;
-    if (!node || typeof ResizeObserver === "undefined") return;
-    const observer = new ResizeObserver((entries) => {
-      setSheetHeight(Math.round(entries[0]?.contentRect.height ?? 0));
-    });
-    observer.observe(node);
+    const body = headerRef.current;
+    const row = rowRef.current;
+    const sheet = sheetRef.current;
+    if (!body || !row || typeof ResizeObserver === "undefined") return;
+
+    const measure = () => {
+      const bodyRect = body.getBoundingClientRect();
+      const rowRect = row.getBoundingClientRect();
+      const sheetRect = sheet?.getBoundingClientRect();
+      const next = {
+        width: Math.round(bodyRect.width),
+        height: Math.round(rowRect.height),
+        panelLeft: sheetRect ? Math.round(sheetRect.left - bodyRect.left) : 0,
+        panelRight: sheetRect ? Math.round(sheetRect.right - bodyRect.left) : 0,
+        panelHeight: sheetRect ? Math.round(sheetRect.height) : 0,
+      };
+      setGeometry((current) =>
+        current.width === next.width &&
+        current.height === next.height &&
+        current.panelLeft === next.panelLeft &&
+        current.panelRight === next.panelRight &&
+        current.panelHeight === next.panelHeight
+          ? current
+          : next,
+      );
+    };
+
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(body);
+    observer.observe(row);
+    if (sheet) observer.observe(sheet);
     return () => observer.disconnect();
   }, []);
+
+  /*
+   * Силуэт: закрытый — полоса шапки, открытый — шапка с выгибами и листом.
+   * Обе формы собирает `lib/header-shape.ts` из одного списка команд, поэтому
+   * браузер интерполирует фигуру, а не подменяет её.
+   */
+  /*
+   * До первого замера силуэта нет: слой остаётся обычной полосой шапки
+   * (`clip-path` не задан), поэтому на сервере и в первом кадре шапка уже
+   * стеклянная — без вспышки.
+   */
+  const headerClip =
+    geometry.width > 0 && megaOpen && geometry.panelHeight > 0
+      ? headerShapeClip({
+          width: geometry.width,
+          height: geometry.height,
+          panelLeft: geometry.panelLeft,
+          panelRight: geometry.panelRight,
+          panelHeight: geometry.panelHeight,
+          bottomRadius: 16,
+          filletRadius: 14,
+        })
+      : headerRectClip({ width: geometry.width, height: geometry.height });
 
   /**
    * Закрытие по клику мимо меню.
@@ -370,24 +428,39 @@ const Navbar10 = ({
       */}
       <section className="pointer-events-none fixed top-0 z-50 w-full">
         {/*
-          Тело шапки — один стеклянный объект: строка шапки и лист меню лежат в
-          нём, и при открытии оно морфится по высоте, а нижние углы растут от 0
-          до `lg`. Отдельных слоёв (стекло шапки, масса налива, наплывы кромки,
-          воротник шва) больше нет — поэтому и стыка, который нужно варить, нет.
+          Тело шапки — координаты и содержимое. Стекло у него одно и лежит
+          отдельным слоем: у этого слоя не прямоугольная форма, а силуэт
+          (полоса шапки + выгибы + лист), и он же — единственный
+          `backdrop-filter` шапки. Отдельных наплывов, массы налива и воротника
+          шва нет: делить шов не на что.
         */}
         <div
           ref={headerRef}
           className="pip-header-body"
-          data-open={megaOpen ? "true" : "false"}
-          style={{ "--pip-mega-height": `${sheetHeight}px` } as CSSProperties}
+          style={{ "--pip-mega-height": `${geometry.panelHeight}px` } as CSSProperties}
         >
+          {/*
+            Стекло шапки и листа — одна фигура. Форму задаёт `clip-path`:
+            закрытая — полоса шапки, открытая — шапка с вогнутыми выгибами и
+            листом. Оба силуэта собраны из одинакового списка команд, поэтому
+            переход — морф фигуры, а не наложение двух объектов.
+          */}
+          <div
+            aria-hidden="true"
+            data-open={megaOpen ? "true" : "false"}
+            className="pip-header-glass"
+            style={geometry.width > 0 ? { clipPath: headerClip } : undefined}
+          />
           {/* Волосок гаснет при открытом меню: шапка и лист читаются как одна деталь. */}
           <div
             aria-hidden="true"
             data-lifted={megaOpen ? "true" : "false"}
             className="pip-header-hairline pointer-events-none absolute inset-x-0 top-[var(--pip-header-height)] h-px bg-white/[0.08]"
           />
-          <div className="container pointer-events-auto relative z-30 flex h-16 items-center gap-4 lg:gap-6 2xl:gap-10">
+          <div
+            ref={rowRef}
+            className="container pointer-events-auto relative z-30 flex h-16 items-center gap-4 lg:gap-6 2xl:gap-10"
+          >
             <Link
               href="/"
               onClick={() => setOpen(false)}
@@ -509,7 +582,7 @@ const Navbar10 = ({
             data-open={megaOpen ? "true" : "false"}
             aria-hidden={!megaOpen}
             inert={!megaOpen}
-            className="pip-mega pointer-events-auto hidden lg:block"
+            className="pip-mega pointer-events-auto relative z-20 hidden lg:block"
             onPointerEnter={() => keepSectionOpen(MEGA_VALUE)}
             onPointerLeave={closeSectionDeferred}
           >

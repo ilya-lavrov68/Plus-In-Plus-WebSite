@@ -82,62 +82,50 @@
 }
 
 /*
- * Тело шапки — ОДИН стеклянный объект: строка шапки и лист меню живут в нём.
+ * Стекло шапки — ОДНА фигура: полоса шапки, вогнутые выгибы и лист меню.
  *
- * Владелец (итерация 35): «чтобы не было несколько объектов, а чтобы был единый
- * объект который морфится». Поэтому у шапки и листа одна поверхность: один
- * `backdrop-filter`, один тон, одна граница. Морфинг — высота от 4rem до
- * 4rem + высота листа пружинной кривой, а нижние углы растут от 0 до `lg`:
- * лист не приставляется снизу, а выдвигается из шапки, оставаясь её частью.
+ * Владелец (итерация 35): «нужно сделать морфинг canvas или что-то подобное,
+ * просто иначе выглядит как наложение объектов друг на друга». Поэтому стекло
+ * живёт отдельным слоем и получает не коробку, а силуэт через `clip-path`:
  *
- * Стека нет вовсе: пока лист закрыт, тело просто обрезает его по своей высоте
- * (`overflow: hidden`), а не прячет второй слой.
+ * - закрытое состояние — `path()` полосы шапки (`lib/header-shape.ts`);
+ * - открытое — тот же список команд с настоящими числами (выгибы 14 px,
+ *   нижние скругления 16 px, края листа из раскладки), поэтому браузер
+ *   интерполирует фигуру, а не подменяет одну другой;
+ * - вместе с формой растёт высота слоя: 4rem → 4rem + высота листа.
+ *
+ * Слой декоративный: указатель ловят строка шапки и лист, а не он.
  */
-.pip-header-body {
-  --pip-header-height: 4rem;
-  position: relative;
-  overflow: hidden;
+.pip-header-glass {
+  position: absolute;
+  inset-inline: 0;
+  top: 0;
+  height: var(--pip-header-height, 4rem);
   pointer-events: none;
-  height: var(--pip-header-height);
-  /*
-   * Пружинная кривая при закрытии заходит ниже цели (высота падала до 41 px) и
-   * на кадр срезала строку шапки. Нижняя граница держит 4rem: подскок остаётся
-   * у листа, у шапки — нет.
-   */
-  min-height: var(--pip-header-height);
-  border-bottom-left-radius: 0;
-  border-bottom-right-radius: 0;
   background-color: rgb(var(--pip-glass-tint) / var(--pip-glass-alpha-strong));
   -webkit-backdrop-filter: blur(var(--pip-glass-blur)) saturate(var(--pip-glass-saturate));
   backdrop-filter: blur(var(--pip-glass-blur)) saturate(var(--pip-glass-saturate));
   transition:
     height 200ms var(--pip-motion-jelly),
-    border-bottom-left-radius 200ms var(--pip-motion-jelly),
-    border-bottom-right-radius 200ms var(--pip-motion-jelly);
+    clip-path 200ms var(--pip-motion-jelly);
 }
 
-.pip-header-body[data-open="true"] {
-  height: calc(var(--pip-header-height) + var(--pip-mega-height, 0px));
-  border-bottom-left-radius: var(--radius-lg);
-  border-bottom-right-radius: var(--radius-lg);
+.pip-header-glass[data-open="true"] {
+  height: calc(var(--pip-header-height, 4rem) + var(--pip-mega-height, 0px));
 }
 
 /*
- * Мега-меню живёт только на `lg+`. Если окно сузили с открытым меню,
- * состояние остаётся «открыто», а лист уже скрыт — тело не должно тянуться в
- * пустоту: на телефоне оно всегда высотой в шапку.
+ * Тело шапки: координаты и содержимое. Своего материала у него нет, обрезки
+ * тоже — иначе `overflow` срезал бы выпадающие меню строки шапки (язык, счёт).
  */
-@media (max-width: 1023px) {
-  .pip-header-body,
-  .pip-header-body[data-open="true"] {
-    height: var(--pip-header-height);
-    border-bottom-left-radius: 0;
-    border-bottom-right-radius: 0;
-  }
+.pip-header-body {
+  --pip-header-height: 4rem;
+  position: relative;
+  pointer-events: none;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .pip-header-body {
+  .pip-header-glass {
     transition: none;
   }
 }
@@ -194,7 +182,7 @@
   .pip-glass-quiet,
   .pip-glass-chip,
   .pip-header-surface,
-  .pip-header-body {
+  .pip-header-glass {
     background-color: rgb(var(--pip-glass-tint) / var(--pip-glass-fallback-alpha));
   }
 
@@ -207,7 +195,7 @@
   .pip-glass-quiet,
   .pip-glass-chip,
   .pip-header-surface,
-  .pip-header-body {
+  .pip-header-glass {
     background-color: rgb(var(--pip-glass-tint) / 0.96);
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
@@ -244,17 +232,22 @@ html[data-scrolling="1"] .pip-glass-lift {
  */
 .pip-mega {
   position: relative;
+  height: 0;
+  overflow: hidden;
   opacity: 0;
   visibility: hidden;
   transition:
+    height 200ms var(--pip-motion-jelly),
     visibility 0s linear 200ms,
     opacity 120ms var(--pip-motion-hover);
 }
 
 .pip-mega[data-open="true"] {
+  height: var(--pip-mega-height, 0px);
   opacity: 1;
   visibility: visible;
   transition:
+    height 200ms var(--pip-motion-jelly),
     visibility 0s,
     opacity 120ms var(--pip-motion-hover);
 }

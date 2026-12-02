@@ -3,13 +3,17 @@ import type { GradientConfig } from "hazeglow";
 /**
  * Свет первого экрана — пресет владельца из генератора hazeglow.
  *
- * Источник (итерация 33):
- * https://hazeglow.dev/generator#c=eyJ2ZXJzaW9uIjoxLCJzZWVkIjoxNzA1MTgzMiwi…
+ * Источник:
+ * https://hazeglow.dev/generator#c=eyJ2ZXJzaW9uIjoxLCJzZWVkIjoxNzA1MTgzMiwic2hhcGUiOiJiYW5kIiwi…
  * (полная ссылка — в `docs/redesign/liner-plan.md` §12.5).
  *
  * Значения перенесены как есть, без правок: это решение владельца, а не
  * отправная точка. Менять их можно только новым пресетом из генератора —
  * тест `tests/hero-haze.test.cjs` падает, если набор разойдётся с ссылкой.
+ *
+ * Итерация 35: владелец прислал тот же пресет с фисташковой краской вместо
+ * тёплого оранжевого (#f07a2a → #dcf4ca). Остальные значения не изменились ни
+ * на единицу — это видно по сегменту ссылки выше.
  *
  * `Hazeglow` — клиентский компонент библиотеки: рисует WebGL2, уважает
  * `prefers-reduced-motion` (статичный кадр без движения) и системную тему,
@@ -28,7 +32,7 @@ export const HERO_HAZE: GradientConfig = {
   angle: 84,
   warp: 0.487,
   warpScale: 1.272,
-  palette: ["#e59cf4", "#f07a2a", "#8f9cf4", "#2a52f0", "#1232e0", "#050e7a"],
+  palette: ["#e59cf4", "#dcf4ca", "#8f9cf4", "#2a52f0", "#1232e0", "#050e7a"],
   background: "#01020a",
   mesh: [],
   grain: 0.4,

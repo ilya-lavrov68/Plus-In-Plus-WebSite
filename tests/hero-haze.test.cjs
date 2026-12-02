@@ -29,7 +29,7 @@ const LINK_PRESET = {
   angle: 84,
   warp: 0.487,
   warpScale: 1.272,
-  palette: ["#e59cf4", "#f07a2a", "#8f9cf4", "#2a52f0", "#1232e0", "#050e7a"],
+  palette: ["#e59cf4", "#dcf4ca", "#8f9cf4", "#2a52f0", "#1232e0", "#050e7a"],
   background: "#01020a",
   mesh: [],
   grain: 0.4,

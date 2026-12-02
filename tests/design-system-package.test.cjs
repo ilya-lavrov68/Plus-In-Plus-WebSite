@@ -135,13 +135,18 @@ test("стекло: один рецепт, четыре роли и резерв
   // Одно тело вместо сварки: у шапки и листа общий слой, поэтому стыка нет.
   assert.match(
     css,
-    /\.pip-header-body \{[\s\S]{0,900}backdrop-filter: blur\(var\(--pip-glass-blur\)\)/,
-    "шапка и лист — одно стеклянное тело",
+    /\.pip-header-glass \{[\s\S]{0,900}backdrop-filter: blur\(var\(--pip-glass-blur\)\)/,
+    "шапка и лист — одно стекло",
   );
   assert.match(
     css,
-    /\.pip-header-body\[data-open="true"\] \{\s*height: calc\(var\(--pip-header-height\) \+ var\(--pip-mega-height/,
-    "тело морфится по высоте листа",
+    /\.pip-header-glass\[data-open="true"\] \{\s*height: calc\(var\(--pip-header-height[^)]*\) \+ var\(--pip-mega-height/,
+    "стекло растёт по высоте листа",
+  );
+  assert.match(
+    css,
+    /\.pip-header-glass \{[\s\S]{0,900}clip-path 200ms var\(--pip-motion-jelly\)/,
+    "силуэт морфится вместе с высотой",
   );
   assert.doesNotMatch(
     css,

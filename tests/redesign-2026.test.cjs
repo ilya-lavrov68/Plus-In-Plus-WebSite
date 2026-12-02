@@ -113,7 +113,7 @@ test("свет собран из красок студии, без кислот�
   assert.doesNotMatch(aurora, /radial-gradient|conic-gradient/, "круговых градиентов нет");
 });
 
-test("мега-панель — часть тела шапки, а не отдельный лист", () => {
+test("мега-панель — силуэт стекла, а не набор объектов", () => {
   const navbar = read("components/blocks/navbar10.tsx");
   const glass = read("packages/design-system/src/styles/glass.css");
 
@@ -121,29 +121,70 @@ test("мега-панель — часть тела шапки, а не отде
   assert.match(navbar, /const megaOpen = openSection === MEGA_VALUE/, "панель открывается состоянием шапки");
   assert.doesNotMatch(navbar, /NavigationMenuContent|NavigationMenuViewport/, "Radix-портал больше не используется");
 
-  // Владелец (итерация 35): «несколько объектов → единый объект, который
-  // морфится». Шапка и лист — один стеклянный <div>: у него высота шапки в
-  // покое и высота шапки плюс листа в открытом состоянии.
-  assert.match(navbar, /className="pip-header-body"/, "тело шапки — один элемент");
+  // Владелец (итерация 35): «нужно сделать морфинг canvas или что-то подобное,
+  // иначе выглядит как наложение объектов друг на друга». Стекло шапки и листа
+  // — один слой с силуэтом: `clip-path` из `lib/header-shape.ts`.
+  assert.match(navbar, /className="pip-header-glass"/, "стекло шапки — один слой");
   assert.match(
     navbar,
-    /className="pip-header-body"[\s\S]{0,220}data-open=\{megaOpen \? "true" : "false"\}/,
-    "состояние тела — атрибут",
+    /style=\{geometry\.width > 0 \? \{ clipPath: headerClip \} : undefined\}/,
+    "форму задаёт силуэт, а до первого замера — обычная полоса шапки",
   );
   assert.match(
     navbar,
-    /style=\{\{ "--pip-mega-height": `\$\{sheetHeight\}px` \} as CSSProperties\}/,
-    "морфу нужна только высота листа",
+    /megaOpen && geometry\.panelHeight > 0[\s\S]{0,320}headerShapeClip\(\{/,
+    "открытая форма собирается из геометрии листа",
   );
-  // Второго стеклянного слоя в разметке нет: ни поверхности шапки, ни массы
-  // налива, ни наплывов кромки, ни воротника шва.
-  assert.doesNotMatch(navbar, /pip-header-surface|className="pip-goo|pip-notch|pip-mega-collar/, "лишних слоёв нет");
-  assert.doesNotMatch(navbar, /<filter id="pip-goo"|feGaussianBlur|feColorMatrix/, "gooey-фильтра больше нет: стыка нет");
-  assert.doesNotMatch(navbar, /className="pip-unfurl/, "сетка-разворачиватель больше не нужна");
-  assert.doesNotMatch(navbar, /setGooVisible|gooVisible|pip-goo-drain/, "JS-расписания массы больше нет");
+  assert.match(
+    navbar,
+    /: headerRectClip\(\{ width: geometry\.width, height: geometry\.height \}\)/,
+    "закрытая форма — полоса шапки",
+  );
+  assert.match(navbar, /import \{ headerRectClip, headerShapeClip \} from "@\/lib\/header-shape"/, "геометрия морфа — в своём модуле");
+  assert.match(navbar, /const filletRadius = 14|filletRadius: 14/, "выгиб стыка — 14 px");
+  assert.match(navbar, /bottomRadius: 16/, "нижние углы листа — 16 px");
 
-  // Лист лежит в потоке тела, поэтому тело само обрезает его, пока меню закрыто.
-  assert.match(navbar, /className="pip-mega pointer-events-auto hidden lg:block"/, "лист в потоке тела");
+  // Второго объекта нет: ни наплывов, ни массы, ни воротника.
+  assert.doesNotMatch(navbar, /pip-notch|pip-mega-collar|className="pip-goo|pip-unfurl/, "лишних слоёв нет");
+  assert.doesNotMatch(navbar, /<filter id="pip-goo"|feGaussianBlur|feColorMatrix/, "gooey-фильтра нет: стыка нет");
+  assert.doesNotMatch(navbar, /setGooVisible|gooVisible|pip-goo-drain/, "JS-расписания массы нет");
+  assert.doesNotMatch(glass, /pip-notch|pip-mega-collar|pip-goo|pip-unfurl/, "сварки и наплывов в системе нет");
+  assert.doesNotMatch(navbar, /maskSize|maskPosition|maskComposite/, "масок нет: силуэт — это clip-path");
+  assert.doesNotMatch(glass, /999px/, "огромной тени, обрезанной квадратом, нет");
+
+  // Один backdrop-filter на всю шапку и лист.
+  assert.match(
+    glass,
+    /\.pip-header-glass \{[\s\S]{0,900}backdrop-filter: blur\(var\(--pip-glass-blur\)\) saturate\(var\(--pip-glass-saturate\)\)/,
+    "стекло шапки — тот же рецепт системы",
+  );
+  assert.match(
+    glass,
+    /\.pip-header-glass\[data-open="true"\] \{\s*height: calc\(var\(--pip-header-height[^)]*\) \+ var\(--pip-mega-height, 0px\)\);/,
+    "открытое стекло равно шапке плюс листу",
+  );
+  assert.match(
+    glass,
+    /\.pip-header-glass \{[\s\S]{0,900}transition:\s*height 200ms var\(--pip-motion-jelly\),\s*clip-path 200ms var\(--pip-motion-jelly\)/,
+    "высота и силуэт морфятся одной кривой",
+  );
+
+  // Телефон и планшет: тело шапки ничего не обрезает, иначе выпадающие меню
+  // строки шапки (язык, счёт) срезались по высоте 4rem.
+  const body = glass.slice(glass.indexOf(".pip-header-body {"), glass.indexOf(".pip-header-glass {"));
+  assert.doesNotMatch(body, /overflow:\s*hidden/, "тело шапки не режет выпадающие меню");
+
+  // Лист обрезает только своё содержимое и раскрывается по высоте.
+  const sheet = glass.slice(glass.indexOf(".pip-mega {"), glass.indexOf(".pip-mega-sheet {"));
+  assert.match(sheet, /height: 0;/, "закрытый лист схлопнут");
+  assert.match(sheet, /overflow: hidden;/, "лист обрезает своё содержимое");
+  assert.match(
+    glass,
+    /\.pip-mega\[data-open="true"\] \{\s*height: var\(--pip-mega-height, 0px\);/,
+    "открытый лист равен своей высоте",
+  );
+
+  // Содержимое и состояния.
   assert.match(navbar, /aria-hidden=\{!megaOpen\}/, "закрытый лист не читается скринридером");
   assert.match(navbar, /inert=\{!megaOpen\}/, "закрытый лист не ловит фокус и указатель");
   assert.match(
@@ -151,65 +192,25 @@ test("мега-панель — часть тела шапки, а не отде
     /id="header-mega-panel"[\s\S]{0,600}className="container"[\s\S]{0,200}className="pip-mega-sheet"/,
     "содержимое листа выровнено по сетке контента",
   );
-
-  // Морф: высота и нижние углы, обе по пружинной кривой. Скругление растёт от
-  // нуля, поэтому лист выдвигается из шапки, а не приставляется снизу.
-  const body = glass.slice(glass.indexOf(".pip-header-body {"), glass.indexOf('@media (prefers-reduced-motion: reduce) {\n  .pip-header-body {'));
-  assert.match(body, /height: var\(--pip-header-height\)/, "в покое тело высотой в шапку");
-  assert.match(body, /min-height: var\(--pip-header-height\)/, "нижняя граница держит строку шапки");
-  assert.match(body, /border-bottom-left-radius: 0/, "в покое нижние углы прямые");
-  assert.match(body, /overflow: hidden/, "лист обрезан телом");
-  assert.match(
-    body,
-    /background-color: rgb\(var\(--pip-glass-tint\) \/ var\(--pip-glass-alpha-strong\)\)/,
-    "тон тела — стекло системы",
-  );
-  assert.match(
-    body,
-    /transition:\s*height 200ms var\(--pip-motion-jelly\)/,
-    "высота морфится пружиной",
-  );
-  assert.match(
-    glass,
-    /\.pip-header-body\[data-open="true"\] \{\s*height: calc\(var\(--pip-header-height\) \+ var\(--pip-mega-height, 0px\)\);/,
-    "открытое тело равно шапке плюс листу",
-  );
-  assert.match(
-    glass,
-    /\.pip-header-body\[data-open="true"\][\s\S]{0,240}border-bottom-left-radius: var\(--radius-lg\)/,
-    "нижние углы растут до lg",
-  );
-  assert.match(
-    glass,
-    /\.pip-mega \{[\s\S]{0,160}opacity: 0/,
-    "закрытый лист скрыт состоянием",
-  );
-
-  // Масок, теней и подмены слоёв в новом решении нет.
-  assert.doesNotMatch(navbar, /maskSize|maskPosition|maskComposite|maskImage/, "масок нет");
-  assert.doesNotMatch(glass, /pip-notch|pip-mega-collar|pip-goo|pip-unfurl/, "сварки и наплывов в системе больше нет");
-  assert.doesNotMatch(glass, /999px/, "огромной тени, обрезанной квадратом, нет");
-  assert.doesNotMatch(navbar, /--pip-notch|notchRef/, "края листа не измеряются скриптом");
-  assert.doesNotMatch(navbar, /w-dvw/, "панель не растягивается через w-dvw");
-
-  // Волосок кромки живёт внутри тела и гаснет: линия разрезала бы деталь.
-  assert.match(navbar, /top-\[var\(--pip-header-height\)\] h-px bg-white\/\[0\.08\]/, "волосок на границе шапки");
   assert.match(navbar, /data-lifted=\{megaOpen \? "true" : "false"\}/, "волосок гаснет вместе с листом");
+  assert.match(navbar, /top-\[var\(--pip-header-height\)\] h-px bg-white\/\[0\.08\]/, "волосок на границе шапки");
 
-  // Замер высоты — из раскладки, а не магическим числом.
+  // Геометрия — из раскладки, а не из констант.
   assert.match(navbar, /const sheetRef = useRef<HTMLDivElement \| null>\(null\)/, "лист измеряется ссылкой");
-  assert.match(navbar, /new ResizeObserver/, "высоту отдаёт ResizeObserver");
+  assert.match(navbar, /const rowRef = useRef<HTMLDivElement \| null>\(null\)/, "строка шапки измеряется ссылкой");
+  assert.match(navbar, /new ResizeObserver\(measure\)/, "геометрию отдаёт ResizeObserver");
+  assert.match(navbar, /panelLeft: sheetRect \? Math\.round\(sheetRect\.left - bodyRect\.left\) : 0/, "края листа — из раскладки");
 
   // Запасные режимы.
   assert.match(
     glass,
-    /@media \(prefers-reduced-motion: reduce\) \{\s*\.pip-header-body \{\s*transition: none;/,
+    /@media \(prefers-reduced-motion: reduce\) \{\s*\.pip-header-glass \{\s*transition: none;/,
     "без движения морф выключен",
   );
   assert.match(
     glass,
-    /prefers-reduced-transparency: reduce[\s\S]{0,400}\.pip-header-body/,
-    "без прозрачности тело становится плотным",
+    /prefers-reduced-transparency: reduce[\s\S]{0,400}\.pip-header-glass/,
+    "без прозрачности стекло становится плотным",
   );
 });
 
