@@ -840,3 +840,41 @@ SVG-фильтр `#pip-goo` (`stdDeviation 9`, матрица `0 0 0 22 -9`), к
   панель не «исчезает» без следа.
 - Варианты следующего шага по панели собраны в `docs/admin-panel-options.md` —
   до выбора владельца каркас не переписывается.
+
+### 12.5. Свет первого экрана — пресет hazeglow (итерация 33)
+
+Владелец: «вместо своих некрасивых кругов в hero возьми этот пресет hazeglow,
+без изменения» — со ссылкой из генератора.
+
+- **Что стоит.** `hazeglow@0.6.1` (WebGL2, zero deps, MIT). Конфиг перенесён в
+  `lib/haze-preset.ts` дословно; компонент `components/site/hero-haze.tsx`
+  ставит холст в первый экран. `AuroraLayer` из первого экрана снят, на
+  страницах продукта и студии он остался.
+- **Значения не тронуты ни на единицу**: `seed 17051832`, `shape band`,
+  `center [0.5, 0.556]`, `size [1, 0.565]`, `roundness 0.635`,
+  `softness 0.416`, `rampDirection 0.802`, `angle 84`, `warp 0.487`,
+  `warpScale 1.272`, палитра из шести красок (`#e59cf4 … #050e7a`),
+  фон `#01020a`, `grain 0.4`, `motion flow`, `speed 1`, `effect none`.
+  `tests/hero-haze.test.cjs` сверяет объект целиком с набором из ссылки и падает
+  на любой правке — «подгонка на глаз» запрещена тестом, а не уговором.
+- **Ссылка** (сегмент пересобран из тех же значений, открывается в генераторе):
+  `https://hazeglow.dev/generator#c=eyJ2ZXJzaW9uIjoxLCJzZWVkIjoxNzA1MTgzMiwic2hhcGUiOiJiYW5kIiwiY2VudGVyIjpbMC41LDAuNTU2XSwic2l6ZSI6WzEsMC41NjVdLCJyb3VuZG5lc3MiOjAuNjM1LCJzb2Z0bmVzcyI6MC40MTYsInJvdGF0aW9uIjowLCJyYW1wRGlyZWN0aW9uIjowLjgwMiwiYW5nbGUiOjg0LCJ3YXJwIjowLjQ4Nywid2FycFNjYWxlIjoxLjI3MiwicGFsZXR0ZSI6WyIjZTU5Y2Y0IiwiI2YwN2EyYSIsIiM4ZjljZjQiLCIjMmE1MmYwIiwiIzEyMzJlMCIsIiMwNTBlN2EiXSwiYmFja2dyb3VuZCI6IiMwMTAyMGEiLCJtZXNoIjpbXSwiZ3JhaW4iOjAuNCwibW90aW9uIjoiZmxvdyIsInNwZWVkIjoxLCJsb29wIjowLCJob3ZlciI6MCwiaG92ZXJNb2RlIjoicHVzaCIsImVmZmVjdCI6Im5vbmUiLCJlZmZlY3RTaXplIjo0LCJlZmZlY3RBbW91bnQiOjAuMTV9`
+- **Полоса привязана к кадру продукта** (`-top-[16svh]` на телефоне,
+  `md:-top-[34svh]` на широком экране, низ — по низу секции). Пресет яркий:
+  если положить полосу по центру первого экрана, серый лид и подписи фактов
+  теряют контраст (замер по кадру: фон под текстом доходил до `#6e8af8`).
+  Поэтому текст остаётся на тёмном, а свет поднимается из-под кадра продукта —
+  на телефоне это ещё и спасает третью строку фактов.
+- **Тон секции равен `background` пресета** (`#01020a`): шейдер красит холст
+  тем же цветом, поэтому на границе полосы нет прямоугольного шва — та же
+  болезнь, что была на шве шапки (§12.2.2). Заодно это подложка: до первого
+  кадра и без WebGL2 остаётся ровный тон, а не дыра.
+- **Что остаётся на библиотеке:** пауза вне экрана и в скрытой вкладке, DPR ≤ 2,
+  статичный кадр под `prefers-reduced-motion`, `aria-hidden` на холсте.
+  Софтверный растеризатор библиотека отклоняет сама (защита от 9–10 секунд
+  старта), поэтому снимок в headless сделан на SwiftShader с подменой имени
+  рендерера в тестовом браузере — код сайта этого не делает.
+- **Снимки:** `docs/redesign/screens/hero-haze.webp` (1440 × 900) и
+  `hero-haze-mobile.webp` (390 × 844), кадр под `prefers-reduced-motion`.
+- **Проверки:** `npm test` 580/0, `tsc`, `eslint --max-warnings=0`,
+  `npm run build` — чисто.

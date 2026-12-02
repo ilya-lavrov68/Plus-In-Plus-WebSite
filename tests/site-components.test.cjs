@@ -159,6 +159,11 @@ Module._load = function (name, parent, isMain) {
       CarouselNext: tag("button"),
     };
   }
+  if (name === "@/components/site/hero-haze") {
+    // Холст hazeglow — WebGL2 и браузер: в node-прогоне он заменяется пустым
+    // слоем, проверки самого пресета живут в `tests/hero-haze.test.cjs`.
+    return { HeroHaze: () => React.createElement("div", { "data-hero-haze": "stub" }) };
+  }
   if (name.startsWith("@/")) {
     name = path.resolve(__dirname, "..", name.slice(2));
   }
@@ -275,14 +280,14 @@ test("Hero138: утверждение на холсте, два действия
   assert.equal(view.root.findAllByType("figure").length, 1, "под первым экраном кадр продукта");
   assert.match(text, /Line Launcher/, "кадр подписан продуктом");
 
-  // Фон — один слой шейдера и ничего поверх него: CSS-поля и вуали больше нет.
+  // Фон — один слой света и ничего поверх него: пресет hazeglow без CSS-полей.
   const heroSource = fs.readFileSync(
     path.resolve(__dirname, "../components/blocks/hero138.tsx"),
     "utf8",
   );
-  assert.match(heroSource, /<AuroraLayer preset="hero"/, "у экрана свой пресет света");
-  assert.equal((heroSource.match(/<AuroraLayer/g) ?? []).length, 1, "фон первого экрана — один слой");
-  assert.doesNotMatch(heroSource, /GradientField|radial-gradient/, "CSS-поля и кругов нет");
+  assert.match(heroSource, /<HeroHaze\b/, "у экрана пресет hazeglow из генератора");
+  assert.equal((heroSource.match(/<HeroHaze\b/g) ?? []).length, 1, "фон первого экрана — один слой");
+  assert.doesNotMatch(heroSource, /GradientField|radial-gradient|AuroraLayer/, "CSS-поля и кругов нет");
   assert.equal(view.root.findAll((node) => node.props?.className?.includes?.("pip-glass")).length, 0, "стеклянных плашек нет");
   act(() => view.unmount());
 });

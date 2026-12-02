@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 
-import { AuroraLayer } from "@/components/site/aurora-layer";
+import { HeroHaze } from "@/components/site/hero-haze";
+import { HERO_HAZE } from "@/lib/haze-preset";
 import { ProductFrame } from "@/components/site/product-frame";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -37,8 +38,8 @@ export interface Hero138Props {
  *
  * Композиция по Liner: одно утверждение крупной строкой на чистом холсте,
  * под ним лид и два действия, ниже — кадр продукта в рамке. Ни стеклянной
- * плашки, ни растра под текстом: контраст держит сам холст, а фон — живое
- * свечение hazeglow вместо прежних CSS-пятен.
+ * плашки, ни растра под текстом: контраст держит сам холст, а фон — пресет
+ * hazeglow из генератора (владелец, итерация 33), без правок его значений.
  *
  * Факты стоят строкой под действиями: подпись моно и значение, без карточек
  * и номеров — это справка о студии, а не список преимуществ.
@@ -57,12 +58,15 @@ const Hero138 = ({
 }: Hero138Props) => {
   return (
     <section
+      /* Тон первого экрана — `background` пресета: шейдер красит холст тем же
+         цветом, поэтому шва между полосой света и холстом нет, а без WebGL2
+         остаётся ровный тон вместо дыры. */
+      style={{ backgroundColor: HERO_HAZE.background }}
       className={cn(
         "motion-section relative isolate -mt-20 flex flex-col pt-20",
         className,
       )}
     >
-      <AuroraLayer preset="hero" intensity={0.62} />
       <div className="container relative z-10 flex flex-1 flex-col pt-10 pb-14 md:pt-16 md:pb-20">
         <h1 className="type-display max-w-[22ch] text-balance">
           {headingPrimary}
@@ -112,17 +116,25 @@ const Hero138 = ({
 
       {/* Кадр продукта: рамка из тона, внутри — то, что уже есть у студии. */}
       {product ? (
-        <div className="container relative z-10 pb-16 md:pb-24">
-          <figure className="pip-frame m-0">
-            <div className="nested-radius relative isolate aspect-[16/9] overflow-hidden bg-[var(--pip-canvas)]">
-              <ProductFrame label={product.name} />
-            </div>
-            {/* Подпись — под кадром, а не поверх интерфейса. */}
-            <figcaption className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 px-1 pt-3 pb-1 text-xs text-white/55">
-              <span className="text-sm font-medium text-white/85">{product.name}</span>
-              {product.meta ? <span className="font-mono uppercase tracking-[0.12em]">{product.meta}</span> : null}
-            </figcaption>
-          </figure>
+        <div className="relative">
+          {/* Свет первого экрана привязан к кадру продукта, а не к верху
+              секции: полоса пресета начинается ниже строк с текстом при любой
+              длине заголовка — и на телефоне тоже. */}
+          <HeroHaze className="inset-x-0 -top-[16svh] bottom-0 md:-top-[34svh]" />
+          <div className="container relative z-10 pb-16 md:pb-24">
+            <figure className="pip-frame m-0">
+              <div className="nested-radius relative isolate aspect-[16/9] overflow-hidden bg-[var(--pip-canvas)]">
+                <ProductFrame label={product.name} />
+              </div>
+              {/* Подпись — под кадром, а не поверх интерфейса. */}
+              <figcaption className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 px-1 pt-3 pb-1 text-xs text-white/55">
+                <span className="text-sm font-medium text-white/85">{product.name}</span>
+                {product.meta ? (
+                  <span className="font-mono uppercase tracking-[0.12em]">{product.meta}</span>
+                ) : null}
+              </figcaption>
+            </figure>
+          </div>
         </div>
       ) : null}
     </section>
