@@ -28,6 +28,23 @@ for (const filename of ["auth.ts", "auth.config.ts", "proxy.ts", "next.config.mj
   if (fs.existsSync(path.join(root, filename))) files.push(filename);
 }
 
+/**
+ * Проверенные места, где разметка вставляется строкой.
+ *
+ * Знаки интерфейса — постоянные строки путей из наборов Solar Bold и MingCute;
+ * генератор scripts/generate-icons.mjs пишет их из пакетов иконок при сборке и
+ * кладёт в components/ui/*-icons.tsx. Пользовательских данных в этих строках
+ * нет, подстановок нет. Всё новое по-прежнему требует проверки: список
+ * закрытый, файл вне его — ошибка.
+ */
+const REVIEWED_HTML_SINKS = new Set([
+  "components/blocks/blogpost11.tsx",
+  "components/ui/icons.tsx",
+  "components/ui/platform-icons.tsx",
+  "components/ui/social-icons.tsx",
+  "scripts/generate-icons.mjs",
+]);
+
 function report(file, line, rule) {
   findings.push({ file, line, rule });
 }
@@ -55,7 +72,7 @@ for (const file of files) {
       report(file, line, "runtime-child-process");
     }
     if (!file.startsWith("tests/") && text.includes("$queryRawUnsafe") && file !== "lib/admin-analytics.ts") report(file, line, "unreviewed-raw-sql");
-    if (!file.startsWith("tests/") && text.includes("dangerouslySetInnerHTML") && file !== "components/blocks/blogpost11.tsx") report(file, line, "unreviewed-html-sink");
+    if (!file.startsWith("tests/") && text.includes("dangerouslySetInnerHTML") && !REVIEWED_HTML_SINKS.has(file)) report(file, line, "unreviewed-html-sink");
   });
 }
 
