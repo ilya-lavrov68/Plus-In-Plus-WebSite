@@ -19,6 +19,7 @@ import {
 import {
   forwardRef,
   Fragment,
+  type CSSProperties,
   type MouseEventHandler,
   useEffect,
   useMemo,
@@ -212,6 +213,18 @@ const Navbar10 = ({
   // поэтому подменю появляется сразу при наведении, а не только по нажатию.
   const [openSection, setOpenSection] = useState<string>("");
   const closeSectionTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  /*
+   * Gooey-налив: пока лист раскрывается, шапку и лист рисует одна масса. Стекло
+   * на это время гасится — полупрозрачные фигуры фильтр не сваривает, а
+   * складывает, и на стыке появлялась бы вторая полоса тона.
+   */
+  const [gooVisible, setGooVisible] = useState(false);
+  /*
+   * Высота листа для массы: слой отдельный, поэтому размер берётся замером.
+   * `ResizeObserver` отдаёт настоящую высоту содержимого — без магических чисел.
+   */
+  const sheetRef = useRef<HTMLDivElement | null>(null);
+  const [sheetHeight, setSheetHeight] = useState(0);
   const { data: session } = useSession();
   const cartCount = useCartCount();
   const t = useTranslations("header");
@@ -316,6 +329,35 @@ const Navbar10 = ({
     };
   }, []);
 
+  useEffect(() => {
+    const node = sheetRef.current;
+    if (!node || typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver((entries) => {
+      setSheetHeight(Math.round(entries[0]?.contentRect.height ?? 0));
+    });
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, []);
+
+  // Масса показывается на каждом переходе: и налив, и втягивание. Первый
+  // рендер не считаем — там меню ещё закрыто.
+  const firstRender = useRef(true);
+  useEffect(() => {
+    if (firstRender.current) {
+      firstRender.current = false;
+      return;
+    }
+    setGooVisible(true);
+    /*
+     * Массу снимает конец её собственной анимации: так она живёт ровно столько,
+     * сколько длится налив, а не «примерно 340 мс». Таймер остаётся страховкой
+     * на случай, если анимации отключены (reduced-motion) и событие не придёт.
+     */
+    const timer = setTimeout(() => setGooVisible(false), 900);
+    return () => clearTimeout(timer);
+  }, [megaOpen]);
+
+
   /**
    * Закрытие по клику мимо меню.
    *
@@ -357,6 +399,45 @@ const Navbar10 = ({
             открытии меню шапка не перекрашивается и не накрывается маской,
             меняется только линия-волосок под ней.
           */}
+          {/*
+            Определение gooey-фильтра: размытие сваривает фигуры, матрица
+            поднимает контраст альфы. На выходе — одно тело с вогнутыми
+            переходами вместо двух приставленных прямоугольников.
+          */}
+          <svg aria-hidden="true" focusable="false" className="absolute size-0 overflow-hidden">
+            <defs>
+              <filter id="pip-goo" colorInterpolationFilters="sRGB">
+                <feGaussianBlur in="SourceGraphic" stdDeviation="9" result="pip-goo-blur" />
+                <feColorMatrix
+                  in="pip-goo-blur"
+                  type="matrix"
+                  values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 22 -9"
+                  result="pip-goo-body"
+                />
+              </filter>
+            </defs>
+          </svg>
+
+          {/*
+            Масса налива: тело шапки и тело листа одним тоном, сваренные
+            фильтром. Пока она видна, стекло шапки и листа погашено — иначе
+            полупрозрачный тон сложился бы вдвое и на стыке проступила полоса.
+          */}
+          <div
+            aria-hidden="true"
+            className="pip-goo"
+            data-visible={gooVisible ? "true" : "false"}
+            data-pour={megaOpen ? "true" : "false"}
+            style={{ "--pip-mega-height": `${sheetHeight}px` } as CSSProperties}
+          >
+            <div className="pip-goo-bar" />
+            <div className="container">
+              <div className="relative">
+                <div className="pip-goo-sheet" onAnimationEnd={() => setGooVisible(false)} />
+              </div>
+            </div>
+          </div>
+
           <div
             aria-hidden="true"
             className="pip-header-surface pointer-events-none absolute inset-x-0 top-0 h-16 [--pip-header-height:4rem]"
@@ -490,6 +571,7 @@ const Navbar10 = ({
         <div
           id="header-mega-panel"
           data-open={megaOpen ? "true" : "false"}
+          data-goo={gooVisible ? "true" : "false"}
           aria-hidden={!megaOpen}
           inert={!megaOpen}
           className="pip-mega pointer-events-auto absolute inset-x-0 top-16 z-20 hidden lg:block"
@@ -498,42 +580,10 @@ const Navbar10 = ({
         >
           <div className="container">
             <div className="relative">
-              {/*
-                Кромка вгиба — часть листа, а не отдельная полоса под шапкой.
-                Наплыв стоит вплотную к верхнему углу листа и снизу ограничен
-                дугой, поэтому шапка плавно «заворачивается» в меню: это
-                вогнутая дуга (касательная и к низу шапки, и к борту листа),
-                а не выпуклый уголок. Наплывы растут вместе с раскрытием.
-              */}
-              {/*
-                Кромка вгиба нарисована путём, а не тенью и не маской: четверть
-                окружности радиусом в глубину наплыва вырезает угол квадрата.
-                Дуга касательна и к низу шапки, и к борту листа — поэтому кромка
-                заворачивается вогнуто, а не выпирает уголком.
-              */}
-              <svg
-                aria-hidden="true"
-                focusable="false"
-                className="pip-notch pip-notch-left"
-                viewBox="0 0 14 14"
-                width="14"
-                height="14"
-              >
-                <path d="M14 0A14 14 0 0 1 0 14L14 14Z" />
-              </svg>
-              <svg
-                aria-hidden="true"
-                focusable="false"
-                className="pip-notch pip-notch-right"
-                viewBox="0 0 14 14"
-                width="14"
-                height="14"
-              >
-                <path d="M0 0A14 14 0 0 0 14 14L0 14Z" />
-              </svg>
               <div className="pip-unfurl">
                 <div className="pip-unfurl-inner">
-                  <div className="overflow-hidden rounded-b-[var(--radius-lg)] bg-[var(--pip-elevated)]">
+                  <div ref={sheetRef} className="pip-mega-sheet">
+                    <div className="pip-mega-body">
                     {/*
                       Три равные колонки: продукт, разделы, журнал. В равной
                       сетке колонки читаются как оглавление, а не как «список
@@ -553,6 +603,7 @@ const Navbar10 = ({
                           onNavigate={() => setOpenSection("")}
                         />
                       ) : null}
+                    </div>
                     </div>
                   </div>
                 </div>

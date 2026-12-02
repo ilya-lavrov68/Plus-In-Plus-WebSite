@@ -51,16 +51,16 @@
 }
 
 /*
- * Шапка — плоская поверхность, а не стекло.
+ * Шапка — стекло, вылитое в лист меню.
  *
- * Высота постоянна: раскрытие меню не двигает страницу и не «толстит» шапку
- * (раньше под кромку шёл вгиб на 14 px, и высота шапки прыгала). А вот тон —
- * нет: пока лист меню открыт, шапка поднимается с `--pip-surface-dark` до
- * `--pip-elevated`, одного тона с листом. Смена тона мгновенная для глаза
- * (160 мс), но хорошо заметная: открытая шапка светлее закрытой.
+ * Высота постоянна: раскрытие меню не двигает страницу. Тон тоже постоянный —
+ * шапка и лист собраны из одного материала (`--pip-glass-tint` на
+ * `--pip-glass-alpha-strong`), поэтому открытое меню читается как продолжение.
  *
- * Никаких масок и радиальных вырезов: кромка шапки прямая, скругления живут
- * только у самого листа меню.
+ * Владелец (итерация 27): «стекло в шапке обязательно», «без отдельных цветов»,
+ * «меню должно выливаться из шапки». Материал общий, а «выливание» делает
+ * gooey-слой ниже: две фигуры одного тона проходят через SVG-фильтр и свариваются
+ * в одно тело.
  */
 .pip-header-surface {
   /* Высота шапки: слой и линия кромки считаются от неё. */
@@ -70,8 +70,17 @@
   top: 0;
   height: var(--pip-header-height);
   pointer-events: none;
-  background-color: var(--pip-surface-dark);
+  /*
+   * Стекло шапки — то же стекло, что у шторок и листа меню: один рецепт на всю
+   * систему, отдельного «стекла шапки» нет. Владелец (итерация 27): «стекло в
+   * шапке обязательно».
+   */
+  background-color: rgb(var(--pip-glass-tint) / var(--pip-glass-alpha-strong));
+  -webkit-backdrop-filter: blur(var(--pip-glass-blur)) saturate(var(--pip-glass-saturate));
+  backdrop-filter: blur(var(--pip-glass-blur)) saturate(var(--pip-glass-saturate));
+  transform: translateZ(0);
 }
+
 /*
  * Волосяная линия кромки шапки. Отдельный элемент, а не `border` и не
  * псевдоэлемент: слой шапки стоит ровно по высоте, и линия живёт на её
@@ -122,7 +131,9 @@
   .pip-glass,
   .pip-glass-strong,
   .pip-glass-quiet,
-  .pip-glass-chip {
+  .pip-glass-chip,
+  .pip-header-surface,
+  .pip-mega-sheet {
     background-color: rgb(var(--pip-glass-tint) / var(--pip-glass-fallback-alpha));
   }
 
@@ -133,7 +144,9 @@
   .pip-glass,
   .pip-glass-strong,
   .pip-glass-quiet,
-  .pip-glass-chip {
+  .pip-glass-chip,
+  .pip-header-surface,
+  .pip-mega-sheet {
     background-color: rgb(var(--pip-glass-tint) / 0.96);
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
@@ -201,6 +214,7 @@ html[data-scrolling="1"] .pip-glass-lift {
 }
 
 .pip-unfurl-inner {
+  position: relative;
   min-height: 0;
   overflow: hidden;
 }
@@ -215,54 +229,120 @@ html[data-scrolling="1"] .pip-glass-lift {
 }
 
 /*
- * Вгибание кромки — часть листа, а не полоса под шапкой.
- *
- * Наплыв — маленький SVG у верхнего угла панели: четверть окружности
- * радиусом в его сторону вырезает угол квадрата. Материал листа остаётся
- * снаружи дуги; дуга касательна и к низу шапки, и к борту листа, поэтому
- * кромка заворачивается вогнуто — это вгиб, а не выпуклый уголок.
- *
- * Геометрия нарисована путём: ни масок, ни круговых градиентов, ни
- * «тени на тысячу пикселей, обрезанной квадратом» здесь нет.
- *
- * Наплывы растут из угла листа по пружинной кривой: вгиб появляется вместе с
- * меню и слегка перелетает, как желе.
+ * Лист меню — тот же материал, что у шапки: одно стекло, без своих цветов.
+ * Скруглён только низ: верх листа уходит под шапку, и шов держит масса налива.
  */
-.pip-notch {
-  --pip-notch-depth: 14px;
+.pip-mega-sheet {
+  overflow: hidden;
+  border-bottom-right-radius: var(--radius-lg);
+  border-bottom-left-radius: var(--radius-lg);
+  background-color: rgb(var(--pip-glass-tint) / var(--pip-glass-alpha-strong));
+  -webkit-backdrop-filter: blur(var(--pip-glass-blur)) saturate(var(--pip-glass-saturate));
+  backdrop-filter: blur(var(--pip-glass-blur)) saturate(var(--pip-glass-saturate));
+}
+
+/*
+ * ── Gooey: лист выливается из шапки ─────────────────────────────────────────
+ *
+ * Масса налива — две фигуры одного тона: тело шапки и тело листа. Обе проходят
+ * через фильтр `#pip-goo`: он размывает края и поднимает контраст альфы, и там,
+ * где фигуры встречаются, они свариваются в одно тело. Стык перетекает вогнутой
+ * дугой, а не обрывом под 90° — лист не приклеен под шапкой, а вытекает из неё.
+ *
+ * Масса живёт ровно столько, сколько длится раскрытие. Пока она видна, стекло
+ * шапки и листа погашено: полупрозрачные фигуры фильтр не сваривает, а
+ * складывает — на стыке проступила бы вторая полоса того же тона. По окончании
+ * масса уступает место стеклу того же тона, и подмены не видно.
+ *
+ * Ни масок, ни теней, ни замера краёв: только геометрия и фильтр.
+ */
+.pip-goo {
   position: absolute;
+  inset-inline: 0;
   top: 0;
-  width: var(--pip-notch-depth);
-  height: var(--pip-notch-depth);
-  overflow: visible;
+  height: calc(var(--pip-header-height, 4rem) + var(--pip-mega-height, 0px));
   pointer-events: none;
-  transform: scale(0);
-  transform-origin: 100% 0;
-  transition: transform 320ms var(--pip-motion-jelly);
+  filter: url("#pip-goo");
+  /* Появление мгновенное: масса — это кадр анимации, а не украшение. */
+  visibility: hidden;
 }
 
-.pip-notch path {
-  fill: var(--pip-elevated);
+.pip-goo[data-visible="true"] {
+  visibility: visible;
 }
 
-.pip-mega[data-open="true"] .pip-notch {
-  transform: scale(1);
+.pip-goo-bar {
+  position: absolute;
+  inset-inline: 0;
+  top: 0;
+  height: var(--pip-header-height, 4rem);
+  background-color: rgb(var(--pip-glass-tint) / var(--pip-glass-alpha-strong));
 }
 
-/* Левый наплыв стоит слева от верхнего угла листа. */
-.pip-notch-left {
-  left: calc(var(--pip-notch-depth) * -1);
+/*
+ * Тело листа лежит в том же `.container`, что и настоящий лист: шов совпадает
+ * с ним по ширине без арифметики по полям и пределам.
+ */
+.pip-goo-sheet {
+  position: absolute;
+  top: var(--pip-header-height, 4rem);
+  inset-inline: 0;
+  height: var(--pip-mega-height, 0px);
+  border-bottom-right-radius: var(--radius-lg);
+  border-bottom-left-radius: var(--radius-lg);
+  background-color: rgb(var(--pip-glass-tint) / var(--pip-glass-alpha-strong));
+  /* В покое тела нет: масса живёт только на время анимации. */
+  transform: scaleX(0.94) scaleY(0);
+  transform-origin: top center;
 }
 
-/* Правый — зеркально. */
-.pip-notch-right {
-  right: calc(var(--pip-notch-depth) * -1);
-  transform-origin: 0 0;
+/*
+ * Налив — анимация, а не переход: у только что показанного слоя переход
+ * отсчитывается от первого отрисованного кадра и теряет начало, а анимация
+ * стартует вместе с ним и всегда отыгрывает целиком.
+ */
+.pip-goo[data-visible="true"][data-pour="true"] .pip-goo-sheet {
+  animation: pip-goo-pour 320ms var(--pip-motion-jelly) both;
+}
+
+.pip-goo[data-visible="true"][data-pour="false"] .pip-goo-sheet {
+  animation: pip-goo-drain 200ms var(--pip-motion-hover) both;
+}
+
+@keyframes pip-goo-pour {
+  0% {
+    transform: scaleX(0.94) scaleY(0);
+  }
+
+  100% {
+    transform: scaleX(1) scaleY(1);
+  }
+}
+
+@keyframes pip-goo-drain {
+  0% {
+    transform: scaleX(1) scaleY(1);
+  }
+
+  100% {
+    transform: scaleX(0.94) scaleY(0);
+  }
+}
+
+/* Пока масса видна, стекло уступает ей место: два тона на стыке не складываются. */
+.pip-mega-sheet,
+.pip-mega-body {
+  transition: opacity 120ms var(--pip-motion-hover);
+}
+
+.pip-mega[data-goo="true"] .pip-mega-sheet,
+.pip-mega[data-goo="true"] .pip-mega-body {
+  opacity: 0;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .pip-notch {
-    transition: none;
+  .pip-goo {
+    display: none;
   }
 }
 

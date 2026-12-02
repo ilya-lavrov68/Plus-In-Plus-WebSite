@@ -140,20 +140,17 @@ test("мега-панель — лист, который разворачива�
   assert.match(navbar, /data-open=\{megaOpen \? "true" : "false"\}/, "состояние листа — атрибут");
   assert.match(navbar, /aria-hidden=\{!megaOpen\}/, "закрытый лист не читается скринридером");
   assert.match(navbar, /inert=\{!megaOpen\}/, "закрытый лист не ловит фокус и указатель");
-  assert.match(navbar, /rounded-b-\[var\(--radius-lg\)\]/, "скруглён только низ листа");
+  assert.match(navbar, /className="pip-mega-sheet"/, "лист — стеклянная поверхность системы");
 
-  // Кромка вгиба — часть листа: два наплыва вплотную к его верхним углам.
-  // Направление дуги задаёт материал вокруг окружности, а не скругление угла:
-  // дуга касательна и к низу шапки, и к борту листа — это вгиб, а не выгиб.
-  assert.match(navbar, /className="pip-notch pip-notch-left"/, "левый наплыв кромки");
-  assert.match(navbar, /className="pip-notch pip-notch-right"/, "правый наплыв кромки");
+  // Стык шапки и листа варит gooey-фильтр: отдельных наплывов-путей больше нет.
   assert.match(navbar, /className="pip-unfurl"/, "лист разворачивается по своей высоте");
-  assert.doesNotMatch(navbar, /--pip-notch-left|--pip-notch-right/, "края листа больше не измеряются скриптом");
-  assert.doesNotMatch(navbar, /sheetRef|notchRef/, "замера через ref больше нет");
+  assert.doesNotMatch(navbar, /pip-notch/, "наплывы-пути убраны: дугу рисует фильтр");
+  assert.doesNotMatch(navbar, /--pip-notch-left|--pip-notch-right/, "края листа не измеряются скриптом");
+  assert.doesNotMatch(navbar, /notchRef|--pip-notch/, "края листа не измеряются скриптом");
   assert.doesNotMatch(
     navbar,
     /maskSize|maskPosition|maskComposite|maskImage/,
-    "масок на шапке нет: вгиб нарисован геометрией",
+    "масок на шапке нет: стык варит фильтр",
   );
 
   const glass = read("packages/design-system/src/styles/glass.css");
@@ -162,33 +159,99 @@ test("мега-панель — лист, который разворачива�
     /\.pip-mega\[data-open="true"\] \.pip-unfurl \{\n  grid-template-rows: 1fr;/,
     "лист растёт строкой сетки: он выезжает из шапки, а не накрывает её",
   );
-  // Наплыв — это путь, а не «тень на тысячу пикселей, обрезанная квадратом».
-  assert.match(
-    navbar,
-    /viewBox="0 0 14 14"[\s\S]{0,160}<path d="M14 0A14 14 0 0 1 0 14L14 14Z" \/>/,
-    "левый наплыв — четверть окружности, вырезанная из угла",
-  );
-  assert.match(
-    navbar,
-    /viewBox="0 0 14 14"[\s\S]{0,160}<path d="M0 0A14 14 0 0 0 14 14L0 14Z" \/>/,
-    "правый наплыв — зеркальная дуга",
-  );
-  assert.match(glass, /\.pip-notch path \{\s*fill: var\(--pip-elevated\);/, "дуга залита тоном листа");
-  assert.doesNotMatch(glass, /999px|pip-notch::before/, "огромной тени и обрезки квадратом больше нет");
+  assert.doesNotMatch(glass, /999px/, "огромной тени, обрезанной квадратом, больше нет");
   assert.match(
     glass,
-    /\.pip-notch \{[\s\S]{0,260}transition: transform 320ms var\(--pip-motion-jelly\)/,
-    "наплывы растут по пружинной кривой вместе с листом",
+    /\.pip-goo \{[\s\S]{0,320}filter: url\("#pip-goo"\)/,
+    "стык собран одним фильтром",
   );
 
-  // Шапка не перекрашивается и не накрывается: меняется только волосок.
-  assert.match(navbar, /pip-header-surface/, "шапка — плоская поверхность системы");
+  // Шапка — стекло того же рецепта, что лист и шторки: владелец потребовал
+  // вернуть размытие в шапку (итерация 27), отказавшись от плоской плашки.
+  assert.match(navbar, /pip-header-surface/, "шапка — поверхность системы");
   assert.doesNotMatch(navbar, /pip-header-surface[\s\S]{0,120}data-lifted/, "тон шапки не зависит от меню");
   assert.match(navbar, /h-16 \[--pip-header-height:4rem\]/, "слой поверхности по высоте шапки");
   assert.match(navbar, /top-16 h-px bg-white\/\[0\.08\]/, "волосяная линия кромки на 4 rem");
-  assert.doesNotMatch(navbar, /pip-glass|backdrop-blur|backdrop-filter/, "в шапке нет ни стекла, ни размытия");
-  assert.match(navbar, /bg-\[var\(--pip-elevated\)\]/, "лист — поднятый тон");
+  assert.doesNotMatch(navbar, /bg-\[var\(--pip-elevated\)\]/, "у листа нет своей заливки");
+  const header = glass.slice(glass.indexOf(".pip-header-surface {"), glass.indexOf(".pip-header-hairline {"));
+  assert.match(
+    header,
+    /background-color: rgb\(var\(--pip-glass-tint\) \/ var\(--pip-glass-alpha-strong\)\)/,
+    "шапка — тот же тон стекла, что у листа",
+  );
+  assert.match(
+    header,
+    /backdrop-filter: blur\(var\(--pip-glass-blur\)\) saturate\(var\(--pip-glass-saturate\)\)/,
+    "в шапке есть размытие подложки",
+  );
   assert.match(read("packages/design-system/src/styles/glass.css"), /\.pip-mega \{[\s\S]{0,160}opacity: 0/, "закрытый лист скрыт состоянием темы");
+});
+
+test("gooey: лист выливается из шапки единым материалом", () => {
+  const navbar = read("components/blocks/navbar10.tsx");
+  const glass = read("packages/design-system/src/styles/glass.css");
+
+  // Фильтр: размытие сводит фигуры, матрица по альфе возвращает им плотный
+  // край — классическая «жидкая» сварка двух тел.
+  assert.match(navbar, /<filter id="pip-goo"/, "фильтр объявлен в разметке шапки");
+  assert.match(navbar, /feGaussianBlur in="SourceGraphic" stdDeviation="9"/, "первый шаг — размытие");
+  assert.match(navbar, /feColorMatrix[\s\S]{0,200}0 0 0 22 -9/, "альфа поднимается порогом, а не маской");
+
+  // Масса налива — тело шапки и тело листа одного тона.
+  assert.match(navbar, /<div className="pip-goo-bar" \/>/, "в массе есть тело шапки");
+  assert.match(navbar, /className="pip-goo-sheet" onAnimationEnd/, "и тело листа, которое снимает себя по концу налива");
+  assert.match(
+    navbar,
+    /<div className="container">\s*<div className="relative">\s*<div className="pip-goo-sheet"/,
+    "тело листа лежит в том же контейнере, что и лист: шов не съезжает",
+  );
+  assert.match(
+    glass,
+    /\.pip-goo \{[\s\S]{0,320}height: calc\(var\(--pip-header-height, 4rem\) \+ var\(--pip-mega-height, 0px\)\)/,
+    "масса считается от шапки и высоты листа",
+  );
+  for (const part of ["pip-goo-bar", "pip-goo-sheet"]) {
+    assert.match(
+      glass,
+      new RegExp(`\\.${part} \\{[\\s\\S]{0,320}rgb\\(var\\(--pip-glass-tint\\) \\/ var\\(--pip-glass-alpha-strong\\)\\)`),
+      `${part} того же тона, что стекло: третьего цвета нет`,
+    );
+  }
+
+  // Высота листа приходит из раскладки, а не из магического числа.
+  assert.match(navbar, /const sheetRef = useRef<HTMLDivElement \| null>\(null\)/, "лист измеряется ссылкой");
+  assert.match(navbar, /new ResizeObserver/, "высоту отдаёт ResizeObserver");
+  assert.match(navbar, /"--pip-mega-height": `\$\{sheetHeight\}px`/, "масса получает высоту листа");
+  assert.match(navbar, /onAnimationEnd=\{\(\) => setGooVisible\(false\)\}/, "массу снимает конец её анимации");
+  assert.match(navbar, /setGooVisible\(false\), 900/, "и страховочный таймер, если анимации отключены");
+
+  // Пока масса видна, стекло погашено: два полупрозрачных тона не складываются.
+  assert.match(navbar, /data-visible=\{gooVisible \? "true" : "false"\}/, "видимость массы — атрибут");
+  assert.match(navbar, /data-goo=\{gooVisible \? "true" : "false"\}/, "состояние стекла — атрибут листа");
+  assert.match(
+    glass,
+    /\.pip-mega\[data-goo="true"\] \.pip-mega-sheet,[\s\S]{0,120}\.pip-mega\[data-goo="true"\] \.pip-mega-body \{\s*opacity: 0;/,
+    "на время налива стекло листа погашено",
+  );
+
+  // Налив — анимация: она стартует вместе со слоем и отыгрывает целиком.
+  assert.match(glass, /\.pip-goo-sheet \{[\s\S]{0,600}transform: scaleX\(0\.94\) scaleY\(0\)/, "в покое тело стянуто");
+  assert.match(glass, /animation: pip-goo-pour 320ms var\(--pip-motion-jelly\) both/, "налив идёт по пружинной кривой");
+  assert.match(
+    glass,
+    /@keyframes pip-goo-pour \{\s*0% \{\s*transform: scaleX\(0\.94\) scaleY\(0\)/,
+    "тело выходит уже и вытягивается",
+  );
+  assert.match(glass, /animation: pip-goo-drain 200ms var\(--pip-motion-hover\) both/, "втягивание короче налива");
+  assert.match(navbar, /data-pour=\{megaOpen \? "true" : "false"\}/, "направление налива — атрибут");
+
+  // Запасные режимы: без движения масса не нужна вовсе.
+  assert.match(
+    glass,
+    /@media \(prefers-reduced-motion: reduce\) \{\s*\.pip-goo \{\s*display: none;/,
+    "при reduce масса выключена: сразу стекло",
+  );
+  assert.match(glass, /prefers-reduced-transparency: reduce[\s\S]{0,600}\.pip-mega-sheet/, "без прозрачности лист становится плотным");
 });
 
 test("виджет журнала в шапке — спокойный блок без автолистания", () => {

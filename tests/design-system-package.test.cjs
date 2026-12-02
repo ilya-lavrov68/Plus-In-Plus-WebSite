@@ -116,13 +116,27 @@ test("стекло: один рецепт, четыре роли и резерв
   for (const role of ["pip-glass", "pip-glass-strong", "pip-glass-quiet", "pip-glass-chip"]) {
     assert.match(css, new RegExp(`\\.${role}\\b`), `роль ${role} объявлена`);
   }
-  // Шапка из стекла выведена: у неё своя плоская поверхность.
-  // Шапка из стекла выведена: у неё своя плоская поверхность.
   assert.doesNotMatch(css, /pip-glass-rail/, "стеклянной рейки в системе больше нет");
+  // Шапка — стекло, а не плоская плашка: владелец вернул размытие в шапку
+  // (итерация 27), чтобы лист меню выливался из того же материала.
   const surface = css.slice(css.indexOf(".pip-header-surface"), css.indexOf(".pip-header-hairline {"));
-  assert.match(surface, /background-color: var\(--pip-surface-dark\)/, "шапка — плоский тон");
-  assert.doesNotMatch(surface, /backdrop-filter/, "в шапке нет размытия");
+  assert.match(
+    surface,
+    /background-color: rgb\(var\(--pip-glass-tint\) \/ var\(--pip-glass-alpha-strong\)\)/,
+    "шапка — тон стекла системы",
+  );
+  assert.match(
+    surface,
+    /backdrop-filter: blur\(var\(--pip-glass-blur\)\) saturate\(var\(--pip-glass-saturate\)\)/,
+    "в шапке есть размытие подложки",
+  );
   assert.doesNotMatch(surface, /data-lifted|--pip-elevated/, "тон шапки не зависит от меню: маски нет");
+  assert.doesNotMatch(surface, /box-shadow|drop-shadow/, "шапка без тени");
+  assert.match(
+    css,
+    /\.pip-goo \{[\s\S]{0,320}filter: url\("#pip-goo"\)/,
+    "gooey-фильтр собирает шапку и лист в одно тело",
+  );
   assert.match(
     css,
     /\.pip-header-hairline \{[\s\S]{0,260}rgb\(255 255 255 \/ 0\.08\)/,
