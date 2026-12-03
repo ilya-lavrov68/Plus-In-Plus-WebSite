@@ -16,7 +16,7 @@
 <p align="center">
   <a href="package.json"><img alt="Next.js" src="https://img.shields.io/badge/Next.js-16.5-000000?style=flat-square&logo=nextdotjs&logoColor=white"></a>
   <a href="package.json"><img alt="React" src="https://img.shields.io/badge/React-19.3-087EA4?style=flat-square&logo=react&logoColor=white"></a>
-  <a href="package.json"><img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-строгий-3178C6?style=flat-square&logo=typescript&logoColor=white"></a>
+  <a href="package.json"><img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-strict-3178C6?style=flat-square&logo=typescript&logoColor=white"></a>
   <a href="package.json"><img alt="Tailwind CSS" src="https://img.shields.io/badge/Tailwind-4-06B6D4?style=flat-square&logo=tailwindcss&logoColor=white"></a>
   <a href="db/schema.sql"><img alt="SQLite" src="https://img.shields.io/badge/SQLite-libSQL-003B57?style=flat-square&logo=sqlite&logoColor=white"></a>
   <a href="auth.config.ts"><img alt="Auth.js" src="https://img.shields.io/badge/Auth.js-v5-EA4335?style=flat-square&logo=auth0&logoColor=white"></a>
@@ -27,7 +27,7 @@
   <a href="SECURITY.md"><img alt="Security policy" src="https://img.shields.io/badge/security-policy-110F10?style=flat-square&logo=shieldsdotio&logoColor=DCF4CA"></a>
   <a href="docs/security/README.md"><img alt="npm audit" src="https://img.shields.io/badge/npm%20audit-0%20vulnerabilities-2EA043?style=flat-square&logo=npm&logoColor=white"></a>
   <a href="tests"><img alt="Tests" src="https://img.shields.io/badge/tests-node%3A%20test-2EA043?style=flat-square&logo=node.js&logoColor=white"></a>
-  <a href="db/schema.sql"><img alt="No CMS" src="https://img.shields.io/badge/CMS-нет%2C%20свой%20SQL-8B949E?style=flat-square"></a>
+  <a href="db/schema.sql"><img alt="No CMS" src="https://img.shields.io/badge/CMS-none%2C%20own%20SQL-8B949E?style=flat-square"></a>
 </p>
 
 <p align="center">
