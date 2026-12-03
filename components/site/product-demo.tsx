@@ -313,34 +313,47 @@ export function ProductDemo({
                     : "hidden",
                 )}
               >
-                {labels.modsList.map((mod, index) => (
-                  <div
-                    key={mod}
-                    className="flex items-center gap-2 rounded-[var(--radius-sm)] bg-white/[0.04] px-2 py-2"
-                  >
-                    <span className="size-5 shrink-0 rounded-[var(--radius-xs)] bg-white/[0.08]" />
-                    <span className="min-w-0 flex-1 truncate text-[12px] text-white/75">
-                      {mod}
-                    </span>
-                    <span
-                      className={cn(
-                        "relative h-3.5 w-7 rounded-full",
-                        index === labels.modsList.length - 1
-                          ? "bg-white/[0.12]"
-                          : "bg-[var(--pip-accent-signal)]/80",
-                      )}
+                <div className="flex items-baseline justify-between px-0.5 pb-1">
+                  <span className="text-[12px] text-white/45">
+                    {labels.mods}
+                  </span>
+                  <span className="text-[11px] tabular-nums text-white/30">
+                    {labels.modsList.length} / 82
+                  </span>
+                </div>
+                <div className="flex flex-col divide-y divide-white/[0.06] rounded-[var(--radius-sm)] bg-white/[0.03]">
+                  {labels.modsList.map((mod, index) => (
+                    <div
+                      key={mod}
+                      className="flex items-center gap-2.5 px-2.5 py-3"
                     >
+                      {/* Знак мода — первая буква названия, без стоковых иконок. */}
+                      <span className="grid size-5 shrink-0 place-items-center rounded-[var(--radius-xs)] bg-white/[0.08] text-[10px] font-semibold text-white/45">
+                        {mod.slice(0, 1)}
+                      </span>
+                      <span className="min-w-0 flex-1 truncate text-[12px] text-white/75">
+                        {mod}
+                      </span>
                       <span
                         className={cn(
-                          "absolute top-0.5 size-2.5 rounded-full bg-[#0B0A0B]",
+                          "relative h-3.5 w-7 rounded-full",
                           index === labels.modsList.length - 1
-                            ? "left-0.5"
-                            : "left-4",
+                            ? "bg-white/[0.12]"
+                            : "bg-[var(--pip-accent-signal)]/80",
                         )}
-                      />
-                    </span>
-                  </div>
-                ))}
+                      >
+                        <span
+                          className={cn(
+                            "absolute top-0.5 size-2.5 rounded-full bg-[#0B0A0B]",
+                            index === labels.modsList.length - 1
+                              ? "left-0.5"
+                              : "left-4",
+                          )}
+                        />
+                      </span>
+                    </div>
+                  ))}
+                </div>
               </div>
 
               {/* Шаг 3: проверка файлов. */}
@@ -352,36 +365,49 @@ export function ProductDemo({
                     : "hidden",
                 )}
               >
-                {labels.files.map((file, index) => (
-                  <div key={file} className="flex items-center gap-2">
-                    <span
-                      className={cn(
-                        "grid size-4 place-items-center rounded-full",
-                        index < current - 1 + 3
-                          ? "bg-[var(--pip-accent-signal)]/80 text-[#0B0A0B]"
-                          : "bg-white/[0.08] text-white/30",
-                      )}
+                <div className="flex items-baseline justify-between px-0.5 pb-1">
+                  <span className="text-[12px] text-white/45">
+                    {labels.checking}
+                  </span>
+                  <span className="text-[11px] tabular-nums text-white/30">
+                    {labels.files.length} / {labels.files.length}
+                  </span>
+                </div>
+                <div className="flex flex-col divide-y divide-white/[0.06] rounded-[var(--radius-sm)] bg-white/[0.03]">
+                  {labels.files.map((file, index) => (
+                    <div
+                      key={file}
+                      className="flex items-center gap-2.5 px-2.5 py-3.5"
                     >
-                      <svg
-                        viewBox="0 0 12 12"
-                        className="size-2"
-                        aria-hidden="true"
+                      <span
+                        className={cn(
+                          "grid size-4 place-items-center rounded-full",
+                          index < current - 1 + 3
+                            ? "bg-[var(--pip-accent-signal)]/80 text-[#0B0A0B]"
+                            : "bg-white/[0.08] text-white/30",
+                        )}
                       >
-                        <path
-                          d="M2 6.5 4.6 9 10 3.6"
-                          fill="none"
-                          stroke="currentColor"
-                          strokeWidth="1.8"
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                        />
-                      </svg>
-                    </span>
-                    <span className="min-w-0 flex-1 truncate text-[12px] text-white/60">
-                      {file}
-                    </span>
-                  </div>
-                ))}
+                        <svg
+                          viewBox="0 0 12 12"
+                          className="size-2"
+                          aria-hidden="true"
+                        >
+                          <path
+                            d="M2 6.5 4.6 9 10 3.6"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth="1.8"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                          />
+                        </svg>
+                      </span>
+                      <span className="min-w-0 flex-1 truncate text-[12px] text-white/60">
+                        {file}
+                      </span>
+                    </div>
+                  ))}
+                </div>
                 <div className="mt-auto">
                   <div className="h-1 w-full overflow-hidden rounded-full bg-white/[0.08]">
                     <span
