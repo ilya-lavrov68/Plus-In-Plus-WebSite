@@ -70,6 +70,7 @@ export async function Footer() {
       copyright={t("copyrightLine", { year: new Date().getFullYear() })}
       backToTopLabel={t("backToTop")}
       navLabel={t("footerNavigation")}
+      socialLabel={t("socnet")}
     />
   );
 }

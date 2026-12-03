@@ -2,6 +2,7 @@ import Link from "next/link";
 
 import { WordmarkLogo } from "@/components/site/logo";
 import { LanguageSwitcher } from "@/components/site/language-switcher";
+import { ArrowUp, Mail, Phone } from "@/components/ui/icons";
 import { SocialIcon, type SocialBrand } from "@/components/ui/social-icons";
 
 export interface FooterLink {
@@ -25,19 +26,27 @@ export interface SiteFooterProps {
   copyright: string;
   backToTopLabel: string;
   navLabel: string;
+  /** Подпись группы знаков соцсетей — она же доступное имя списка. */
+  socialLabel: string;
 }
 
 /**
  * Подвал сайта.
  *
- * Грамматика взята у Liner: плоский холст, hairline по верхней кромке,
- * описание студии в левых четырёх колонках и четыре колонки текстовых ссылок
- * справа. Ни стекла, ни растра, ни иконок-кружков: подвал — «земля» страницы,
- * самый спокойный её блок, поэтому здесь нет ни одного эффекта.
+ * Грамматика взята у Liner: плоский холст, hairline по верхней кромке, никаких
+ * эффектов. Но композиция собрана иначе, чем в первом варианте:
  *
- * Ссылки колонок — обычный текст: приглушённый тон, при наведении белый.
- * Заголовки колонок набраны моно и намеренно мельче ссылок, чтобы взгляд шёл
- * по содержанию, а не по структуре.
+ * 1. **Два этажа.** Верхний — бренд и четыре колонки ссылок, нижний — узкая
+ *    служебная полоса: копирайт, соцсети, язык, «наверх». Раньше
+ *    всё висело в одном блоке, и левая колонка обрывалась в пустоту, а нижняя
+ *    строка несла только копирайт.
+ * 2. **Знак крупный.** В подвале логотип был 16 px — мельче подписи под ним,
+ *    из-за этого весь блок читался как сноска. Теперь 32–36 px: подвал
+ *    закрывает страницу тем же знаком, что и шапка.
+ * 3. **Соцсети — только знаки.** Подписи «VK», «Telegram», «YouTube» рядом с
+ *    иконками дублировали то, что и так нарисовано, и растягивали строку.
+ *    Теперь это квадратные цели 40 × 40 с подписью для скринридера и
+ *    подсказкой при наведении: палец попадает, глаз не читает лишнего.
  */
 export function SiteFooter({
   description,
@@ -48,58 +57,78 @@ export function SiteFooter({
   copyright,
   backToTopLabel,
   navLabel,
+  socialLabel,
 }: SiteFooterProps) {
+  const contacts = Boolean(email || phone);
+
   return (
     <footer className="bg-[var(--pip-canvas)] text-foreground" aria-label={navLabel}>
       {/* Кромка подвала — волосяная линия на подложке, а не рамка элемента. */}
       <div aria-hidden="true" className="h-px w-full bg-white/[0.08]" />
-      <div className="container py-14 md:py-20">
-        <div className="grid gap-12 md:grid-cols-12 md:gap-8">
-          {/* Бренд-блок: знак, одно описание, текстовые соцсети. */}
+
+      <div className="container py-14 md:py-16">
+        <div className="grid gap-12 md:grid-cols-12 md:gap-10">
+          {/* Бренд: знак, описание, контакты. */}
           <div className="md:col-span-4">
             <Link
               href="/"
-              className="inline-flex min-h-9 items-center rounded-[var(--radius-sm)] focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--pip-focus)]"
+              className="inline-flex min-h-11 items-center rounded-[var(--radius-sm)] focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--pip-focus)]"
             >
-              <WordmarkLogo className="h-4 w-auto opacity-90" />
+              <WordmarkLogo className="h-8 w-auto opacity-95 md:h-9" />
             </Link>
-            <p className="mt-5 max-w-[34ch] text-sm leading-relaxed text-white/70">
+
+            <p className="mt-5 max-w-[32ch] text-sm leading-relaxed text-white/70">
               {description}
             </p>
+
+            {contacts ? (
+              <ul className="mt-6 flex flex-col gap-1">
+                {email ? (
+                  <li>
+                    <a
+                      href={`mailto:${email}`}
+                      className="inline-flex min-h-9 items-center gap-2 text-sm text-white/70 transition-colors duration-[var(--pip-motion-hover)] hover:text-white focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--pip-focus)]"
+                    >
+                      <Mail aria-hidden="true" className="size-4 shrink-0 text-white/40" />
+                      {email}
+                    </a>
+                  </li>
+                ) : null}
+                {phone ? (
+                  <li>
+                    <a
+                      href={`tel:${phone.replace(/[^+\d]/g, "")}`}
+                      className="inline-flex min-h-9 items-center gap-2 text-sm text-white/70 transition-colors duration-[var(--pip-motion-hover)] hover:text-white focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--pip-focus)]"
+                    >
+                      <Phone aria-hidden="true" className="size-4 shrink-0 text-white/40" />
+                      {phone}
+                    </a>
+                  </li>
+                ) : null}
+              </ul>
+            ) : null}
+
             {social.length ? (
-              <ul className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2">
+              <ul aria-label={socialLabel} className="mt-6 flex items-center gap-2">
                 {social.map((item) => (
                   <li key={item.href}>
                     <a
                       href={item.href}
                       target="_blank"
                       rel="noreferrer noopener"
-                      className="inline-flex items-center gap-2 py-1.5 text-sm text-white/55 transition-colors duration-[var(--pip-motion-hover)] hover:text-white focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--pip-focus)]"
+                      aria-label={item.name}
+                      title={item.name}
+                      className="inline-flex size-10 items-center justify-center rounded-md bg-white/[0.04] text-white/75 transition-colors duration-[var(--pip-motion-hover)] hover:bg-white/[0.09] hover:text-white focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--pip-focus)]"
                     >
                       {item.brand ? (
-                        <SocialIcon brand={item.brand} className="size-5 shrink-0" aria-hidden="true" />
-                      ) : null}
-                      {item.name}
+                        <SocialIcon brand={item.brand} className="size-5" aria-hidden="true" />
+                      ) : (
+                        <span className="text-xs">{item.name}</span>
+                      )}
                     </a>
                   </li>
                 ))}
               </ul>
-            ) : null}
-            {email ? (
-              <a
-                href={`mailto:${email}`}
-                className="mt-4 inline-flex items-center py-1.5 text-xs text-white/50 transition-colors duration-[var(--pip-motion-hover)] hover:text-white focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--pip-focus)]"
-              >
-                {email}
-              </a>
-            ) : null}
-            {phone ? (
-              <a
-                href={`tel:${phone.replace(/[^+\d]/g, "")}`}
-                className="mt-2 flex items-center py-1.5 text-xs text-white/50 transition-colors duration-[var(--pip-motion-hover)] hover:text-white focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--pip-focus)]"
-              >
-                {phone}
-              </a>
             ) : null}
           </div>
 
@@ -131,28 +160,22 @@ export function SiteFooter({
           </nav>
         </div>
 
-        {/* Нижняя строка: копирайт слева, язык и «наверх» справа. */}
+        {/* Нижний этаж: копирайт слева, язык и «наверх» справа. */}
         <div className="mt-12 h-px w-full bg-white/[0.08]" aria-hidden="true" />
-        <div className="flex flex-col gap-4 pt-6 text-xs text-white/50 md:flex-row md:items-center md:justify-between">
-          <p className="m-0">{copyright}</p>
-          <div className="flex items-center gap-6">
-            <LanguageSwitcher />
-            <a
-              href="#top"
-              className="inline-flex items-center gap-1.5 py-2 transition-colors duration-[var(--pip-motion-hover)] hover:text-white focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--pip-focus)]"
-            >
-              {backToTopLabel}
-              <svg
-                aria-hidden="true"
-                viewBox="0 0 12 12"
-                className="size-3"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.5"
+        <div className="flex flex-col gap-5 pt-6 md:flex-row md:items-center md:justify-between md:gap-8">
+          <p className="m-0 text-xs text-white/50">{copyright}</p>
+
+          <div className="flex flex-wrap items-center justify-between gap-x-8 gap-y-4 md:justify-end">
+            <div className="flex items-center gap-6">
+              <LanguageSwitcher />
+              <a
+                href="#top"
+                className="inline-flex min-h-9 items-center gap-1.5 text-xs text-white/50 transition-colors duration-[var(--pip-motion-hover)] hover:text-white focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--pip-focus)]"
               >
-                <path d="M6 10V2M2.5 5.5 6 2l3.5 3.5" strokeLinecap="round" strokeLinejoin="round" />
-              </svg>
-            </a>
+                {backToTopLabel}
+                <ArrowUp aria-hidden="true" className="size-3.5" />
+              </a>
+            </div>
           </div>
         </div>
       </div>

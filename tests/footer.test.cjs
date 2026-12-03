@@ -106,7 +106,25 @@ test("по подвалу видно, куда жмёшь с клавиатур�
 test("подвал не сбивается на телефоне", () => {
   assert.match(source, /grid-cols-2/, "на телефоне колонки идут 2×2");
   assert.match(source, /md:grid-cols-4/, "на широком экране — четыре в ряд");
-  assert.match(source, /flex-col gap-4[\s\S]*md:flex-row/, "нижняя строка собирается в столбик");
+  assert.match(source, /flex-col gap-5[\s\S]*md:flex-row/, "нижний этаж собирается в столбик");
+});
+
+test("соцсети в подвале — знаки без подписей", () => {
+  // Подпись рядом с иконкой дублировала рисунок и растягивала строку: теперь
+  // имя живёт только в aria-label и подсказке, а цель нажатия — 40 × 40.
+  const social = source.slice(source.indexOf("aria-label={socialLabel}"), source.indexOf("<LanguageSwitcher />"));
+  assert.ok(social.length > 0, "список соцсетей на месте");
+  assert.match(social, /aria-label=\{item\.name\}/, "у знака есть доступное имя");
+  assert.match(social, /title=\{item\.name\}/, "по наведению видно название сети");
+  assert.match(social, /size-10 items-center justify-center/, "цель нажатия — квадрат 40 × 40");
+  assert.doesNotMatch(social, /<span className="text-sm">/, "подписи рядом со знаком нет");
+  assert.match(source, /<ul aria-label=\{socialLabel\}/, "группа знаков подписана");
+});
+
+test("знак в подвале — того же порядка, что в шапке", () => {
+  // 16 px в подвале читались как сноска под описанием.
+  assert.match(source, /h-8 w-auto opacity-95 md:h-9/, "логотип 32–36 px");
+  assert.match(source, /min-h-11 items-center rounded-\[var\(--radius-sm\)\]/, "знак остаётся целью не меньше 44 px");
 });
 
 test("оба словаря дают подписи всех колонок и копирайт с годом", () => {
