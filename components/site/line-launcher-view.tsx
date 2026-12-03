@@ -173,7 +173,7 @@ export async function LineLauncherView() {
                   alt={gallery[2]?.alt ?? ""}
                   label={t("title")}
                   sizes="(min-width: 1280px) 600px, 100vw"
-                  className="h-auto w-full"
+                  className="nested-radius h-auto w-full"
                 />
               </div>
               <p className="mt-4 max-w-[26rem] rounded-lg bg-card px-4 py-3 text-sm leading-relaxed text-muted-foreground">
@@ -334,7 +334,7 @@ export async function LineLauncherView() {
                     src={`${SCREENSHOT_DIR}/${shot.src}.webp`}
                     alt={shot.alt}
                     sizes="(min-width: 1024px) 900px, 100vw"
-                    className="h-auto w-full"
+                    className="nested-radius h-auto w-full"
                   />
                 </div>
               </figure>

@@ -139,7 +139,7 @@ export function PrivacyControls({ staff }: { staff: boolean }) {
                     onChange={(event) => setWord(event.target.value)}
                     required
                     autoComplete="off"
-                    className="h-11 rounded-[var(--radius-md)] bg-white/[0.04] px-3 text-sm tracking-[0.2em] text-foreground uppercase outline-none focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                    className="h-11 rounded-[var(--radius-md)] bg-white/[0.04] px-3 text-sm tracking-[0.2em] text-foreground outline-none focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
                   />
                 </label>
                 <div className="flex flex-wrap items-center gap-3">

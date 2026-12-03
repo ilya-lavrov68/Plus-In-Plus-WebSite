@@ -21,6 +21,7 @@ export async function Hero() {
       /* Кадр под первым экраном — продукт студии; подпись берётся из словаря. */
       product={{ name: hero("exploreProduct"), meta: productT("status") }}
       facts={facts}
+      eyebrow={t("heroMuted")}
     />
   );
 }

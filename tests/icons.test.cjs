@@ -69,6 +69,11 @@ test("подвал показывает бренд соцсети, а не од�
   for (const brand of ["vk", "telegram", "youtube"]) {
     assert.match(footer, new RegExp(`brand: "${brand}"`), `в подвале нет бренда ${brand}`);
   }
-  assert.match(siteFooter, /<SocialIcon brand=\{item\.brand\}/, "иконка рисуется по бренду");
-  assert.match(siteFooter, /aria-hidden="true"/, "знак декоративен, имя читает подпись рядом");
+  assert.match(
+    siteFooter,
+    /<SocialIcon[\s\S]{0,120}brand=\{item\.brand\}/,
+    "иконка рисуется по бренду",
+  );
+  assert.match(siteFooter, /aria-label=\{item\.name\}/, "имя сети читает ссылка, знак декоративен");
+  assert.match(siteFooter, /aria-hidden="true"/, "иконка скрыта от скринридера");
 });

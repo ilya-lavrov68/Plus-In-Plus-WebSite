@@ -3,15 +3,18 @@
 /**
  * Полоса «Как мы работаем».
  *
- * Слева — четыре этапа строками без карточек, справа — поверочный станок.
- * Наведение (и касание на телефоне) на этап переводит каретку на его плитку,
- * стрелка индикатора встаёт на его сектор, табло повторяет номер. Пока
- * посетитель не вмешался, станок один раз спокойно проходит все этапы.
+ * Слева — четыре этапа строками, справа — изометрическая сцена студии: стол,
+ * планшет, листы, светильник и полка с постерами. Сцена нарисована плотными
+ * заливками без прозрачности: раньше на этом месте стояла полупрозрачная
+ * схема станка, и детали просвечивали друг сквозь друга.
+ *
+ * Сцена статичная. Реакция на наведение осталась у строк: активный этап
+ * получает акцентный номер и полный тон текста, соседние притушены. Так список
+ * читается как оглавление процесса, а картинка не притворяется интерфейсом.
  */
+import Image from "next/image";
 import * as React from "react";
 
-import { ProcessRigFigure, type RigArt } from "@/components/figures/process-rig/figure";
-import { readoutOf, shownCount } from "@/components/figures/process-rig/model";
 import { cn } from "@/lib/utils";
 
 export interface ProcessBandStep {
@@ -21,88 +24,54 @@ export interface ProcessBandStep {
 
 interface Props {
   steps: ProcessBandStep[];
-  art: RigArt;
+  /** Куда положить сцену и её подпись. */
+  figure: { src: string; alt: string };
   hint: string;
 }
 
-const TOUR_START = 1400;
-const TOUR_DWELL = 1700;
-const TOUR_STEP = 900;
-
-export function ProcessBand({ steps, art, hint }: Props) {
-  const count = shownCount(Math.min(steps.length, art.travel.length));
+export function ProcessBand({ steps, figure, hint }: Props) {
   const [active, setActive] = React.useState(0);
-  const [touched, setTouched] = React.useState(false);
-  const root = React.useRef<HTMLDivElement | null>(null);
-
-  const pick = React.useCallback((index: number) => {
-    setTouched(true);
-    setActive(Math.max(0, Math.min(count - 1, index)));
-  }, [count]);
-
-  // Один проход по этапам при первом появлении полосы в кадре.
-  React.useEffect(() => {
-    if (touched || count < 2) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const node = root.current;
-    if (!node) return;
-
-    let timers: number[] = [];
-    const observer = new IntersectionObserver(
-      (entries) => {
-        if (!entries.at(-1)?.isIntersecting) return;
-        observer.disconnect();
-        for (let step = 1; step <= count; step++) {
-          const index = step % count;
-          timers.push(
-            window.setTimeout(
-              () => setActive((current) => (current === (step + count - 1) % count ? index : current)),
-              TOUR_START + (step - 1) * (TOUR_DWELL + TOUR_STEP),
-            ),
-          );
-        }
-      },
-      { threshold: 0.45 },
-    );
-    observer.observe(node);
-
-    return () => {
-      observer.disconnect();
-      timers.forEach((timer) => window.clearTimeout(timer));
-      timers = [];
-    };
-  }, [count, touched]);
-
-  const shown = steps.slice(0, count);
-  const current = shown[active];
 
   return (
-    <div
-      ref={root}
-      className="mt-12 grid items-start gap-10 lg:mt-16 lg:grid-cols-[minmax(0,0.92fr)_minmax(0,1.08fr)] lg:gap-16"
-    >
+    <div className="mt-12 grid items-start gap-10 lg:mt-16 lg:grid-cols-[minmax(0,0.92fr)_minmax(0,1.08fr)] lg:gap-16">
       <ol className="flex flex-col">
-        {shown.map((step, index) => {
+        {steps.map((step, index) => {
           const selected = index === active;
           return (
             <li key={step.title} className="group">
               <div className="h-px w-full bg-white/12" aria-hidden="true" />
-              <div
-                role="presentation"
+              <button
+                type="button"
                 onPointerEnter={(event) => {
-                  if (event.pointerType === "mouse") pick(index);
+                  if (event.pointerType === "mouse") setActive(index);
                 }}
-                onClick={() => pick(index)}
+                onFocus={() => setActive(index)}
+                onClick={() => setActive(index)}
+                aria-current={selected ? "step" : undefined}
                 className={cn(
-                  // Подсветка этапа — только цвет текста: заливки и рамки
-                  // превратили бы строку в карточку.
-                  "-mx-3 flex flex-col gap-2 px-3 py-6 transition-colors duration-[var(--pip-motion-hover)] md:py-7",
-                  selected ? "text-foreground" : "text-muted-foreground",
+                  "flex w-full flex-col gap-2 py-6 text-left transition-colors duration-[var(--pip-motion-hover)] md:py-7",
+                  selected
+                    ? "text-foreground"
+                    : "text-muted-foreground hover:text-white/80",
                 )}
               >
-                <h3 className="text-xl font-medium tracking-tight md:text-2xl">{step.title}</h3>
-                <p className="max-w-md text-sm leading-[1.7] md:text-base">{step.body}</p>
-              </div>
+                <span className="flex items-baseline gap-3">
+                  <span
+                    className={cn(
+                      "text-[13px] font-semibold tabular-nums transition-colors",
+                      selected ? "text-signal" : "text-white/35",
+                    )}
+                  >
+                    {String(index + 1).padStart(2, "0")}
+                  </span>
+                  <span className="text-xl font-medium tracking-tight md:text-2xl">
+                    {step.title}
+                  </span>
+                </span>
+                <span className="max-w-md pl-[1.9rem] text-sm leading-[1.7] md:text-base">
+                  {step.body}
+                </span>
+              </button>
             </li>
           );
         })}
@@ -112,13 +81,19 @@ export function ProcessBand({ steps, art, hint }: Props) {
       </ol>
 
       <div className="lg:sticky lg:top-24">
-        <ProcessRigFigure art={art} active={active} />
-        <div className="mt-2 flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 font-mono text-[0.6875rem] tracking-[0.08em] text-muted-foreground uppercase">
-          <span data-readout="" className="text-foreground/80">
-            {current ? readoutOf(current.title) : ""}
-          </span>
-          <span className="hidden md:inline">{hint}</span>
-        </div>
+        <figure className="pip-frame m-0">
+          <div className="nested-radius relative isolate aspect-[11/6] overflow-hidden bg-[var(--pip-canvas)]">
+            <Image
+              src={figure.src}
+              alt={figure.alt}
+              width={1408}
+              height={768}
+              sizes="(min-width: 1024px) 620px, 100vw"
+              className="h-full w-full object-cover"
+            />
+          </div>
+        </figure>
+        <p className="mt-3 text-xs leading-relaxed text-white/45">{hint}</p>
       </div>
     </div>
   );

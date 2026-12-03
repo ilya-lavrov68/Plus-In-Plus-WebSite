@@ -81,15 +81,16 @@ test("подвал плоский: hairline вместо рамок и ни од
   assert.match(source, /bg-white\/\[0\.08\]/, "волосяные линии на подложке");
   assert.match(source, /bg-\[var\(--pip-canvas\)\]/, "холст подвала — чистый чёрный");
   assert.match(source, /md:grid-cols-12/, "бренд и четыре колонки делят одну сетку");
-  assert.match(source, /md:col-span-4/, "бренд-блок занимает треть");
+  assert.match(source, /lg:col-span-4/, "на ноутбуке бренд занимает треть");
 });
 
-test("подвал читается сверху вниз: моно-заголовки, приглушённые ссылки", () => {
-  assert.match(source, /font-mono text-\[11px\][^"]*uppercase/, "заголовки колонок набраны моно и мелко");
-  // 45 % белого на чёрном давало контраст 4.4:1 при кегле 11 px — ниже AA.
-  // Приглушение теперь 50 %: 5.3:1, тот же визуальный шаг.
-  assert.match(source, /text-white\/50/, "заголовки приглушены до читаемого контраста");
-  assert.match(source, /text-sm text-white\/70/, "ссылки — обычный текст");
+test("подвал читается сверху вниз: полужирные заголовки, приглушённые ссылки", () => {
+  // Итерация 44: капс и моно-подписи убраны — заголовок колонки это обычный
+  // полужирный текст 13 px, он держит иерархию без «служебного» вида.
+  assert.match(source, /text-\[13px\][^"]*font-semibold/, "заголовки колонок — полужирный текст");
+  assert.doesNotMatch(source, /uppercase/, "капса в подвале нет");
+  assert.match(source, /text-white\/85/, "заголовок светлее ссылок");
+  assert.match(source, /text-\[14px\] text-white\/70/, "ссылки — обычный текст");
   assert.match(source, /hover:text-white/, "наведение осветляет ссылку");
   assert.doesNotMatch(source, /rounded-full/, "круглых подложек в подвале нет");
 });
@@ -105,25 +106,26 @@ test("по подвалу видно, куда жмёшь с клавиатур�
 
 test("подвал не сбивается на телефоне", () => {
   assert.match(source, /grid-cols-2/, "на телефоне колонки идут 2×2");
-  assert.match(source, /md:grid-cols-4/, "на широком экране — четыре в ряд");
+  assert.match(source, /lg:grid-cols-4/, "четыре в ряд только там, где хватает ширины");
+  assert.match(source, /md:col-span-12 lg:col-span-4/, "на планшете бренд занимает строку");
   assert.match(source, /flex-col gap-5[\s\S]*md:flex-row/, "нижний этаж собирается в столбик");
 });
 
 test("соцсети в подвале — знаки без подписей", () => {
   // Подпись рядом с иконкой дублировала рисунок и растягивала строку: теперь
-  // имя живёт только в aria-label и подсказке, а цель нажатия — 40 × 40.
+  // имя живёт только в aria-label и подсказке, а цель нажатия — 44 × 44.
   const socialStart = source.indexOf("aria-label={socialLabel}");
   const social = source.slice(socialStart, source.indexOf("</ul>", socialStart));
   assert.ok(social.length > 0, "список соцсетей на месте");
   assert.match(social, /aria-label=\{item\.name\}/, "у знака есть доступное имя");
   assert.match(social, /title=\{item\.name\}/, "по наведению видно название сети");
-  assert.match(social, /size-10 items-center justify-center/, "цель нажатия — квадрат 40 × 40");
+  assert.match(social, /size-11 items-center justify-center/, "цель нажатия — квадрат 44 × 44");
   // Плашка за иконкой читалась как кнопка и спорила со знаком: остаётся
   // только сам знак, тон меняется наведением и фокусом.
   assert.doesNotMatch(social, /bg-white\/\[0\.0\d+\]/, "за иконкой нет подложки");
   assert.doesNotMatch(social, /rounded-md bg-/, "знак не превращается в кнопку");
   assert.doesNotMatch(social, /<span className="text-sm">/, "подписи рядом со знаком нет");
-  assert.match(source, /<ul aria-label=\{socialLabel\}/, "группа знаков подписана");
+  assert.match(source, /aria-label=\{socialLabel\}/, "группа знаков подписана");
 });
 
 test("знак в подвале — того же порядка, что в шапке", () => {

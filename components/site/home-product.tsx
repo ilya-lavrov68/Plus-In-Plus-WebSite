@@ -149,7 +149,7 @@ export async function HomeProduct({ section }: { section: string }) {
           <Link
             href={teaser.href}
             aria-label={teaser.name}
-            className="block overflow-hidden rounded-lg bg-[var(--md-sys-color-surface-container-high)] p-2 transition-colors duration-[var(--md-sys-motion-duration-medium)] ease-[var(--md-sys-motion-easing-standard)] hover:bg-[var(--md-sys-color-surface-container-highest)] active:bg-[var(--md-sys-color-surface-container-highest)] focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
+            className="block overflow-hidden rounded-lg bg-[var(--md-sys-color-surface-container-high)] p-2 [--pip-radius-outer:var(--radius-lg)] [--pip-nest-gap:0.5rem] transition-colors duration-[var(--md-sys-motion-duration-medium)] ease-[var(--md-sys-motion-easing-standard)] hover:bg-[var(--md-sys-color-surface-container-highest)] active:bg-[var(--md-sys-color-surface-container-highest)] focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
           >
             {teaser.screenshot && hasPublicAsset(teaser.screenshot.src) ? (
               <Image
@@ -158,10 +158,10 @@ export async function HomeProduct({ section }: { section: string }) {
                 width={1600}
                 height={900}
                 sizes="(min-width: 1024px) 1400px, 100vw"
-                className="h-auto w-full rounded-md"
+                className="nested-radius h-auto w-full"
               />
             ) : (
-              <div className="relative aspect-[16/9] overflow-hidden rounded-md bg-[var(--pip-canvas)]">
+              <div className="nested-radius relative aspect-[16/9] overflow-hidden bg-[var(--pip-canvas)]">
                 <ProductFrame label={teaser.name} />
               </div>
             )}

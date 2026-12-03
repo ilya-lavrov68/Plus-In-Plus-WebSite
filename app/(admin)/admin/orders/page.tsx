@@ -117,6 +117,8 @@ export default async function AdminOrdersPage({
         entries={entries}
         activeId={selected?.id}
         emptyLabel={t.table.empty}
+        collapseLabel={t.shell.collapseList}
+        expandLabel={t.shell.expandList}
         bulk={
           canEdit
             ? {

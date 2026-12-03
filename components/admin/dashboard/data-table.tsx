@@ -302,7 +302,7 @@ export function DataTable({ rows, labels, moneyColumnHint }: { rows: DataTableRo
         <table className="w-full min-w-[46rem] text-sm">
           <caption className="sr-only">{labels.title}</caption>
           <thead>
-            <tr className="text-left text-[11px] font-medium tracking-[0.12em] text-on-surface-variant uppercase">
+            <tr className="text-left text-[11px] font-medium text-on-surface-variant ">
               <th scope="col" className="w-8 pb-2 pl-1">
                 <input
                   type="checkbox"
@@ -466,7 +466,7 @@ function SortButton({
       type="button"
       onClick={onClick}
       className={cn(
-        "inline-flex cursor-pointer items-center gap-1 rounded-md px-1.5 py-1 tracking-[0.12em] uppercase transition-colors duration-[var(--pip-motion-hover)] hover:bg-on-surface/10 hover:text-on-surface focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary",
+        "inline-flex cursor-pointer items-center gap-1 rounded-md px-1.5 py-1 transition-colors duration-[var(--pip-motion-hover)] hover:bg-on-surface/10 hover:text-on-surface focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary",
         active ? "text-on-surface" : "text-on-surface-variant",
       )}
     >

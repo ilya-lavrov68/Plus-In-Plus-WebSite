@@ -63,14 +63,17 @@ export function SiteFooter({
   const contacts = Boolean(email || phone);
 
   return (
-    <footer className="bg-[var(--pip-canvas)] text-foreground" aria-label={navLabel}>
+    <footer
+      className="bg-[var(--pip-canvas)] text-foreground"
+      aria-label={navLabel}
+    >
       {/* Кромка подвала — волосяная линия на подложке, а не рамка элемента. */}
       <div aria-hidden="true" className="h-px w-full bg-white/[0.08]" />
 
-      <div className="container py-14 md:py-16">
+      <div className="container py-16 md:py-20">
         <div className="grid gap-12 md:grid-cols-12 md:gap-10">
           {/* Бренд: знак, описание, контакты. */}
-          <div className="md:col-span-4">
+          <div className="min-w-0 md:col-span-12 lg:col-span-4">
             <Link
               href="/"
               className="inline-flex min-h-11 items-center rounded-[var(--radius-sm)] focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--pip-focus)]"
@@ -90,7 +93,10 @@ export function SiteFooter({
                       href={`mailto:${email}`}
                       className="inline-flex min-h-9 items-center gap-2 text-sm text-white/70 transition-colors duration-[var(--pip-motion-hover)] hover:text-white focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--pip-focus)]"
                     >
-                      <Mail aria-hidden="true" className="size-4 shrink-0 text-white/40" />
+                      <Mail
+                        aria-hidden="true"
+                        className="size-4 shrink-0 text-white/40"
+                      />
                       {email}
                     </a>
                   </li>
@@ -101,7 +107,10 @@ export function SiteFooter({
                       href={`tel:${phone.replace(/[^+\d]/g, "")}`}
                       className="inline-flex min-h-9 items-center gap-2 text-sm text-white/70 transition-colors duration-[var(--pip-motion-hover)] hover:text-white focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--pip-focus)]"
                     >
-                      <Phone aria-hidden="true" className="size-4 shrink-0 text-white/40" />
+                      <Phone
+                        aria-hidden="true"
+                        className="size-4 shrink-0 text-white/40"
+                      />
                       {phone}
                     </a>
                   </li>
@@ -113,9 +122,12 @@ export function SiteFooter({
               /*
                 Знаки соцсетей стоят без плашек: подложка-квадрат за иконкой
                 читалась как кнопка и спорила с иконкой внутри. Цель нажатия
-                остаётся 40 × 40, но она невидима — только знак и его тон.
+                остаётся 44 × 44, но она невидима — только знак и его тон.
               */
-              <ul aria-label={socialLabel} className="mt-6 flex items-center gap-1">
+              <ul
+                aria-label={socialLabel}
+                className="mt-6 flex items-center gap-1"
+              >
                 {social.map((item) => (
                   <li key={item.href}>
                     <a
@@ -124,10 +136,14 @@ export function SiteFooter({
                       rel="noreferrer noopener"
                       aria-label={item.name}
                       title={item.name}
-                      className="inline-flex size-10 items-center justify-center text-white/60 transition-colors duration-[var(--pip-motion-hover)] hover:text-white focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--pip-focus)]"
+                      className="inline-flex size-11 items-center justify-center rounded-[var(--radius-sm)] text-white/65 transition-colors duration-[var(--pip-motion-hover)] hover:text-white focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--pip-focus)]"
                     >
                       {item.brand ? (
-                        <SocialIcon brand={item.brand} className="size-5" aria-hidden="true" />
+                        <SocialIcon
+                          brand={item.brand}
+                          className="size-6"
+                          aria-hidden="true"
+                        />
                       ) : (
                         <span className="text-xs">{item.name}</span>
                       )}
@@ -141,20 +157,25 @@ export function SiteFooter({
           {/* Четыре колонки ссылок: 2×2 на телефоне, четыре в ряд на десктопе. */}
           <nav
             aria-label={navLabel}
-            className="grid grid-cols-2 gap-8 md:col-span-8 md:grid-cols-4"
+            /*
+              На планшете четыре узкие колонки ломали длинные подписи: бренд
+              занимает строку целиком, ссылки идут 2×2, и только на ноутбуке
+              собираются в четыре столбца.
+            */
+            className="grid min-w-0 grid-cols-2 gap-x-6 gap-y-10 md:col-span-12 md:grid-cols-2 lg:col-span-8 lg:grid-cols-4"
           >
             {columns.map((column) => (
-              <div key={column.title}>
-                <h2 className="font-mono text-[11px] leading-none font-normal tracking-[0.08em] text-white/50 uppercase">
+              <div key={column.title} className="min-w-0">
+                <h2 className="text-[13px] leading-none font-semibold text-white/85">
                   {column.title}
                 </h2>
                 {/* Ссылка — цель не меньше 32 px: в столбик палец попадает без прицела. */}
-                <ul className="mt-4 space-y-1.5">
+                <ul className="mt-4 space-y-1">
                   {column.links.map((link) => (
                     <li key={`${column.title}-${link.href}-${link.name}`}>
                       <Link
                         href={link.href}
-                        className="inline-flex min-h-8 items-center text-sm text-white/70 transition-colors duration-[var(--pip-motion-hover)] hover:text-white focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--pip-focus)]"
+                        className="inline-flex min-h-9 items-center break-words text-[14px] text-white/70 transition-colors duration-[var(--pip-motion-hover)] hover:text-white focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--pip-focus)]"
                       >
                         {link.name}
                       </Link>
@@ -174,7 +195,7 @@ export function SiteFooter({
           <div className="flex flex-wrap items-center justify-between gap-x-8 gap-y-4 md:justify-end">
             <div className="flex items-center gap-6">
               <CookieSettings />
-              <LanguageSwitcher />
+              <LanguageSwitcher placement="up" />
               <a
                 href="#top"
                 className="inline-flex min-h-9 items-center gap-1.5 text-xs text-white/50 transition-colors duration-[var(--pip-motion-hover)] hover:text-white focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--pip-focus)]"

@@ -54,7 +54,8 @@ test("таблица админки — строки 44px на волосяны�
   assert.match(table, /divide-y divide-white\/\[0\.08\]/, "строки разделяет волосяная линия");
   assert.match(table, /h-11/, "строка — 44px");
   assert.match(table, /font-mono text-\[11px\]/, "шапка — моно 11px");
-  assert.match(table, /uppercase/, "шапка — капсом");
+  // Итерация 44: капс в интерфейсе снят — подписи читаются обычным текстом.
+  assert.doesNotMatch(table, /uppercase/, "шапка без капса");
   assert.match(table, /data-\[state=selected\]:before:w-0\.5/, "выделение — полоска 2px");
 });
 

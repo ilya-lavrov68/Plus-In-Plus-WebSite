@@ -269,7 +269,7 @@ npm run deploy:verify -- https://your-domain.example
 
 - `/line-launcher` — полноценная страница продукта: назначение, платформы (Windows · macOS · Linux), стек (Tauri · Rust · React 19), основа Obsy Launcher, возможности из README, статус «в разработке» и восемь реальных скриншотов. Источник фактов и ассетов — публичный репозиторий [`ilya-lavrov68/Line-Launcher`](https://github.com/ilya-lavrov68/Line-Launcher); происхождение файлов записано в [`docs/redesign/line-launcher-assets.md`](docs/redesign/line-launcher-assets.md).
 - Публичных релизов у продукта нет, поэтому на странице нет кнопки «Скачать» и обещаний даты: вместо них — заявка в студию и ссылка на репозиторий с честным примечанием о статусе.
-- Фоновая графика блока — Hazeglow (`hazeglow@0.6.1`, режим `ascii`, палитра бренда) с фолбэком без WebGL и статичным кадром при `prefers-reduced-motion`.
+- Фоновая графика блока — векторные фигуры и плоские заливки, без WebGL: сцена одинаково выглядит на любом устройстве и не грузит лишний чанк.
 - Скриншоты сконвертированы в WebP 1600 px, ниже первого экрана грузятся лениво, у каждого есть предметный alt.
 
 ## Комплексная разработка и оптимизация
@@ -310,7 +310,7 @@ CMS-слоя в проекте больше нет: Payload удалён вме�
 | `components/blocks/` | Базовые секции на базе **Shadcnblocks** (`navbar10`, `hero138`, `feature314`, `community3`, `blog11`, `blogpost11`, `services11`, `product-detail1`, `contact29`, `signup10`, `cta13`, `footer7`) |
 | `components/site/`, `admin/`, `ui/`, `spectrumui/` | Обёртки секций с данными из SQL, админ-панель, UI-примитивы и графики |
 | `components/site/header-news.tsx` | Виджет журнала в мега-меню: живой отсчёт возраста материала и шкала свежести |
-| `components/site/hover-glow.tsx` | Единственная точка входа Hazeglow: деликатное свечение по наведению, маска по краям, отключение для touch и reduced motion |
+| `components/site/hero.tsx` | Первый экран: утверждение, лид, действия, справка о студии и кадр продукта; без декоративных градиентных пятен |
 | `lib/` | Слой SQL (`db.ts`, `data.ts`, `commerce-data.ts`, `accounts.ts`), правила заказов, Auth.js и RBAC, валидация, санитизация HTML, загрузка изображений, Robokassa, ретенция, i18n |
 | `db/`, `data/pip.db` | `schema.sql` — источник правды по таблицам и индексам; локальный файл базы остаётся вне Git |
 | `messages/{ru,en}.json` | Полная двуязычная локализация интерфейса (`ru` / `en`) |

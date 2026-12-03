@@ -132,7 +132,16 @@ export default async function AdminLayout({ children }: { children: ReactNode })
           { href: "/admin/posts?post=new", label: t.shell.newPost, group: t.shell.searchCreate },
         ]
       : []),
-  ];
+  ]
+    /*
+     * Один адрес — одна строка. Раздел с единственной страницей попадал в
+     * палитру дважды (как переход в раздел и как его страница), и React
+     * ругался на повторяющийся ключ, а Enter открывал одну и ту же запись
+     * под двумя подписями.
+     */
+    .filter(
+      (entry, index, all) => all.findIndex((other) => other.href === entry.href) === index,
+    );
 
   return (
     <html lang={locale} data-locale={locale} className="dark" data-scroll-behavior="smooth">

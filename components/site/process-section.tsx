@@ -3,7 +3,6 @@ import { ArrowRight } from "@/components/ui/icons";
 
 import { ProcessBand, type ProcessBandStep } from "@/components/site/process-band";
 import { SectionHead } from "@/components/site/section-head";
-import { processRigArt } from "@/components/figures/process-rig/art";
 import { getRequestTranslations } from "@/lib/server-i18n";
 
 /**
@@ -42,7 +41,10 @@ export async function ProcessSection({ section }: { section: string }) {
 
         <ProcessBand
           steps={steps}
-          art={processRigArt(t("processFigure"))}
+          figure={{
+            src: "/assets/figures/process-studio.webp",
+            alt: t("processFigure"),
+          }}
           hint={t("processHint")}
         />
       </div>

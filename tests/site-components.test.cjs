@@ -280,14 +280,18 @@ test("Hero138: утверждение на холсте, два действия
   assert.equal(view.root.findAllByType("figure").length, 1, "под первым экраном кадр продукта");
   assert.match(text, /Line Launcher/, "кадр подписан продуктом");
 
-  // Фон — один слой света и ничего поверх него: пресет hazeglow без CSS-полей.
+  // Фон — плоский холст: декоративные пятна и градиенты сняты владельцем.
   const heroSource = fs.readFileSync(
     path.resolve(__dirname, "../components/blocks/hero138.tsx"),
     "utf8",
   );
-  assert.match(heroSource, /<HeroHaze\b/, "у экрана пресет hazeglow из генератора");
-  assert.equal((heroSource.match(/<HeroHaze\b/g) ?? []).length, 1, "фон первого экрана — один слой");
-  assert.doesNotMatch(heroSource, /GradientField|radial-gradient|AuroraLayer/, "CSS-поля и кругов нет");
+  assert.doesNotMatch(heroSource, /HeroHaze|Hazeglow|<canvas|<Image/i, "на первом экране нет слоя света");
+  assert.doesNotMatch(
+    heroSource,
+    /GradientField|radial-gradient|conic-gradient|AuroraLayer/,
+    "пятен и круговых градиентов нет",
+  );
+  assert.match(heroSource, /bg-\[var\(--pip-canvas\)\]/, "тон первого экрана — холст");
   assert.equal(view.root.findAll((node) => node.props?.className?.includes?.("pip-glass")).length, 0, "стеклянных плашек нет");
   act(() => view.unmount());
 });
@@ -359,8 +363,8 @@ test("ServicesBand: три практики списком строк и одн�
     assert.equal(link.props.href, "/services", "строка ведёт в каталог услуг");
     assert.doesNotMatch(
       `${row.props.className ?? ""} ${link.props.className}`,
-      /rounded|shadow|col-span-3 lg:mt-24/,
-      "строки не карточки: ни радиусов, ни теней, ни лестницы",
+      /shadow|border|col-span-3 lg:mt-24/,
+      "строки не карточки: ни теней, ни рамок, ни лестницы",
     );
   }
   // Строки разделены волосяными линиями на холсте.
@@ -1852,10 +1856,17 @@ test("DecryptText keeps readable stable glyphs and resolves a single scramble", 
 
 test("ScrollExperience smooths desktop anchors and reveals below-fold content", async () => {
   class FakeHTMLElement {
-    constructor(top) {
+    constructor(top, { hydrated = true } = {}) {
       this.top = top;
       this.dataset = { reveal: "" };
       this.style = { setProperty() {} };
+      /*
+       * React помечает узлы, которые ведёт, внутренним ключом. Скрипт
+       * раскрытия смотрит на него: до гидрации менять атрибуты нельзя, иначе
+       * React сообщает о рассинхроне разметки. Тест изображает гидрированный
+       * узел, а второй фикстур — ещё не гидрированный.
+       */
+      if (hydrated) this["__reactFiber$test"] = {};
     }
     hasAttribute(name) {
       return name === "data-reveal";
@@ -1869,6 +1880,7 @@ test("ScrollExperience smooths desktop anchors and reveals below-fold content", 
   }
 
   const belowFold = new FakeHTMLElement(1200);
+  const notHydrated = new FakeHTMLElement(1200, { hydrated: false });
   global.HTMLElement = FakeHTMLElement;
   global.window.innerHeight = 800;
   global.window.matchMedia = (query) => ({
@@ -1881,7 +1893,8 @@ test("ScrollExperience smooths desktop anchors and reveals below-fold content", 
   global.window.removeEventListener = (type) => windowListeners.delete(type);
   global.document = {
     body: {},
-    querySelectorAll: (selector) => (selector === "[data-reveal]" ? [belowFold] : []),
+    querySelectorAll: (selector) =>
+      selector === "[data-reveal]" ? [belowFold, notHydrated] : [],
   };
 
   let intersectionObserver;
@@ -1917,6 +1930,8 @@ test("ScrollExperience smooths desktop anchors and reveals below-fold content", 
 
   assert.equal(belowFold.dataset.reveal, "pending");
   assert.equal(intersectionObserver.element, belowFold);
+  // Негидрированный узел остаётся нетронутым: его атрибуты принадлежат React.
+  assert.equal(notHydrated.dataset.reveal, "", "до гидрации узел не трогаем");
   assert.equal(lenisInstances.length, 1);
   assert.equal(lenisInstances[0].options.anchors, true);
   assert.equal(lenisInstances[0].options.autoRaf, true);

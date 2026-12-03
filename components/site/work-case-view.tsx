@@ -38,7 +38,7 @@ export async function WorkCaseView({ slug }: { slug: string }) {
         </Link>
 
         <header className="mt-8 max-w-4xl">
-          <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-medium tracking-[0.14em] text-muted-foreground uppercase">
+          <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-medium text-muted-foreground ">
             <span>{view.discipline}</span>
             <span className="tracking-normal normal-case">{view.year}</span>
           </p>
@@ -80,7 +80,7 @@ export async function WorkCaseView({ slug }: { slug: string }) {
         <dl className="mt-6 grid grid-cols-1 gap-x-8 gap-y-6 sm:grid-cols-2 lg:grid-cols-4">
           {view.facts.map((fact) => (
             <div key={fact.label}>
-              <dt className="font-mono text-[11px] tracking-[0.14em] text-white/50 uppercase">
+              <dt className="font-mono text-[11px] text-white/50 ">
                 {fact.label}
               </dt>
               <dd className="mt-2 text-[15px] leading-[1.45] text-white/85">{fact.value}</dd>
@@ -90,7 +90,7 @@ export async function WorkCaseView({ slug }: { slug: string }) {
 
         <div className="mt-16 grid gap-12 lg:grid-cols-12 lg:gap-16">
           <div className="lg:col-span-4">
-            <p className="text-xs font-medium tracking-[0.2em] text-muted-foreground uppercase">
+            <p className="text-xs font-medium tracking-[0.2em] text-muted-foreground ">
               {t("caseEyebrow")}
             </p>
           </div>

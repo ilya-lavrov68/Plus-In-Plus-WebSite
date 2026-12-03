@@ -45,7 +45,7 @@ export interface StudioProduct {
   /** Старое одиночное поле: остаётся для совместимости, в вёрстке не используется. */
   downloadUrl: string;
   downloads: StudioProductDownload[];
-  /** Ссылка на фон из редактора hazeglow; пусто — фирменный фон софта. */
+  /** Ссылка на фон, если он задан вручную; пусто — фирменный фон софта. */
   backgroundUrl: string;
   /** Свой адрес страницы; пусто — шаблон `/products/[slug]`. */
   pagePath: string;

@@ -252,7 +252,7 @@ export default async function AdminTasksPage({
               {t.tasks.weekdays.map((day, index) => (
                 <span
                   key={day}
-                  className={`py-1 text-center text-[10px] tracking-[0.06em] uppercase ${
+                  className={`py-1 text-center text-[10px] tracking-[0.06em] ${
                     /*
                      * Выходные — не «отключённые» дни: подпись обязана
                      * читаться (45–60 % тона давали контраст 3.1:1).

@@ -359,7 +359,7 @@ export function SidebarGroupLabel({
       data-slot="sidebar-group-label"
       data-sidebar="group-label"
       className={cn(
-        "flex h-7 shrink-0 items-center rounded-md px-2 pb-1 text-[11px] font-medium tracking-[0.14em] text-on-surface-variant/80 uppercase transition-[margin,opacity] duration-[var(--pip-motion-hover)] ease-linear group-data-[collapsible=icon]:-mt-8 group-data-[collapsible=icon]:opacity-0",
+        "flex h-7 shrink-0 items-center rounded-md px-2 pb-1 text-[11px] font-medium text-on-surface-variant/80 transition-[margin,opacity] duration-[var(--pip-motion-hover)] ease-linear group-data-[collapsible=icon]:-mt-8 group-data-[collapsible=icon]:opacity-0",
         className,
       )}
       {...props}

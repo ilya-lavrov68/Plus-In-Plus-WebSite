@@ -1,10 +1,7 @@
 "use client";
 
 import { usePathname } from "next/navigation";
-import { useEffect, useLayoutEffect, useState } from "react";
-
-const useIsomorphicLayoutEffect =
-  typeof window === "undefined" ? useEffect : useLayoutEffect;
+import { useEffect, useState } from "react";
 
 function useReducedMotionPreference() {
   const [reduced, setReduced] = useState<boolean | null>(null);
@@ -24,6 +21,19 @@ function useReducedMotionPreference() {
 
   return reduced;
 }
+
+/**
+ * Гидрирован ли узел: React помечает DOM-узлы, которые ведёт, внутренним
+ * ключом. Пока ключа нет, менять атрибуты нельзя — гидрация сравнила бы их
+ * со своей разметкой и сообщила о рассинхроне.
+ */
+function isHydrated(element: HTMLElement) {
+  return Object.keys(element).some(
+    (key) => key.startsWith("__reactFiber$") || key.startsWith("__reactContainer$"),
+  );
+}
+
+const hydrationRetries = new WeakMap<HTMLElement, number>();
 
 function revealImmediately() {
   document.querySelectorAll<HTMLElement>("[data-reveal]").forEach((element) => {
@@ -105,7 +115,17 @@ export function ScrollExperience() {
     };
   }, [reducedMotion]);
 
-  useIsomorphicLayoutEffect(() => {
+  /*
+   * Наблюдатель ставится обычным эффектом, а не layout-эффектом.
+   *
+   * Layout-эффект срабатывает внутри коммита гидрации — до того, как React
+   * сверит разметку соседних блоков. Раньше скрипт успевал проставить
+   * `data-reveal="visible"` и inline-переменную задержки на ещё не
+   * гидрированные элементы, и React сообщал о рассинхроне атрибутов на
+   * каждом заголовке секции. Пассивный эффект выполняется после коммита всего
+   * дерева, поэтому DOM-правки уже не спорят с гидрацией.
+   */
+  useEffect(() => {
     if (reducedMotion === null) return;
     if (reducedMotion || typeof IntersectionObserver === "undefined") {
       revealImmediately();
@@ -126,6 +146,17 @@ export function ScrollExperience() {
 
     const register = (element: HTMLElement) => {
       if (element.dataset.reveal === "visible") return;
+      // Потоковые блоки (Suspense) появляются в DOM раньше гидрации: ждём её,
+      // но не больше трёх кадров, иначе оставляем блок видимым по умолчанию.
+      if (!isHydrated(element)) {
+        const attempt = hydrationRetries.get(element) ?? 0;
+        if (attempt >= 3) return;
+        hydrationRetries.set(element, attempt + 1);
+        window.setTimeout(() => {
+          if (element.isConnected) register(element);
+        }, 120);
+        return;
+      }
       if (element.dataset.reveal === "pending") {
         observer.observe(element);
         return;

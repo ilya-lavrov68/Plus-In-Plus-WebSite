@@ -7,7 +7,7 @@ import { cn } from "@/lib/utils";
  *
  * План §6.2: строка 44px, волосяная линия между строками, hover `white 4%`,
  * выделение — `white 7%` и полоска акцента 2px слева; шапка — 11px моно,
- * uppercase, `white 45%`. Поэтому линии живут на `divide-y` тела таблицы, а не
+ * , `white 45%`. Поэтому линии живут на `divide-y` тела таблицы, а не
  * на каждой ячейке: так они не задваиваются и не «рвут» строку.
  */
 function Table({ className, ...props }: React.ComponentProps<"table">) {
@@ -60,7 +60,7 @@ function TableHead({ className, ...props }: React.ComponentProps<"th">) {
   return (
     <th
       className={cn(
-        "h-9 px-4 text-left align-middle font-mono text-[11px] font-medium tracking-[0.12em] whitespace-nowrap text-white/50 uppercase",
+        "h-9 px-4 text-left align-middle font-mono text-[11px] font-medium whitespace-nowrap text-white/50 ",
         className,
       )}
       {...props}

@@ -28,7 +28,7 @@ export default async function TermsPage() {
   return (
     <section className="section-y">
       <div className="container max-w-3xl">
-        <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
+        <p className="text-xs font-medium text-muted-foreground">
           {isRu ? "Правовая информация" : "Legal"}
         </p>
         {/*

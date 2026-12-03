@@ -31,6 +31,8 @@ export function adminLabels(locale: RequestLocale) {
       viewSite: ru ? "Открыть сайт" : "Open site",
       role: ru ? "Роль" : "Role",
       skip: ru ? "К основному содержимому" : "Skip to content",
+      collapseList: ru ? "Свернуть список" : "Collapse list",
+      expandList: ru ? "Развернуть список" : "Expand list",
       menu: ru ? "Меню" : "Menu",
       groups: {
         main: ru ? "Основное" : "Overview",

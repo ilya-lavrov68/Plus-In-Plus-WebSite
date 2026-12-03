@@ -645,10 +645,15 @@ test("фон страниц — градиентная подложка под �
     assert.doesNotMatch(source, /radial-gradient|conic-gradient/, "круговых градиентов и свечений нет");
   }
 
-  // Слой света один и стоит там же, где раньше было поле: первый экран и продукт.
+  // Владелец (итерация 44): декоративных кругов и пятен быть не должно.
+  // Первый экран держит тон холста и типографика, свет на нём не рисуется.
   const hero = read("components/blocks/hero138.tsx");
-  assert.match(hero, /<HeroHaze/, "первый экран получает пресет hazeglow, а не CSS-свет");
-  assert.doesNotMatch(hero, /GradientField|GlowLayer/, "старых слоёв на первом экране нет");
+  assert.doesNotMatch(
+    hero,
+    /HeroHaze|Hazeglow|AuroraLayer|GradientField|GlowLayer/,
+    "на первом экране нет слоя света",
+  );
+  assert.match(hero, /bg-\[var\(--pip-canvas\)\]/, "тон первого экрана — плоский холст");
 
   const launcher = read("components/site/line-launcher-view.tsx");
   assert.match(launcher, /<AuroraLayer preset="product"/, "страница софта получает свой свет");
@@ -786,7 +791,7 @@ test("M3: семантические токены формы, движения �
     /-mt-20[\s\S]{0,160}pt-20/,
     "поле уходит под шапку, а не начинается чёрной полосой",
   );
-  assert.match(hero, /<HeroHaze/, "фон первого экрана — пресет hazeglow");
+  assert.doesNotMatch(hero, /HeroHaze|Hazeglow/, "фон первого экрана без градиентных пятен");
   assert.doesNotMatch(hero, /pip-glass|backdrop-blur/, "под заголовком нет стеклянной плашки");
   assert.match(hero, /<dl/, "факты — указатель из строк");
   assert.match(hero, /aspect-\[16\/9\]/, "кадр продукта под первым экраном");
@@ -843,7 +848,13 @@ test("шапки полос главной: один компонент и бе�
   ];
   for (const file of bands) {
     const source = read(file);
-    assert.match(source, /SectionHead|type-display-medium/, `${file}: шапка полосы`);
+    // Шапка либо общий SectionHead, либо собственная: в «От смысла к форме»
+    // она закреплена слева и держит утверждение, лид и ссылку сама.
+    assert.match(
+      source,
+      /SectionHead|type-display-medium|<h2/,
+      `${file}: у полосы есть заголовок`,
+    );
     assert.doesNotMatch(source, /\bindex="\d+"/, `${file}: номера полосы нет — это шум`);
   }
 
@@ -859,27 +870,30 @@ test("шапки полос главной: один компонент и бе�
   assert.match(read("components/site/closing-band.tsx"), /type-display-medium/);
 });
 
-test("свет: первый экран — пресет hazeglow, остальные страницы — градиент и вуаль", () => {
-  // Владелец (итерация 33): вместо собственных пятен в hero встаёт пресет
-  // hazeglow из генератора, без изменения значений. Холст живёт только в
-  // первом экране; остальные страницы по-прежнему собирает CSS-слой Aurora.
+test("свет: декоративных пятен нет, продуктовые страницы держат линейную подложку", () => {
+  /*
+   * Итерация 44: владелец попросил убрать «грязные круги» — размытые
+   * градиентные пятна на первом экране. Холст WebGL удалён вместе с
+   * библиотекой; свет в секциях появится только по присланным референсам.
+   *
+   * Что осталось: линейные переливы Aurora и вуаль на страницах продукта —
+   * это не круги, а ровный свет из угла, и он статичен в первом кадре.
+   */
   const pkg = JSON.parse(read("package.json"));
-  assert.ok(pkg.dependencies.hazeglow, "библиотека объявлена зависимостью");
+  assert.equal(pkg.dependencies.hazeglow, undefined, "библиотека градиентных пятен удалена");
+  assert.equal(
+    fs.existsSync(path.resolve(__dirname, "..", "components/site/hero-haze.tsx")),
+    false,
+    "слой пятна удалён из компонентов",
+  );
+  assert.equal(
+    fs.existsSync(path.resolve(__dirname, "..", "lib/haze-preset.ts")),
+    false,
+    "пресет пятна удалён",
+  );
 
   const withHaze = filesUnder("components").filter((file) => /from "hazeglow"/.test(read(file)));
-  assert.deepEqual(withHaze, ["components/site/hero-haze.tsx"], "холст только в первом экране");
-
-  const haze = read("components/site/hero-haze.tsx");
-  assert.match(haze, /"use client"/, "холст — клиентский компонент");
-  assert.match(haze, /<Hazeglow config=\{HERO_HAZE\}/, "конфиг берётся из одного модуля");
-  assert.match(haze, /aria-hidden="true"/, "слой декоративный для скринридера");
-  assert.match(haze, /pointer-events-none/, "слой не перехватывает указатель");
-  assert.match(
-    read("components/blocks/hero138.tsx"),
-    /style=\{\{ backgroundColor: HERO_HAZE\.background \}\}/,
-    "тон первого экрана — `background` пресета: шва с холстом нет, без WebGL2 — ровный тон",
-  );
-  assert.doesNotMatch(haze, /radial-gradient|conic-gradient/, "своих градиентов у слоя нет");
+  assert.deepEqual(withHaze, [], "ни один компонент не тянет холст");
 
   const aurora = read("components/site/aurora-layer.tsx");
   assert.doesNotMatch(aurora, /"use client"/, "фон есть в первом кадре: клиентский слой не нужен");
@@ -1098,4 +1112,36 @@ test("скелетоны закрывают переход на новую ст�
 
   const page = read("app/(admin)/admin/page.tsx");
   assert.doesNotMatch(page, /<Suspense/, "дашборд не собирается по частям");
+});
+
+test("вложенные углы считаются по формуле, а не «на глаз»", () => {
+  /*
+   * Правило владельца: угол ребёнка = угол родителя минус отступ до края.
+   * Кадры со скриншотами — первое место, где это видно: рамка 28 px с
+   * отступом 6 px требует внутреннего угла 22 px, а не «тоже 12».
+   */
+  const globals = styles();
+  assert.match(
+    globals,
+    /@utility nested-radius\s*\{[\s\S]*?max\(\s*var\(--radius-xs\),\s*calc\(\s*var\(--pip-radius-outer[\s\S]*?var\(--pip-nest-gap/,
+    "утилита считает угол как max(xs, внешний − отступ)",
+  );
+
+  // Каждый кадр системы несёт пару: рамка снаружи, `nested-radius` внутри.
+  const framed = filesUnder("components").filter((file) => read(file).includes("pip-frame"));
+  assert.ok(framed.length >= 3, "кадры в проекте есть");
+  for (const file of framed) {
+    assert.match(read(file), /nested-radius/, `${file}: у кадра внутренний угол по формуле`);
+  }
+
+  // Продукт на главной: картинка лежит в подложке с отступом 8 px.
+  const product = read("components/site/home-product.tsx");
+  assert.match(product, /\[--pip-nest-gap:0\.5rem\]/, "отступ кадра объявлен переменной");
+  assert.match(product, /className="nested-radius h-auto w-full"/, "картинка берёт угол из формулы");
+  assert.doesNotMatch(product, /h-auto w-full rounded-/, "фиксированного угла у картинки нет");
+
+  // Скелет интерфейса: карточка 12 px с отступом 8 px → угол 4 px (xs).
+  const frame = read("components/site/product-frame.tsx");
+  assert.match(frame, /rounded-md p-2/, "карточка скелета — 12 px с отступом 8 px");
+  assert.match(frame, /rounded-xs bg-white\/\[0\.05\]/, "внутренние блоки — 4 px, а не 8");
 });

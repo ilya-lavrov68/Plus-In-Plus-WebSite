@@ -88,8 +88,8 @@ export async function ProductTemplateView({ product }: { product: StudioProduct 
             ) : null}
           </div>
 
-            <div className="pip-frame relative overflow-hidden rounded-lg">
-              <div className="relative aspect-[16/10] w-full">
+            <div className="pip-frame relative overflow-hidden">
+              <div className="nested-radius relative aspect-[16/10] w-full overflow-hidden">
                 <ProductFrame label={product.name} />
               </div>
             </div>

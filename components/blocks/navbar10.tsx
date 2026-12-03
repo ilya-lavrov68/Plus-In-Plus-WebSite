@@ -677,7 +677,7 @@ const MegaMenuColumn = ({ title, links }: { title: string; links?: MenuLink[] })
 
   return (
     <div className="flex flex-col gap-4">
-      <p className="font-mono text-[11px] tracking-[0.14em] text-muted-foreground uppercase">
+      <p className="font-mono text-[11px] text-muted-foreground ">
         {title}
       </p>
       <ul className="flex flex-col gap-0.5">

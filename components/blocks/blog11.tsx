@@ -75,7 +75,7 @@ function PostMeta({
 }: PostMetaProps) {
   const muted = tone === "inverted" ? "text-white/70" : "text-muted-foreground";
   return (
-    <div className={`flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-medium tracking-[0.12em] uppercase ${muted}`}>
+    <div className={`flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-medium ${muted}`}>
       <span>{categoryLabel}</span>
       <time className="tracking-normal normal-case">{dateLabel}</time>
       <span className="tracking-normal normal-case">{readTime(readTimeTemplate, minutes)}</span>
@@ -176,7 +176,7 @@ const Blog11 = ({
                         aria-pressed={isActive}
                         /* Строка фильтра — цель не меньше 36 px по высоте: */
                         /* на телефоне по подписи в 12 px не попасть пальцем. */
-                        className={`relative inline-flex min-h-9 w-fit items-center pb-1 text-left text-xs font-medium tracking-wider uppercase transition-colors duration-[var(--pip-motion-hover)] ${
+                        className={`relative inline-flex min-h-9 w-fit items-center pb-1 text-left text-xs font-medium transition-colors duration-[var(--pip-motion-hover)] ${
                           isActive ? "text-foreground" : "text-muted-foreground hover:text-foreground"
                         }`}
                       >

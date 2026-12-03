@@ -34,7 +34,7 @@ export function ProductFrame({
         <span className="size-2 rounded-full bg-white/10" />
         <span className="size-2 rounded-full bg-white/10" />
         {label ? (
-          <span className="ml-2 font-mono text-[10px] tracking-[0.14em] text-white/50 uppercase">
+          <span className="ml-2 font-mono text-[10px] text-white/50 ">
             {label}
           </span>
         ) : null}
@@ -66,9 +66,9 @@ export function ProductFrame({
                 )}
               >
                 {/* Обложка сервера забирает высоту карточки, подпись — под ней. */}
-                <span className="min-h-0 flex-1 rounded-sm bg-white/[0.05]" />
+                <span className="min-h-0 flex-1 rounded-xs bg-white/[0.05]" />
                 <span className="mt-2 flex items-center gap-2">
-                  <span className="size-5 shrink-0 rounded-sm bg-white/[0.10]" />
+                  <span className="size-5 shrink-0 rounded-xs bg-white/[0.10]" />
                   <span className="h-2 w-1/2 rounded-sm bg-white/[0.10]" />
                 </span>
               </div>

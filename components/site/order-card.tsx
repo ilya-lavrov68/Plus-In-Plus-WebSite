@@ -216,7 +216,7 @@ export function OrderCard({ order }: OrderCardProps) {
 
         {displayLines.length > 0 ? (
           <div className="pt-3">
-            <div className="mb-2 text-xs font-medium tracking-wider text-muted-foreground uppercase">
+            <div className="mb-2 text-xs font-medium text-muted-foreground ">
               {t("selectedItems")}
             </div>
             <ul className="space-y-2 text-sm">

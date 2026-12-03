@@ -18,7 +18,16 @@ const ONE_YEAR = 60 * 60 * 24 * 365;
 
 export { isUnprefixedProtectedPath, localizedPath };
 
-export function LanguageSwitcher() {
+export function LanguageSwitcher({
+  placement = "down",
+}: {
+  /**
+   * Куда раскрывается список. В подвале он стоит у самой нижней кромки окна,
+   * поэтому открывается вверх: вниз меню уходило за экран и выбрать язык
+   * было нельзя.
+   */
+  placement?: "down" | "up";
+} = {}) {
   const t = useTranslations("common");
   const activeLocale = useLocale() as Locale;
   const router = useRouter();
@@ -103,7 +112,7 @@ export function LanguageSwitcher() {
          * стеклянной шапке читается как грязный мазок. Тот же тон, что у
          * кнопок дизайн-системы (`hover:bg-white/[0.07]`).
          */
-        className="inline-flex h-9 items-center justify-center gap-1.5 rounded-md px-2.5 text-xs font-medium text-muted-foreground uppercase transition-[background-color,color] duration-[var(--pip-motion-hover)] ease-out hover:bg-white/[0.08] hover:text-foreground focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+        className="inline-flex h-9 items-center justify-center gap-1.5 rounded-md px-2.5 text-xs font-medium text-muted-foreground transition-[background-color,color] duration-[var(--pip-motion-hover)] ease-out hover:bg-white/[0.08] hover:text-foreground focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
       >
         <Languages aria-hidden="true" className="h-4 w-4" />
         <span>{locale}</span>
@@ -115,7 +124,11 @@ export function LanguageSwitcher() {
         <div
           role="listbox"
           aria-label={t("language")}
-          className="absolute top-full right-0 z-50 mt-2 min-w-36 rounded-xl bg-popover/85 p-1.5 backdrop-blur-2xl"
+          className={
+            placement === "up"
+              ? "absolute right-0 bottom-full z-50 mb-2 min-w-36 rounded-xl bg-popover/85 p-1.5 backdrop-blur-2xl"
+              : "absolute top-full right-0 z-50 mt-2 min-w-36 rounded-xl bg-popover/85 p-1.5 backdrop-blur-2xl"
+          }
         >
           {(Object.keys(labels) as Locale[]).map((option) => (
             <button
@@ -128,7 +141,7 @@ export function LanguageSwitcher() {
               className="flex w-full items-center justify-between rounded-lg px-3 py-2 text-left text-sm font-medium text-popover-foreground transition-[background-color,color] hover:bg-white/[0.08] hover:text-foreground focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
             >
               <span>{labels[option]}</span>
-              <span className="ml-4 flex items-center gap-1.5 text-xs text-muted-foreground uppercase">
+              <span className="ml-4 flex items-center gap-1.5 text-xs text-muted-foreground ">
                 {option === locale && <Check className="h-3.5 w-3.5 text-foreground" />}
                 {option}
               </span>

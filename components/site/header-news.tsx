@@ -103,7 +103,7 @@ export function HeaderNews({
       )}
     >
       <div className="flex items-center justify-between gap-3 px-4 pt-3.5 pb-2">
-        <p className="font-mono text-[10px] tracking-[0.16em] text-white/50 uppercase">
+        <p className="font-mono text-[10px] text-white/50 ">
           {label}
         </p>
         {allLabel ? (
@@ -129,7 +129,7 @@ export function HeaderNews({
       >
         <span className="flex items-start gap-3">
           <span className="min-w-0 flex-1">
-            <span className="flex items-center gap-2 font-mono text-[10px] tracking-[0.08em] text-white/50 uppercase">
+            <span className="flex items-center gap-2 font-mono text-[10px] tracking-[0.08em] text-white/50 ">
               {lead.fresh ? (
                 <span
                   aria-hidden="true"

@@ -444,7 +444,6 @@
   line-height: var(--md-sys-typescale-label-small-line-height);
   letter-spacing: var(--md-sys-typescale-label-small-tracking);
   font-weight: var(--md-sys-typescale-label-small-weight);
-  text-transform: uppercase;
 }
 
 @utility section-y-tight {
@@ -872,6 +871,21 @@
   }
 
   /* Колонка-список: вторая плоскость окна, чуть светлее рабочей области. */
+  /*
+    Свёрнутая колонка-список: узкий рельс, как у боковой панели.
+    Правило живёт только на широком экране: на телефоне колонка занимает всю
+    ширину, и свёрнутое состояние там не должно оставлять полоску 52 px.
+  */
+  .admin-md .admin-column[data-collapsed="true"] {
+    width: 3.25rem;
+  }
+
+  @media (max-width: 1023px) {
+    .admin-md .admin-column[data-collapsed="true"] {
+      width: auto;
+    }
+  }
+
   .admin-md .admin-column {
     display: flex;
     width: 18.5rem;
@@ -1158,10 +1172,16 @@
     border-radius: var(--radius-lg);
   }
 
+  /*
+   * Закрытая шторка не занимает место.
+   *
+   * Раньше она только гасла (opacity 0) и оставалась в потоке шириной 20.5rem:
+   * после закрытия справа тянулась пустая полоса, и рабочая область не
+   * расширялась. `display: none` отдаёт освободившуюся ширину контенту, а
+   * вернуть панель можно кнопкой, которая остаётся на месте.
+   */
   .admin-md .admin-sheet[data-open="false"] {
-    opacity: 0;
-    transform: translateX(0.75rem);
-    pointer-events: none;
+    display: none;
   }
 
   /* Кому анимация мешает — получает мгновенное состояние. */

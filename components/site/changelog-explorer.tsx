@@ -143,7 +143,7 @@ export function ChangelogExplorer({
     <div className="grid grid-cols-1 gap-10 lg:grid-cols-[240px_minmax(0,1fr)] lg:gap-16">
       <nav aria-label={t("indexLabel")} className="hidden lg:block">
         <div className="sticky top-28">
-          <p className="text-xs font-medium tracking-[0.18em] text-muted-foreground uppercase">
+          <p className="text-xs font-medium text-muted-foreground ">
             {t("indexLabel")}
           </p>
           <ol className="mt-4 space-y-1">
@@ -289,7 +289,7 @@ export function ChangelogExplorer({
                             {entry.version}
                           </h2>
                           {isLatest ? (
-                            <span className="rounded-xs bg-[var(--pip-accent-neutral)] px-2.5 py-0.5 text-[11px] font-medium tracking-wide text-[var(--pip-ink-light)] uppercase">
+                            <span className="rounded-xs bg-[var(--pip-accent-neutral)] px-2.5 py-0.5 text-[11px] font-medium tracking-wide text-[var(--pip-ink-light)] ">
                               {t("latest")}
                             </span>
                           ) : null}
@@ -336,7 +336,7 @@ export function ChangelogExplorer({
                     <div className="mt-6 max-w-[64ch] space-y-6">
                       {entry.sections.map((section) => (
                         <section key={section.title}>
-                          <h3 className="flex items-center gap-2 text-xs font-medium tracking-[0.16em] text-muted-foreground uppercase">
+                          <h3 className="flex items-center gap-2 text-xs font-medium text-muted-foreground ">
                             {section.kind === "note" ? null : (
                               <span
                                 aria-hidden="true"

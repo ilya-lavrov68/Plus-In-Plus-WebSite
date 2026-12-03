@@ -23,7 +23,7 @@ export function SiteFrame({ className }: { className?: string }) {
         <span className="size-2 rounded-full bg-white/15" />
         <span className="size-2 rounded-full bg-white/10" />
         <span className="size-2 rounded-full bg-white/10" />
-        <span className="ml-2 font-mono text-[10px] tracking-[0.14em] text-white/50 uppercase">
+        <span className="ml-2 font-mono text-[10px] text-white/50 ">
           plusinplus.ru
         </span>
       </div>
@@ -31,7 +31,7 @@ export function SiteFrame({ className }: { className?: string }) {
       <div className="flex min-h-0 flex-1 flex-col gap-4 p-4 md:gap-6 md:p-8">
         {/* Навигация: имя студии слева, разделы справа. */}
         <div className="flex items-center justify-between">
-          <span className="font-mono text-[11px] tracking-[0.14em] text-white/50 uppercase">
+          <span className="font-mono text-[11px] text-white/50 ">
             Plus In Plus
           </span>
           <span className="flex items-center gap-3">

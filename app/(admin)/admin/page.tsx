@@ -259,6 +259,8 @@ export default async function AdminOverviewPage() {
         entries={listEntries}
         activeId={listEntries[0]?.id}
         emptyLabel={t.overview.empty}
+        collapseLabel={t.shell.collapseList}
+        expandLabel={t.shell.expandList}
         /*
          * На телефоне пустая колонка «Входящие» занимала первый экран и
          * отодвигала обзор: без записей ей там нечего показывать.
@@ -424,7 +426,13 @@ export default async function AdminOverviewPage() {
         </div>
 
         {/* Шторка справа: этапы, источники и устройства одним взглядом. */}
+        {/*
+          Сводка по статусам — справочная панель, а не редактор: на широком
+          экране она закрыта и не отнимает 20.5rem у обзора, открывается
+          кнопкой в углу. Открытая панель оставляет место и на телефоне.
+        */}
         <AdminSheet
+          defaultOpen={false}
           title={t.overview.statusTitle}
           hint={t.overview.statusHint}
           footer={

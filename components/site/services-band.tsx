@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { ArrowRight } from "@/components/ui/icons";
 
-import { SectionHead } from "@/components/site/section-head";
 import { getRequestTranslations } from "@/lib/server-i18n";
 
 interface ServiceDirection {
@@ -12,12 +11,16 @@ interface ServiceDirection {
 }
 
 /**
- * Полоса «Услуги» на главной.
+ * Полоса «Услуги» на главной — ответ на вопрос «что вы делаете».
  *
- * Шапка полосы — общая для всей главной (`SectionHead`): имя раздела, линия,
- * утверждение и лид. Ниже — не карточки, а список строк: номер моно, название,
- * одна фраза и подпись практики справа. Строки разделены волосяными линиями и
- * стоят на холсте — та же грамматика, что у списка услуг и у подвала.
+ * Слева стоит закреплённая шапка: утверждение, одна фраза и ссылка в каталог.
+ * Пока читатель идёт по списку, заголовок остаётся в кадре — так строкам не
+ * нужны ни карточки, ни подписи-капс, чтобы не потеряться.
+ *
+ * Справа — строки услуг: номер, название, пояснение и практика. Строка —
+ * единственная цель нажатия на всю ширину, под курсором она получает мягкий
+ * тон и стрелку, а не подчёркивание. Разделяют строки волосяные линии: это
+ * редакционный список, а не прайс-лист из карточек.
  *
  * Тексты — только то, что студия действительно делает (айдентика, цифровые
  * макеты, вывески и наружная реклама); ни цифр, ни клиентов, ни обещаний.
@@ -27,16 +30,20 @@ export async function ServicesBand({ section }: { section: string }) {
   const items = t.raw("items") as ServiceDirection[];
 
   return (
-    <section id="services" className="section-y">
+    <section id="services" className="section-y" data-section-label={section}>
+      <span className="sr-only">{section}</span>
       <div className="container">
-        <SectionHead
-          label={section}
-          heading={t("heading")}
-          lead={t("lead")}
-          action={
+        <div className="grid gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.35fr)] lg:gap-20">
+          <div className="lg:sticky lg:top-28 lg:self-start">
+            <h2 className="max-w-[14ch] text-balance text-[clamp(2.1rem,1.4rem+2.6vw,3.4rem)] leading-[1.02] font-medium tracking-[-0.035em]">
+              {t("heading")}
+            </h2>
+            <p className="mt-5 max-w-[38ch] text-[15px] leading-[1.7] text-white/60 md:text-base">
+              {t("lead")}
+            </p>
             <Link
               href="/services"
-              className="group inline-flex items-center gap-2 text-sm font-medium text-foreground underline-offset-[6px] transition-colors hover:text-signal hover:underline focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
+              className="group mt-7 inline-flex min-h-11 items-center gap-2 text-[15px] font-medium text-foreground underline-offset-[6px] transition-colors duration-[var(--pip-motion-hover)] hover:text-signal hover:underline focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
             >
               {t("allServices")}
               <ArrowRight
@@ -44,34 +51,47 @@ export async function ServicesBand({ section }: { section: string }) {
                 className="size-4 transition-transform duration-[var(--pip-motion-hover)] ease-out group-hover:translate-x-1"
               />
             </Link>
-          }
-        />
+          </div>
 
-        <ul className="mt-12 flex flex-col md:mt-16">
-          {items.map((item) => (
-            <li key={item.index} className="group relative">
-              <div aria-hidden="true" className="h-px w-full bg-white/[0.08]" />
-              <Link
-                href="/services"
-                className="grid gap-x-8 gap-y-3 py-7 transition-colors duration-[var(--pip-motion-hover)] hover:bg-white/[0.03] focus-visible:outline-solid focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring md:grid-cols-12 md:items-baseline md:py-9"
-              >
-                <span className="font-mono text-xs text-white/50 md:col-span-1">
-                  {item.index}
-                </span>
-                <h3 className="text-xl font-medium tracking-tight text-foreground md:col-span-4 md:text-2xl">
-                  {item.title}
-                </h3>
-                <p className="max-w-[52ch] text-sm leading-[1.7] text-white/65 md:col-span-5 md:text-[15px]">
-                  {item.description}
-                </p>
-                <span className="font-mono text-[11px] tracking-[0.14em] text-white/50 uppercase md:col-span-2 md:text-right">
-                  {item.meta}
-                </span>
-              </Link>
-            </li>
-          ))}
-          <li aria-hidden="true" className="h-px w-full bg-white/[0.08]" />
-        </ul>
+          <ul>
+            {items.map((item) => (
+              <li key={item.index} className="relative">
+                <div
+                  aria-hidden="true"
+                  className="h-px w-full bg-white/[0.08]"
+                />
+                <Link
+                  href="/services"
+                  className="group grid grid-cols-[2.25rem_minmax(0,1fr)] items-start gap-x-4 gap-y-2 rounded-[var(--radius-md)] py-7 transition-colors duration-[var(--pip-motion-hover)] hover:bg-white/[0.035] focus-visible:outline-solid focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring sm:grid-cols-[2.25rem_minmax(0,1fr)_auto] sm:gap-x-6 md:py-9"
+                >
+                  <span className="pt-1.5 text-[13px] font-semibold tabular-nums text-white/35 transition-colors group-hover:text-signal">
+                    {item.index}
+                  </span>
+
+                  <span className="min-w-0">
+                    <h3 className="text-[22px] leading-tight font-medium tracking-[-0.02em] text-foreground md:text-[26px]">
+                      {item.title}
+                    </h3>
+                    <p className="mt-2 max-w-[46ch] text-[15px] leading-[1.65] text-white/60">
+                      {item.description}
+                    </p>
+                  </span>
+
+                  <span className="col-start-2 flex items-center gap-3 sm:col-start-3 sm:pt-1.5">
+                    <span className="text-[13px] font-medium text-white/45">
+                      {item.meta}
+                    </span>
+                    <ArrowRight
+                      aria-hidden="true"
+                      className="size-4 text-white/30 transition-[transform,color] duration-[var(--pip-motion-hover)] group-hover:translate-x-0.5 group-hover:text-signal"
+                    />
+                  </span>
+                </Link>
+              </li>
+            ))}
+            <li aria-hidden="true" className="h-px w-full bg-white/[0.08]" />
+          </ul>
+        </div>
       </div>
     </section>
   );

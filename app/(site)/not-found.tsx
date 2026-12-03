@@ -8,7 +8,7 @@ export default async function NotFound() {
 
   return (
     <section className="container mx-auto flex min-h-[60vh] max-w-3xl flex-col items-center justify-center py-24 text-center">
-      <p className="text-sm font-medium tracking-[0.2em] text-muted-foreground uppercase">
+      <p className="text-sm font-medium tracking-[0.2em] text-muted-foreground ">
         404
       </p>
       <h1 className="mt-4 text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">
