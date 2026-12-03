@@ -11,10 +11,15 @@ const fs = require("node:fs");
 const path = require("node:path");
 
 const { pathToFileURL } = require("node:url");
+const { register } = require("node:module");
 
 const root = path.join(__dirname, "..");
 const read = (file) => fs.readFileSync(path.join(root, file), "utf8");
 const moduleUrl = pathToFileURL(path.join(root, "lib", "studio-downloads.ts")).href;
+
+// Модуль импортирует общий разбор адресов по алиасу `@/`: Node сам его не
+// разрешает, поэтому подключаем тот же резолвер, что у остальных скриптов.
+register(pathToFileURL(path.join(root, "scripts", "lib", "ts-loader.mjs")).href);
 
 // Модуль без обращения к базе: типы в нём импортируются только как типы,
 // поэтому Node читает его напрямую, без сборки.

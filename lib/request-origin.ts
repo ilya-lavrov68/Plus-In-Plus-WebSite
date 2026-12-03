@@ -7,18 +7,25 @@ function normalizedOrigin(value: string): string | null {
   }
 }
 
+/**
+ * Ожидаемые origin запроса.
+ *
+ * `X-Forwarded-Host` и `X-Forwarded-Proto` сознательно не читаются: браузер
+ * запрещает подменять `Host` и `Origin`, но эти два заголовка ставит любой
+ * скрипт. Связка «чужой `Origin` + свой `X-Forwarded-Host`» делала проверку
+ * same-origin проходимой с чужого сайта. За обратным прокси публичный адрес
+ * задаётся в `AUTH_URL`/`NEXTAUTH_URL`, а сам прокси должен сохранять `Host`.
+ */
 function requestOrigins(request: Request): Set<string> {
   const origins = new Set<string>();
   const direct = normalizedOrigin(request.url);
   if (direct) origins.add(direct);
 
-  const host = request.headers.get("x-forwarded-host")?.split(",", 1)[0]?.trim()
-    || request.headers.get("host");
-  const protocol = request.headers.get("x-forwarded-proto")?.split(",", 1)[0]?.trim()
-    || new URL(request.url).protocol.replace(":", "");
+  const url = new URL(request.url);
+  const host = request.headers.get("host");
   if (host && /^[A-Za-z0-9.:[\]-]+$/.test(host)) {
-    const forwarded = normalizedOrigin(`${protocol}://${host}`);
-    if (forwarded) origins.add(forwarded);
+    const fromHost = normalizedOrigin(`${url.protocol}//${host}`);
+    if (fromHost) origins.add(fromHost);
   }
   for (const configured of [process.env.AUTH_URL, process.env.NEXTAUTH_URL]) {
     if (!configured) continue;

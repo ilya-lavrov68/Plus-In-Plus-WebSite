@@ -48,7 +48,7 @@ CSP endpoint принимает browser reports, но structured event сохр�
 8. Передать verified requests processors и в backup process по approved schedule.
 9. Ответить в применимый срок (обычно один месяц по GDPR, только с законными extensions) и сохранить решение.
 
-Self-service export/deletion и automated processor propagation **не реализованы** этим изменением.
+Self-service export/deletion: **реализованы в итерации 42** — раздел «Мои данные» в кабинете (`app/actions/privacy.ts`, `lib/privacy-data.ts`, `lib/privacy-delete.ts`). Копия данных отдаётся JSON-файлом без секретов аккаунта; удаление требует пароля и слова подтверждения, обезличивает профиль, стирает ключи доступа, второй фактор, корзину и аватар, отзывает сессии, а заказы оставляет ради учёта без имени, почты и текста клиента. Automated processor propagation (уведомление хостинга/платёжного сервиса об удалении) **по-прежнему не реализована** — это ручной шаг по runbook.
 
 ## 4. Retention: кандидаты и фактический CLI
 
@@ -58,15 +58,16 @@ Self-service export/deletion и automated processor propagation **не реал�
 | --- | --- | --- |
 | Operational security events | 30–90 дней online; дольше только для documented incidents | Minimization, restricted central storage, investigation needs |
 | ActivityLog | По event class; старые email/IP titles обработать после review | Legal/financial holds и incident evidence имеют приоритет над automatic cleanup |
-| PendingLogin / AuthSession | Короткий cleanup после expiry/revocation, если нет hold | Нужен отдельный approved schedule; текущий CLI их не удаляет |
-| PageView | Короткое rolling window, затем aggregate/delete | Точный срок и consent-withdrawal behavior |
+| PendingLogin / AuthSession | Короткий cleanup после expiry/revocation, если нет hold | **Реализовано:** 30 дней для сессий, 1 день для ожидающих входов (`lib/retention.ts`) |
+| PageView | Короткое rolling window, затем aggregate/delete | **Реализовано:** 90 дней; отзыв согласия удаляет browser identifiers, исторические строки ждут ближайшей чистки |
 | Accounts/profile/MFA/uploads | Active account + approved closure period | Active orders, disputes, recovery и legal holds |
 | Orders/payments | По accounting, tax, contract и dispute requirements | Нужна jurisdiction-specific оценка, не универсальный срок |
 | Backups | Короткое protected rolling window с delayed secure expiry | Не воскрешать deleted data бессрочно; вести deletion-reapplication ledger где требуется |
 
 ### Что реализовано
 
-`npm run db:audit-retention` обрабатывает только старые `ActivityLog` и по умолчанию ничего не изменяет:
+`npm run db:audit-retention` обрабатывает только старые `ActivityLog` и по умолчанию ничего не изменяет. `npm run db:retention` удаляет просроченные `page_views`, `activity_logs`, `auth_sessions` и `pending_logins` — тоже в режиме подсчёта, удаление только с `--apply --confirm=PRUNE`. Сроки в `lib/retention.ts` совпадают с текстом `/privacy`; расхождение ловит `tests/privacy.test.cjs`.
+
 
 ```bash
 npm run db:audit-retention -- --older-than-days=365

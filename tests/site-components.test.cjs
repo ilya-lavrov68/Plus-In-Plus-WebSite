@@ -1588,8 +1588,8 @@ test("CookieBanner asks once, remembers the choice, and reveals detailed prefere
     await sleep(1300);
   });
   const labels = buttons(view).map(buttonText);
-  assert.ok(labels.includes("🍪 We use cookies") || textOf(view.root).includes("We use cookies"), "banner title missing");
-  for (const action of ["Accept all", "Reject all", "Customize"]) {
+  assert.ok(labels.includes("Cookies and analytics") || textOf(view.root).includes("Cookies and analytics"), "banner title missing");
+  for (const action of ["Allow analytics", "Necessary only", "Customize"]) {
     assert.ok(labels.includes(action), `missing action: ${action}`);
   }
 
@@ -1598,17 +1598,17 @@ test("CookieBanner asks once, remembers the choice, and reveals detailed prefere
     buttons(view).find((button) => buttonText(button) === "Customize").props.onClick();
   });
   let text = textOf(view.root);
-  for (const section of ["Cookie preferences", "Necessary cookies", "Analytics cookies", "Marketing cookies", "Functional cookies", "Always on", "Save preferences"]) {
+  // В настройках ровно те категории, которые сайт действительно использует:
+  // технические cookie и аналитика. Разрешений на несуществующий маркетинг нет.
+  for (const section of ["Cookie preferences", "Technical cookies", "Visit analytics", "Always on", "Save preferences"]) {
     assert.ok(text.includes(section), `missing preferences section: ${section}`);
   }
 
   // 4. Переключаем аналитику и сохраняем: в localStorage попадает выбор.
   const switches = buttons(view).filter((button) => button.props.role === "switch");
-  assert.equal(switches.length, 3, "expected three toggle switches");
+  assert.equal(switches.length, 1, "only analytics has a toggle");
   act(() => {
     switches[0].props.onClick(); // analytics on
-    switches[1].props.onClick(); // marketing on, вернём обратно
-    switches[1].props.onClick();
   });
   act(() => {
     buttons(view).find((button) => buttonText(button) === "Save preferences").props.onClick();
@@ -1632,7 +1632,7 @@ test("CookieBanner asks once, remembers the choice, and reveals detailed prefere
   assert.ok(!secondVisit.root.findAllByType("button").length, "banner must not reappear after consent");
   act(() => secondVisit.unmount());
 
-  // 6. «Accept all» включает все категории и закрывает баннер.
+  // 6. «Allow analytics» включает аналитику и закрывает баннер.
   storage.delete("cookie-consent");
   let third;
   act(() => {
@@ -1642,12 +1642,13 @@ test("CookieBanner asks once, remembers the choice, and reveals detailed prefere
     await sleep(1300);
   });
   act(() => {
-    buttons(third).find((button) => buttonText(button) === "Accept all").props.onClick();
+    buttons(third).find((button) => buttonText(button) === "Allow analytics").props.onClick();
   });
   const accepted = JSON.parse(storage.get("cookie-consent"));
   assert.equal(accepted.analytics, true);
-  assert.equal(accepted.marketing, true);
-  assert.equal(accepted.functional, true);
+  // Маркетинговых и функциональных категорий в продукте нет — согласие на них не выдаётся.
+  assert.equal(accepted.marketing, false);
+  assert.equal(accepted.functional, false);
   assert.ok(!third.root.findAllByType("button").length, "banner must close after accept all");
   act(() => third.unmount());
   act(() => view.unmount());

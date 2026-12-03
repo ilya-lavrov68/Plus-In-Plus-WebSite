@@ -1,3 +1,4 @@
+import { safeHttpUrl } from "@/lib/safe-url";
 import type { StudioDownloadKind } from "@/lib/studio-builds";
 
 /**
@@ -36,6 +37,10 @@ export const PLATFORM_PRIORITY = ["windows", "apple", "linux"] as const;
  * - `installer`: `платформа | формат | ссылка | размер`.
  *
  * Размер необязателен: без него кнопка просто не показывает вес файла.
+ *
+ * Ссылка обязана быть http(s): строка со схемой `javascript:` или `data:`
+ * отбрасывается целиком. Так админка не может превратить витрину в точку
+ * выполнения чужого кода, даже если в поле вставят что-то не то.
  */
 export function parseDownloadLines(
   value: string,
@@ -50,14 +55,16 @@ export function parseDownloadLines(
     const parts = trimmed.split("|").map((part) => part.trim());
     if (kind === "installer") {
       const [platform, format, url, size] = parts;
-      if (!platform || !format || !url) continue;
-      parsed.push({ kind, platform, format, url, size: size || undefined });
+      const safe = safeHttpUrl(url);
+      if (!platform || !format || !safe) continue;
+      parsed.push({ kind, platform, format, url: safe, size: size || undefined });
       continue;
     }
 
     const [format, url, size] = parts;
-    if (!format || !url) continue;
-    parsed.push({ kind, platform: "", format, url, size: size || undefined });
+    const safe = safeHttpUrl(url);
+    if (!format || !safe) continue;
+    parsed.push({ kind, platform: "", format, url: safe, size: size || undefined });
   }
 
   return parsed;

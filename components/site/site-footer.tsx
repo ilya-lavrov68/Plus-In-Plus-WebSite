@@ -1,7 +1,8 @@
 import Link from "next/link";
 
-import { WordmarkLogo } from "@/components/site/logo";
+import { CookieSettings } from "@/components/site/cookie-settings";
 import { LanguageSwitcher } from "@/components/site/language-switcher";
+import { WordmarkLogo } from "@/components/site/logo";
 import { ArrowUp, Mail, Phone } from "@/components/ui/icons";
 import { SocialIcon, type SocialBrand } from "@/components/ui/social-icons";
 
@@ -167,6 +168,7 @@ export function SiteFooter({
 
           <div className="flex flex-wrap items-center justify-between gap-x-8 gap-y-4 md:justify-end">
             <div className="flex items-center gap-6">
+              <CookieSettings />
               <LanguageSwitcher />
               <a
                 href="#top"

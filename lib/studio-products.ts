@@ -19,6 +19,7 @@ export interface StudioProductFact {
   value: string;
 }
 
+import { safeHttpUrl } from "@/lib/safe-url";
 import type { StudioProductDownload } from "@/lib/studio-downloads";
 
 export type { DownloadGroup, StudioProductDownload } from "@/lib/studio-downloads";
@@ -140,7 +141,8 @@ function mapProduct(record: Record<string, unknown>): StudioProduct {
     summaryEn: text(record.summary_en),
     version: text(record.version),
     statusLabel: text(record.status_label),
-    repoUrl: text(record.repo_url),
+    // Адрес из базы проверяется на схему: `javascript:` в href недопустим.
+    repoUrl: safeHttpUrl(record.repo_url) ?? "",
     changelogPath: text(record.changelog_path) || "CHANGELOG.md",
     downloadUrl: text(record.download_url),
     downloads: parseDownloads(record.downloads),

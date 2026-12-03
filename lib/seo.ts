@@ -5,12 +5,24 @@ export const SITE_NAME = "Plus In Plus";
 export const DEFAULT_SITE_DESCRIPTION =
   "Plus In Plus — AI technology and graphic, digital, and brand design.";
 
-function resolveSiteUrl(): URL {
+/**
+ * Канонический адрес сайта из окружения.
+ *
+ * Читается при каждом вызове, а не один раз при импорте: `robots.txt` и
+ * `sitemap.xml` собираются на запросе, и захардкоженный на сборке адрес
+ * уезжал в прод как `localhost:3000` — поисковик получал нерабочие ссылки.
+ */
+export function resolveSiteUrl(): URL {
   const configuredUrl = process.env.NEXT_PUBLIC_SITE_URL ?? process.env.AUTH_URL ?? process.env.NEXTAUTH_URL;
 
   try {
     return new URL(configuredUrl ?? "http://localhost:3000");
   } catch {
+    // Некорректный URL не должен ронять страницу, но и молчать о нём нельзя:
+    // без адреса canonical-ссылки и robots.txt укажут не туда.
+    if (process.env.NODE_ENV === "production") {
+      console.warn("SITE_URL is not a valid absolute URL; canonical links fall back to localhost.");
+    }
     return new URL("http://localhost:3000");
   }
 }
@@ -18,7 +30,7 @@ function resolveSiteUrl(): URL {
 export const SITE_URL = resolveSiteUrl();
 
 export function absoluteUrl(path: string): string {
-  return new URL(path, SITE_URL).toString();
+  return new URL(path, resolveSiteUrl()).toString();
 }
 
 interface PageMetadataOptions {

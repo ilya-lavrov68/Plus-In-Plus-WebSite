@@ -594,14 +594,18 @@ describe("Result URL: целостность оплаты", () => {
 
   test("подписанный, но чужой Shp_OrderId не привязывает оплату", async () => {
     const response = await handleRobokassaResult(callback({ orderId: "ord-other" }));
-    assert.equal(await response.text(), "OK7000");
+    // Не подтверждаем: подпись сошлась, но счёт принадлежит другому заказу.
+    assert.equal(response.status, 400);
+    assert.equal(await response.text(), "error");
     assert.equal((await invoiceRow("pay-current")).status, "pending");
     assert.equal((await orderRow()).status, "awaiting_payment");
   });
 
   test("без Shp_OrderId уведомление не меняет данные", async () => {
     const response = await handleRobokassaResult(callback({ orderId: "", signedOrderId: "" }));
-    assert.equal(await response.text(), "OK7000");
+    // Заказ не определить — это не «доставлено», а «пришли корректный вызов».
+    assert.equal(response.status, 400);
+    assert.equal(await response.text(), "error");
     assert.equal((await invoiceRow("pay-current")).status, "pending");
   });
 
@@ -678,5 +682,97 @@ describe("статистика заказов: деньги по успешны�
     assert.equal(stats.revenue, 300, "выручка считается по платежам, а не по статусу");
     assert.equal(stats.paidCount, 2);
     assert.equal(stats.averageOrder, 150);
+  });
+});
+
+/* --- Result URL: ответ провайдеру как сигнал «повторять или нет» --------- */
+
+describe("Result URL", () => {
+  const resultRoute = require("../lib/payments/robokassa-result.ts");
+
+  /** Уведомление Робокассы: form-urlencoded, подпись вторым паролем. */
+  function notification({ invId = "7000", outSum = "100.00", orderId = ORDER_ID, secret = PASS2, sign } = {}) {
+    const body = new URLSearchParams({
+      OutSum: outSum,
+      InvId: invId,
+      shp_OrderId: orderId,
+      SignatureValue: sign ?? md5(`${outSum}:${invId}:${secret}:shp_OrderId=${orderId}`).toUpperCase(),
+    });
+    return new Request("http://localhost:3000/api/payments/robokassa/result", {
+      method: "POST",
+      headers: { "content-type": "application/x-www-form-urlencoded" },
+      body,
+    });
+  }
+
+  const freshInvoice = async ({ status = "pending", amount = 10000 } = {}) => {
+    await resetInvoices();
+    await insertOrder();
+    await insertInvoiceRow({ id: "pay-1", status, amount });
+  };
+
+  test("верная подпись зачисляет оплату и отвечает OK<InvId>", async () => {
+    await freshInvoice();
+    const response = await resultRoute.handleRobokassaResult(notification());
+    assert.equal(response.status, 200);
+    assert.equal(await response.text(), "OK7000");
+    assert.equal((await orderRow()).status, "paid");
+    assert.equal((await invoiceRow("pay-1")).status, "succeeded");
+  });
+
+  test("неверная подпись — 400, оплата не зачисляется и повод для повтора остаётся", async () => {
+    await freshInvoice();
+    const response = await resultRoute.handleRobokassaResult(
+      notification({ secret: "другой-пароль" }),
+    );
+    assert.equal(response.status, 400);
+    assert.equal(await response.text(), "error");
+    assert.equal((await orderRow()).status, "awaiting_payment", "заказ не тронут");
+    assert.equal((await invoiceRow("pay-1")).status, "pending", "счёт не оплачен");
+  });
+
+  test("чужая сумма — 400: подписи достаточно, но сумма не та", async () => {
+    await freshInvoice();
+    const body = new URLSearchParams({
+      OutSum: "100.00",
+      InvId: "7000",
+      shp_OrderId: ORDER_ID,
+      SignatureValue: "не-та-подпись",
+    });
+    const response = await resultRoute.handleRobokassaResult(
+      new Request("http://localhost/api/payments/robokassa/result", {
+        method: "POST",
+        headers: { "content-type": "application/x-www-form-urlencoded" },
+        body,
+      }),
+    );
+    assert.equal(response.status, 400);
+    assert.equal((await invoiceRow("pay-1")).status, "pending");
+  });
+
+  test("уведомление без InvId не подтверждается", async () => {
+    await freshInvoice();
+    const response = await resultRoute.handleRobokassaResult(
+      new Request("http://localhost/api/payments/robokassa/result", {
+        method: "POST",
+        headers: { "content-type": "application/x-www-form-urlencoded" },
+        body: new URLSearchParams({ OutSum: "100.00" }),
+      }),
+    );
+    assert.equal(response.status, 400);
+    assert.equal(await response.text(), "error");
+  });
+
+  test("повтор по уже оплаченному счёту идемпотентен", async () => {
+    await freshInvoice({ status: "succeeded" });
+    const response = await resultRoute.handleRobokassaResult(notification());
+    assert.equal(response.status, 200);
+    assert.equal(await response.text(), "OK7000");
+  });
+
+  test("проверка доступности ничего не рассказывает о настройках магазина", async () => {
+    const response = await resultRoute.robokassaResultHealth();
+    assert.equal(response.status, 200);
+    assert.deepEqual(await response.json(), { ok: true });
   });
 });

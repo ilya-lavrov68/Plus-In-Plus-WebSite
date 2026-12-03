@@ -10,6 +10,7 @@
     "db:migrate": "node scripts/db-migrate.cjs",
     "db:cleanup": "node scripts/run-ts.cjs scripts/cleanup-database.ts",
     "db:audit-retention": "node scripts/run-ts.cjs scripts/pseudonymize-audit.ts",
+    "db:retention": "node scripts/run-ts.cjs scripts/prune-retention.ts",
     "db:promote-admin": "node scripts/run-ts.cjs scripts/promote-admin.ts",
     "db:seed:services": "node scripts/run-ts.cjs scripts/seed-services.ts",
     "changelog:sync": "node scripts/sync-changelog.mjs",

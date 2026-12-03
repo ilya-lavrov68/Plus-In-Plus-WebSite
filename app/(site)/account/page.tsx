@@ -5,6 +5,7 @@ import { ChevronRight, FileText } from "@/components/ui/icons";
 
 import { auth } from "@/auth";
 import { LogoutButton } from "@/components/site/account/logout-button";
+import { PrivacyControls } from "@/components/site/account/privacy-controls";
 import { PasswordForm } from "@/components/site/account/password-form";
 import { ProfileDetailsForm } from "@/components/site/account/profile-details-form";
 import { EmptyState } from "@/components/site/empty-state";
@@ -157,6 +158,7 @@ export default async function AccountPage() {
     { id: "profile", label: t("navProfile") },
     { id: "security", label: t("navSecurity") },
     { id: "orders", label: t("navOrders") },
+    { id: "privacy", label: t("navPrivacy") },
   ];
 
   const stats = [
@@ -341,6 +343,15 @@ export default async function AccountPage() {
                 }))}
               />
             </div>
+          </section>
+
+          <section id="privacy" aria-labelledby="privacy-title">
+            <SectionHead
+              id="privacy"
+              title={t("privacyTitle")}
+              lead={t("privacyLead")}
+            />
+            <PrivacyControls staff={staff} />
           </section>
 
           <section id="orders" aria-labelledby="orders-title">

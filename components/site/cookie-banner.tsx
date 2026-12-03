@@ -7,6 +7,7 @@ import { useTranslations } from "next-intl";
 
 import { Button } from "@/components/ui/button";
 import {
+  CONSENT_REOPEN_EVENT,
   readConsent,
   writeConsent,
   type ConsentPreferences,
@@ -35,8 +36,25 @@ export function CookieBanner() {
   const [preferences, setPreferences] = useState<ConsentPreferences>(DEFAULT_PREFERENCES);
 
   useEffect(() => {
-    // Согласие уже есть — баннер не показываем никогда.
-    if (readConsent()) return;
+    // Согласие уже есть — баннер не показываем никогда, пока посетитель сам
+    // не попросит открыть настройки снова.
+    if (readConsent()) {
+      const reopen = () => {
+        const stored = readConsent();
+        if (stored) {
+          setPreferences({
+            necessary: true,
+            analytics: stored.analytics,
+            marketing: stored.marketing,
+            functional: stored.functional,
+          });
+        }
+        setShowDetails(true);
+        setIsVisible(true);
+      };
+      window.addEventListener(CONSENT_REOPEN_EVENT, reopen);
+      return () => window.removeEventListener(CONSENT_REOPEN_EVENT, reopen);
+    }
     // Небольшая задержка: страница сначала плавно открывается, баннер
     // появляется следом и не дёргает вёрстку.
     const timer = setTimeout(() => setIsVisible(true), 1000);
@@ -44,8 +62,10 @@ export function CookieBanner() {
   }, []);
 
   const acceptAll = () => {
-    writeConsent({ necessary: true, analytics: true, marketing: true, functional: true });
-    // Здесь можно инициализировать аналитику (например, Google Analytics).
+    // Сайт использует только аналитику посещений. Категорий «маркетинг» и
+    // «функциональные» в продукте нет, поэтому и согласия на них не просим:
+    // просить разрешение на обработку, которой не существует, — обман.
+    writeConsent({ necessary: true, analytics: true, marketing: false, functional: false });
     setIsVisible(false);
   };
 
@@ -69,8 +89,6 @@ export function CookieBanner() {
 
   const toggles: Array<{ key: keyof ConsentPreferences; label: string; description: string }> = [
     { key: "analytics", label: t("analytics"), description: t("analyticsDesc") },
-    { key: "marketing", label: t("marketing"), description: t("marketingDesc") },
-    { key: "functional", label: t("functional"), description: t("functionalDesc") },
   ];
 
   /* Разметка ссылки одна на обе формулировки: короткую и полную. */

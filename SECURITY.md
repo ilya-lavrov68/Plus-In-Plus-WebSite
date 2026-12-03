@@ -34,6 +34,7 @@ npm run lint
 npx tsc --noEmit
 npm test
 npm run build
+npm run db:retention        # dry-run: сколько строк просрочено, без удаления
 ```
 
 Существующий `.github/workflows/ci.yml` также запускает dependency/repository audits, lint, TypeScript, тесты, проверку схемы на disposable SQLite, production build и smoke test. Не считайте успешный CI заменой staging/production verification.
@@ -48,6 +49,15 @@ npm run build
 - менять схему реальной БД без предупреждения, backup и согласованного порядка применения.
 
 Dependency upgrades должны сохранять регрессии авторизации, MFA/session flows, платежей, CMS и uploads.
+
+## Обязательные инварианты
+
+- **Единственный писатель аккаунтов — `lib/accounts.ts`.** Роли, блокировки, пароль и обезличивание меняются только там; `tests/founder-protection.test.cjs` падает, если `update accounts set` появится в другом файле.
+- **Same-origin не доверяет `X-Forwarded-*`.** Браузер запрещает подменять `Host` и `Origin`, но `X-Forwarded-Host`/`X-Forwarded-Proto` ставит любой скрипт. Публичный адрес за прокси задаётся в `AUTH_URL`.
+- **Адрес клиента для лимитов — последняя запись `X-Forwarded-For`** и только если это настоящий IP. Reverse proxy обязан перезаписывать `X-Real-IP` и `X-Forwarded-For` (`$remote_addr`, не `$proxy_add_x_forwarded_for`); Node не должен слушать внешний интерфейс напрямую.
+- **Ретенция — `lib/retention.ts`.** Сроки в коде и в `/privacy` совпадают: 90 дней аналитики, 12 месяцев журналов, 30 дней сессий, 1 день ожидающих входов. Меняются только вместе, с тестом.
+- **Удаление аккаунта обезличивает, а не стирает строку**: на неё ссылаются заказы. Заказы и счета остаются ради учёта без имени, почты и текста клиента.
+- **Логи не содержат PII и секретов**: ни паролей, ни токенов, ни тела заявок, ни адресов из CSP-отчётов.
 
 ## Эксплуатационные документы
 

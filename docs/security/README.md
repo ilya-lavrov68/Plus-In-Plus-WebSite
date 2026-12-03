@@ -31,14 +31,14 @@
 
 | Проверка | Последний репозиторный результат | Что это доказывает / чего не доказывает |
 | --- | --- | --- |
-| Полный `npm test` | **358/358 passed** | Включает прежние RBAC/payment/CMS/upload regressions и MFA/session/CSP/SSRF/health/origin tests, включая stable/stale/expired TOTP enrollment. Это не staging или external test. |
+| Полный `npm test` | **619/619 passed** (2026-11-02) | Включает прежние RBAC/payment/CMS/upload regressions и MFA/session/CSP/SSRF/health/origin tests, включая stable/stale/expired TOTP enrollment. Это не staging или external test. |
 | Focused MFA/session regressions | Passed внутри полного suite | TOTP challenge consumption, backup-code single use, role-demotion/re-promotion semantics, refresh rotation/reuse/device binding, three-session limit и selective revocation на in-memory doubles. Не доказывает live authenticator или distributed DB race. |
 | Реальная MFA ceremony integration | **4/4 passed** | `tests/mfa-ceremony-integration.test.cjs`: настоящие action functions, URL-encoded `@auth/core` parser, Credentials provider, SimpleWebAuthn, QR/TOTP, bcrypt и настоящий SQL-слой на disposable SQLite. Дополнительно проверены parallel/reopened setup, один `setupId`, отклонение stale enrollment, истечение TTL и успешное renewal. Это не физический/platform authenticator и не staging. |
 | Локальный Next.js HTTP MFA smoke | **Passed** | До fix реальный `next dev` воспроизвёл `The verification code is invalid or expired.` для валидной signed assertion; после fix тот же flow завершился успешно. `beginTotpSetup` → QR → `enableTotp` также прошёл на HTTP в development и в собранном `next start`; pending secret очищен. Не доказывает чужой deployment, HTTPS-домен или браузерный authenticator. |
 | Локальный HTTPS production browser MFA review | **Passed** | QR декодирован в `otpauth://`; код вычислен независимой HMAC-реализацией и принят. Проверены invalid recovery, server/client expiry, renewal и повторный Staff sign-in как `ADMIN`; RU/EN, 320–1440 px, keyboard и console. Disposable SQLite и самоподписанный TLS не являются production evidence. |
 | Focused SSRF/CSP/health/origin | Passed внутри полного suite | Body-cap read stop/cancellation, redirect revalidation, modern CSP fields/redaction, health log redaction и cross-origin rejection до side effects. Не live DNS rebinding или browser CSP verification. |
 | Focused WebAuthn config / audit retention | Passed внутри полного suite | Production origin/RP ID/HTTPS validation, deterministic pseudonyms, repeated regex safety и clean-record no-op. Не live authenticator или production retention job. |
-| `npm run security:audit` | Passed: **310 source files**, no high-confidence findings | Focused policy checks выбранных secrets/CORS/raw-SQL/HTML/dynamic-execution patterns. Не полный SAST и не гарантия отсутствия секретов. |
+| `npm run security:audit` | Passed: **489 source files**, no high-confidence findings | Focused policy checks выбранных secrets/CORS/raw-SQL/HTML/dynamic-execution patterns. Не полный SAST и не гарантия отсутствия секретов. |
 | `npm run security:dependencies` | **0 vulnerabilities** | Point-in-time full npm audit. Не гарантия будущего отсутствия advisories или поддержки всех версий. |
 | ESLint / TypeScript / production build | **Passed** | `npm run lint` без warnings/errors, `tsc --noEmit` и `next build` успешны. Это не заменяет browser/runtime checks и managed staging. |
 | Disposable schema + local production smoke | **Passed** | `db:migrate`/`db:check`: 16 обязательных таблиц; health `ok`, `/`, `/shop`, `/blog`, `/sitemap.xml` — 200; payment GET — 405; cross-origin POST — 403; пустой refresh — 401; CSP reporting headers есть. Это не staging/Turso/production. |
@@ -133,7 +133,28 @@ XML parsing не обнаружен как application request path. CORS ост
 - IR/ransomware/DR exercises с измеренными RTO/RPO.
 - Для будущего AI: inventory models/vendors, no unnecessary PII/secrets in prompts, typed allowlisted tools, untrusted output validation и prompt-injection/exfiltration evaluations.
 
-## 7. Acceptance status
+## 7. Аудит итерации 42 — 2026-11-02
+
+Полный отчёт: [`audit-2026-11-02.md`](audit-2026-11-02.md). Ниже — суть и что изменилось в репозитории.
+
+**Проверено живьём на собранной production-сборке:** заголовки и CSP с nonce, обходы `/admin`/`/orders`/`/profile`/`/account` (включая регистровые и percent-encoded варианты), недоступность БД/`.env`/`.git`/`.next`, traversal, отсутствие CORS, 403 на POST без `Origin`, лимиты `/api/security/csp-report` (30/мин на адрес), санитайзер постов, cookie сессий, аналитика только по согласию.
+
+**Исправлено в этой итерации:**
+
+| находка | правка |
+| --- | --- |
+| Строки сборок и `repoUrl` могли содержать `javascript:`/`data:` | `lib/safe-url.ts`, подключён в `lib/studio-downloads.ts` и `lib/studio-products.ts` |
+| Result URL отвечал `OK` на отклонённые уведомления Робокассы | `lib/payments/robokassa-result.ts`: `OK` только на успех/повтор, `400 error` на отказ |
+| Same-origin проходил с поддельным `X-Forwarded-Host` | `lib/request-origin.ts` больше не читает forwarded-заголовки |
+| Ключ лимита запросов выбирал клиент | `lib/rate-limit.ts`: последняя запись цепочки + проверка IP; nginx-пример переписывает `X-Forwarded-For` |
+| `robots.txt`/`sitemap.xml` указывали на `localhost:3000` | `lib/seo.ts` читает адрес на запросе, `app/robots.ts` стал динамическим |
+| Служебные таблицы хранились бессрочно | `lib/retention.ts` + `npm run db:retention` (dry-run по умолчанию) |
+| Политика конфиденциальности из трёх разделов, лишние категории cookie | `/privacy` переписана; баннер просит согласие только на аналитику, отзыв — «Настройки cookie» в подвале |
+| В кабинете не было выгрузки и удаления аккаунта | раздел «Мои данные»: `exportMyData`, `deleteMyAccount` (пароль + слово подтверждения) |
+
+**Остаточные зависимости от инфраструктуры:** reverse proxy обязан перезаписывать `Host`, `X-Real-IP`, `X-Forwarded-For`; `NEXT_PUBLIC_SITE_URL` должен указывать на публичный домен; расписание `db:retention` настраивается на сервере; `npm audit` (14 high) ждёт согласованного апгрейда зависимостей.
+
+## 8. Acceptance status
 
 | Запрошенный результат | Статус |
 | --- | --- |
@@ -146,6 +167,8 @@ XML parsing не обнаружен как application request path. CORS ост
 | Same-origin POST payment/refresh | **Реализовано и regression-tested; live payment не выполнялась.** |
 | CSP telemetry и sanitized health logging | **Реализовано и regression-tested; central monitoring/alerts остаются.** |
 | Audit retention | **Dry-run/apply CLI реализован; approved schedule/legal policy/production execution отсутствуют.** |
+| Ретенция служебных таблиц | **Реализована (`db:retention`, dry-run по умолчанию) и покрыта тестами; расписание на проде отсутствует.** |
+| Права субъекта данных (копия, удаление) | **Реализованы в кабинете и покрыты тестами; юридическая проверка текста политики остаётся.** |
 | Successful independent penetration test | **Не выполнялся.** |
 | Successful backup restore | **Не выполнялся.** |
 | IR/GDPR/DR документы | **Русские templates обновлены; ownership, legal approval и exercises остаются.** |
