@@ -31,7 +31,7 @@
 </p>
 
 <p align="center">
-  <img src="docs/redesign/home-hero-ru.webp" alt="Главная Plus In Plus: первый экран" width="100%">
+  <img src="docs/redesign/screens/home-ru-first-desktop.webp" alt="Главная Plus In Plus: первый экран" width="100%">
 </p>
 
 ---
@@ -235,7 +235,7 @@ npm run deploy:verify -- https://your-domain.example
 
 Сайт собирает ровно те данные, без которых нельзя выполнить заказ, и старается не превращаться в хранилище лишнего.
 
-- **Проверки репозитория:** `npm run security:audit` (политика исходников) и `npm run security:dependencies` (полный `npm audit`, в CI и локально сейчас — **0 уязвимостей**).
+- **Проверки репозитория:** `npm run security:audit` (политика исходников), `npm run security:dependencies` (полный `npm audit`, в CI и локально сейчас — **0 уязвимостей**) и `npm run security:secrets` — гейт против секретов и персональных данных: ключи, токены, приватные ключи, номера карт, IBAN, ИНН и СНИЛС, базы и дампы. Тот же скан стоит в `pre-commit`, поэтому файл с личными или служебными данными не уедет в коммит; `npm run hooks:install` подключает хук, `npm run security:secrets:history` проверяет уже сделанные коммиты. Найденные значения не печатаются — только путь, строка и правило.
 - **Второй фактор:** TOTP, WebAuthn/passkeys и одноразовые hashed backup codes. Сотрудник без второго фактора получает только клиентскую сессию и обязан сначала настроить MFA.
 - **Сессии:** access 15 минут, refresh 7 дней с ротацией, привязкой к устройству и лимитом трёх сессий. Числа живут в одном месте — `lib/session-policy.ts`.
 - **Права на данные:** копия данных и удаление аккаунта — прямо в кабинете, раздел «Мои данные». Удаление требует пароля и слова подтверждения, обезличивает профиль и стирает ключи доступа; заказы остаются у студии ради бухгалтерии без имени, почты и текста клиента.
@@ -258,8 +258,11 @@ npm run deploy:verify -- https://your-domain.example
 - Редакторская вёрстка журнала, письма и админка собраны из собственных компонентов Plus In Plus.
 
 <p align="center">
-  <img src="docs/redesign/screens/admin-dashboard.webp" alt="Админ-панель: сводка" width="49%">
-  <img src="docs/redesign/screens/account-ru-desktop.webp" alt="Личный кабинет клиента" width="49%">
+  <img src="docs/redesign/screens/blog-ru-first-desktop.webp" alt="Журнал: главная статья, рубрики и карточки материалов" width="49%">
+  <img src="docs/redesign/screens/admin-dashboard.webp" alt="Админ-панель: сводка заказов, выручка и трафик" width="49%">
+</p>
+<p align="center">
+  <img src="docs/redesign/screens/services-ru-first-desktop.webp" alt="Услуги: категории, цены и выбор в конфигуратор" width="100%">
 </p>
 
 ## Line Launcher — flagship-продукт
@@ -326,6 +329,8 @@ CMS-слоя в проекте больше нет: Payload удалён вме�
 | `npm run lint` / `npx tsc --noEmit` | Проверка ESLint и строгой типизации TypeScript |
 | `npm test` | Запуск полного набора автотестов (`tests/*.test.cjs`) |
 | `npm run security:audit` / `npm run security:dependencies` | Проверка security-политик исходников и полный аудит зависимостей |
+| `npm run security:secrets` / `npm run security:secrets:history` | Поиск секретов и персональных данных в файлах и в истории коммитов |
+| `npm run hooks:install` | Подключение `pre-commit`, который блокирует коммит с секретом или базой |
 | `npm run db:migrate` | Применяет `db/schema.sql` к базе из `DATABASE_URL`; повторный запуск безопасен |
 | `npm run db:check` | Read-only проверка подключения ко всем обязательным таблицам схемы |
 | `npm run db:retention` | Dry-run ретенции `page_views`/`activity_logs`/`auth_sessions`/`pending_logins`; удаление — `--apply --confirm=PRUNE` |
