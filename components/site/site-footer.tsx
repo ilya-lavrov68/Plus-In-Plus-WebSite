@@ -110,7 +110,12 @@ export function SiteFooter({
             ) : null}
 
             {social.length ? (
-              <ul aria-label={socialLabel} className="mt-6 flex items-center gap-2">
+              /*
+                Знаки соцсетей стоят без плашек: подложка-квадрат за иконкой
+                читалась как кнопка и спорила с иконкой внутри. Цель нажатия
+                остаётся 40 × 40, но она невидима — только знак и его тон.
+              */
+              <ul aria-label={socialLabel} className="mt-6 flex items-center gap-1">
                 {social.map((item) => (
                   <li key={item.href}>
                     <a
@@ -119,7 +124,7 @@ export function SiteFooter({
                       rel="noreferrer noopener"
                       aria-label={item.name}
                       title={item.name}
-                      className="inline-flex size-10 items-center justify-center rounded-md bg-white/[0.04] text-white/75 transition-colors duration-[var(--pip-motion-hover)] hover:bg-white/[0.09] hover:text-white focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--pip-focus)]"
+                      className="inline-flex size-10 items-center justify-center text-white/60 transition-colors duration-[var(--pip-motion-hover)] hover:text-white focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--pip-focus)]"
                     >
                       {item.brand ? (
                         <SocialIcon brand={item.brand} className="size-5" aria-hidden="true" />

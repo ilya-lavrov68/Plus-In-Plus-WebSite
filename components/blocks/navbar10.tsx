@@ -68,6 +68,8 @@ export interface NavbarJournalPost {
   href: string;
   image?: string;
   meta?: string;
+  /** ISO-дата публикации: по ней виджет в шапке считает живой отсчёт. */
+  publishedAt?: string;
   /** Тизер для сниппета в открытой шапке. */
   excerpt?: string;
   /** Свежий материал: рядом с «Журналом» появляется метка «Новое». */
@@ -608,6 +610,7 @@ const Navbar10 = ({
                         label={t("journal")}
                         allHref="/blog"
                         allLabel={t("journalAll")}
+                        freshLabel={t("journalFresh")}
                         onNavigate={() => setOpenSection("")}
                       />
                     ) : null}

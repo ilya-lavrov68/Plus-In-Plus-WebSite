@@ -112,11 +112,16 @@ test("подвал не сбивается на телефоне", () => {
 test("соцсети в подвале — знаки без подписей", () => {
   // Подпись рядом с иконкой дублировала рисунок и растягивала строку: теперь
   // имя живёт только в aria-label и подсказке, а цель нажатия — 40 × 40.
-  const social = source.slice(source.indexOf("aria-label={socialLabel}"), source.indexOf("<LanguageSwitcher />"));
+  const socialStart = source.indexOf("aria-label={socialLabel}");
+  const social = source.slice(socialStart, source.indexOf("</ul>", socialStart));
   assert.ok(social.length > 0, "список соцсетей на месте");
   assert.match(social, /aria-label=\{item\.name\}/, "у знака есть доступное имя");
   assert.match(social, /title=\{item\.name\}/, "по наведению видно название сети");
   assert.match(social, /size-10 items-center justify-center/, "цель нажатия — квадрат 40 × 40");
+  // Плашка за иконкой читалась как кнопка и спорила со знаком: остаётся
+  // только сам знак, тон меняется наведением и фокусом.
+  assert.doesNotMatch(social, /bg-white\/\[0\.0\d+\]/, "за иконкой нет подложки");
+  assert.doesNotMatch(social, /rounded-md bg-/, "знак не превращается в кнопку");
   assert.doesNotMatch(social, /<span className="text-sm">/, "подписи рядом со знаком нет");
   assert.match(source, /<ul aria-label=\{socialLabel\}/, "группа знаков подписана");
 });

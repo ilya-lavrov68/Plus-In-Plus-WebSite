@@ -38,7 +38,7 @@
 | Локальный HTTPS production browser MFA review | **Passed** | QR декодирован в `otpauth://`; код вычислен независимой HMAC-реализацией и принят. Проверены invalid recovery, server/client expiry, renewal и повторный Staff sign-in как `ADMIN`; RU/EN, 320–1440 px, keyboard и console. Disposable SQLite и самоподписанный TLS не являются production evidence. |
 | Focused SSRF/CSP/health/origin | Passed внутри полного suite | Body-cap read stop/cancellation, redirect revalidation, modern CSP fields/redaction, health log redaction и cross-origin rejection до side effects. Не live DNS rebinding или browser CSP verification. |
 | Focused WebAuthn config / audit retention | Passed внутри полного suite | Production origin/RP ID/HTTPS validation, deterministic pseudonyms, repeated regex safety и clean-record no-op. Не live authenticator или production retention job. |
-| `npm run security:audit` | Passed: **489 source files**, no high-confidence findings | Focused policy checks выбранных secrets/CORS/raw-SQL/HTML/dynamic-execution patterns. Не полный SAST и не гарантия отсутствия секретов. |
+| `npm run security:audit` | Passed: **491 source files**, no high-confidence findings | Focused policy checks выбранных secrets/CORS/raw-SQL/HTML/dynamic-execution patterns. Не полный SAST и не гарантия отсутствия секретов. |
 | `npm run security:dependencies` | **0 vulnerabilities** | Point-in-time full npm audit. Не гарантия будущего отсутствия advisories или поддержки всех версий. |
 | ESLint / TypeScript / production build | **Passed** | `npm run lint` без warnings/errors, `tsc --noEmit` и `next build` успешны. Это не заменяет browser/runtime checks и managed staging. |
 | Disposable schema + local production smoke | **Passed** | `db:migrate`/`db:check`: 16 обязательных таблиц; health `ok`, `/`, `/shop`, `/blog`, `/sitemap.xml` — 200; payment GET — 405; cross-origin POST — 403; пустой refresh — 401; CSP reporting headers есть. Это не staging/Turso/production. |
@@ -152,7 +152,9 @@ XML parsing не обнаружен как application request path. CORS ост
 | Политика конфиденциальности из трёх разделов, лишние категории cookie | `/privacy` переписана; баннер просит согласие только на аналитику, отзыв — «Настройки cookie» в подвале |
 | В кабинете не было выгрузки и удаления аккаунта | раздел «Мои данные»: `exportMyData`, `deleteMyAccount` (пароль + слово подтверждения) |
 
-**Остаточные зависимости от инфраструктуры:** reverse proxy обязан перезаписывать `Host`, `X-Real-IP`, `X-Forwarded-For`; `NEXT_PUBLIC_SITE_URL` должен указывать на публичный домен; расписание `db:retention` настраивается на сервере; `npm audit` (14 high) ждёт согласованного апгрейда зависимостей.
+**Остаточные зависимости от инфраструктуры:** reverse proxy обязан перезаписывать `Host`, `X-Real-IP`, `X-Forwarded-For`; `NEXT_PUBLIC_SITE_URL` должен указывать на публичный домен; расписание `db:retention` настраивается на сервере.
+
+**Зависимости (2026-11-02, продолжение итерации):** `npm audit` — **0 уязвимостей**. `next` 16.4.3 → 16.5.0 закрывает семь advisories, включая раскрытие HttpOnly-cookie на Edge-маршрутах и утечки кеша в self-hosted сборке; vendored facade `minimatch` поднят до 11.0.10, `cross-spawn` и `ws` пришли патченными через `npm audit fix`. CI-шаг «Dependency vulnerability audit» больше не блокируется.
 
 ## 8. Acceptance status
 

@@ -978,10 +978,25 @@ test("шапка: новости живут в открытой mega menu, а н
   assert.match(navbar, /posts=\{journal\}/, "в панель уходят те же материалы журнала");
 
   // Виджет журнала: подпись со ссылкой на весь журнал, свежий материал и две
-  // тихие строки. Ни таймера, ни автолистания, ни заглушек вместо превью.
+  // тихие строки. Материал не меняется под курсором; таймер есть, но он
+  // пересчитывает возраст, а не листает посты.
   assert.match(news, /divide-y/, "строки разделены волосяными линиями");
   assert.match(news, /const \[lead, \.\.\.rest\] = posts\.slice\(0, 3\)/, "в виджете не больше трёх материалов");
-  assert.doesNotMatch(news, /setInterval|animationPlayState|DURATION/, "автолистания нет");
+  assert.doesNotMatch(news, /animationPlayState|autoRotate|setIndex|activeIndex/, "автолистания нет");
+  // Отсчёт: таймер обновляет «сколько назад», а не содержимое.
+  assert.match(news, /NEWS_TIMER_INTERVAL_MS/, "возраст материала обновляется по таймеру");
+  assert.match(news, /setNow\(Date\.now\(\)\)/, "таймер двигает только текущее время");
+  assert.match(news, /relativeAgeLabel\(lead\.publishedAt, now, locale\)/, "свежий материал показывает живой возраст");
+  assert.match(news, /relativeAgeLabel\(post\.publishedAt, now, locale\)/, "у остальных строк тоже есть отсчёт");
+  assert.match(news, /freshnessRatio\(lead\.publishedAt, now\)/, "шкала свежести считается от даты публикации");
+  assert.doesNotMatch(news, /style=\{\{[^}]*gradient/, "шкала без градиента");
+  // Полосу обрезает рельс (`overflow-hidden rounded-full`), поэтому заливка
+  // остаётся прямоугольной: второй радиус дал бы «капсулу в капсуле».
+  assert.match(
+    news,
+    /h-full bg-\[var\(--pip-accent-signal\)\][\s\S]{0,60}style=\{\{ width:/,
+    "шкала — сплошная полоса акцента",
+  );
   assert.doesNotMatch(news, /HazeSurface|hazeglow/, "у виджета нет анимированного поля");
   assert.match(news, /aria-label/, "блок подписан для скринридера");
   // Карточка внутри панели берёт угол на ступень меньше — см. правило

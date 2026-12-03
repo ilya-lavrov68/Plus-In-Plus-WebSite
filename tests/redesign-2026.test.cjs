@@ -42,7 +42,9 @@ test("акцент — фисташковый, Butter Cream остаётся з�
 test("форма: капсул в интерфейсе нет, капсула осталась только аватару", () => {
   // Ни одной пилюли вне «настоящих кругов»: точек, аватаров, переключателей
   // и дорожек прогресса. Чипы, ярлыки, кнопки и фильтры — по шкале радиусов.
-  const allowCircle = /size-1\b|size-1\.5|size-2\.5|size-25|user-avatar|ui\/avatar|ui\/switch|cookie-banner|cart-icon|mobile-bottom-nav|h-\[2\.2px\]|admin-meter|story-timeline|rounded-full bg-destructive|animate-pulse|size-7 shrink-0 place-items-center|grid size-7|product-frame\.tsx|site-frame\.tsx/;
+  // `h-[2px]` — такая же дорожка-показатель, как `h-[2.2px]`: шкала свежести
+  // в виджете журнала. Пилюлей её делает только радиус, а не высота.
+  const allowCircle = /size-1\b|size-1\.5|size-2\.5|size-25|user-avatar|ui\/avatar|ui\/switch|cookie-banner|cart-icon|mobile-bottom-nav|h-\[2\.2px\]|h-\[2px\]|admin-meter|story-timeline|rounded-full bg-destructive|animate-pulse|size-7 shrink-0 place-items-center|grid size-7|product-frame\.tsx|site-frame\.tsx/;
   const walk = (dir) =>
     fs.readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
       const full = path.join(dir, entry.name);
@@ -247,7 +249,10 @@ test("кнопка главного действия при наведении �
 
 test("виджет журнала в шапке — спокойный блок без автолистания", () => {
   const news = read("components/site/header-news.tsx");
-  assert.doesNotMatch(news, /setInterval|DURATION|animationPlayState/, "автолистания нет");
+  // Таймер есть, но он двигает только возраст материала: сам список не
+  // перелистывается и не меняется под курсором.
+  assert.doesNotMatch(news, /setIndex|activeIndex|DURATION|animationPlayState/, "автолистания нет");
+  assert.match(news, /NEWS_TIMER_INTERVAL_MS/, "отсчёт времени идёт по таймеру");
   assert.doesNotMatch(news, /HazeSurface|hazeglow/, "у виджета нет анимированного поля");
   assert.match(news, /divide-y/, "строки разделены волосяными линиями");
   assert.match(news, /slice\(0, 3\)/, "показывается не больше трёх материалов");
