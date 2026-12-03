@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { Loader2, PanelRight, X } from "lucide-react";
+import { Loader2, PanelRight, X } from "@/components/ui/icons";
 
 const DESKTOP_QUERY = "(min-width: 1024px)";
 

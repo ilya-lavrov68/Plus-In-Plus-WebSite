@@ -302,6 +302,29 @@ export interface ActivityEntry {
   actorId: string | null;
 }
 
+/**
+ * Обезличивание строки аккаунта (GDPR ст. 17).
+ *
+ * Отдельная функция, а не набор `update` по месту: единственный модуль, который
+ * пишет в `accounts`, должен оставаться единственным — так проще доказать, что
+ * ни один другой код не трогает роли, пароли и почту.
+ */
+export async function anonymizeAccountRow(
+  exec: SqlExecutor,
+  { accountId, placeholderEmail, now = new Date().toISOString() }:
+    { accountId: string; placeholderEmail: string; now?: string },
+): Promise<void> {
+  await exec.run(
+    `update accounts set email = ?, password_hash = null, first_name = null, last_name = null,
+       avatar = null, avatar_media_id = null, mfa_secret = null, mfa_pending_secret = null,
+       mfa_pending_created_at = null, mfa_enabled_at = null,
+       web_authn_registration_challenge = null, web_authn_registration_challenge_exp = null,
+       is_blocked = 1, updated_at = ?
+     where id = ?`,
+    [placeholderEmail, now, accountId],
+  );
+}
+
 /** Журнал действий: одна параметризованная вставка, транзакция наследуется. */
 export async function recordActivity(entry: ActivityEntry, exec: SqlExecutor = direct): Promise<void> {
   const now = new Date().toISOString();

@@ -34,7 +34,7 @@ export function ProductFrame({
         <span className="size-2 rounded-full bg-white/10" />
         <span className="size-2 rounded-full bg-white/10" />
         {label ? (
-          <span className="ml-2 font-mono text-[10px] tracking-[0.14em] text-white/35 uppercase">
+          <span className="ml-2 font-mono text-[10px] tracking-[0.14em] text-white/50 uppercase">
             {label}
           </span>
         ) : null}

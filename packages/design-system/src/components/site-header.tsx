@@ -34,6 +34,11 @@ export interface SiteHeaderProps {
   /** Текущий путь: пункт получает `aria-current="page"`. */
   currentPath?: string;
   className?: string;
+  /**
+   * Имя навигации. Нужно, когда шапка стоит рядом с другой навигацией на той же
+   * странице: два ориентира с одинаковым именем нельзя различить.
+   */
+  navLabel?: string;
 }
 
 /**
@@ -61,6 +66,7 @@ export function SiteHeader({
   mobileNav,
   currentPath,
   className,
+  navLabel = "Основная навигация",
 }: SiteHeaderProps) {
   return (
     <header className={cn("pip-header", className)}>
@@ -68,11 +74,14 @@ export function SiteHeader({
       <div className="pip-header-hairline" />
       <div className="relative">
         <div className="pip-header__inner">
-          <a className="pip-header__logo" href={brandHref} aria-label="На главную">
+          <a className="pip-header__logo" href={brandHref}>
             {logo}
+            {/* Имя ссылки собирается из видимого знака и этой подписи: aria-label
+                поверх текста давал axe label-content-name-mismatch. */}
+            <span className="sr-only">На главную</span>
           </a>
 
-          <nav aria-label="Основная навигация">
+          <nav aria-label={navLabel}>
             <ul className="pip-header__nav">
               {nav.map((item) => {
                 const current = currentPath === item.href;

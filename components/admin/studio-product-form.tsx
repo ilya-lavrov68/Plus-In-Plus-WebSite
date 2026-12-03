@@ -8,12 +8,16 @@ import {
   adminFilledButtonClass,
 } from "@/components/admin/ui";
 import type { AdminLabels } from "@/components/admin/labels";
+import { StudioDownloadsField } from "@/components/admin/studio-downloads-field";
 import type { StudioProduct } from "@/lib/studio-products";
+import { formatDownloadLines } from "@/lib/studio-downloads";
 
 interface StudioProductFormProps {
   t: AdminLabels;
   action: (formData: FormData) => Promise<void>;
   product?: StudioProduct;
+  /** Язык админки: подписи превью и живого блока загрузки. */
+  locale: string;
 }
 
 /**
@@ -22,7 +26,7 @@ interface StudioProductFormProps {
  * Разбита на три смысловых блока: что это за продукт (тексты), откуда брать
  * историю версий (репозиторий), и когда он виден посетителю (публикация).
  */
-export function StudioProductForm({ t, action, product }: StudioProductFormProps) {
+export function StudioProductForm({ t, action, product, locale }: StudioProductFormProps) {
   const copy = t.studioProduct;
 
   return (
@@ -121,52 +125,17 @@ export function StudioProductForm({ t, action, product }: StudioProductFormProps
           <input name="changelogPath" maxLength={120} defaultValue={product?.changelogPath ?? "CHANGELOG.md"} className={adminInputClass} />
         </label>
 
-        <div className="flex flex-col gap-5">
-          <p className="text-sm font-medium text-on-surface">{copy.downloads}</p>
-          <p className={adminLabelHintClass}>{copy.downloadsHint}</p>
-
-          <label className={adminLabelClass}>
-            {copy.downloadsSource}
-            <textarea
-              name="downloadsSource"
-              rows={2}
-              className={adminTextareaClass}
-              defaultValue={(product?.downloads ?? [])
-                .filter((row) => row.kind === "source")
-                .map((row) => `${row.format} | ${row.url}`)
-                .join("\n")}
-              placeholder={".zip | https://github.com/…/archive/refs/heads/main.zip"}
-            />
-          </label>
-
-          <label className={adminLabelClass}>
-            {copy.downloadsFiles}
-            <textarea
-              name="downloadsFiles"
-              rows={2}
-              className={adminTextareaClass}
-              defaultValue={(product?.downloads ?? [])
-                .filter((row) => row.kind === "file")
-                .map((row) => `${row.format} | ${row.url}`)
-                .join("\n")}
-              placeholder={".jar | https://github.com/…/plugin.jar"}
-            />
-          </label>
-
-          <label className={adminLabelClass}>
-            {copy.downloadsInstallers}
-            <textarea
-              name="downloadsInstallers"
-              rows={4}
-              className={adminTextareaClass}
-              defaultValue={(product?.downloads ?? [])
-                .filter((row) => row.kind === "installer")
-                .map((row) => `${row.platform} | ${row.format} | ${row.url}`)
-                .join("\n")}
-              placeholder={"Windows | .msi | https://github.com/…/app.msi\nLinux | .AppImage | https://github.com/…/app.AppImage"}
-            />
-          </label>
-        </div>
+        <StudioDownloadsField
+          t={t}
+          locale={locale}
+          productName={product?.name ?? ""}
+          version={product?.version ?? ""}
+          defaults={{
+            source: formatDownloadLines(product?.downloads ?? [], "source"),
+            files: formatDownloadLines(product?.downloads ?? [], "file"),
+            installers: formatDownloadLines(product?.downloads ?? [], "installer"),
+          }}
+        />
 
         <label className={adminLabelClass}>
           {copy.pagePath}

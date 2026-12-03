@@ -1,5 +1,7 @@
 export const CONSENT_STORAGE_KEY = "cookie-consent";
 export const CONSENT_CHANGED_EVENT = "pip:consent-changed";
+/** Запрос открыть настройки заново: согласие можно отозвать так же легко, как дать. */
+export const CONSENT_REOPEN_EVENT = "pip:consent-reopen";
 export const ANALYTICS_SESSION_KEY = "pip-sid";
 export const ANALYTICS_VISITOR_KEY = "pip-vid";
 
@@ -34,6 +36,18 @@ export function readConsent(): ConsentRecord | null {
 
 export function hasAnalyticsConsent(): boolean {
   return readConsent()?.analytics === true;
+}
+
+/**
+ * Открывает панель согласия с текущим выбором.
+ *
+ * Согласие хранится в браузере, поэтому и отзыв происходит здесь: без
+ * перезагрузки, без похода в поддержку и без ожидания нового визита.
+ */
+export function reopenConsentPreferences(): void {
+  if (typeof window === "undefined") return;
+  if (typeof window.dispatchEvent !== "function" || typeof CustomEvent !== "function") return;
+  window.dispatchEvent(new CustomEvent(CONSENT_REOPEN_EVENT));
 }
 
 export function clearAnalyticsIdentifiers(): void {

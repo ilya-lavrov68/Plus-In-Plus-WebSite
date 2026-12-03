@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight } from "@/components/ui/icons";
 
 import { WorkCard } from "@/components/site/work-card";
 import { Button } from "@/components/ui/button";
@@ -80,6 +80,7 @@ export async function WorkIndex({
               key={item.slug}
               item={item}
               openLabel={t("open")}
+              headingLevel={compact ? "h3" : "h2"}
               featured={!compact && index === 0}
               className={!compact && index === 0 ? "sm:col-span-2" : undefined}
             />

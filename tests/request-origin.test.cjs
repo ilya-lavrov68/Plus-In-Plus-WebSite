@@ -74,14 +74,23 @@ test("same-origin evidence is precise and missing evidence is not globally allow
   assert.equal(isSameOriginRequest(originRequest({ Referer: "https://evil.example/cart" })), false);
 });
 
-test("trusted forwarded origin and configured auth origin are accepted", () => {
+test("configured auth origin is accepted, forwarded host is not trusted", () => {
+  // X-Forwarded-* ставит любой скрипт: доверять им в проверке same-origin нельзя,
+  // иначе чужой Origin подпирается своим же заголовком и запрос проходит.
   assert.equal(isSameOriginRequest(originRequest({
     Origin: "https://public.example",
     "X-Forwarded-Host": "public.example",
     "X-Forwarded-Proto": "https",
-  })), true);
+  })), false);
+  assert.equal(isSameOriginRequest(originRequest({
+    Origin: "https://evil.example",
+    "X-Forwarded-Host": "evil.example",
+    "X-Forwarded-Proto": "https",
+  })), false);
+
   process.env.AUTH_URL = "https://accounts.example/base";
   assert.equal(isSameOriginRequest(originRequest({ Origin: "https://accounts.example" })), true);
+  assert.equal(isSameOriginRequest(originRequest({ Origin: "https://evil.example" })), false);
 });
 
 test("cross-origin payment creation stops before auth, limiter or invoice work", async () => {

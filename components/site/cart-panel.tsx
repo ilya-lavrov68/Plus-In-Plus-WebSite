@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
-import { FileText, Minus, Plus, Trash2 } from "lucide-react";
+import { FileText, Minus, Plus, Trash2 } from "@/components/ui/icons";
 import { useLocale, useTranslations } from "next-intl";
 
 import { notifyCartUpdated } from "@/components/site/cart-icon";

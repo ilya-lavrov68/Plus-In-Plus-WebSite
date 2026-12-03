@@ -106,7 +106,7 @@ export function AdminPageHeader({
           </Link>
         ) : null}
         {eyebrow ? (
-          <p className="font-mono text-[11px] tracking-[0.12em] uppercase text-white/45">
+          <p className="font-mono text-[11px] tracking-[0.12em] uppercase text-white/50">
             {eyebrow}
           </p>
         ) : null}

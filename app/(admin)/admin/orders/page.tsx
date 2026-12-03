@@ -1,6 +1,6 @@
 import { AdminSubmit, AdminForm } from "@/components/admin/pending";
 import Link from "next/link";
-import { ArrowUpRight, ChevronDown, Mail, Phone, Receipt, RefreshCw, User } from "lucide-react";
+import { ArrowUpRight, ChevronDown, Mail, Phone, Receipt, RefreshCw, User } from "@/components/ui/icons";
 
 import { AdminChip, AdminPageHeader, AdminStatus } from "@/components/admin/ui";
 import { OrderTimeline } from "@/components/admin/orders/status-timeline";

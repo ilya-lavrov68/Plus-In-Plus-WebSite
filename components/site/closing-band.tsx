@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight } from "@/components/ui/icons";
 
 import { Button } from "@/components/ui/button";
 import { getRequestTranslations } from "@/lib/server-i18n";
@@ -53,9 +53,14 @@ export async function ClosingBand({ section }: { section: string }) {
             <Button size="lg" asChild>
               <Link href="/contact">{hero("startProject")}</Link>
             </Button>
+            {/*
+              Подчёркивание есть всегда, меняется только его цвет. Иначе на
+              наведении браузер пересобирает строку и по стеклу на кадр
+              пробегает штрих под текстом — та самая «чёркающая» перерисовка.
+            */}
             <Link
               href="/line-launcher"
-              className="group inline-flex items-center gap-2 text-sm font-medium text-foreground underline-offset-[6px] transition-colors hover:text-signal hover:underline focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
+              className="group inline-flex items-center gap-2 text-sm font-medium text-foreground underline decoration-transparent underline-offset-[6px] transition-[color,text-decoration-color] hover:text-signal hover:decoration-signal focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
             >
               {hero("exploreProduct")}
               <ArrowRight

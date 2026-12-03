@@ -111,8 +111,12 @@ export async function FinanceSummaryStrip({ labels, locale }: Omit<SectionProps,
         {tiles.map((tile) => (
           <div key={tile.label} className="flex flex-col gap-1 rounded-xl bg-surface-container p-4">
             <dt className="text-[11px] font-medium tracking-[0.12em] text-on-surface-variant uppercase">{tile.label}</dt>
-            <dd className="text-lg leading-none font-medium tabular-nums text-on-surface">{tile.value}</dd>
-            <p className="text-xs leading-snug text-on-surface-variant">{tile.hint}</p>
+            {/* Подсказка описывает значение, поэтому это часть dd, а не отдельный
+                абзац внутри dl: иначе axe ругается definition-list. */}
+            <dd className="flex flex-col gap-1">
+              <span className="text-lg leading-none font-medium tabular-nums text-on-surface">{tile.value}</span>
+              <span className="text-xs leading-snug text-on-surface-variant">{tile.hint}</span>
+            </dd>
           </div>
         ))}
       </dl>

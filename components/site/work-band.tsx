@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight } from "@/components/ui/icons";
 
 import { hasPublicAsset } from "@/lib/asset-exists";
 import { SectionHead } from "@/components/site/section-head";

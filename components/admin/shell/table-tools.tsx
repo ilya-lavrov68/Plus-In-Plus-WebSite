@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Search, X } from "lucide-react";
+import { Search, X } from "@/components/ui/icons";
 
 /**
  * Инструменты серверных таблиц кабинета.

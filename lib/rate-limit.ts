@@ -139,9 +139,28 @@ export function hashRateLimitIdentifier(value: string): string {
   return createHash("sha256").update(value).digest("hex");
 }
 
-/** Uses proxy-provided IP headers; configure the trusted proxy to overwrite them. */
+const IPV4 = /^(?:\d{1,3}\.){3}\d{1,3}$/;
+const IPV6 = /^[0-9a-f:]+$/i;
+
+/**
+ * Адрес посетителя из заголовков прокси.
+ *
+ * `X-Forwarded-For` дописывается к тому, что прислал клиент, поэтому первая
+ * запись — значение самого посетителя: брать её значит позволить любому
+ * менять ключ лимита на каждом запросе и обходить ограничения входа. Обратный
+ * прокси из README обязан перезаписывать оба заголовка; здесь берётся
+ * последняя запись (ближайший прокси) и только если это действительно IP.
+ */
 export function getClientAddress(value: string | string[] | null | undefined): string {
   const header = Array.isArray(value) ? value[0] : value;
-  const address = header?.split(",", 1)[0]?.trim();
-  return address && address.length <= 128 ? address : "unknown";
+  if (!header) return "unknown";
+  const hops = header.split(",").map((hop) => hop.trim()).filter(Boolean);
+  const candidate = hops.at(-1) ?? "";
+  // `[::1]:443` и `1.2.3.4:5678` приходят от некоторых прокси — порт не нужен.
+  const unwrapped = candidate
+    .replace(/^\[(.+)\](?::\d+)?$/, "$1")
+    .replace(/^([^:]+):\d+$/, "$1");
+  if (!unwrapped || unwrapped.length > 45) return "unknown";
+  if (!IPV4.test(unwrapped) && !(unwrapped.includes(":") && IPV6.test(unwrapped))) return "unknown";
+  return unwrapped;
 }

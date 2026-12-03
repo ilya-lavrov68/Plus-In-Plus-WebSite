@@ -4,7 +4,7 @@ import * as React from "react";
 
 import { cva, type VariantProps } from "class-variance-authority";
 import * as ToastPrimitives from "@radix-ui/react-toast";
-import { X } from "lucide-react";
+import { X } from "@/components/ui/icons";
 
 import { useTranslations } from "next-intl";
 

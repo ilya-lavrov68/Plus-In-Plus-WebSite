@@ -64,6 +64,8 @@ export type ServerErrorEventName =
   | "cart.checkout_failed"
   | "cart.item_failed"
   | "health.check_failed"
+  | "privacy.export.failed"
+  | "privacy.delete.failed"
   | "rate_limit.shared_unavailable";
 
 export function logServerError(event: ServerErrorEventName, error: unknown): void {

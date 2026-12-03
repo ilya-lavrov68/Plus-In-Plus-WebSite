@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight, Check } from "lucide-react";
+import { ArrowRight, Check } from "@/components/ui/icons";
 import type { ReactNode } from "react";
 
 import type { CatalogServiceItem } from "@/lib/studio-catalog";
@@ -50,7 +50,7 @@ export function ServiceDetailView({
       <div className="container">
         <div className="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:gap-16">
           <div className="lg:col-span-7">
-            <p className="font-mono text-[11px] tracking-[0.14em] text-white/45 uppercase">
+            <p className="font-mono text-[11px] tracking-[0.14em] text-white/50 uppercase">
               {categoryLabel}
             </p>
             <h1 className="type-display-medium mt-4 text-balance">{service.title}</h1>

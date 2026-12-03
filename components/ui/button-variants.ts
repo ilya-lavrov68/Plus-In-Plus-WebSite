@@ -7,10 +7,10 @@ export const buttonVariants = cva(
       variant: {
         /*
          * Главное действие — M3 filled button: заливка primary (фисташковый
-         * акцент #DCF4CA) с тёмным on-primary #10140D, форма по шкале
-         * проекта. При наведении
-         * заливка темнеет до #E2E200 — оттенок не меняется, поэтому реакция
-         * читается как отклик на курсор, а не как смена режима.
+         * акцент #DCF4CA) с тёмным on-primary #10140D, форма по шкале проекта.
+         * При наведении заливка просто темнеет (`--pip-accent-signal-strong`
+         * #BFD6AD): оттенок и насыщенность те же, меняется одна светлота,
+         * поэтому реакция читается как отклик на курсор, а не как смена цвета.
          */
         default:
           "bg-primary text-primary-foreground hover:bg-brand-signal-strong",
@@ -34,7 +34,8 @@ export const buttonVariants = cva(
           "bg-white/[0.10] text-foreground hover:bg-white/[0.14] hover:text-foreground",
         ghost:
           "text-foreground hover:bg-white/[0.07] hover:text-foreground",
-        link: "text-signal underline-offset-4 hover:underline",
+        // Ссылка-кнопка: подчёркивание у кнопок не рисуем вообще — меняется цвет.
+        link: "text-signal hover:text-signal/80",
       },
       size: {
         // Радиус задаётся размером, а не базой: иначе крупная кнопка

@@ -23,7 +23,7 @@ export function SiteFrame({ className }: { className?: string }) {
         <span className="size-2 rounded-full bg-white/15" />
         <span className="size-2 rounded-full bg-white/10" />
         <span className="size-2 rounded-full bg-white/10" />
-        <span className="ml-2 font-mono text-[10px] tracking-[0.14em] text-white/35 uppercase">
+        <span className="ml-2 font-mono text-[10px] tracking-[0.14em] text-white/50 uppercase">
           plusinplus.ru
         </span>
       </div>

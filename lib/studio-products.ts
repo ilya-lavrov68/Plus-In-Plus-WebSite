@@ -19,20 +19,16 @@ export interface StudioProductFact {
   value: string;
 }
 
-/**
- * Одна сборка продукта.
- *
- * У продукта не один файл, а матрица «платформа × формат»: на Windows это
- * `.msi` и `.exe`, на Linux — `.AppImage` и `.deb`. Поэтому вместо одной ссылки
- * хранится список сборок, и страница показывает панель загрузки по платформам.
- */
-export interface StudioProductDownload {
-  /** Архив кода, одиночный файл или установщик под платформу. */
-  kind: StudioDownloadKind;
-  platform: string;
-  format: string;
-  url: string;
-}
+import { safeHttpUrl } from "@/lib/safe-url";
+import type { StudioProductDownload } from "@/lib/studio-downloads";
+
+export type { DownloadGroup, StudioProductDownload } from "@/lib/studio-downloads";
+export {
+  DOWNLOAD_KINDS,
+  groupDownloads,
+  parseDownloadFields,
+  platformKey,
+} from "@/lib/studio-downloads";
 
 export interface StudioProduct {
   id: string;
@@ -123,6 +119,7 @@ function parseDownloads(value: unknown): StudioProductDownload[] {
         platform: typeof item.platform === "string" ? item.platform.trim() : "",
         format: item.format.trim(),
         url: item.url.trim(),
+        size: typeof item.size === "string" && item.size.trim() ? item.size.trim() : undefined,
       }));
   } catch {
     return [];
@@ -144,7 +141,8 @@ function mapProduct(record: Record<string, unknown>): StudioProduct {
     summaryEn: text(record.summary_en),
     version: text(record.version),
     statusLabel: text(record.status_label),
-    repoUrl: text(record.repo_url),
+    // Адрес из базы проверяется на схему: `javascript:` в href недопустим.
+    repoUrl: safeHttpUrl(record.repo_url) ?? "",
     changelogPath: text(record.changelog_path) || "CHANGELOG.md",
     downloadUrl: text(record.download_url),
     downloads: parseDownloads(record.downloads),
@@ -291,29 +289,6 @@ export async function saveStudioProductChangelog(
  * Порядок видов фиксирован: архив кода → файлы → установщики. Пустые виды
  * просто не попадают в результат, поэтому страница не показывает пустых блоков.
  */
-export function groupDownloads(downloads: StudioProductDownload[]): Array<{
-  kind: StudioDownloadKind;
-  items: StudioProductDownload[];
-  platforms: Array<{ platform: string; items: StudioProductDownload[] }>;
-}> {
-  const order: StudioDownloadKind[] = ["source", "file", "installer"];
-  return order
-    .map((kind) => {
-      const items = downloads.filter((row) => row.kind === kind);
-      const platforms = new Map<string, StudioProductDownload[]>();
-      for (const row of items) {
-        const key = row.platform || "Все платформы";
-        platforms.set(key, [...(platforms.get(key) ?? []), row]);
-      }
-      return {
-        kind,
-        items,
-        platforms: [...platforms.entries()].map(([platform, rows]) => ({ platform, items: rows })),
-      };
-    })
-    .filter((group) => group.items.length > 0);
-}
-
 /** Адрес страницы продукта: свой, если задан, иначе шаблон. */
 export function studioProductPath(product: StudioProduct): string {
   const custom = product.pagePath.trim();

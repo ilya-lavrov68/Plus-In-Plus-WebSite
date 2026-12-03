@@ -1,4 +1,4 @@
-import { Clock3, CircleDot } from "lucide-react";
+import { Clock3, CircleDot } from "@/components/ui/icons";
 
 import type { AdminOrderEvent } from "@/lib/admin-queries";
 

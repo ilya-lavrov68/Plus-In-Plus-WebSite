@@ -83,9 +83,9 @@ test("акцентная заливка живёт у действий, а не 
   );
 });
 
-test("главное действие — жёлтая кнопка с тёмным текстом", () => {
-  // Контраст пары #0E1015 на #FFFF01 — 16.6:1: текст читается и на заливке,
-  // и на ховере #E2E200. Оттенок при наведении не меняется, только темнеет.
+test("главное действие — фисташковая кнопка с тёмным текстом", () => {
+  // Пара #10140D на #DCF4CA даёт 14.9:1: текст читается и на заливке, и на
+  // наведении #BFD6AD — это та же фисташка, только на ступень темнее.
   const variants = read("components/ui/button-variants.ts");
   for (const variant of ["default", "primary", "cta"]) {
     const match = variants.match(new RegExp(`\\b${variant}:\\s*"([^"]*)"`));
@@ -250,8 +250,8 @@ test("состояние читается подложкой, а не рамко
 test("меню шапки — нейтральный текст без чипов и рамок", () => {
   const navbar = read("components/blocks/navbar10.tsx");
   assert.ok(
-    navbar.includes("pip-header-surface"),
-    "шапка сайта — плоская поверхность дизайн-системы с волосяной линией",
+    navbar.includes("pip-header-body"),
+    "шапка сайта и лист меню — одно тело дизайн-системы с волосяной линией",
   );
   assert.equal(
     navbar.includes("backdrop-blur"),
@@ -647,7 +647,7 @@ test("фон страниц — градиентная подложка под �
 
   // Слой света один и стоит там же, где раньше было поле: первый экран и продукт.
   const hero = read("components/blocks/hero138.tsx");
-  assert.match(hero, /<AuroraLayer preset="hero"/, "первый экран получает свет");
+  assert.match(hero, /<HeroHaze/, "первый экран получает пресет hazeglow, а не CSS-свет");
   assert.doesNotMatch(hero, /GradientField|GlowLayer/, "старых слоёв на первом экране нет");
 
   const launcher = read("components/site/line-launcher-view.tsx");
@@ -786,7 +786,7 @@ test("M3: семантические токены формы, движения �
     /-mt-20[\s\S]{0,160}pt-20/,
     "поле уходит под шапку, а не начинается чёрной полосой",
   );
-  assert.match(hero, /preset="hero"/, "фон первого экрана — свой пресет");
+  assert.match(hero, /<HeroHaze/, "фон первого экрана — пресет hazeglow");
   assert.doesNotMatch(hero, /pip-glass|backdrop-blur/, "под заголовком нет стеклянной плашки");
   assert.match(hero, /<dl/, "факты — указатель из строк");
   assert.match(hero, /aspect-\[16\/9\]/, "кадр продукта под первым экраном");
@@ -859,24 +859,27 @@ test("шапки полос главной: один компонент и бе�
   assert.match(read("components/site/closing-band.tsx"), /type-display-medium/);
 });
 
-test("свет фона — градиент и вуаль, без холста и растра", () => {
-  // Холст и WebGL из проекта ушли: фон рисует CSS, поэтому шейдера нет ни в
-  // одном компоненте, и библиотеку не импортирует никто.
-  const files = filesUnder("components").filter((file) => /\.tsx$/.test(file));
-  for (const file of files) {
-    const source = read(file);
-    assert.doesNotMatch(
-      source,
-      /HazeSurface|HoverGlow|SectionGlow|PageGlow|<canvas/,
-      `${file}: холст вернулся в компонент`,
-    );
-    assert.doesNotMatch(
-      source,
-      /from "hazeglow"|require\("hazeglow"\)/,
-      `${file}: библиотеку не импортирует никто`,
-    );
-  }
-  assert.equal(/hazeglow/.test(read("package.json")), false, "зависимость снята из package.json");
+test("свет: первый экран — пресет hazeglow, остальные страницы — градиент и вуаль", () => {
+  // Владелец (итерация 33): вместо собственных пятен в hero встаёт пресет
+  // hazeglow из генератора, без изменения значений. Холст живёт только в
+  // первом экране; остальные страницы по-прежнему собирает CSS-слой Aurora.
+  const pkg = JSON.parse(read("package.json"));
+  assert.ok(pkg.dependencies.hazeglow, "библиотека объявлена зависимостью");
+
+  const withHaze = filesUnder("components").filter((file) => /from "hazeglow"/.test(read(file)));
+  assert.deepEqual(withHaze, ["components/site/hero-haze.tsx"], "холст только в первом экране");
+
+  const haze = read("components/site/hero-haze.tsx");
+  assert.match(haze, /"use client"/, "холст — клиентский компонент");
+  assert.match(haze, /<Hazeglow config=\{HERO_HAZE\}/, "конфиг берётся из одного модуля");
+  assert.match(haze, /aria-hidden="true"/, "слой декоративный для скринридера");
+  assert.match(haze, /pointer-events-none/, "слой не перехватывает указатель");
+  assert.match(
+    read("components/blocks/hero138.tsx"),
+    /style=\{\{ backgroundColor: HERO_HAZE\.background \}\}/,
+    "тон первого экрана — `background` пресета: шва с холстом нет, без WebGL2 — ровный тон",
+  );
+  assert.doesNotMatch(haze, /radial-gradient|conic-gradient/, "своих градиентов у слоя нет");
 
   const aurora = read("components/site/aurora-layer.tsx");
   assert.doesNotMatch(aurora, /"use client"/, "фон есть в первом кадре: клиентский слой не нужен");
@@ -915,10 +918,14 @@ test("шапка: форма и порядок пунктов зафиксиро
     /className="container pointer-events-auto relative z-30 flex h-16 items-center/,
     "строка шапки — 4 rem и она же единственный слой, который ловит указатель",
   );
-  assert.match(navbar, /h-16 \[--pip-header-height:4rem\]/, "слой поверхности по высоте шапки");
+  assert.match(navbar, /className="pip-header-body"/, "тело шапки — один стеклянный элемент");
   assert.match(navbar, /data-lifted=\{megaOpen \? "true" : "false"\}/, "волосок гаснет вместе с панелью");
   assert.doesNotMatch(navbar, /data-mega-dismiss/, "полноэкранной зоны-перехватчика нет: она съедала клики");
-  assert.match(navbar, /top-16 h-px bg-white\/\[0\.08\]/, "волосяная линия кромки на 4 rem");
+  assert.match(
+    navbar,
+    /top-\[var\(--pip-header-height\)\] h-px bg-white\/\[0\.08\]/,
+    "волосяная линия кромки на 4 rem",
+  );
 
   // Расположение: логотип, затем меню, затем действия справа. Порядок в
   // разметке — это и есть расположение; тест ловит случайную перестановку.
@@ -971,10 +978,25 @@ test("шапка: новости живут в открытой mega menu, а н
   assert.match(navbar, /posts=\{journal\}/, "в панель уходят те же материалы журнала");
 
   // Виджет журнала: подпись со ссылкой на весь журнал, свежий материал и две
-  // тихие строки. Ни таймера, ни автолистания, ни заглушек вместо превью.
+  // тихие строки. Материал не меняется под курсором; таймер есть, но он
+  // пересчитывает возраст, а не листает посты.
   assert.match(news, /divide-y/, "строки разделены волосяными линиями");
   assert.match(news, /const \[lead, \.\.\.rest\] = posts\.slice\(0, 3\)/, "в виджете не больше трёх материалов");
-  assert.doesNotMatch(news, /setInterval|animationPlayState|DURATION/, "автолистания нет");
+  assert.doesNotMatch(news, /animationPlayState|autoRotate|setIndex|activeIndex/, "автолистания нет");
+  // Отсчёт: таймер обновляет «сколько назад», а не содержимое.
+  assert.match(news, /NEWS_TIMER_INTERVAL_MS/, "возраст материала обновляется по таймеру");
+  assert.match(news, /setNow\(Date\.now\(\)\)/, "таймер двигает только текущее время");
+  assert.match(news, /relativeAgeLabel\(lead\.publishedAt, now, locale\)/, "свежий материал показывает живой возраст");
+  assert.match(news, /relativeAgeLabel\(post\.publishedAt, now, locale\)/, "у остальных строк тоже есть отсчёт");
+  assert.match(news, /freshnessRatio\(lead\.publishedAt, now\)/, "шкала свежести считается от даты публикации");
+  assert.doesNotMatch(news, /style=\{\{[^}]*gradient/, "шкала без градиента");
+  // Полосу обрезает рельс (`overflow-hidden rounded-full`), поэтому заливка
+  // остаётся прямоугольной: второй радиус дал бы «капсулу в капсуле».
+  assert.match(
+    news,
+    /h-full bg-\[var\(--pip-accent-signal\)\][\s\S]{0,60}style=\{\{ width:/,
+    "шкала — сплошная полоса акцента",
+  );
   assert.doesNotMatch(news, /HazeSurface|hazeglow/, "у виджета нет анимированного поля");
   assert.match(news, /aria-label/, "блок подписан для скринридера");
   // Карточка внутри панели берёт угол на ступень меньше — см. правило

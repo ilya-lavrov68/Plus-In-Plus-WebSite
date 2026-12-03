@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight } from "@/components/ui/icons";
 
 import { SectionHead } from "@/components/site/section-head";
 import { getRequestTranslations } from "@/lib/server-i18n";
@@ -55,7 +55,7 @@ export async function ServicesBand({ section }: { section: string }) {
                 href="/services"
                 className="grid gap-x-8 gap-y-3 py-7 transition-colors duration-[var(--pip-motion-hover)] hover:bg-white/[0.03] focus-visible:outline-solid focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring md:grid-cols-12 md:items-baseline md:py-9"
               >
-                <span className="font-mono text-xs text-white/40 md:col-span-1">
+                <span className="font-mono text-xs text-white/50 md:col-span-1">
                   {item.index}
                 </span>
                 <h3 className="text-xl font-medium tracking-tight text-foreground md:col-span-4 md:text-2xl">
@@ -64,7 +64,7 @@ export async function ServicesBand({ section }: { section: string }) {
                 <p className="max-w-[52ch] text-sm leading-[1.7] text-white/65 md:col-span-5 md:text-[15px]">
                   {item.description}
                 </p>
-                <span className="font-mono text-[11px] tracking-[0.14em] text-white/40 uppercase md:col-span-2 md:text-right">
+                <span className="font-mono text-[11px] tracking-[0.14em] text-white/50 uppercase md:col-span-2 md:text-right">
                   {item.meta}
                 </span>
               </Link>

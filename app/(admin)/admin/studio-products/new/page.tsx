@@ -30,7 +30,7 @@ export default async function NewStudioProductPage({
 
       {error ? <AdminStatus tone="error">{error}</AdminStatus> : null}
 
-      <StudioProductForm t={t} action={createStudioProductAction} />
+      <StudioProductForm t={t} action={createStudioProductAction} locale={locale} />
     </div>
   );
 }

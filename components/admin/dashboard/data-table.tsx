@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { ArrowDown, ArrowUp, ChevronsUpDown, Columns3, GripVertical, RotateCcw, Search } from "lucide-react";
+import { ArrowDown, ArrowUp, ChevronsUpDown, Columns3, GripVertical, RotateCcw, Search } from "@/components/ui/icons";
 
 import { adminInputClass } from "@/components/admin/ui";
 import { useHoverMenu } from "@/components/ui/use-hover-menu";
@@ -289,7 +289,16 @@ export function DataTable({ rows, labels, moneyColumnHint }: { rows: DataTableRo
         </p>
       ) : null}
 
-      <div className="-mx-5 overflow-x-auto px-5 sm:-mx-6 sm:px-6">
+      {/*
+        Прокрутка по горизонтали доступна и с клавиатуры: у области есть
+        tabIndex и имя, иначе axe ругается scrollable-region-focusable, а
+        пользователь без мыши не увидит правые колонки.
+      */}
+      <div
+        className="-mx-5 overflow-x-auto px-5 sm:-mx-6 sm:px-6"
+        role="group"
+        tabIndex={0}
+      >
         <table className="w-full min-w-[46rem] text-sm">
           <caption className="sr-only">{labels.title}</caption>
           <thead>

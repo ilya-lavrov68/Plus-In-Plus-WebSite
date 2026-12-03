@@ -298,7 +298,21 @@ test("rate limits expire without exposing raw identifiers", () => {
   assert.equal(checkRateLimit(key, 2, 10_000, 2_000).allowed, true);
   assert.deepEqual(checkRateLimit(key, 2, 10_000, 3_000), { allowed: false, retryAfterSeconds: 8, attempts: 2 });
   assert.equal(checkRateLimit(key, 2, 10_000, 11_000).allowed, true);
-  assert.equal(getClientAddress("203.0.113.4, 10.0.0.1"), "203.0.113.4");
+  // Первая запись X-Forwarded-For приходит от клиента: доверяем последней,
+  // которую дописал наш прокси, и только если это настоящий IP.
+  assert.equal(getClientAddress("203.0.113.4, 10.0.0.1"), "10.0.0.1");
+  assert.equal(getClientAddress("1.2.3.4"), "1.2.3.4");
+  assert.equal(getClientAddress("1.2.3.4:5678"), "1.2.3.4");
+  assert.equal(getClientAddress("[2001:db8::1]:443"), "2001:db8::1");
+  assert.equal(getClientAddress("unknown"), "unknown");
+  assert.equal(getClientAddress("<script>"), "unknown");
+  assert.equal(getClientAddress(""), "unknown");
+  assert.equal(getClientAddress(null), "unknown");
+  // Смена подставленного префикса не меняет ключ лимита.
+  assert.equal(
+    getClientAddress("attacker-1, 10.0.0.1"),
+    getClientAddress("attacker-2, 10.0.0.1"),
+  );
   assert.deepEqual([1, 2, 3, 4, 5, 20].map(progressiveLoginDelayMs), [0, 0, 250, 500, 1000, 2000]);
   assert.deepEqual(retryAfterHeaders(5.2), { "Retry-After": "6" });
 });

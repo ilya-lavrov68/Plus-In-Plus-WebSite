@@ -21,10 +21,11 @@ test("акцент — фисташковый, Butter Cream остаётся з�
   // Решение владельца: акцент берём у Liner (#DCF4CA), крем остаётся тоном
   // знака и градиентов.
   assert.match(tokens, /--pip-pistachio: #dcf4ca/, "акцент объявлен примитивом");
-  assert.match(tokens, /--pip-pistachio-strong: #c4e8a8/, "наведение — ступень фисташки");
+  // Владелец (итерация 35): наведение — та же фисташка, только темнее.
+  assert.match(tokens, /--pip-pistachio-strong: #bfd6ad/, "наведение темнит фисташку");
   assert.match(tokens, /--pip-ink-on-accent: #10140d/, "текст на акценте — тёмный");
   assert.match(tokens, /--pip-accent-signal: #dcf4ca/, "сигнал сайта — фисташковый");
-  assert.match(tokens, /--pip-accent-signal-strong: #c4e8a8/, "сигнал при наведении");
+  assert.match(tokens, /--pip-accent-signal-strong: #bfd6ad/, "сигнал при наведении тем же оттенком");
   assert.match(tokens, /--pip-ink-light: #10140d/, "текст на акценте — тот же тёмный");
   assert.match(tokens, /--pip-butter-cream: #f4e4b8/, "крем остался примитивом знака");
   assert.match(tokens, /--pip-canvas: #000000/, "холст — чистый чёрный, как у Liner");
@@ -41,7 +42,9 @@ test("акцент — фисташковый, Butter Cream остаётся з�
 test("форма: капсул в интерфейсе нет, капсула осталась только аватару", () => {
   // Ни одной пилюли вне «настоящих кругов»: точек, аватаров, переключателей
   // и дорожек прогресса. Чипы, ярлыки, кнопки и фильтры — по шкале радиусов.
-  const allowCircle = /size-1\b|size-1\.5|size-2\.5|size-25|user-avatar|ui\/avatar|ui\/switch|cookie-banner|cart-icon|mobile-bottom-nav|h-\[2\.2px\]|admin-meter|story-timeline|rounded-full bg-destructive|animate-pulse|size-7 shrink-0 place-items-center|grid size-7|product-frame\.tsx|site-frame\.tsx/;
+  // `h-[2px]` — такая же дорожка-показатель, как `h-[2.2px]`: шкала свежести
+  // в виджете журнала. Пилюлей её делает только радиус, а не высота.
+  const allowCircle = /size-1\b|size-1\.5|size-2\.5|size-25|user-avatar|ui\/avatar|ui\/switch|cookie-banner|cart-icon|mobile-bottom-nav|h-\[2\.2px\]|h-\[2px\]|admin-meter|story-timeline|rounded-full bg-destructive|animate-pulse|size-7 shrink-0 place-items-center|grid size-7|product-frame\.tsx|site-frame\.tsx/;
   const walk = (dir) =>
     fs.readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
       const full = path.join(dir, entry.name);
@@ -112,184 +115,144 @@ test("свет собран из красок студии, без кислот�
   assert.doesNotMatch(aurora, /radial-gradient|conic-gradient/, "круговых градиентов нет");
 });
 
-test("мега-панель — лист, который разворачивается из шапки", () => {
+test("мега-панель — силуэт стекла, а не набор объектов", () => {
   const navbar = read("components/blocks/navbar10.tsx");
+  const glass = read("packages/design-system/src/styles/glass.css");
 
-  // Панель живёт в той же секции, что и шапка, а не в отдельном портале.
+  // Панель открывается состоянием шапки, а не порталом Radix.
   assert.match(navbar, /const megaOpen = openSection === MEGA_VALUE/, "панель открывается состоянием шапки");
   assert.doesNotMatch(navbar, /NavigationMenuContent|NavigationMenuViewport/, "Radix-портал больше не используется");
+
+  // Владелец (итерация 35): «нужно сделать морфинг canvas или что-то подобное,
+  // иначе выглядит как наложение объектов друг на друга». Стекло шапки и листа
+  // — один слой с силуэтом: `clip-path` из `lib/header-shape.ts`.
+  assert.match(navbar, /className="pip-header-glass"/, "стекло шапки — один слой");
   assert.match(
     navbar,
-    /id="header-mega-panel"[\s\S]{0,400}className="container"/,
-    "панель выровнена по ширине контента",
+    /style=\{geometry\.width > 0 \? \{ clipPath: headerClip \} : undefined\}/,
+    "форму задаёт силуэт, а до первого замера — обычная полоса шапки",
   );
-  assert.doesNotMatch(navbar, /w-dvw/, "панель больше не на всю ширину окна");
-
-  // Лист позиционирован абсолютно: секция шапки остаётся высотой 4 rem и не
-  // накрывает первый экран — иначе на лендинге перестают нажиматься ссылки.
   assert.match(
     navbar,
-    /className="pip-mega pointer-events-auto absolute inset-x-0 top-16 z-20 hidden lg:block"/,
-    "лист вынут из потока: он не растягивает секцию шапки",
+    /megaOpen && geometry\.panelHeight > 0[\s\S]{0,320}headerShapeClip\(\{/,
+    "открытая форма собирается из геометрии листа",
   );
-  assert.match(navbar, /<section className="pointer-events-none fixed top-0 z-50 w-full">/, "секция шапки не ловит указатель");
-  assert.match(navbar, /className="container pointer-events-auto relative z-30/, "указатель ловит только строка шапки");
-  assert.doesNotMatch(navbar, /data-mega-dismiss/, "полноэкранного перехватчика под шапкой нет");
+  assert.match(
+    navbar,
+    /: headerRectClip\(\{ width: geometry\.width, height: geometry\.height \}\)/,
+    "закрытая форма — полоса шапки",
+  );
+  assert.match(navbar, /import \{ headerRectClip, headerShapeClip \} from "@\/lib\/header-shape"/, "геометрия морфа — в своём модуле");
+  assert.match(navbar, /const filletRadius = 14|filletRadius: 14/, "выгиб стыка — 14 px");
+  assert.match(navbar, /bottomRadius: 16/, "нижние углы листа — 16 px");
 
-  // Лист раскрывается из состояния, а не монтируется заново.
-  assert.match(navbar, /data-open=\{megaOpen \? "true" : "false"\}/, "состояние листа — атрибут");
+  // Второго объекта нет: ни наплывов, ни массы, ни воротника.
+  assert.doesNotMatch(navbar, /pip-notch|pip-mega-collar|className="pip-goo|pip-unfurl/, "лишних слоёв нет");
+  assert.doesNotMatch(navbar, /<filter id="pip-goo"|feGaussianBlur|feColorMatrix/, "gooey-фильтра нет: стыка нет");
+  assert.doesNotMatch(navbar, /setGooVisible|gooVisible|pip-goo-drain/, "JS-расписания массы нет");
+  assert.doesNotMatch(glass, /pip-notch|pip-mega-collar|pip-goo|pip-unfurl/, "сварки и наплывов в системе нет");
+  assert.doesNotMatch(navbar, /maskSize|maskPosition|maskComposite/, "масок нет: силуэт — это clip-path");
+  assert.doesNotMatch(glass, /999px/, "огромной тени, обрезанной квадратом, нет");
+
+  // Один backdrop-filter на всю шапку и лист.
+  assert.match(
+    glass,
+    /\.pip-header-glass \{[\s\S]{0,900}backdrop-filter: blur\(var\(--pip-glass-blur\)\) saturate\(var\(--pip-glass-saturate\)\)/,
+    "стекло шапки — тот же рецепт системы",
+  );
+  assert.match(
+    glass,
+    /\.pip-header-glass\[data-open="true"\] \{\s*height: calc\(var\(--pip-header-height[^)]*\) \+ var\(--pip-mega-height, 0px\)\);/,
+    "открытое стекло равно шапке плюс листу",
+  );
+  assert.match(
+    glass,
+    /\.pip-header-glass \{[\s\S]{0,900}transition:\s*height 200ms var\(--pip-motion-jelly\),\s*clip-path 200ms var\(--pip-motion-jelly\)/,
+    "высота и силуэт морфятся одной кривой",
+  );
+  assert.match(
+    glass,
+    /\.pip-header-glass \{[\s\S]{0,900}min-height: var\(--pip-header-height, 4rem\)/,
+    "кромка шапки не подпрыгивает на закрытии: высота не ниже 4rem",
+  );
+
+  // Телефон и планшет: тело шапки ничего не обрезает, иначе выпадающие меню
+  // строки шапки (язык, счёт) срезались по высоте 4rem.
+  const body = glass.slice(glass.indexOf(".pip-header-body {"), glass.indexOf(".pip-header-glass {"));
+  assert.doesNotMatch(body, /overflow:\s*hidden/, "тело шапки не режет выпадающие меню");
+
+  // Лист обрезает только своё содержимое и раскрывается по высоте.
+  const sheet = glass.slice(glass.indexOf(".pip-mega {"), glass.indexOf(".pip-mega-sheet {"));
+  assert.match(sheet, /height: 0;/, "закрытый лист схлопнут");
+  assert.match(sheet, /overflow: hidden;/, "лист обрезает своё содержимое");
+  assert.match(
+    glass,
+    /\.pip-mega\[data-open="true"\] \{\s*height: var\(--pip-mega-height, 0px\);/,
+    "открытый лист равен своей высоте",
+  );
+
+  // Содержимое и состояния.
   assert.match(navbar, /aria-hidden=\{!megaOpen\}/, "закрытый лист не читается скринридером");
   assert.match(navbar, /inert=\{!megaOpen\}/, "закрытый лист не ловит фокус и указатель");
-  assert.match(navbar, /className="pip-mega-sheet"/, "лист — стеклянная поверхность системы");
-
-  // Стык шапки и листа варит gooey-фильтр: отдельных наплывов-путей больше нет.
-  assert.match(navbar, /className="pip-unfurl"/, "лист разворачивается по своей высоте");
-  const glass = read("packages/design-system/src/styles/glass.css");
-  // Сварку держат двое: массу — фильтр, покой — наплывы-пути того же тона.
-  assert.match(navbar, /className="pip-notch pip-notch-left"/, "левый наплыв кромки");
-  assert.match(navbar, /className="pip-notch pip-notch-right"/, "правый наплыв кромки");
   assert.match(
     navbar,
-    /viewBox="0 0 14 14"[\s\S]{0,160}<path d="M14 0A14 14 0 0 1 0 14L14 14Z" \/>/,
-    "наплыв — четверть окружности, вырезанная из угла",
+    /id="header-mega-panel"[\s\S]{0,600}className="container"[\s\S]{0,200}className="pip-mega-sheet"/,
+    "содержимое листа выровнено по сетке контента",
   );
-  assert.match(
-    glass,
-    /\.pip-notch path \{[\s\S]{0,200}fill: rgb\(var\(--pip-glass-tint\) \/ var\(--pip-glass-alpha-strong\)\)/,
-    "наплыв залит тем же тоном, что стекло",
-  );
-  assert.match(
-    glass,
-    /\.pip-notch \{[\s\S]{0,260}transition: transform 320ms var\(--pip-motion-jelly\)/,
-    "наплывы растут вместе с листом",
-  );
-  assert.match(navbar, /className="pip-mega-collar"/, "шов между двумя backdrop-filter растирает воротник");
-  assert.doesNotMatch(navbar, /--pip-notch-left|--pip-notch-right/, "края листа не измеряются скриптом");
-  assert.doesNotMatch(navbar, /notchRef|--pip-notch/, "края листа не измеряются скриптом");
-  assert.doesNotMatch(
-    navbar,
-    /maskSize|maskPosition|maskComposite|maskImage/,
-    "масок на шапке нет: стык варит фильтр",
-  );
+  assert.match(navbar, /data-lifted=\{megaOpen \? "true" : "false"\}/, "волосок гаснет вместе с листом");
+  assert.match(navbar, /top-\[var\(--pip-header-height\)\] h-px bg-white\/\[0\.08\]/, "волосок на границе шапки");
 
-  assert.match(
-    glass,
-    /\.pip-mega\[data-open="true"\] \.pip-unfurl \{\n  grid-template-rows: 1fr;/,
-    "лист растёт строкой сетки: он выезжает из шапки, а не накрывает её",
-  );
-  assert.doesNotMatch(glass, /999px/, "огромной тени, обрезанной квадратом, больше нет");
-  assert.match(
-    glass,
-    /\.pip-goo \{[\s\S]{0,320}filter: url\("#pip-goo"\)/,
-    "стык собран одним фильтром",
-  );
+  // Геометрия — из раскладки, а не из констант.
+  assert.match(navbar, /const sheetRef = useRef<HTMLDivElement \| null>\(null\)/, "лист измеряется ссылкой");
+  assert.match(navbar, /const rowRef = useRef<HTMLDivElement \| null>\(null\)/, "строка шапки измеряется ссылкой");
+  assert.match(navbar, /new ResizeObserver\(measure\)/, "геометрию отдаёт ResizeObserver");
+  assert.match(navbar, /panelLeft: sheetRect \? Math\.round\(sheetRect\.left - bodyRect\.left\) : 0/, "края листа — из раскладки");
 
-  // Шапка — стекло того же рецепта, что лист и шторки: владелец потребовал
-  // вернуть размытие в шапку (итерация 27), отказавшись от плоской плашки.
-  assert.match(navbar, /pip-header-surface/, "шапка — поверхность системы");
-  assert.doesNotMatch(navbar, /pip-header-surface[\s\S]{0,120}data-lifted/, "тон шапки не зависит от меню");
-  assert.match(navbar, /h-16 \[--pip-header-height:4rem\]/, "слой поверхности по высоте шапки");
-  assert.match(navbar, /top-16 h-px bg-white\/\[0\.08\]/, "волосяная линия кромки на 4 rem");
-  assert.doesNotMatch(navbar, /bg-\[var\(--pip-elevated\)\]/, "у листа нет своей заливки");
-  const header = glass.slice(glass.indexOf(".pip-header-surface {"), glass.indexOf(".pip-header-hairline {"));
+  // Запасные режимы.
   assert.match(
-    header,
-    /background-color: rgb\(var\(--pip-glass-tint\) \/ var\(--pip-glass-alpha-strong\)\)/,
-    "шапка — тот же тон стекла, что у листа",
+    glass,
+    /@media \(prefers-reduced-motion: reduce\) \{\s*\.pip-header-glass \{\s*transition: none;/,
+    "без движения морф выключен",
   );
   assert.match(
-    header,
-    /backdrop-filter: blur\(var\(--pip-glass-blur\)\) saturate\(var\(--pip-glass-saturate\)\)/,
-    "в шапке есть размытие подложки",
+    glass,
+    /prefers-reduced-transparency: reduce[\s\S]{0,400}\.pip-header-glass/,
+    "без прозрачности стекло становится плотным",
   );
-  assert.match(read("packages/design-system/src/styles/glass.css"), /\.pip-mega \{[\s\S]{0,160}opacity: 0/, "закрытый лист скрыт состоянием темы");
 });
 
-test("gooey: лист выливается из шапки единым материалом", () => {
-  const navbar = read("components/blocks/navbar10.tsx");
-  const glass = read("packages/design-system/src/styles/glass.css");
+test("кнопка главного действия при наведении только темнеет", () => {
+  const tokens = read("packages/design-system/src/styles/tokens.css");
+  const variants = read("components/ui/button-variants.ts");
 
-  // Фильтр: размытие сводит фигуры, матрица по альфе возвращает им плотный
-  // край — классическая «жидкая» сварка двух тел.
-  assert.match(navbar, /<filter id="pip-goo"/, "фильтр объявлен в разметке шапки");
-  assert.match(navbar, /feGaussianBlur in="SourceGraphic" stdDeviation="9"/, "первый шаг — размытие");
-  assert.match(navbar, /feColorMatrix[\s\S]{0,200}0 0 0 22 -9/, "альфа поднимается порогом, а не маской");
-
-  // Масса налива — тело шапки и тело листа одного тона.
-  assert.match(navbar, /<div className="pip-goo-bar" \/>/, "в массе есть тело шапки");
-  assert.match(navbar, /className="pip-goo-sheet" onAnimationEnd/, "и тело листа, которое снимает себя по концу налива");
-  assert.match(
-    navbar,
-    /<div className="container">\s*<div className="relative">\s*<div className="pip-goo-sheet"/,
-    "тело листа лежит в том же контейнере, что и лист: шов не съезжает",
+  // Владелец (итерация 35): «кнопки фисташкового цвета должны просто темнеть,
+  // а не меняться на тот цвет, что предлагался раньше». Прежняя ступень
+  // #c4e8a8 была насыщеннее акцента и читалась сменой цвета.
+  assert.match(tokens, /--pip-accent-signal: #dcf4ca/, "заливка — фисташка");
+  assert.match(tokens, /--pip-accent-signal-strong: #bfd6ad/, "наведение — та же фисташка темнее");
+  assert.doesNotMatch(
+    tokens.slice(tokens.indexOf("--pip-pistachio:"), tokens.indexOf("--pip-ink-on-accent:")),
+    /#e2e200|#ffff01/i,
+    "жёлтого наведения в палитре нет",
   );
-  assert.match(
-    glass,
-    /\.pip-goo \{[\s\S]{0,320}height: calc\(var\(--pip-header-height, 4rem\) \+ var\(--pip-mega-height, 0px\)\)/,
-    "масса считается от шапки и высоты листа",
-  );
-  for (const part of ["pip-goo-bar", "pip-goo-sheet"]) {
-    assert.match(
-      glass,
-      new RegExp(`\\.${part} \\{[\\s\\S]{0,320}rgb\\(var\\(--pip-glass-tint\\) \\/ var\\(--pip-glass-alpha-strong\\)\\)`),
-      `${part} того же тона, что стекло: третьего цвета нет`,
-    );
+  for (const variant of ["default", "primary", "cta"]) {
+    const match = variants.match(new RegExp(`\\b${variant}:\\s*"([^"]*)"`));
+    assert.ok(match, `не найден вариант ${variant}`);
+    assert.match(match[1], /hover:bg-brand-signal-strong/, `${variant}: наведение темнит заливку`);
   }
-
-  // Высота листа приходит из раскладки, а не из магического числа.
-  assert.match(navbar, /const sheetRef = useRef<HTMLDivElement \| null>\(null\)/, "лист измеряется ссылкой");
-  assert.match(navbar, /new ResizeObserver/, "высоту отдаёт ResizeObserver");
-  assert.match(navbar, /"--pip-mega-height": `\$\{sheetHeight\}px`/, "масса получает высоту листа");
-  assert.match(navbar, /onAnimationEnd=\{\(\) => setGooVisible\(false\)\}/, "массу снимает конец её анимации");
-  assert.match(navbar, /setGooVisible\(false\), 900/, "и страховочный таймер, если анимации отключены");
-
-  // Пока масса видна, стекло погашено: два полупрозрачных тона не складываются.
-  assert.match(navbar, /data-visible=\{gooVisible \? "true" : "false"\}/, "видимость массы — атрибут");
-  assert.match(navbar, /data-goo=\{gooVisible \? "true" : "false"\}/, "состояние стекла — атрибут листа");
   assert.match(
-    glass,
-    /\.pip-mega\[data-goo="true"\] \.pip-mega-sheet,[\s\S]{0,120}\.pip-mega\[data-goo="true"\] \.pip-mega-body \{\s*opacity: 0;/,
-    "на время налива стекло листа погашено",
+    variants.slice(variants.indexOf("headerButtonVariants"), variants.indexOf("defaultVariants", variants.indexOf("headerButtonVariants"))),
+    /hover:bg-brand-signal-strong/,
+    "кнопка шапки темнеет так же",
   );
-
-  // Налив — анимация: она стартует вместе со слоем и отыгрывает целиком.
-  assert.match(glass, /\.pip-goo-sheet \{[\s\S]{0,600}transform: scaleX\(0\.94\) scaleY\(0\)/, "в покое тело стянуто");
-  assert.match(glass, /animation: pip-goo-pour 320ms var\(--pip-motion-jelly\) both/, "налив идёт по пружинной кривой");
-  assert.match(
-    glass,
-    /\.pip-goo\[data-pour="true"\] \.pip-goo-sheet \{\s*\/\*[\s\S]{0,300}animation: pip-goo-pour/,
-    "налив держится на конечной форме, пока виден слой: иначе тело схлопывается",
-  );
-  assert.match(
-    glass,
-    /\.pip-goo \{[\s\S]{0,600}opacity 200ms ease-out,[\s\S]{0,80}visibility 0s linear 200ms/,
-    "масса уходит плавно, вместе с проявлением стекла",
-  );
-  assert.match(
-    glass,
-    /\.pip-mega-collar \{[\s\S]{0,400}backdrop-filter: blur\(var\(--pip-glass-blur\)\) saturate\(var\(--pip-glass-saturate\)\)/,
-    "воротник растирает шов тем же размытием",
-  );
-  assert.match(
-    glass,
-    /@keyframes pip-goo-pour \{\s*0% \{\s*transform: scaleX\(0\.94\) scaleY\(0\)/,
-    "тело выходит уже и вытягивается",
-  );
-  assert.match(glass, /animation: pip-goo-drain 200ms var\(--pip-motion-hover\) both/, "втягивание короче налива");
-  assert.match(navbar, /data-pour=\{megaOpen \? "true" : "false"\}/, "направление налива — атрибут");
-
-  // Запасные режимы: без движения масса не нужна вовсе.
-  assert.match(
-    glass,
-    /@media \(prefers-reduced-motion: reduce\) \{\s*\.pip-goo \{\s*display: none;/,
-    "при reduce масса выключена: сразу стекло",
-  );
-  assert.match(glass, /prefers-reduced-transparency: reduce[\s\S]{0,600}\.pip-mega-sheet/, "без прозрачности лист становится плотным");
 });
 
 test("виджет журнала в шапке — спокойный блок без автолистания", () => {
   const news = read("components/site/header-news.tsx");
-  assert.doesNotMatch(news, /setInterval|DURATION|animationPlayState/, "автолистания нет");
+  // Таймер есть, но он двигает только возраст материала: сам список не
+  // перелистывается и не меняется под курсором.
+  assert.doesNotMatch(news, /setIndex|activeIndex|DURATION|animationPlayState/, "автолистания нет");
+  assert.match(news, /NEWS_TIMER_INTERVAL_MS/, "отсчёт времени идёт по таймеру");
   assert.doesNotMatch(news, /HazeSurface|hazeglow/, "у виджета нет анимированного поля");
   assert.match(news, /divide-y/, "строки разделены волосяными линиями");
   assert.match(news, /slice\(0, 3\)/, "показывается не больше трёх материалов");

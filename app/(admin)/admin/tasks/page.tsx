@@ -6,7 +6,7 @@ import {
   ChevronLeft,
   ChevronRight,
   Plus,
-} from "lucide-react";
+} from "@/components/ui/icons";
 
 import { AdminSheet } from "@/components/admin/shell/admin-sheet";
 import { TaskBoard } from "@/components/admin/tasks/task-board";
@@ -253,8 +253,12 @@ export default async function AdminTasksPage({
                 <span
                   key={day}
                   className={`py-1 text-center text-[10px] tracking-[0.06em] uppercase ${
+                    /*
+                     * Выходные — не «отключённые» дни: подпись обязана
+                     * читаться (45–60 % тона давали контраст 3.1:1).
+                     */
                     index > 4
-                      ? "text-on-surface-variant/60"
+                      ? "text-on-surface-variant/80"
                       : "text-on-surface-variant"
                   }`}
                 >
@@ -284,7 +288,7 @@ export default async function AdminTasksPage({
                             ? "bg-[var(--admin-violet)] font-medium text-white"
                             : cell.inMonth
                               ? "text-white/85 hover:bg-on-surface/12 hover:text-white"
-                              : "text-on-surface-variant/45 hover:text-white/70"
+                              : "text-on-surface-variant/80 hover:text-white"
                         }`}
                       >
                         {cell.day}

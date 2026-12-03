@@ -55,9 +55,9 @@ export async function Footer() {
   ];
 
   const social = [
-    { name: "VK", href: settings.vkUrl ?? "https://vk.com/plusinplus" },
-    { name: "Telegram", href: settings.telegramUrl ?? "https://t.me/plusinplus" },
-    { name: "YouTube", href: settings.youtubeUrl ?? "https://www.youtube.com/@plusinplus" },
+    { name: "VK", href: settings.vkUrl ?? "https://vk.com/plusinplus", brand: "vk" as const },
+    { name: "Telegram", href: settings.telegramUrl ?? "https://t.me/plusinplus", brand: "telegram" as const },
+    { name: "YouTube", href: settings.youtubeUrl ?? "https://www.youtube.com/@plusinplus", brand: "youtube" as const },
   ].filter((item) => Boolean(item.href));
 
   return (
@@ -70,6 +70,7 @@ export async function Footer() {
       copyright={t("copyrightLine", { year: new Date().getFullYear() })}
       backToTopLabel={t("backToTop")}
       navLabel={t("footerNavigation")}
+      socialLabel={t("socnet")}
     />
   );
 }

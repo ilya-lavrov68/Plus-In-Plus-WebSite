@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { useRouter } from "next/navigation";
-import { CornerDownLeft, Plus, Search } from "lucide-react";
+import { CornerDownLeft, Plus, Search } from "@/components/ui/icons";
 
 import { cn } from "@/lib/utils";
 

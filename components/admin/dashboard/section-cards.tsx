@@ -1,4 +1,4 @@
-import { ArrowDownRight, ArrowRight, ArrowUpRight } from "lucide-react";
+import { ArrowDownRight, ArrowRight, ArrowUpRight } from "@/components/ui/icons";
 
 import { cn } from "@/lib/utils";
 
@@ -34,14 +34,18 @@ export function SectionCards({ cards }: { cards: SectionCardMetric[] }) {
   return (
     <div className="admin-kpi">
       {cards.map((card) => {
-        const Icon = TREND_ICONS[card.direction];
+        /*
+         * Стрелка — признак тренда. У плоских карточек в правой колонке стоит
+         * период («30 дней»), и стрелка читалась как «рост на 30 дней».
+         */
+        const Icon = card.direction === "flat" ? null : TREND_ICONS[card.direction];
         return (
           <article
             key={card.label}
             className="admin-card flex flex-col gap-3 p-4"
           >
             <div className="flex items-start justify-between gap-3">
-              <p className="font-mono text-[11px] leading-tight tracking-[0.12em] uppercase text-white/45">
+              <p className="font-mono text-[11px] leading-tight tracking-[0.12em] uppercase text-white/50">
                 {card.label}
               </p>
               <span
@@ -52,7 +56,7 @@ export function SectionCards({ cards }: { cards: SectionCardMetric[] }) {
                   card.direction === "flat" && "text-on-surface-variant",
                 )}
               >
-                <Icon className="size-3.5" aria-hidden="true" />
+                {Icon ? <Icon className="size-3.5" aria-hidden="true" /> : null}
                 {card.delta}
               </span>
             </div>
@@ -63,7 +67,7 @@ export function SectionCards({ cards }: { cards: SectionCardMetric[] }) {
 
             <div className="mt-auto flex flex-col gap-0.5 text-[11px] leading-snug">
               <p className="line-clamp-2 text-on-surface-variant">{card.hint}</p>
-              <p className="line-clamp-2 text-on-surface-variant/70">{card.footer}</p>
+              <p className="line-clamp-2 text-on-surface-variant/85">{card.footer}</p>
             </div>
           </article>
         );

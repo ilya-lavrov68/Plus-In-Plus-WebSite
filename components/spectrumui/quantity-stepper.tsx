@@ -9,7 +9,7 @@
  * Works controlled or uncontrolled, honors prefers-reduced-motion, and is a
  * full keyboard-operable ARIA spinbutton.
  *
- * Dependencies: framer-motion, lucide-react, @/lib/utils
+ * Dependencies: framer-motion, @/components/ui/icons, @/lib/utils
  *
  * @example
  * <QuantityStepper defaultValue={1} min={1} max={10} onValueChange={(qty) => update(qty)} />
@@ -24,7 +24,7 @@ import {
   useAnimationControls,
   useReducedMotion,
 } from "motion/react"
-import { Minus, Plus } from "lucide-react"
+import { Minus, Plus } from "@/components/ui/icons"
 import { cn } from "@/lib/utils"
 
 // ─── Types ───────────────────────────────────────────────────────────────────

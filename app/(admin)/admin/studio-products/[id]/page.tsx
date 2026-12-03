@@ -94,7 +94,7 @@ export default async function EditStudioProductPage({
         </div>
       </section>
 
-      <StudioProductForm t={t} action={saveStudioProductAction} product={product} />
+      <StudioProductForm t={t} action={saveStudioProductAction} product={product} locale={locale} />
     </div>
   );
 }

@@ -59,6 +59,8 @@ Module._load = function (name, parent, isMain) {
   if (name === "@/lib/seo") {
     return {
       SITE_URL: new URL("https://example.test"),
+      // robots.ts читает адрес на запросе, поэтому двойник отдаёт и функцию.
+      resolveSiteUrl: () => new URL("https://example.test"),
       absoluteUrl: (value) => new URL(value, "https://example.test").toString(),
       createPageMetadata: (options) => ({
         title: options.title,

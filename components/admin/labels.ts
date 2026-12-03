@@ -103,6 +103,14 @@ export function adminLabels(locale: RequestLocale) {
         visitors: ru ? "Посетители" : "Visitors",
         period: ru ? "Период" : "Period",
         empty: ru ? "Пока нет данных" : "No data yet",
+      /*
+       * Пустая шторка объясняет, что произойдёт дальше, вместо трёх подряд
+       * «Пока нет данных» под заголовками «Заказы по статусам», «Источники»
+       * и «Устройства».
+       */
+      statusEmptyHint: ru
+        ? "Заказов пока нет. Как только клиент отправит заявку, она появится здесь: разбивка по статусам, источники переходов и устройства."
+        : "No orders yet. As soon as a customer sends a request it appears here: status breakdown, traffic sources and devices.",
       },
       trend: {
         up: ru ? "рост" : "up",
@@ -258,6 +266,7 @@ export function adminLabels(locale: RequestLocale) {
         : "Orders, revenue and traffic over the last 30 days.",
       queue: ru ? "В очереди" : "In queue",
       queueHint: ru ? "Заявки и заказы без финального статуса" : "Requests and orders not yet finished",
+      paidHint: ru ? "Оплаченные заказы за 30 дней" : "Paid orders in the last 30 days",
       revenue: ru ? "Выручка" : "Revenue",
       revenueHint: ru ? "Оплачено и в работе" : "Paid and in progress",
       paidOrders: ru ? "Оплаченных заказов" : "Paid orders",
@@ -284,6 +293,14 @@ export function adminLabels(locale: RequestLocale) {
       allOrders: ru ? "Все заказы" : "All orders",
       contentTitle: ru ? "Контент" : "Content",
       empty: ru ? "Пока нет данных" : "No data yet",
+      /*
+       * Пустая шторка объясняет, что произойдёт дальше, вместо трёх подряд
+       * «Пока нет данных» под заголовками «Заказы по статусам», «Источники»
+       * и «Устройства».
+       */
+      statusEmptyHint: ru
+        ? "Заказов пока нет. Как только клиент отправит заявку, она появится здесь: разбивка по статусам, источники переходов и устройства."
+        : "No orders yet. As soon as a customer sends a request it appears here: status breakdown, traffic sources and devices.",
     },
     table: {
       order: ru ? "Заказ" : "Order",
@@ -677,9 +694,13 @@ export function adminLabels(locale: RequestLocale) {
       downloadsHint: ru
         ? "Три вида загрузки: архив с кодом, одиночные файлы и установщики под платформы. Строка — это один файл, поля разделяются |. При синхронизации всё заполняется из последнего релиза, а архив кода GitHub отдаёт всегда."
         : "Three kinds of download: source archive, single files and per-platform installers. One line is one file, fields separated by |. Sync fills installers from the latest release; GitHub always provides the source archive.",
-      downloadsSource: ru ? "Архив с кодом: формат | ссылка" : "Source archive: format | link",
-      downloadsFiles: ru ? "Файлы: формат | ссылка" : "Files: format | link",
-      downloadsInstallers: ru ? "Установщики: платформа | формат | ссылка" : "Installers: platform | format | link",
+      downloadsSource: ru
+        ? "Архив с кодом: формат | ссылка | размер"
+        : "Source archive: format | link | size",
+      downloadsFiles: ru ? "Файлы: формат | ссылка | размер" : "Files: format | link | size",
+      downloadsInstallers: ru
+        ? "Приложение: платформа | формат | ссылка | размер"
+        : "Application: platform | format | link | size",
       pagePath: ru ? "Свой адрес страницы" : "Custom page path",
       pagePathHint: ru
         ? "Пусто — продукт живёт по шаблону /products/<slug>. Если у продукта уже есть своя страница (например /line-launcher), укажите её."

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight } from "@/components/ui/icons";
 
 import { ProcessBand, type ProcessBandStep } from "@/components/site/process-band";
 import { SectionHead } from "@/components/site/section-head";

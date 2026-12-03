@@ -1,11 +1,13 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Check, Cookie, Settings, X } from "lucide-react";
+import Link from "next/link";
+import { Check, Cookie, Settings, X } from "@/components/ui/icons";
 import { useTranslations } from "next-intl";
 
 import { Button } from "@/components/ui/button";
 import {
+  CONSENT_REOPEN_EVENT,
   readConsent,
   writeConsent,
   type ConsentPreferences,
@@ -34,8 +36,25 @@ export function CookieBanner() {
   const [preferences, setPreferences] = useState<ConsentPreferences>(DEFAULT_PREFERENCES);
 
   useEffect(() => {
-    // Согласие уже есть — баннер не показываем никогда.
-    if (readConsent()) return;
+    // Согласие уже есть — баннер не показываем никогда, пока посетитель сам
+    // не попросит открыть настройки снова.
+    if (readConsent()) {
+      const reopen = () => {
+        const stored = readConsent();
+        if (stored) {
+          setPreferences({
+            necessary: true,
+            analytics: stored.analytics,
+            marketing: stored.marketing,
+            functional: stored.functional,
+          });
+        }
+        setShowDetails(true);
+        setIsVisible(true);
+      };
+      window.addEventListener(CONSENT_REOPEN_EVENT, reopen);
+      return () => window.removeEventListener(CONSENT_REOPEN_EVENT, reopen);
+    }
     // Небольшая задержка: страница сначала плавно открывается, баннер
     // появляется следом и не дёргает вёрстку.
     const timer = setTimeout(() => setIsVisible(true), 1000);
@@ -43,8 +62,10 @@ export function CookieBanner() {
   }, []);
 
   const acceptAll = () => {
-    writeConsent({ necessary: true, analytics: true, marketing: true, functional: true });
-    // Здесь можно инициализировать аналитику (например, Google Analytics).
+    // Сайт использует только аналитику посещений. Категорий «маркетинг» и
+    // «функциональные» в продукте нет, поэтому и согласия на них не просим:
+    // просить разрешение на обработку, которой не существует, — обман.
+    writeConsent({ necessary: true, analytics: true, marketing: false, functional: false });
     setIsVisible(false);
   };
 
@@ -68,9 +89,22 @@ export function CookieBanner() {
 
   const toggles: Array<{ key: keyof ConsentPreferences; label: string; description: string }> = [
     { key: "analytics", label: t("analytics"), description: t("analyticsDesc") },
-    { key: "marketing", label: t("marketing"), description: t("marketingDesc") },
-    { key: "functional", label: t("functional"), description: t("functionalDesc") },
   ];
+
+  /* Разметка ссылки одна на обе формулировки: короткую и полную. */
+  const cookieText = (key: "body" | "bodyShort") =>
+    t.rich(key, {
+      link: (chunks) => (
+        /* Link, а не <a>: переход в политику не должен перезагружать
+           страницу и терять открытую панель. */
+        <Link
+          href="/privacy"
+          className="underline underline-offset-4 transition-colors hover:text-foreground"
+        >
+          {chunks}
+        </Link>
+      ),
+    });
 
   return (
     <div
@@ -79,26 +113,30 @@ export function CookieBanner() {
       aria-label={t("title")}
       className="fixed inset-x-0 bottom-[var(--mobile-bottom-nav-clearance)] z-50 p-4 animate-in fade-in slide-in-from-bottom-6 duration-300 lg:bottom-0"
     >
-      <div className="glass-panel mx-auto max-w-4xl overflow-hidden rounded-xl bg-background/80 ">
+      {/*
+        На телефоне баннер был в треть экрана: p-6, кегль 14 и три кнопки в
+        столбик. Теперь он компактнее (p-4, кегль 12) и никогда не выше 78 %
+        экрана — остальное прокручивается внутри.
+      */}
+      <div className="glass-panel mx-auto max-h-[78svh] max-w-4xl overflow-y-auto rounded-xl bg-background/80 ">
         {/* Основная часть */}
-        <div className="p-6">
+        <div className="p-4 sm:p-6">
           <div className="flex items-start justify-between gap-4">
             <div className="min-w-0 flex-1">
-              <h3 className="mb-2 flex items-center gap-2 text-lg font-semibold">
-                <Cookie aria-hidden="true" className="h-6 w-6" />
+              <h3 className="mb-2 flex items-center gap-2 text-base font-semibold sm:text-lg">
+                <Cookie aria-hidden="true" className="size-5 shrink-0 sm:size-6" />
                 {t("title")}
               </h3>
-              <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-                {t.rich("body", {
-                  link: (chunks) => (
-                    <a
-                      href="/privacy"
-                      className="underline underline-offset-4 transition-colors hover:text-foreground"
-                    >
-                      {chunks}
-                    </a>
-                  ),
-                })}
+              {/*
+                На телефоне — короткая формулировка: полный абзац занимал семь
+                строк кегля 12 и растягивал баннер на треть экрана. Правовая
+                часть не потеряна: она в политике, ссылка рядом.
+              */}
+              <p className="mt-2 text-xs leading-relaxed text-muted-foreground sm:hidden">
+                {cookieText("bodyShort")}
+              </p>
+              <p className="mt-2 hidden text-sm leading-relaxed text-muted-foreground sm:block">
+                {cookieText("body")}
               </p>
             </div>
             {/* Крестик: баннер легко закрыть, не делая выбор. */}
@@ -112,15 +150,24 @@ export function CookieBanner() {
             </button>
           </div>
 
-          <div className="mt-4 flex flex-wrap gap-3">
-            <Button onClick={acceptAll}>{t("acceptAll")}</Button>
-            <Button onClick={rejectAll} variant="outline">
+          {/* На телефоне кнопки ниже на ступень, с планшета — прежние. */}
+          <div className="mt-3 flex flex-wrap items-center gap-2 sm:mt-4 sm:gap-3">
+            <Button size="sm" className="sm:h-10 sm:px-5 sm:text-sm" onClick={acceptAll}>
+              {t("acceptAll")}
+            </Button>
+            <Button
+              size="sm"
+              className="sm:h-10 sm:px-5 sm:text-sm"
+              onClick={rejectAll}
+              variant="outline"
+            >
               {t("rejectAll")}
             </Button>
             <Button
               onClick={() => setShowDetails((value) => !value)}
               variant="ghost"
-              className="gap-2"
+              size="sm"
+              className="gap-2 sm:h-10 sm:px-3.5 sm:text-sm"
               aria-expanded={showDetails}
             >
               <Settings aria-hidden="true" className="size-4" />
@@ -131,7 +178,7 @@ export function CookieBanner() {
 
         {/* Детальные настройки (раскрываются по «Настроить») */}
         {showDetails ? (
-          <div className="bg-muted/40 p-6">
+          <div className="bg-muted/40 p-4 sm:p-6">
             <h4 className="font-semibold">{t("preferencesTitle")}</h4>
 
             <div className="mt-4 space-y-4">

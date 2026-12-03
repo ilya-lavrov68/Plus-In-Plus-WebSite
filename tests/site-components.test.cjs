@@ -159,6 +159,11 @@ Module._load = function (name, parent, isMain) {
       CarouselNext: tag("button"),
     };
   }
+  if (name === "@/components/site/hero-haze") {
+    // Холст hazeglow — WebGL2 и браузер: в node-прогоне он заменяется пустым
+    // слоем, проверки самого пресета живут в `tests/hero-haze.test.cjs`.
+    return { HeroHaze: () => React.createElement("div", { "data-hero-haze": "stub" }) };
+  }
   if (name.startsWith("@/")) {
     name = path.resolve(__dirname, "..", name.slice(2));
   }
@@ -275,14 +280,14 @@ test("Hero138: утверждение на холсте, два действия
   assert.equal(view.root.findAllByType("figure").length, 1, "под первым экраном кадр продукта");
   assert.match(text, /Line Launcher/, "кадр подписан продуктом");
 
-  // Фон — один слой шейдера и ничего поверх него: CSS-поля и вуали больше нет.
+  // Фон — один слой света и ничего поверх него: пресет hazeglow без CSS-полей.
   const heroSource = fs.readFileSync(
     path.resolve(__dirname, "../components/blocks/hero138.tsx"),
     "utf8",
   );
-  assert.match(heroSource, /<AuroraLayer preset="hero"/, "у экрана свой пресет света");
-  assert.equal((heroSource.match(/<AuroraLayer/g) ?? []).length, 1, "фон первого экрана — один слой");
-  assert.doesNotMatch(heroSource, /GradientField|radial-gradient/, "CSS-поля и кругов нет");
+  assert.match(heroSource, /<HeroHaze\b/, "у экрана пресет hazeglow из генератора");
+  assert.equal((heroSource.match(/<HeroHaze\b/g) ?? []).length, 1, "фон первого экрана — один слой");
+  assert.doesNotMatch(heroSource, /GradientField|radial-gradient|AuroraLayer/, "CSS-поля и кругов нет");
   assert.equal(view.root.findAll((node) => node.props?.className?.includes?.("pip-glass")).length, 0, "стеклянных плашек нет");
   act(() => view.unmount());
 });
@@ -748,17 +753,27 @@ test("MobileBottomNav renders four touch targets and animates individual SVG ico
   );
   assert.doesNotMatch(String(activeIcon.props.className), /animate-mobile-nav-plaque/);
 
+  // Знак вкладки — пара «спокойный / выбранный»: две формы одного веса.
   const serviceIcon = services.findByProps({ "data-icon": "services" });
   assert.match(serviceIcon.props.className, /is-active/);
-  const serviceTiles = serviceIcon.findAllByType("rect");
-  assert.equal(serviceTiles.length, 4);
-  for (const tile of serviceTiles) {
-    assert.match(tile.props.className, /mobile-nav-animate-bottom/);
-  }
-  assert.ok(
-    serviceTiles.some((tile) => String(tile.props.className).includes("mobile-nav-delay-3")),
-    "The services tiles must have a staggered sequence",
+  const serviceLayers = serviceIcon
+    .findAllByType("svg")
+    .filter((node) => String(node.props.className).includes("mobile-nav-layer"));
+  assert.equal(serviceLayers.length, 2, "A tab stacks the idle and the active glyph");
+  assert.equal(
+    serviceLayers.filter((node) => String(node.props.className).includes("mobile-nav-layer-active")).length,
+    1,
+    "The selected tab must show exactly one active glyph",
   );
+  assert.ok(
+    serviceIcon
+      .findAllByType("span")
+      .some((node) => String(node.props.className).includes("mobile-nav-ripple")),
+    "The selected tab must keep the ripple that runs beside the wave",
+  );
+
+  const homeGlyph = home.findByProps({ "data-icon": "home" });
+  assert.equal(homeGlyph.props["data-nav-state"], "idle");
 
   const cart = links.find((link) => link.props.href === "/cart");
   assert.ok(textOf(cart).includes("99+"));
@@ -771,12 +786,6 @@ test("MobileBottomNav renders four touch targets and animates individual SVG ico
   // Заявка — документ, а не корзина: у иконки нет кружков-колёсиков.
   const requestIcon = cart.findByProps({ "data-icon": "request" });
   assert.equal(requestIcon.findAllByType("circle").length, 0);
-  assert.ok(
-    requestIcon
-      .findAllByType("path")
-      .some((path) => path.props.pathLength === 1 && String(path.props.className).includes("mobile-nav-animate-stroke")),
-    "The request contour must support stroke drawing",
-  );
 
   const menu = view.root.findByProps({ id: "mobile-menu-trigger" });
   assert.equal(menu.props["aria-expanded"], false);
@@ -784,13 +793,13 @@ test("MobileBottomNav renders four touch targets and animates individual SVG ico
   assert.equal(menu.props["aria-haspopup"], "dialog");
   const menuIcon = menu.findByProps({ "data-icon": "menu" });
   assert.doesNotMatch(menuIcon.props.className, /is-open/);
-  const menuLines = menuIcon.findAllByType("path");
-  assert.equal(menuLines.length, 3);
-  for (const line of menuLines) {
-    assert.match(line.props.className, /mobile-nav-menu-line/);
+  const menuBars = menuIcon.findAllByType("rect");
+  assert.equal(menuBars.length, 3, "The menu glyph is three filled bars");
+  for (const bar of menuBars) {
+    assert.match(bar.props.className, /mobile-nav-bar/);
   }
   for (const part of ["top", "middle", "bottom"]) {
-    assert.ok(menuLines.some((line) => String(line.props.className).includes("mobile-nav-menu-" + part)));
+    assert.ok(menuBars.some((bar) => String(bar.props.className).includes("mobile-nav-bar-" + part)));
   }
 
   act(() => menu.props.onClick());
@@ -812,12 +821,12 @@ test("MobileBottomNav renders four touch targets and animates individual SVG ico
   assert.equal(openMenu.props["aria-expanded"], true);
   const openIcon = openMenu.findByProps({ "data-icon": "menu" });
   assert.match(openIcon.props.className, /is-open/);
-  assert.equal(openIcon.findAllByType("path").length, 3, "The same three lines must morph into X");
+  assert.equal(openIcon.findAllByType("rect").length, 3, "The same three bars must morph into X");
 
   act(() => view.unmount());
 });
 
-test("mobile navigation animates SVG parts with reduced-motion safeguards", () => {
+test("mobile navigation morphs the glyph with a wave and reduced-motion safeguards", () => {
   const source = fs.readFileSync(
     path.resolve(__dirname, "../components/site/mobile-bottom-nav.tsx"),
     "utf8",
@@ -827,38 +836,37 @@ test("mobile navigation animates SVG parts with reduced-motion safeguards", () =
     "utf8",
   );
 
-  for (const className of [
-    "mobile-nav-animate-stroke",
-    "mobile-nav-animate-bottom",
-    "mobile-nav-menu-line",
-    "is-active",
-    "is-open",
-  ]) {
-    assert.ok(source.includes(className), "Missing SVG motion part: " + className);
+  // Знак меняет форму: у каждой вкладки пара Solar Bold.
+  for (const name of ["home:", "services:", "request:"]) {
+    assert.ok(source.includes(name), "Missing glyph pair for tab: " + name);
   }
-  assert.ok(source.includes("pathLength={1}"), "Drawable paths must use normalized lengths");
+  assert.match(source, /GLYPHS: Record<MobileNavigationIcon, NavGlyphPair>/);
+
+  // Волна: шум и смещение пикселей, запуск по команде.
+  assert.match(source, /<feTurbulence/, "The wave must bend the shape with noise");
+  assert.match(source, /<feDisplacementMap/, "The wave must displace pixels, not just move the layer");
+  assert.match(source, /begin="indefinite"/, "The wave animation must wait for the trigger");
+  assert.equal(
+    (source.match(/beginElement\?\.\(\)/g) || []).length >= 1,
+    true,
+    "The wave must start on activation",
+  );
+  assert.match(source, /prefers-reduced-motion: reduce/, "Motion must respect the system setting");
   assert.doesNotMatch(
     source,
     /requestAnimationFrame|setInterval|layoutId|animate-mobile-nav-(?:enter|plaque|badge)/,
     "Icon motion must not use JavaScript loops or the retired panel animations",
   );
 
-  for (const name of ["mobile-nav-stroke-in", "mobile-nav-part-from-bottom"]) {
-    assert.match(globals, new RegExp(`@keyframes ${name} \\{`));
-  }
-  const keyframes = globals.match(
-    /@keyframes mobile-nav-stroke-in[\s\S]*?(?=@keyframes accordion-down)/,
-  )?.[0];
-  assert.ok(keyframes, "Mobile icon keyframes must stay grouped");
-  assert.match(keyframes, /opacity:/);
-  assert.match(keyframes, /translate3d/);
-  assert.match(keyframes, /stroke-dashoffset/);
-  assert.doesNotMatch(keyframes, /scale\(|zoom/);
-  assert.match(globals, /\.mobile-nav-icon\.is-active > \.mobile-nav-animate-stroke/);
+  assert.match(globals, /@keyframes mobile-nav-morph-in \{/);
+  assert.match(globals, /@keyframes mobile-nav-ripple \{/);
+  assert.match(globals, /\.mobile-nav-glyph\.is-morphing \.mobile-nav-layer-active \{[\s\S]*?url\(#pip-nav-wave\)/);
   assert.match(globals, /@media \(prefers-reduced-motion: no-preference\)/);
   assert.match(globals, /@media \(prefers-reduced-motion: reduce\)/);
   assert.match(globals, /rotate\(45deg\)/);
   assert.match(globals, /rotate\(-45deg\)/);
+  // Старая штриховая анимация ушла вместе с линейными знаками.
+  assert.doesNotMatch(globals, /mobile-nav-stroke-in|mobile-nav-part-from-bottom/);
 });
 
 test("Navbar10 shares one cart request between desktop and mobile navigation", async () => {
@@ -1580,8 +1588,8 @@ test("CookieBanner asks once, remembers the choice, and reveals detailed prefere
     await sleep(1300);
   });
   const labels = buttons(view).map(buttonText);
-  assert.ok(labels.includes("🍪 We use cookies") || textOf(view.root).includes("We use cookies"), "banner title missing");
-  for (const action of ["Accept all", "Reject all", "Customize"]) {
+  assert.ok(labels.includes("Cookies and analytics") || textOf(view.root).includes("Cookies and analytics"), "banner title missing");
+  for (const action of ["Allow analytics", "Necessary only", "Customize"]) {
     assert.ok(labels.includes(action), `missing action: ${action}`);
   }
 
@@ -1590,17 +1598,17 @@ test("CookieBanner asks once, remembers the choice, and reveals detailed prefere
     buttons(view).find((button) => buttonText(button) === "Customize").props.onClick();
   });
   let text = textOf(view.root);
-  for (const section of ["Cookie preferences", "Necessary cookies", "Analytics cookies", "Marketing cookies", "Functional cookies", "Always on", "Save preferences"]) {
+  // В настройках ровно те категории, которые сайт действительно использует:
+  // технические cookie и аналитика. Разрешений на несуществующий маркетинг нет.
+  for (const section of ["Cookie preferences", "Technical cookies", "Visit analytics", "Always on", "Save preferences"]) {
     assert.ok(text.includes(section), `missing preferences section: ${section}`);
   }
 
   // 4. Переключаем аналитику и сохраняем: в localStorage попадает выбор.
   const switches = buttons(view).filter((button) => button.props.role === "switch");
-  assert.equal(switches.length, 3, "expected three toggle switches");
+  assert.equal(switches.length, 1, "only analytics has a toggle");
   act(() => {
     switches[0].props.onClick(); // analytics on
-    switches[1].props.onClick(); // marketing on, вернём обратно
-    switches[1].props.onClick();
   });
   act(() => {
     buttons(view).find((button) => buttonText(button) === "Save preferences").props.onClick();
@@ -1624,7 +1632,7 @@ test("CookieBanner asks once, remembers the choice, and reveals detailed prefere
   assert.ok(!secondVisit.root.findAllByType("button").length, "banner must not reappear after consent");
   act(() => secondVisit.unmount());
 
-  // 6. «Accept all» включает все категории и закрывает баннер.
+  // 6. «Allow analytics» включает аналитику и закрывает баннер.
   storage.delete("cookie-consent");
   let third;
   act(() => {
@@ -1634,12 +1642,13 @@ test("CookieBanner asks once, remembers the choice, and reveals detailed prefere
     await sleep(1300);
   });
   act(() => {
-    buttons(third).find((button) => buttonText(button) === "Accept all").props.onClick();
+    buttons(third).find((button) => buttonText(button) === "Allow analytics").props.onClick();
   });
   const accepted = JSON.parse(storage.get("cookie-consent"));
   assert.equal(accepted.analytics, true);
-  assert.equal(accepted.marketing, true);
-  assert.equal(accepted.functional, true);
+  // Маркетинговых и функциональных категорий в продукте нет — согласие на них не выдаётся.
+  assert.equal(accepted.marketing, false);
+  assert.equal(accepted.functional, false);
   assert.ok(!third.root.findAllByType("button").length, "banner must close after accept all");
   act(() => third.unmount());
   act(() => view.unmount());

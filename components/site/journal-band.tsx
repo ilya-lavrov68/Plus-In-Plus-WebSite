@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight, ArrowUpRight } from "lucide-react";
+import { ArrowRight, ArrowUpRight } from "@/components/ui/icons";
 
 import { SectionHead } from "@/components/site/section-head";
 import type { CatalogBlogPost } from "@/lib/studio-catalog";

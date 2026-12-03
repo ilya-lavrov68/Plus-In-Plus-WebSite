@@ -132,14 +132,35 @@ test("загрузка — матрица «платформа × формат»
   assert.equal(sourceRef(null, "main"), "heads/main");
 
   // Форма админки: три вида загрузки в трёх полях — их нельзя перепутать.
-  const form = read("components/admin/studio-product-form.tsx");
+  // Поля сборок переехали в отдельный блок с превью, имена полей те же.
+  const fields = read("components/admin/studio-downloads-field.tsx");
   for (const field of ["downloadsSource", "downloadsFiles", "downloadsInstallers"]) {
-    assert.match(form, new RegExp(`name="${field}"`), `в админке есть поле ${field}`);
+    assert.match(fields, new RegExp(`name: "${field}"`), `в админке есть поле ${field}`);
   }
   const view = read("components/site/product-downloads.tsx");
   assert.match(view, /groupDownloads\(downloads\)/, "панель группирует сборки по видам");
-  assert.match(view, /source: \{ ru: "Архив с кодом"/, "архив кода подписан отдельно");
+  assert.match(view, /source: \{[\s\S]{0,200}Архив с кодом/, "архив кода подписан отдельно");
   assert.match(read("components/site/line-launcher-view.tsx"), /ProductDownloads/, "страница лаунчера берёт загрузки из админки");
+  assert.match(read("components/site/product-template-view.tsx"), /ProductDownloads/, "шаблон страницы продукта тоже");
+
+  // Панель — выбор, а не список ссылок: вкладки видов, чипы платформ, кнопки.
+  assert.match(view, /role="tablist"/, "вид загрузки выбирается вкладкой");
+  assert.match(view, /role="tabpanel"/, "у вкладок есть панель");
+  assert.match(view, /PlatformIcon/, "у платформы своя марка");
+  assert.match(view, /<Button size="lg" asChild>/, "скачивание — кнопка системы, а не подчёркнутая ссылка");
+  assert.doesNotMatch(view, /underline/, "подчёркивания в блоке загрузки нет");
+
+  // Живое превью в админке собирается тем же компонентом и тем же разбором.
+  const preview = read("components/admin/studio-downloads-field.tsx");
+  assert.match(preview, /<ProductDownloads/, "превью — тот же блок, что на сайте");
+  assert.match(preview, /parseDownloadFields/, "превью разбирает строки общим модулем");
+  assert.match(preview, /downloadsSource|name="downloadsSource"|downloadsSource,/, "поле архива на месте");
+  assert.match(read("components/admin/studio-product-form.tsx"), /<StudioDownloadsField/, "форма подключает блок сборок");
+
+  // Разбор строк общий: действие админки не дублирует парсер.
+  const action = read("app/(admin)/admin/studio-products/actions.ts");
+  assert.match(action, /parseDownloadFields/, "действие разбирает строки общим модулем");
+  assert.doesNotMatch(action, /function parseDownloads/, "своего парсера в действии больше нет");
 });
 
 test("главная: первый экран с одной фразой и блок продукта из админки", () => {

@@ -64,23 +64,21 @@
     "request": "Request"
   },
   "cookies": {
-    "title": "We use cookies",
-    "body": "We use cookies to improve your experience, analyze site traffic, and personalize content. By clicking \"Accept all\", you consent to our use of cookies. Read our <link>Privacy Policy</link>.",
-    "acceptAll": "Accept all",
-    "rejectAll": "Reject all",
+    "title": "Cookies and analytics",
+    "body": "Technical cookies keep you signed in and the site running. Visit analytics is enabled only with your consent and is never linked to your account. Read more in the <link>privacy policy</link>.",
+    "bodyShort": "Technical cookies keep the site running; analytics only with your consent. Read more in the <link>privacy policy</link>.",
+    "acceptAll": "Allow analytics",
+    "rejectAll": "Necessary only",
     "customize": "Customize",
     "close": "Close",
     "preferencesTitle": "Cookie preferences",
     "save": "Save preferences",
-    "necessary": "Necessary cookies",
-    "necessaryDesc": "Required for the website to function properly",
+    "necessary": "Technical cookies",
+    "necessaryDesc": "Sign-in session and request forgery protection. The site cannot work without them.",
     "alwaysOn": "Always on",
-    "analytics": "Analytics cookies",
-    "analyticsDesc": "Help us understand how visitors interact with the website",
-    "marketing": "Marketing cookies",
-    "marketingDesc": "Used to deliver relevant advertisements",
-    "functional": "Functional cookies",
-    "functionalDesc": "Enable enhanced functionality and personalization"
+    "analytics": "Visit analytics",
+    "analyticsDesc": "Anonymised page views: path, referrer, duration. No name, no email.",
+    "settingsLink": "Cookie settings"
   },
   "header": {
     "forPlay": "FOR PLAY",
@@ -114,7 +112,8 @@
     "menuSections": "Sections",
     "read": "Read",
     "prevPost": "previous article",
-    "nextPost": "next article"
+    "nextPost": "next article",
+    "journalFresh": "Latest"
   },
   "announcement": {
     "message": "Plus In Plus — A next-generation design studio",
@@ -394,7 +393,7 @@
     "userAgreement": "User Agreement",
     "offer": "Offer",
     "servers": "Servers",
-    "socnet": "Socnet",
+    "socnet": "Social",
     "aboutPip": "About PIP",
     "account": "Account",
     "collaboration": "Collaboration",
@@ -634,7 +633,25 @@
     "supportTitle": "Need a human?",
     "supportBody": "Write to us — we answer during business hours.",
     "supportAction": "Write to the studio",
-    "passwordTitle": "Password"
+    "passwordTitle": "Password",
+    "navPrivacy": "My data",
+    "privacyTitle": "My data",
+    "privacyLead": "A copy of what we store about me, plus account deletion. Both without writing to support.",
+    "privacyExportTitle": "Download a copy",
+    "privacyExportLead": "Profile, orders, invoices and activity history in one JSON file. Passwords, recovery codes and secrets are never included.",
+    "privacyExportAction": "Download JSON",
+    "privacyExporting": "Preparing the file…",
+    "privacyExportFailedClient": "The browser could not save the file. Please try again.",
+    "privacyDeleteTitle": "Delete account",
+    "privacyDeleteLead": "The account is anonymised: name, email, password, second factor and cart are removed for good. Orders stay with the studio for accounting, without your data. This cannot be undone.",
+    "privacyStaffNote": "You are signed in as staff — such accounts are deleted by another employee in the admin panel, so the studio never loses access.",
+    "privacyDeleteAction": "Start deletion",
+    "privacyDeletePassword": "Password",
+    "privacyDeleteWord": "Type {word} to confirm",
+    "privacyDeleteConfirm": "Delete permanently",
+    "privacyDeleting": "Deleting…",
+    "privacyCancel": "Cancel",
+    "privacyDeleteFailedClient": "Could not delete the account. Please try again later."
   },
   "admin": {
     "brand": "Plus In Plus — Admin",
@@ -1296,7 +1313,15 @@
     "mfaSetupFailed": "Could not set up two-factor authentication. Please try again.",
     "passkeyUnavailable": "Passkeys are unavailable. Check HTTPS and the domain configuration.",
     "passkeyFailed": "Could not verify the passkey. Please try again.",
-    "staffMfaRequired": "Staff cannot remove their last second factor."
+    "staffMfaRequired": "Staff cannot remove their last second factor.",
+    "tooManyRequests": "Too many attempts. Try again later.",
+    "privacyLoginRequired": "Sign in to manage your data.",
+    "privacyExportFailed": "Could not build the export. Please try again.",
+    "privacyDeleteFailed": "Could not delete the account. Try later or contact the studio.",
+    "privacyStaffAccount": "A staff account is removed by another employee in the admin panel.",
+    "privacyConfirmationMismatch": "Type DELETE to confirm.",
+    "privacyPasswordRequired": "A password is required. If your account has none, contact the studio.",
+    "privacyPasswordIncorrect": "The password did not match."
   },
   "payment": {
     "alreadyPaidBody": "The confirmation arrived after you left the payment page. The order is marked as paid.",

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { XCircle } from "lucide-react";
+import { XCircle } from "@/components/ui/icons";
 
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";

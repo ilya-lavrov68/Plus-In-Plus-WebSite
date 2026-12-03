@@ -406,6 +406,8 @@ export default async function DesignSystemPage() {
         <div className="relative mt-12 overflow-hidden rounded-2xl">
           <SiteHeader
             className="pip-header--static"
+            /* Демо-шапка живёт рядом с настоящей: у навигаций разные имена. */
+            navLabel={t("Навигация примера", "Example navigation")}
             /* Демонстрация: шапка стоит в потоке страницы, а не поверх неё. */
             logo={<span className="pip-type-title">PLUS</span>}
             nav={[

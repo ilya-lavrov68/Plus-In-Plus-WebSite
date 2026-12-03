@@ -3,7 +3,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { useLinkStatus } from "next/link";
-import { Search, X } from "lucide-react";
+import { Search, X } from "@/components/ui/icons";
 
 import { AdminSubmit } from "@/components/admin/pending";
 import { cn } from "@/lib/utils";
@@ -84,7 +84,7 @@ function ListRowContent({ entry, active }: { entry: ListEntry; active: boolean }
                     </span>
                     {entry.inset ? (
                       <span className="mt-1 flex items-center gap-1.5 text-[11px] text-on-surface-variant">
-                        <span className="shrink-0 font-mono text-[10px] tracking-[0.08em] uppercase text-white/45">
+                        <span className="shrink-0 font-mono text-[10px] tracking-[0.08em] uppercase text-white/50">
                           {entry.inset.label}
                         </span>
                         <span className="min-w-0 truncate">{entry.inset.text}</span>
@@ -130,6 +130,7 @@ export function ListColumn({
   activeId,
   emptyLabel,
   bulk,
+  className,
 }: {
   heading: string;
   searchPlaceholder: string;
@@ -139,6 +140,8 @@ export function ListColumn({
   activeId?: string;
   emptyLabel: string;
   bulk?: ListBulk;
+  /** Дополнительные классы колонки: например, скрытие на телефоне. */
+  className?: string;
 }) {
   const [query, setQuery] = React.useState("");
   // Отмеченные строки. Список короткий, поэтому массив id дешевле Map.
@@ -153,7 +156,12 @@ export function ListColumn({
     : entries;
 
   return (
-    <aside className="admin-column mx-2.5 my-2.5 flex max-h-[52svh] overflow-hidden max-lg:w-auto lg:mr-0 lg:max-h-[calc(100svh-3.5rem)]">
+    <aside
+      className={cn(
+        "admin-column mx-2.5 my-2.5 flex max-h-[52svh] overflow-hidden max-lg:w-auto lg:mr-0 lg:max-h-[calc(100svh-3.5rem)]",
+        className,
+      )}
+    >
       <div className="flex items-center justify-between px-4 pt-4">
         <h2 className="text-sm font-medium text-white">{heading}</h2>
         <span className="text-[11px] tabular-nums text-on-surface-variant">{entries.length}</span>

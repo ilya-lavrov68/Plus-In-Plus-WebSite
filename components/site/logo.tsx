@@ -24,7 +24,12 @@ export function BrandMark({
     <span className="inline-flex items-center justify-center">
       <img
         src="/assets/logos/lnpip.svg"
-        alt={label ?? "Plus In Plus"}
+        /*
+         * Имя знака живёт в sr-only строке ниже. Если продублировать его ещё и
+         * в alt, скринридер прочитает «Plus In Plus» дважды (axe:
+         * image-redundant-alt). Без подписи знак остаётся самостоятельным.
+         */
+        alt={label ? "" : "Plus In Plus"}
         width={54}
         height={42}
         className={cn(
@@ -46,7 +51,8 @@ export function WordmarkLogo({ className }: { className?: string }) {
     <span className="inline-flex items-center">
       <img
         src="/assets/logos/npip.svg"
-        alt="Plus In Plus"
+        /* Надпись уже нарисована внутри SVG, а имя читается из sr-only ниже. */
+        alt=""
         width={189}
         height={42}
         className={cn(
@@ -76,7 +82,8 @@ export function TsConnectLogo({
     <span className="inline-flex items-center justify-center">
       <img
         src={src}
-        alt="TS Connect"
+        /* Как и у фирменного знака: имя читается из sr-only, alt пустой. */
+        alt=""
         width={495}
         height={84}
         className={cn(
@@ -97,7 +104,7 @@ export function Logo({ variant = "header", className }: LogoProps) {
   if (variant === "partners") {
     return (
       <div className={cn("inline-flex flex-wrap items-center gap-6", className)}>
-        <BrandMark className="h-9"label="Plus In Plus" />
+        <BrandMark className="h-9" label="Plus In Plus" />
         <TsConnectLogo className="h-8" />
       </div>
     );

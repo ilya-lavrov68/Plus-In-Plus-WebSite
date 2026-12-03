@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight, Check, RotateCcw } from "lucide-react";
+import { ArrowRight, Check, RotateCcw } from "@/components/ui/icons";
 
 import { AdminSubmit } from "@/components/admin/pending";
 import type { adminLabels } from "@/components/admin/labels";

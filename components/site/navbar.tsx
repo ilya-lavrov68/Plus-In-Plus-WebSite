@@ -63,6 +63,9 @@ export async function Navbar() {
       image:
         post.image && post.image !== POST_COVER_PLACEHOLDER ? post.image : undefined,
       meta: post.dateLabel,
+      // ISO-дата нужна виджету для живого отсчёта: подпись уже переведена,
+      // а разобрать её обратно в момент нельзя.
+      publishedAt: publicationIso(source[index].publishedAt ?? source[index].dateLabel),
       excerpt: post.excerpt,
       fresh: isFreshPost(source[index].publishedAt ?? source[index].dateLabel),
     }));
@@ -78,6 +81,12 @@ export async function Navbar() {
  * Студия выпускает материалы раз в месяц-полтора, поэтому окно — три месяца.
  * Дальше метка снимается сама: постоянное «новое» врёт.
  */
+function publicationIso(date: Date | string | null | undefined): string | undefined {
+  if (date === null || date === undefined || date === "") return undefined;
+  const time = date instanceof Date ? date.getTime() : Date.parse(String(date));
+  return Number.isFinite(time) ? new Date(time).toISOString() : undefined;
+}
+
 function isFreshPost(date: Date | string): boolean {
   const time = date instanceof Date ? date.getTime() : Date.parse(date);
   if (!Number.isFinite(time)) return false;

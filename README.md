@@ -1,8 +1,55 @@
-# Plus In Plus — Web Platform
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="public/assets/logos/npip.svg">
+    <source media="(prefers-color-scheme: light)" srcset="public/assets/logos/npip-light.svg">
+    <img src="public/assets/logos/npip-light.svg" alt="Plus In Plus" width="260">
+  </picture>
+</p>
 
-Официальная веб-платформа **Plus In Plus** — сайт дизайн-студии: айдентика, цифровые макеты, вывески и наружная реклама, витрина дизайн-услуг с конфигуратором опций и корзиной, двухшаговая форма брифа и заявок с прямой записью в БД, блог со статьями и галереями, личный кабинет клиента, рабочее место менеджера и полная админ-панель. Отдельный раздел — flagship-продукт студии **Line Launcher**, Minecraft-лаунчер для игровых проектов. Палитра утверждена владельцем: тёмные поверхности `#110F10` / `#2B292A`, светлый акцент `#EEEEEE`, оранжевое действие `#FF5F01` с текстом `#0E1015`.
+<h3 align="center">Сайт дизайн-студии, который делает всё сам</h3>
 
-**Стек текущей версии:**
+<p align="center">
+Айдентика, цифровые макеты, вывески и наружная реклама — витрина услуг с конфигуратором и корзиной,<br>
+брифы и заказы прямо в базе, журнал, личный кабинет клиента, место менеджера и админ-панель.
+</p>
+
+<p align="center">
+  <a href="package.json"><img alt="Next.js" src="https://img.shields.io/badge/Next.js-16.5-000000?style=flat-square&logo=nextdotjs&logoColor=white"></a>
+  <a href="package.json"><img alt="React" src="https://img.shields.io/badge/React-19.3-087EA4?style=flat-square&logo=react&logoColor=white"></a>
+  <a href="package.json"><img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-strict-3178C6?style=flat-square&logo=typescript&logoColor=white"></a>
+  <a href="package.json"><img alt="Tailwind CSS" src="https://img.shields.io/badge/Tailwind-4-06B6D4?style=flat-square&logo=tailwindcss&logoColor=white"></a>
+  <a href="db/schema.sql"><img alt="SQLite" src="https://img.shields.io/badge/SQLite-libSQL-003B57?style=flat-square&logo=sqlite&logoColor=white"></a>
+  <a href="auth.config.ts"><img alt="Auth.js" src="https://img.shields.io/badge/Auth.js-v5-EA4335?style=flat-square&logo=auth0&logoColor=white"></a>
+  <a href="messages"><img alt="RU / EN" src="https://img.shields.io/badge/i18n-RU%20%C2%B7%20EN-DCF4CA?style=flat-square&labelColor=110F10"></a>
+</p>
+
+<p align="center">
+  <a href="SECURITY.md"><img alt="Security policy" src="https://img.shields.io/badge/security-policy-110F10?style=flat-square&logo=shieldsdotio&logoColor=DCF4CA"></a>
+  <a href="docs/security/README.md"><img alt="npm audit" src="https://img.shields.io/badge/npm%20audit-0%20vulnerabilities-2EA043?style=flat-square&logo=npm&logoColor=white"></a>
+  <a href="tests"><img alt="Tests" src="https://img.shields.io/badge/tests-node%3A%20test-2EA043?style=flat-square&logo=node.js&logoColor=white"></a>
+  <a href="db/schema.sql"><img alt="No CMS" src="https://img.shields.io/badge/CMS-none%2C%20own%20SQL-8B949E?style=flat-square"></a>
+</p>
+
+<p align="center">
+  <img src="docs/redesign/home-hero-ru.webp" alt="Главная Plus In Plus: первый экран" width="100%">
+</p>
+
+---
+
+## Что это
+
+Официальная веб-платформа **Plus In Plus**: сайт дизайн-студии и витрина услуг с собственной базой данных вместо CMS. Палитра утверждена владельцем — тёмные поверхности `#110F10` / `#2B292A`, светлый акцент `#EEEEEE`, фисташковый сигнал `#DCF4CA`, оранжевое действие `#FF5F01` с текстом `#0E1015`.
+
+| | |
+| --- | --- |
+| **Сайт** | Главная, работы, услуги с конфигуратором опций, журнал, студия, контакты, страница flagship-продукта **Line Launcher** |
+| **Клиент** | Регистрация и вход, бриф и заявка в базу, корзина и заказы на одной странице, счета и оплата, профиль, второй фактор и passkeys, **выгрузка и удаление своих данных** |
+| **Сотрудник** | Место менеджера (согласование цены, счёт, блокировка заказа) и админ-панель: услуги, товары, материалы, история, медиа, задачи, настройки основателя |
+| **Контент** | Всё редактируется в браузере: обложки загружаются файлом с проверкой сигнатуры и пережатием в WebP, каждое изменение пишется в журнал |
+| **Языки** | Полная локализация RU и EN: интерфейс, письма, юридические страницы, журнал |
+
+## Стек
+
 `Next.js 16 (App Router)` · `React 19` · `TypeScript` · `Tailwind CSS 4` · `Shadcnblocks UI (палитра Hero 138)` · `Motion` · `SQLite/libSQL (Turso) без CMS` · `Auth.js v5` · `next-intl (RU / EN)` · `TipTap` · `Robokassa` · `Sharp (WebP)`
 
 ---
@@ -58,36 +105,15 @@ Copy-Item .env.example .env
    AUTH_SECRET="результат_генератора"
    ```
 
-Остальные значения для обычной локальной разработки менять не нужно. Файл `.env` содержит секреты и не должен попадать в Git.
+3. Примените схему и запустите сервер:
 
-Теперь создайте таблицы базы данных и проверьте их:
+   ```powershell
+   npm run db:migrate
+   npm run db:check
+   npm run dev
+   ```
 
-```powershell
-npm run db:migrate
-npm run db:check
-```
-
-Первая команда создаёт файл `data/pip.db` и все таблицы из `db/schema.sql`. Повторный запуск безопасен: уже существующие объекты не пересоздаются.
-
-Если нужны начальные услуги в каталоге, выполните необязательную команду:
-
-```powershell
-npm run db:seed:services
-```
-
-Запустите сайт:
-
-```powershell
-npm run dev
-```
-
-Откройте:
-
-- сайт: <http://localhost:3000>;
-- вход: <http://localhost:3000/login>;
-- админ-панель после настройки сотрудника: <http://localhost:3000/admin>.
-
-Остановить сервер можно клавишами `Ctrl+C`. При изменении кода страница в dev-режиме обновляется автоматически.
+Сайт откроется на <http://localhost:3000>.
 
 ### 2. Локальная разработка на macOS или Linux
 
@@ -205,6 +231,128 @@ npm run deploy:verify -- https://your-domain.example
 
 ---
 
+## Безопасность и приватность
+
+Сайт собирает ровно те данные, без которых нельзя выполнить заказ, и старается не превращаться в хранилище лишнего.
+
+- **Проверки репозитория:** `npm run security:audit` (политика исходников) и `npm run security:dependencies` (полный `npm audit`, в CI и локально сейчас — **0 уязвимостей**).
+- **Второй фактор:** TOTP, WebAuthn/passkeys и одноразовые hashed backup codes. Сотрудник без второго фактора получает только клиентскую сессию и обязан сначала настроить MFA.
+- **Сессии:** access 15 минут, refresh 7 дней с ротацией, привязкой к устройству и лимитом трёх сессий. Числа живут в одном месте — `lib/session-policy.ts`.
+- **Права на данные:** копия данных и удаление аккаунта — прямо в кабинете, раздел «Мои данные». Удаление требует пароля и слова подтверждения, обезличивает профиль и стирает ключи доступа; заказы остаются у студии ради бухгалтерии без имени, почты и текста клиента.
+- **Cookie и аналитика:** технические cookie нужны всегда, аналитика включается только с согласия и не связывается с аккаунтом; отозвать согласие можно кнопкой «Настройки cookie» в подвале.
+- **Ретенция:** `npm run db:retention` — просроченные аналитика, журналы, сессии и ожидающие входы удаляются по срокам из политики (90 дней / 12 месяцев / 30 дней / 1 день). По умолчанию — только подсчёт.
+- **Документы:** оценка OWASP/NIST CSF 2.0/MITRE ATT&CK и оставшиеся риски — [`docs/security/README.md`](docs/security/README.md); отчёт последнего аудита — [`docs/security/audit-2026-11-02.md`](docs/security/audit-2026-11-02.md); runbooks — [инциденты](docs/security/incident-response.md), [GDPR](docs/security/gdpr.md), [backup/DR](docs/security/disaster-recovery.md); приватное сообщение об уязвимости — [`SECURITY.md`](SECURITY.md).
+
+Для production обязательны HTTPS-only reverse proxy, проверенные secure cookies, `WEBAUTHN_*` для passkeys, `UPSTASH_*` для общего rate limiting при нескольких инстансах и внешние проверки TLS/заголовков. Reverse proxy обязан перезаписывать `Host`, `X-Real-IP` и `X-Forwarded-For` (`$remote_addr`, не `$proxy_add_x_forwarded_for`), а `AUTH_URL` должен совпадать с публичным адресом. Production отправляет HSTS `includeSubDomains` — до запуска проверьте HTTPS на всех поддоменах; preload-лист не используется. Документы и тесты не заменяют penetration test, restore drill или инфраструктурный аудит.
+
+---
+
+## Дизайн-система
+
+Перед изменением интерфейса читайте [`docs/ui-ux-pro-max.md`](docs/ui-ux-pro-max.md): постоянный стандарт доступности, адаптивности, микроанимаций, производительности и browser evidence, закреплённый также в `AGENTS.md`.
+
+- Композиция 60/30/10: тёмная основа `#110F10`, приподнятая поверхность `#2B292A`, светлый акцент `#EEEEEE`.
+- Акцентная заливка живёт только у кнопок и действий; радиусы заданы иерархией с расчётом вложенных углов.
+- Теней и ring-as-shadow нет, keyboard focus строится на outline, градиентов на холсте нет.
+- Пиксельный sprite дизайн-практики (24 кадра, цикл 2,4 с) воспроизводится командой `npm run sprites:directions`; лист — `public/assets/pixels/direction-design.png`, проверки — `tests/direction-sprites.test.cjs`.
+- Редакторская вёрстка журнала, письма и админка собраны из собственных компонентов Plus In Plus.
+
+<p align="center">
+  <img src="docs/redesign/screens/admin-dashboard.webp" alt="Админ-панель: сводка" width="49%">
+  <img src="docs/redesign/screens/account-ru-desktop.webp" alt="Личный кабинет клиента" width="49%">
+</p>
+
+## Line Launcher — flagship-продукт
+
+- `/line-launcher` — полноценная страница продукта: назначение, платформы (Windows · macOS · Linux), стек (Tauri · Rust · React 19), основа Obsy Launcher, возможности из README, статус «в разработке» и восемь реальных скриншотов. Источник фактов и ассетов — публичный репозиторий [`ilya-lavrov68/Line-Launcher`](https://github.com/ilya-lavrov68/Line-Launcher); происхождение файлов записано в [`docs/redesign/line-launcher-assets.md`](docs/redesign/line-launcher-assets.md).
+- Публичных релизов у продукта нет, поэтому на странице нет кнопки «Скачать» и обещаний даты: вместо них — заявка в студию и ссылка на репозиторий с честным примечанием о статусе.
+- Фоновая графика блока — Hazeglow (`hazeglow@0.6.1`, режим `ascii`, палитра бренда) с фолбэком без WebGL и статичным кадром при `prefers-reduced-motion`.
+- Скриншоты сконвертированы в WebP 1600 px, ниже первого экрана грузятся лениво, у каждого есть предметный alt.
+
+## Комплексная разработка и оптимизация
+
+Перед любой разработкой или проверкой применяйте [`docs/agent-workflow.md`](docs/agent-workflow.md): он требует завершать не только UI, но и связанные server/data/auth/mutation/error/revalidation слои с end-to-end доказательствами. Для оптимизации дополнительно используйте [`docs/next-forge-optimization.md`](docs/next-forge-optimization.md): там отделены изученные практики `vercel/next-forge` от решений PIP.
+
+CMS-слоя в проекте больше нет: Payload удалён вместе с его админкой, REST API и хуками. Контент, услуги, медиа, настройки, аккаунты, сессии с MFA, заказы, корзина, платежи, аналитика и audit-записи хранятся в обычных таблицах SQLite/libSQL; приложение читает и пишет их собственным параметризованным SQL через `lib/db.ts`. Схема — `db/schema.sql`, применяется `npm run db:migrate` и проверяется `npm run db:check`; правила жизненного цикла заказа живут в `lib/order-rules.ts`. Staff-доступ проверяют серверные guards (`requireStaff` / `requireAdmin` / `requireFounder`), панель `/admin` построена на shadcn-компонентах, manager видит только разрешённые заказы без customers и carts.
+
+Панель `/admin` закрывает то, что раньше умела CMS, без CMS: услуги, товары и материалы блога создаются и редактируются прямо в браузере, обложки загружаются файлом (проверка сигнатуры, пережатие в WebP, строка в `media`), блок «история» правит таблицы `story`/`story_events`, а платёжные ключи, SEO и контакты доступны только основателю в `/admin/settings` (секреты write-only — пустое поле не стирает сохранённое значение). Бизнес-правила вынесены из хуков в модули `lib/service-rules.ts`, `lib/post-rules.ts`, `lib/product-rules.ts`, `lib/story-editor.ts`, `lib/site-settings-write.ts` и `lib/cover-images.ts`; каждое изменение пишется в журнал `activity_logs`, а не только в таблицу контента.
+
+Воспроизводимые baselines, результаты последовательных пакетов и границы доказанности находятся в [`docs/performance-baseline.md`](docs/performance-baseline.md). Для новой bundle-карты выполните `npm run analyze`: это отдельная production-сборка с отчётами в `.next/analyze/`; analyzer не включается в обычный runtime.
+
+---
+
+## Что внутри текущей версии сайта
+
+| Маршрут | Блок UI / Модуль | Назначение |
+| --- | --- | --- |
+| `/` (`/[locale]`) | `Navbar 10` · `Hero 138` · `BrandDirections` · `Feature 314` · `Community 3` · `Blog 11` · `CTA 13` · `Footer 7` | Главная дизайн-студии: hero о практике, два направления (дизайн и Line Launcher), история, услуги, партнёры, журнал и контакт |
+| `/line-launcher` | `LineLauncherView` | Страница flagship-продукта: реальные факты, статус без обещаний, скриншоты из репозитория, ссылка на GitHub и заявка в студию |
+| `/services` | `ServicesCatalogView` · `ServiceCard` | Каталог активных опубликованных услуг из БД с переходом к конфигуратору и добавлением в корзину |
+| `/services/[slug]` | `Product Detail 1` + конфигуратор | Карточка услуги из БД с расчётом опций, добавлением в корзину и быстрой заявкой; старые адреса `/shop/…` отдают 308 на этот маршрут |
+| `/contact` | `ContactOrderForm` + `createOrder` | Выбор нескольких услуг и отправка брифа в БД; legacy `POST /api/support` доступен только авторизованному клиенту |
+| `/blog`, `/blog/[slug]` | `Blog 11` · `Blogpost 11` | Публикации с фильтрацией по категориям, обложками, цитатами и санитизированной вёрсткой |
+| `/cart` | Единая корзина и заказы `Order` / `OrderItem` + `OrderCard` | Корзина и список заказов на одной странице: услуги и товары с серверной проверкой цены и остатков, отправка одной заявки на согласование, статусы и счета по отправленным заказам, отмена своего неоплаченного заказа |
+| `/login`, `/register`, `/signup` | `SignUp 10` в композиции `login5` + `AccountModal` | Локализованные вход и регистрация без OAuth-кнопок, с отдельным режимом служебного входа и сохранёнными MFA/passkeys |
+| `/admin` | shadcn admin-панель + серверные guards | Единая staff-панель с графиками; manager видит только разрешённые заказы, без customers/carts. ADMIN/FOUNDER создают и правят услуги, товары, материалы и историю, загружают обложки; `/admin/settings` — только основатель |
+| `/account`, `/profile` | `PrivacyControls` · `ProfileForm` · `SecuritySettings` · `SessionRefresh` | Кабинет: профиль, аватар, смена пароля с отзывом старых сессий, TOTP/passkeys, backup codes, выгрузка и удаление своих данных |
+| `/privacy` | Политика конфиденциальности | Оператор, состав данных, основания, cookie и аналитика, получатели, сроки хранения, права субъекта |
+| `/orders` | Редирект на `/cart` | Отдельной страницы заказов больше нет: корзина и заказы объединены на `/cart`. Маршрут сохранён для старых ссылок и возврата с оплаты |
+
+### Архитектура каталогов
+
+| Путь | Содержимое |
+| --- | --- |
+| `app/(site)/`, `app/(admin)/` | Публичный сайт и staff-панель `/admin`, каждый со своим layout |
+| `app/actions/`, `app/api/`, `app/uploads/` | Server actions и прикладные route handlers |
+| `components/blocks/` | Базовые секции на базе **Shadcnblocks** (`navbar10`, `hero138`, `feature314`, `community3`, `blog11`, `blogpost11`, `services11`, `product-detail1`, `contact29`, `signup10`, `cta13`, `footer7`) |
+| `components/site/`, `admin/`, `ui/`, `spectrumui/` | Обёртки секций с данными из SQL, админ-панель, UI-примитивы и графики |
+| `components/site/header-news.tsx` | Виджет журнала в мега-меню: живой отсчёт возраста материала и шкала свежести |
+| `components/site/hover-glow.tsx` | Единственная точка входа Hazeglow: деликатное свечение по наведению, маска по краям, отключение для touch и reduced motion |
+| `lib/` | Слой SQL (`db.ts`, `data.ts`, `commerce-data.ts`, `accounts.ts`), правила заказов, Auth.js и RBAC, валидация, санитизация HTML, загрузка изображений, Robokassa, ретенция, i18n |
+| `db/`, `data/pip.db` | `schema.sql` — источник правды по таблицам и индексам; локальный файл базы остаётся вне Git |
+| `messages/{ru,en}.json` | Полная двуязычная локализация интерфейса (`ru` / `en`) |
+| `public/assets/logos/` | Официальная векторная айдентика: полный логотип `npip.svg` (+ светлая версия `npip-light.svg`), знак `lnpip.svg`, логотип партнёра `ts-connect.svg` |
+| `scripts/` и `tests/` | CLI-скрипты обслуживания БД/деплоя и полный набор автотестов на `node --test` |
+
+---
+
+## Справочник команд и доступов
+
+| Команда | Описание |
+| --- | --- |
+| `npm run dev` | Запуск локального сервера разработки с автопроверкой схемы БД |
+| `npm run build` / `npm start` | Production-сборка и запуск сервера (`next start`) |
+| `npm run analyze` | Opt-in production bundle analysis с HTML-отчётами в `.next/analyze/`; не заменяет обычную проверку `npm run build` |
+| `npm run lint` / `npx tsc --noEmit` | Проверка ESLint и строгой типизации TypeScript |
+| `npm test` | Запуск полного набора автотестов (`tests/*.test.cjs`) |
+| `npm run security:audit` / `npm run security:dependencies` | Проверка security-политик исходников и полный аудит зависимостей |
+| `npm run db:migrate` | Применяет `db/schema.sql` к базе из `DATABASE_URL`; повторный запуск безопасен |
+| `npm run db:check` | Read-only проверка подключения ко всем обязательным таблицам схемы |
+| `npm run db:retention` | Dry-run ретенции `page_views`/`activity_logs`/`auth_sessions`/`pending_logins`; удаление — `--apply --confirm=PRUNE` |
+| `npm run db:audit-retention -- --older-than-days=365` | Dry-run псевдонимизации старых `activity_logs`; apply требует отдельный ключ и `--apply --confirm=PSEUDONYMIZE` |
+| `npm run db:seed:services` | Идемпотентное добавление базовых услуг; тестовые аккаунты с известными паролями не создаются |
+| `npm run db:promote-admin -- <email>` | Выдача служебной роли: по умолчанию `ADMIN`, `--founder` — `FOUNDER`, `--manager` — `MANAGER`, `--revoke` возвращает `USER` |
+| `npm run changelog:sync` / `changelog:check` | Обновление и проверка истории версий Line Launcher для `/line-launcher/changelog` |
+| `npm run deploy:verify -- https://domain` | Внешний smoke-тест боевого домена (`/api/health` и ключевые страницы) |
+| `npm run doctor` | Диагностика окружения без печати секретов |
+
+### Система ролей
+
+Иерархия: `USER` → `MANAGER` → `ADMIN` → `FOUNDER`.
+
+- **Регистрация (`/signup`)** всегда создаёт обычного клиента с ролью `USER`.
+- **Разделение сессий:** даже если у аккаунта в БД служебная роль, вход **без** включённого тумблера **«Режим администратора»** создаёт обычную клиентскую сессию. Чтобы попасть в `/admin`, включите тумблер и пройдите MFA. Manager получает только разрешённый раздел заказов, без customers и carts.
+- **MFA для staff:** при отсутствии TOTP/passkeys служебный режим выдаёт только `USER` session и направляет на `/profile?mfa=required`. Pending login одноразовый, backup codes одноразовые, удаление последнего staff-фактора запрещено.
+- **Access/refresh:** access session действует 15 минут, refresh — 7 дней с ротацией и device binding; одновременно не более трёх сессий. Повтор старого refresh token отзывает активные сессии аккаунта. Понижение роли сохраняется в серверной сессии; позднее повышение не восстанавливает staff mode без нового входа. Единый источник чисел — `lib/session-policy.ts`.
+- **`USER`** — клиент: создаёт заявки и видит только свои.
+- **`MANAGER`** — только заявки: согласовывает цену, выставляет счёт и может **зафиксировать цену и заблокировать заказ** (`isLocked`). Заблокированный заказ не редактируется никем, кроме основателя; снять блокировку может только `FOUNDER`.
+- **`ADMIN`** — управление сайтом и пользователями через панель `/admin`. **Не** видит защищённые платёжные настройки и блок финансов в аналитике, **не** может редактировать заблокированные заказы и аккаунт основателя.
+- **`FOUNDER`** — основатель: полный доступ, включая **Settings** (ключи Робокассы, токен Telegram — хранятся в таблице `site_settings` и имеют приоритет над `.env`), финансы и редактирование заблокированных заказов. **Защищён в админке:** его нельзя понизить, заблокировать или сбросить ему пароль через пользовательские management actions.
+- **Выдача роли `FOUNDER`** — только server CLI: `npm run db:promote-admin -- you@domain.ru --founder`. После изменения роли существующие сессии отзываются.
+- **Оплата (Робокасса):** ключи берутся по приоритету — вкладка **Settings** (БД) → переменные `ROBOKASSA_*` в `.env` → демо-магазин `TestMerchant` (только вне production либо при явном `ROBOKASSA_DEMO_MODE=1`). Ссылку создаёт только same-origin authenticated `POST /api/payment/create` с form field `orderId`, после согласования цены. Уведомления принимает `/api/payments/robokassa/result` (алиас `/api/payment/result`). Реальные платежи сейчас не принимаются; mocked tests не заменяют live verification.
+
+---
+
 ## Готовые конфиги для сервера (спойлеры)
 
 <details>
@@ -223,7 +371,10 @@ server {
     proxy_set_header X-Forwarded-Host  $host;
     proxy_set_header X-Forwarded-Proto $scheme;
     proxy_set_header X-Real-IP         $remote_addr;
-    proxy_set_header X-Forwarded-For   $proxy_add_x_forwarded_for;
+    # Именно $remote_addr, а не $proxy_add_x_forwarded_for: дописывание
+    # сохраняет значение, присланное клиентом, и лимиты по адресу обходятся
+    # сменой заголовка на каждом запросе.
+    proxy_set_header X-Forwarded-For   $remote_addr;
     proxy_read_timeout 300s;
 
     location / {
@@ -353,107 +504,7 @@ ROBOKASSA_HASH_ALGO="md5"
 
 ---
 
-## Безопасность
-
-- Проверки репозитория: `npm run security:audit` и `npm run security:dependencies` (полный `npm audit`, также запускается в существующем CI).
-- MFA включает TOTP, WebAuthn/passkeys и одноразовые hashed backup codes. Staff без второго фактора получает только клиентскую сессию и обязан сначала настроить MFA.
-- Access/refresh sessions, rotation/reuse detection, device binding и лимит трёх сессий описаны в `DEPLOYMENT.md`; значения берутся из `lib/session-policy.ts`.
-- Оценка OWASP/NIST CSF 2.0/MITRE ATT&CK, результаты проверок, оставшиеся риски и план: [`docs/security/README.md`](docs/security/README.md).
-- Runbooks: [реагирование на инциденты](docs/security/incident-response.md), [GDPR и приватность](docs/security/gdpr.md), [backup/DR/ransomware](docs/security/disaster-recovery.md).
-- Приватное сообщение об уязвимости: [`SECURITY.md`](SECURITY.md).
-
-Для production обязательны HTTPS-only reverse proxy, проверенные secure cookies, `WEBAUTHN_*` для passkeys, `UPSTASH_*` для общего rate limiting при нескольких инстансах и внешние проверки TLS/заголовков. Production отправляет HSTS `includeSubDomains`, поэтому до запуска необходимо проверить HTTPS на всех поддоменах; preload-лист не используется. Документы и тесты не заменяют penetration test, restore drill или инфраструктурный аудит.
-
-### Обязательный UI/UX-документ
-
-Перед изменением интерфейса читайте [`docs/ui-ux-pro-max.md`](docs/ui-ux-pro-max.md): постоянный стандарт доступности, адаптивности, микроанимаций, производительности и browser evidence, закреплённый также в `AGENTS.md`. Композиция следует 60/30/10: тёмная основа `#110F10` и приподнятая поверхность `#2B292A`, светлый акцент `#EEEEEE`, оранжевое действие `#FF5F01` с текстом `#0E1015`. Акцентная заливка живёт только у кнопок и действий, радиусы заданы иерархией с расчётом вложенных углов, тени и ring-as-shadow запрещены, keyboard focus строится на outline.
-
-Пиксельный sprite дизайн-практики (24 кадра, цикл 2,4 с) воспроизводится командой `npm run sprites:directions`. Генератор и палитра находятся в `scripts/generate-direction-sprites.cjs`, готовый лист — в `public/assets/pixels/direction-design.png`, проверки — в `tests/direction-sprites.test.cjs`. ИИ-спрайт удалён вместе с направлением.
-
-### Line Launcher — flagship-продукт
-
-- `/line-launcher` — полноценная страница продукта: назначение, платформы (Windows · macOS · Linux), стек (Tauri 2.12 · Rust · React 19), основа Obsy Launcher, возможности из README, статус «в разработке · 0.15.4» и восемь реальных скриншотов. Источник фактов и ассетов — публичный репозиторий [`ilya-lavrov68/Line-Launcher`](https://github.com/ilya-lavrov68/Line-Launcher); происхождение файлов записано в [`docs/redesign/line-launcher-assets.md`](docs/redesign/line-launcher-assets.md).
-- Публичных релизов у продукта нет, поэтому на странице нет кнопки «Скачать» и обещаний даты: вместо них — заявка в студию и ссылка на репозиторий с честным примечанием о статусе.
-- Фоновая графика блока — Hazeglow (`hazeglow@0.6.1`, режим `ascii`, палитра бренда) с фолбэком без WebGL и статичным кадром при `prefers-reduced-motion`. Одинаковая текстура на все карточки не раскладывается.
-- Скриншоты сконвертированы в WebP 1600 px (188 КБ вместо 6,3 МБ исходных PNG), ниже первого экрана грузятся лениво, у каждого есть предметный alt.
-
-### Комплексная разработка и оптимизация
-
-Перед любой разработкой или проверкой применяйте [`docs/agent-workflow.md`](docs/agent-workflow.md): он требует завершать не только UI, но и связанные server/data/auth/mutation/error/revalidation слои с end-to-end доказательствами. Для оптимизации дополнительно используйте [`docs/next-forge-optimization.md`](docs/next-forge-optimization.md): там отделены изученные практики `vercel/next-forge` от решений PIP и обозначены будущие измеримые этапы без автоматической смены архитектуры.
-
-CMS-слоя в проекте больше нет: Payload удалён вместе с его админкой, REST API и хуками. Контент, услуги, медиа, настройки, аккаунты, сессии с MFA, заказы, корзина, платежи, аналитика и audit-записи хранятся в обычных таблицах SQLite/libSQL; приложение читает и пишет их собственным параметризованным SQL через `lib/db.ts`. Схема — `db/schema.sql`, применяется `npm run db:migrate` и проверяется `npm run db:check`; правила жизненного цикла заказа живут в `lib/order-rules.ts`, а не в хуках CMS. Staff-доступ проверяют серверные guards (`requireStaff` / `requireAdmin` / `requireFounder`), панель `/admin` построена на shadcn-компонентах, manager видит только разрешённые заказы без customers и carts. Runbook и проверки описаны в `DEPLOYMENT.md`.
-
-Панель `/admin` закрывает то, что раньше умела CMS, без CMS: услуги, товары и материалы блога можно создавать и редактировать прямо в браузере, обложки загружаются файлом (проверка сигнатуры, пережатие в WebP, строка в `media`), блок «история» правит таблицы `story`/`story_events`, а платёжные ключи, SEO и контакты доступны только основателю в `/admin/settings` (секреты write-only — пустое поле не стирает сохранённое значение). Бизнес-правила вынесены из хуков в модули `lib/service-rules.ts`, `lib/post-rules.ts`, `lib/product-rules.ts`, `lib/story-editor.ts`, `lib/site-settings-write.ts` и `lib/cover-images.ts`; каждое изменение пишется в журнал `activity_logs`, а не только в таблицу контента.
-
-Админ-панель собрана из собственных компонентов Plus In Plus: фирменный SVG без рамки и подложки, укрупнённый базовый текст, щедрые touch/focus-цели и содержательные иконки разделов; панель остаётся нейтральным графитом, акцент бренда в ней не используется. Публичный сайт держит утверждённую палитру, иерархию радиусов и отсутствие теней.
-
-Воспроизводимые baselines, результаты последовательных пакетов и границы доказанности находятся в [`docs/performance-baseline.md`](docs/performance-baseline.md). Для новой bundle-карты выполните `npm run analyze`: это отдельная production-сборка с reports в `.next/analyze/`; analyzer не включается в обычный runtime.
-
-## Что внутри текущей версии сайта
-
-| Маршрут | Блок UI / Модуль | Назначение |
-| --- | --- | --- |
-| `/` (`/[locale]`) | `Navbar 10` · `Hero 138` · `BrandDirections` · `Feature 314` · `Community 3` · `Blog 11` · `CTA 13` · `Footer 7` | Главная дизайн-студии: hero о практике, два направления (дизайн и Line Launcher), история, услуги, партнёры, журнал и контакт |
-| `/line-launcher` | `LineLauncherView` | Страница flagship-продукта: реальные факты, статус без обещаний, скриншоты из репозитория, ссылка на GitHub и заявка в студию |
-| `/services` | `ServicesCatalogView` · `ServiceCard` | Каталог активных опубликованных услуг из БД с переходом к конфигуратору и добавлением в корзину |
-| `/services/[slug]` | `Product Detail 1` + конфигуратор | Карточка услуги из БД с расчётом опций, добавлением в корзину и быстрой заявкой; старые адреса `/shop/…` отдают 308 на этот маршрут |
-| `/contact` | `ContactOrderForm` + `createOrder` | Выбор нескольких услуг и отправка брифа в БД; legacy `POST /api/support` доступен только авторизованному клиенту |
-| `/blog`, `/blog/[slug]` | `Blog 11` · `Blogpost 11` | Публикации с фильтрацией по категориям, обложками, цитатами и санитизированной вёрсткой |
-| `/cart` | Единая корзина и заказы `Order` / `OrderItem` + `OrderCard` | Корзина и список заказов на одной странице: услуги и товары с серверной проверкой цены и остатков, отправка одной заявки на согласование, статусы и счета по отправленным заказам, отмена своего неоплаченного заказа |
-| `/login`, `/register`, `/signup` | `SignUp 10` в композиции `login5` + `AccountModal` | Локализованные вход и регистрация без OAuth-кнопок, с отдельным режимом служебного входа и сохранёнными MFA/passkeys |
-| `/admin` | shadcn admin-панель + серверные guards | Единая staff-панель с графиками; manager видит только разрешённые заказы, без customers/carts. ADMIN/FOUNDER создают и правят услуги, товары, материалы и историю, загружают обложки; `/admin/settings` — только основатель |
-| `/orders` | Редирект на `/cart` | Отдельной страницы заказов больше нет: корзина и заказы объединены на `/cart`. Маршрут сохранён для старых ссылок и возврата с оплаты |
-| `/profile` | `ProfileForm` · `SecuritySettings` · `SessionRefresh` | Профиль, аватар, смена пароля с отзывом старых сессий, TOTP/passkeys, backup codes и refresh короткой access session |
-
-### Архитектура каталогов
-
-| Путь | Содержимое |
-| --- | --- |
-| `app/(site)/`, `app/(admin)/` | Публичный сайт и staff-панель `/admin`, каждый со своим layout |
-| `app/actions/`, `app/api/`, `app/uploads/` | Существующие server actions и прикладные route handlers на прежних путях |
-| `components/blocks/` | Базовые секции на базе **Shadcnblocks** (`navbar10`, `hero138`, `feature314`, `community3`, `blog11`, `blogpost11`, `services11`, `product-detail1`, `contact29`, `signup10`, `cta13`, `footer7`) |
-| `components/site/`, `admin/`, `ui/`, `spectrumui/` | Обёртки секций с данными из SQL, админ-панель, UI-примитивы и графики |
-| `components/site/line-launcher-view.tsx` | Страница продукта: реальный интерфейс лаунчера, факты из репозитория, ссылка на историю версий |
-| `components/site/hover-glow.tsx` | Единственная точка входа Hazeglow: деликатное свечение по наведению, маска по краям, отключение для touch и reduced motion |
-| `public/assets/logos/` | Официальная векторная айдентика: полный логотип `npip.svg` (шапка и футер), знак `lnpip.svg` и логотип партнёра `ts-connect.svg` |
-| `public/uploads/` | Локальное хранилище перекодированных в `.webp` аватаров и обложек (вне Git) |
-| `lib/` | Слой SQL (`db.ts`, `data.ts`, `commerce-data.ts`, `accounts.ts`), правила заказов, Auth.js и RBAC-проверки, валидация, санитизация HTML, загрузка изображений, Robokassa, i18n |
-| `db/`, `data/pip.db` | `schema.sql` — источник правды по таблицам и индексам; локальный файл базы остаётся вне Git |
-| `messages/{ru,en}.json` | Полная двуязычная локализация интерфейса (`ru` / `en`) |
-| `scripts/` и `tests/` | CLI-скрипты обслуживания БД/деплоя и полный набор автотестов на `node --test` |
-
----
-
-## Справочник команд и доступов
-
-| Команда | Описание |
-| --- | --- |
-| `npm run dev` | Запуск локального сервера разработки с автопроверкой схемы БД |
-| `npm run build` / `npm start` | Production-сборка и запуск сервера (`next start`) |
-| `npm run analyze` | Opt-in production bundle analysis с HTML reports в `.next/analyze/`; не заменяет обычную проверку `npm run build` |
-| `npm run lint` / `npx tsc --noEmit` | Проверка ESLint и строгой типизации TypeScript |
-| `npm test` | Запуск полного набора автотестов (`tests/*.test.cjs`) |
-| `npm run security:audit` / `npm run security:dependencies` | Проверка security-политик исходников и полный аудит зависимостей |
-| `npm run db:migrate` | Применяет `db/schema.sql` к базе из `DATABASE_URL`; повторный запуск безопасен |
-| `npm run changelog:sync` | Перечитывает `CHANGELOG.md`, теги и релизы Line Launcher на GitHub и обновляет `content/line-launcher-changelog.json` для страницы `/line-launcher/changelog` (см. `docs/line-launcher-changelog.md`) |
-| `npm run changelog:check` | Проверяет, что файл истории версий совпадает с репозиторием продукта, ничего не записывая |
-| `npm run db:check` | Read-only проверка подключения ко всем обязательным таблицам схемы |
-| `npm run db:audit-retention -- --older-than-days=365` | Dry-run псевдонимизации старых ActivityLog; apply требует отдельный ключ и `--apply --confirm=PSEUDONYMIZE` |
-| `npm run db:seed:services` | Идемпотентное добавление базовых услуг в локальную/test БД; тестовые аккаунты с известными паролями не создаются |
-| `npm run db:promote-admin -- <email>` | Выдача служебной роли: по умолчанию `ADMIN`, `--founder` — `FOUNDER`, `--manager` — `MANAGER`, `--revoke` возвращает роль `USER`; без аргументов — список аккаунтов |
-| `npm run deploy:verify -- https://domain` | Внешний smoke-тест боевого домена (`/api/health` и ключевые страницы) |
-
-### Система ролей
-
-Иерархия: `USER` → `MANAGER` → `ADMIN` → `FOUNDER`.
-
-- **Регистрация (`/signup`)** всегда создаёт обычного клиента с ролью `USER`.
-- **Разделение сессий:** даже если у аккаунта в БД служебная роль, вход **без** включённого тумблера **«Режим администратора»** создаёт обычную клиентскую сессию. Чтобы попасть в `/admin`, включите тумблер и пройдите MFA. Manager получает только разрешённый раздел заказов, без customers и carts.
-- **MFA для staff:** при отсутствии TOTP/passkeys служебный режим выдаёт только `USER` session и направляет на `/profile?mfa=required`. Pending login одноразовый, backup codes одноразовые, удаление последнего staff-фактора запрещено.
-- **Access/refresh:** access session действует 15 минут, refresh — 7 дней с ротацией и device binding; одновременно не более трёх сессий. Повтор старого refresh token отзывает активные сессии аккаунта. Понижение роли сохраняется в серверной сессии; позднее повышение не восстанавливает staff mode без нового входа. Единый источник чисел — `lib/session-policy.ts`.
-- **`USER`** — клиент: создаёт заявки и видит только свои.
-- **`MANAGER`** — только заявки: согласовывает цену, выставляет счёт и может **зафиксировать цену и заблокировать заказ** (`isLocked`). Заблокированный заказ не редактируется никем, кроме основателя; снять блокировку может только `FOUNDER`.
-- **`ADMIN`** — управление сайтом и пользователями через панель `/admin`, включая назначение ролей `USER → MANAGER → ADMIN`. **Не** видит защищённые платёжные настройки и блок финансов в аналитике, **не** может редактировать заблокированные заказы и аккаунт основателя.
-- **`FOUNDER`** — основатель: полный доступ, включая **Settings** (ключи Робокассы, токен Telegram — хранятся в таблице `site_settings` и имеют приоритет над `.env`), финансы и редактирование заблокированных заказов. **Защищён в админке:** его нельзя понизить, заблокировать или сбросить ему пароль через пользовательские management actions (ошибка `Action denied. Founder is invulnerable.`).
-- **Выдача роли `FOUNDER`** — только server CLI (SQL-обновление + отзыв сессий): `npm run db:promote-admin -- you@domain.ru --founder`. Через интерфейс основателя ни создать, ни изменить нельзя; после изменения роли существующие сессии отзываются.
-- **Оплата (Робокасса):** ключи берутся по приоритету — вкладка **Settings** (БД) → переменные `ROBOKASSA_*` в `.env` → демо-магазин `TestMerchant` (только вне production либо при явном `ROBOKASSA_DEMO_MODE=1`; публичный demo-пароль делает production demo небезопасным). Ссылку создаёт только same-origin authenticated `POST /api/payment/create` с form field `orderId`, после согласования цены. Уведомления принимает `/api/payments/robokassa/result` (алиас `/api/payment/result`). Реальные платежи сейчас не принимаются; mocked tests не заменяют live verification.
+<p align="center">
+  <sub>Plus In Plus · дизайн, который говорит ясно</sub><br>
+  <sub><a href="https://github.com/ilya-lavrov68/Plus-In-Plus-WebSite">github.com/ilya-lavrov68/Plus-In-Plus-WebSite</a></sub>
+</p>
