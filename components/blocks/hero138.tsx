@@ -1,7 +1,10 @@
 import Link from "next/link";
 import { ArrowRight } from "@/components/ui/icons";
 
-import { ProductFrame } from "@/components/site/product-frame";
+import {
+  ProductDemo,
+  type ProductDemoLabels,
+} from "@/components/site/product-demo";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
@@ -24,8 +27,10 @@ export interface Hero138Props {
     label: string;
     href: string;
   };
-  /** Продукт под первым экраном: имя и версия для рамки кадра. */
+  /** Продукт первого экрана: имя, версия и подписи живого макета. */
   product?: { name: string; version?: string; meta?: string };
+  /** Подписи интерфейса внутри макета — из словаря, без хардкода. */
+  demo?: ProductDemoLabels;
   /** Три факта о студии: услуги, продукт, процесс. Только правда с сайта. */
   facts?: HeroFact[];
   /** Надзаголовок: чем занимается студия. Одна строка без капса. */
@@ -34,22 +39,17 @@ export interface Hero138Props {
 }
 
 /**
- * Первый экран студии.
+ * Первый экран студии — с упором на продукт.
  *
- * Композиция — из трёх ярусов на чистом холсте:
+ * Порядок чтения повторяет премиальные SaaS-лендинги: короткое утверждение,
+ * одна фраза и действие, и сразу за ними — живое окно продукта во всю ширину.
+ * Раньше кадр стоял последним, после справки, и читался иллюстрацией к тексту;
+ * теперь он главный герой, а факты студии идут под ним спокойной справкой.
  *
- * 1. утверждение крупной строкой, под ним лид в одну колонку и действия
- *    слева, в одном ритме с текстом (раньше кнопки уезжали вправо и читались
- *    оторванной парой);
- * 2. справка о студии тремя колонками на волосяных линиях;
- * 3. кадр продукта во всю ширину контейнера.
- *
- * Декоративной подложки нет: ни холста WebGL, ни размытых пятен. Раньше за
- * текстом жил градиент из генератора, и на тёмном фоне он читался грязным
- * кругом, который к тому же обрезался краем секции. Владелец попросил убрать
- * такие пятна — свет в секции будет задаваться присланными градиентами.
+ * Декоративной подложки нет: ни холста WebGL, ни размытых пятен — только
+ * плоский холст и настоящий интерфейс Line Launcher.
  */
-const Hero138 = ({
+export const Hero138 = ({
   headingPrimary = "Plus In Plus",
   lead,
   primaryCta = {
@@ -58,6 +58,7 @@ const Hero138 = ({
   },
   secondaryCta,
   product,
+  demo,
   facts = [],
   eyebrow,
   className,
@@ -69,21 +70,21 @@ const Hero138 = ({
         className,
       )}
     >
-      <div className="container relative z-10 flex flex-1 flex-col pt-14 pb-12 md:pt-24 md:pb-16">
+      <div className="container relative z-10 pt-12 pb-10 md:pt-16 md:pb-12">
         {eyebrow ? (
           <p className="text-sm font-semibold text-signal">{eyebrow}</p>
         ) : null}
 
         <h1
           className={cn(
-            "type-display max-w-[20ch] text-balance",
-            eyebrow && "mt-4",
+            "type-display max-w-[18ch] text-balance",
+            eyebrow && "mt-3",
           )}
         >
           {headingPrimary}
         </h1>
 
-        <div className="mt-8 flex flex-col gap-8 md:mt-10 lg:flex-row lg:items-end lg:justify-between lg:gap-16">
+        <div className="mt-7 flex flex-col gap-7 md:mt-8 lg:flex-row lg:items-end lg:justify-between lg:gap-16">
           {lead ? (
             <p className="type-body max-w-[46ch] text-[var(--md-sys-color-on-surface-variant)] md:text-lg">
               {lead}
@@ -106,52 +107,53 @@ const Hero138 = ({
             ) : null}
           </div>
         </div>
-
-        {facts.length ? (
-          <>
-            <div
-              aria-hidden="true"
-              className="mt-14 h-px w-full bg-white/[0.08] md:mt-20"
-            />
-            <dl className="grid gap-x-10 gap-y-8 pt-8 sm:grid-cols-3">
-              {facts.map((fact) => (
-                <div key={fact.label}>
-                  <dt className="text-[13px] font-semibold text-white/55">
-                    {fact.label}
-                  </dt>
-                  <dd className="mt-2 max-w-[30ch] text-[15px] leading-[1.5] text-white/85">
-                    {fact.value}
-                  </dd>
-                </div>
-              ))}
-            </dl>
-          </>
-        ) : null}
       </div>
 
-      {/* Кадр продукта: рамка из тона, внутри — то, что уже есть у студии. */}
-      {product ? (
-        <div className="relative">
-          <div className="container relative z-10 pb-16 md:pb-24">
-            <figure className="pip-frame m-0">
-              <div className="nested-radius relative isolate aspect-[16/9] overflow-hidden bg-[var(--pip-canvas)]">
-                <ProductFrame label={product.name} />
+      {/*
+        Продукт — главный герой экрана: окно лаунчера идёт сразу под
+        действиями, во всю ширину контейнера, и живёт собственной жизнью.
+      */}
+      {product && demo ? (
+        <div className="container relative z-10 pb-12 md:pb-16">
+          <figure className="pip-frame m-0">
+            {/*
+              Высота кадра ограничена: на широком экране окно продукта — это
+              полоса, как на премиальных SaaS-лендингах, а не гигантский
+              прямоугольник на весь экран.
+            */}
+            <div className="nested-radius relative isolate aspect-[1/1] overflow-hidden bg-[#0B0A0B] sm:aspect-[16/9] lg:aspect-auto lg:h-[clamp(400px,48vh,560px)]">
+              <ProductDemo labels={demo} />
+            </div>
+            {/* Подпись — под кадром, а не поверх интерфейса. */}
+            <figcaption className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 px-1 pt-3 pb-1">
+              <span className="text-sm font-medium text-white/85">
+                {product.name}
+              </span>
+              {product.meta ? (
+                <span className="text-xs text-white/55">{product.meta}</span>
+              ) : null}
+            </figcaption>
+          </figure>
+        </div>
+      ) : null}
+
+      {facts.length ? (
+        <div className="container relative z-10 pb-14 md:pb-20">
+          <div aria-hidden="true" className="h-px w-full bg-white/[0.08]" />
+          <dl className="grid gap-x-10 gap-y-8 pt-8 sm:grid-cols-3">
+            {facts.map((fact) => (
+              <div key={fact.label}>
+                <dt className="text-[13px] font-semibold text-white/55">
+                  {fact.label}
+                </dt>
+                <dd className="mt-2 max-w-[30ch] text-[15px] leading-[1.5] text-white/85">
+                  {fact.value}
+                </dd>
               </div>
-              {/* Подпись — под кадром, а не поверх интерфейса. */}
-              <figcaption className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 px-1 pt-3 pb-1 text-xs text-white/55">
-                <span className="text-sm font-medium text-white/85">
-                  {product.name}
-                </span>
-                {product.meta ? (
-                  <span className="text-xs text-white/55">{product.meta}</span>
-                ) : null}
-              </figcaption>
-            </figure>
-          </div>
+            ))}
+          </dl>
         </div>
       ) : null}
     </section>
   );
 };
-
-export { Hero138 };

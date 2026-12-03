@@ -1945,5 +1945,66 @@
     "releases": "Релизы",
     "status": "Статус",
     "openProduct": "Смотреть продукт"
+  },
+  "productDemo": {
+    "library": "Библиотека",
+    "search": "Поиск сборки",
+    "play": "Играть",
+    "settings": "Настройки",
+    "mods": "Моды",
+    "checking": "Проверяем файлы",
+    "ready": "Готово к запуску",
+    "launching": "Запуск",
+    "caption": "Живой макет интерфейса Line Launcher",
+    "instances": [
+      {
+        "name": "1.21.4 · Fabric",
+        "meta": "82 мода"
+      },
+      {
+        "name": "1.20.1 · Forge",
+        "meta": "Сборка студии"
+      },
+      {
+        "name": "1.21.1 · NeoForge",
+        "meta": "Чистая"
+      },
+      {
+        "name": "1.19.2 · Fabric",
+        "meta": "Архив"
+      },
+      {
+        "name": "1.21.5 · Vanilla",
+        "meta": "Снимок"
+      }
+    ],
+    "modsList": [
+      "Sodium",
+      "Iris Shaders",
+      "Mod Menu",
+      "Fabric API",
+      "Lithium",
+      "JEI"
+    ],
+    "facts": [
+      {
+        "label": "Версия",
+        "value": "1.21.4"
+      },
+      {
+        "label": "Моды",
+        "value": "82"
+      },
+      {
+        "label": "Размер",
+        "value": "2,4 ГБ"
+      }
+    ],
+    "files": [
+      "Проверка целостности",
+      "Загрузка библиотек",
+      "Сборка профиля",
+      "Подготовка Java"
+    ]
   }
 }

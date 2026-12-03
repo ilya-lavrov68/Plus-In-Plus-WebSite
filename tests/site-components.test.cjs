@@ -243,6 +243,29 @@ test("Hero138: утверждение на холсте, два действия
         lead: "Проектируем айдентику и сайты для брендов, которым нужно говорить ясно.",
         secondaryCta: { label: "Смотреть работы", href: "/work" },
         product: { name: "Line Launcher", meta: "В разработке | 0.15.4" },
+        demo: {
+          library: "Библиотека",
+          search: "Поиск сборки",
+          play: "Играть",
+          settings: "Настройки",
+          mods: "Моды",
+          checking: "Проверяем файлы",
+          ready: "Готово к запуску",
+          launching: "Запуск",
+          instances: [
+            { name: "1.21.4 · Fabric", meta: "82 мода" },
+            { name: "1.20.1 · Forge", meta: "Сборка студии" },
+            { name: "1.21.1 · NeoForge", meta: "Чистая" },
+          ],
+          modsList: ["Sodium", "Iris Shaders", "Mod Menu"],
+          caption: "Живой макет",
+          facts: [
+            { label: "Версия", value: "1.21.4" },
+            { label: "Моды", value: "82" },
+            { label: "Размер", value: "2,4 ГБ" },
+          ],
+          files: ["Проверка целостности", "Загрузка библиотек", "Сборка профиля"],
+        },
         facts: [
           { label: "Услуги", value: "Айдентика и сайты" },
           { label: "Продукт", value: "Line Launcher" },
@@ -255,10 +278,16 @@ test("Hero138: утверждение на холсте, два действия
   assert.equal(view.root.findAllByType("h1").length, 1, "на первом экране один заголовок");
   assert.match(text, /Plus In Plus/, "заголовок читается как текст, без скрэмбла");
 
-  // Под заголовком — ровно один лид.
+  // Под заголовком — ровно один лид; остальные абзацы живут в макете продукта.
   const paragraphs = view.root.findAllByType("p");
-  assert.equal(paragraphs.length, 1, "под заголовком один лид");
-  assert.match(textOf(paragraphs[0]), /Проектируем айдентику/);
+  assert.ok(paragraphs.length >= 1, "под заголовком есть лид");
+  assert.match(textOf(paragraphs[0]), /Проектируем айдентику/, "первый абзац — лид студии");
+  const figureIndex = view.root
+    .findAllByType("p")
+    .findIndex((node) => textOf(node).includes("Библиотека"));
+  if (figureIndex !== -1) {
+    assert.ok(figureIndex > 0, "абзацы макета идут после лида");
+  }
 
   // Два действия: бриф и работы. Второе не спорит с главным.
   const links = view.root
@@ -278,6 +307,13 @@ test("Hero138: утверждение на холсте, два действия
   const facts = view.root.findAllByType("dt");
   assert.deepEqual(facts.map((node) => textOf(node)), ["Услуги", "Продукт", "Процесс"]);
   assert.equal(view.root.findAllByType("figure").length, 1, "под первым экраном кадр продукта");
+  // Внутри кадра — живой макет лаунчера, а не серая заглушка.
+  const demo = view.root.findAll(
+    (node) => node.props?.className?.includes?.("select-none flex-col overflow-hidden") ?? false,
+  );
+  assert.equal(demo.length, 1, "в кадре один макет продукта");
+  assert.match(text, /Библиотека/, "в макете видна библиотека сборок");
+  assert.match(text, /Играть/, "у сборки есть действие запуска");
   assert.match(text, /Line Launcher/, "кадр подписан продуктом");
 
   // Фон — плоский холст: декоративные пятна и градиенты сняты владельцем.
@@ -1046,7 +1082,7 @@ test("public UI uses neutral media slots instead of retired stock mockups", () =
     path.resolve(__dirname, "../components/blocks/hero138.tsx"),
     "utf8",
   );
-  assert.match(heroSource, /ProductFrame/);
+  assert.match(heroSource, /ProductDemo/);
   assert.doesNotMatch(heroSource, /\/assets\/shop\//);
 
   // Тени запрещены во всём интерфейсе.

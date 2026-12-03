@@ -1945,5 +1945,66 @@
     "releases": "Releases",
     "status": "Status",
     "openProduct": "View product"
+  },
+  "productDemo": {
+    "library": "Library",
+    "search": "Find an instance",
+    "play": "Play",
+    "settings": "Settings",
+    "mods": "Mods",
+    "checking": "Checking files",
+    "ready": "Ready to launch",
+    "launching": "Launching",
+    "caption": "A live mock of the Line Launcher interface",
+    "instances": [
+      {
+        "name": "1.21.4 · Fabric",
+        "meta": "82 mods"
+      },
+      {
+        "name": "1.20.1 · Forge",
+        "meta": "Studio pack"
+      },
+      {
+        "name": "1.21.1 · NeoForge",
+        "meta": "Vanilla"
+      },
+      {
+        "name": "1.19.2 · Fabric",
+        "meta": "Archive"
+      },
+      {
+        "name": "1.21.5 · Vanilla",
+        "meta": "Snapshot"
+      }
+    ],
+    "modsList": [
+      "Sodium",
+      "Iris Shaders",
+      "Mod Menu",
+      "Fabric API",
+      "Lithium",
+      "JEI"
+    ],
+    "facts": [
+      {
+        "label": "Version",
+        "value": "1.21.4"
+      },
+      {
+        "label": "Mods",
+        "value": "82"
+      },
+      {
+        "label": "Size",
+        "value": "2.4 GB"
+      }
+    ],
+    "files": [
+      "Integrity check",
+      "Loading libraries",
+      "Building profile",
+      "Preparing Java"
+    ]
   }
 }

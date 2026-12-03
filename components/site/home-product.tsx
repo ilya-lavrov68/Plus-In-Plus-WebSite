@@ -4,7 +4,8 @@ import { ArrowUpRight, ExternalLink } from "@/components/ui/icons";
 
 import { Button } from "@/components/ui/button";
 import { PRODUCTS, productTagline } from "@/lib/products";
-import { ProductFrame } from "@/components/site/product-frame";
+import { ProductDemo } from "@/components/site/product-demo";
+import { productDemoLabels } from "@/components/site/product-demo-labels";
 import { SectionHead } from "@/components/site/section-head";
 import { hasPublicAsset } from "@/lib/asset-exists";
 import { getRequestLocale } from "@/lib/request-locale";
@@ -46,18 +47,23 @@ const LAUNCHER_SCREENSHOT = {
   alt: "Интерфейс Line Launcher: список серверов",
 };
 
-function teaserFromRecord(product: StudioProduct, locale: string): ProductTeaser {
+function teaserFromRecord(
+  product: StudioProduct,
+  locale: string,
+): ProductTeaser {
   return {
     name: product.name,
     tagline:
-      (locale === "en" ? product.taglineEn || product.taglineRu : product.taglineRu || product.taglineEn) ||
-      product.name,
+      (locale === "en"
+        ? product.taglineEn || product.taglineRu
+        : product.taglineRu || product.taglineEn) || product.name,
     badge: product.version || undefined,
     status: product.statusLabel || undefined,
     href: studioProductPath(product),
     repoUrl: product.repoUrl || undefined,
     // Скриншот показываем только там, где он действительно есть.
-    screenshot: product.slug === "line-launcher" ? LAUNCHER_SCREENSHOT : undefined,
+    screenshot:
+      product.slug === "line-launcher" ? LAUNCHER_SCREENSHOT : undefined,
   };
 }
 
@@ -74,15 +80,18 @@ function teaserFromRegistry(locale: string): ProductTeaser {
 }
 
 export async function HomeProduct({ section }: { section: string }) {
-  const [locale, t] = await Promise.all([
+  const [locale, t, demoT] = await Promise.all([
     getRequestLocale(),
     getRequestTranslations("productPage"),
+    getRequestTranslations("productDemo"),
   ]);
 
   let teaser: ProductTeaser;
   try {
     const [first] = await listPublishedStudioProducts();
-    teaser = first ? teaserFromRecord(first, locale) : teaserFromRegistry(locale);
+    teaser = first
+      ? teaserFromRecord(first, locale)
+      : teaserFromRegistry(locale);
   } catch {
     // Витрина не должна ронять главную: упала база — показываем реестр.
     teaser = teaserFromRegistry(locale);
@@ -94,7 +103,8 @@ export async function HomeProduct({ section }: { section: string }) {
         <SectionHead
           label={section}
           meta={
-            [teaser.status, teaser.badge].filter(Boolean).join(" · ") || undefined
+            [teaser.status, teaser.badge].filter(Boolean).join(" · ") ||
+            undefined
           }
           heading={
             <Link
@@ -162,7 +172,9 @@ export async function HomeProduct({ section }: { section: string }) {
               />
             ) : (
               <div className="nested-radius relative aspect-[16/9] overflow-hidden bg-[var(--pip-canvas)]">
-                <ProductFrame label={teaser.name} />
+                {/* Тот же интерфейс, что в первом экране, но статичным кадром:
+                    продукт узнаётся, а второй цикл не тянет внимание. */}
+                <ProductDemo labels={productDemoLabels(demoT)} still />
               </div>
             )}
           </Link>
