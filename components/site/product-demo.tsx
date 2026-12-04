@@ -120,7 +120,7 @@ export function ProductDemo({
       aria-hidden="true"
       data-step={current}
       className={cn(
-        "relative flex h-full w-full select-none flex-col overflow-hidden bg-[#0B0A0B] text-[13px] leading-tight text-white",
+        "relative flex h-full w-full select-none flex-col overflow-hidden bg-[#0B0A0B] text-[13px] sm:text-[15px] leading-tight text-white",
         className,
       )}
     >
@@ -129,10 +129,10 @@ export function ProductDemo({
         <span className="size-1.5 rounded-full bg-white/20" />
         <span className="size-1.5 rounded-full bg-white/12" />
         <span className="size-1.5 rounded-full bg-white/12" />
-        <span className="ml-2 text-[12px] font-medium text-white/70">
+        <span className="ml-2 text-[12px] sm:text-[14px] font-medium text-white/70">
           Line Launcher
         </span>
-        <span className="ml-auto rounded-sm bg-white/[0.08] px-2 py-0.5 text-[12px] tabular-nums text-white/55">
+        <span className="ml-auto rounded-sm bg-white/[0.08] px-2 py-0.5 text-[12px] sm:text-[14px] tabular-nums text-white/55">
           0.15.4
         </span>
       </div>
@@ -158,17 +158,19 @@ export function ProductDemo({
           {/* Библиотека сборок: на телефоне скрыта, кадр отдаётся карточке. */}
           <div className="hidden w-[40%] shrink-0 flex-col gap-2 p-3 pr-2 sm:flex lg:w-[32%]">
             <div className="flex items-center justify-between gap-2">
-              <span className="text-[13px] font-semibold text-white/85">
+              <span className="text-[13px] sm:text-[15px] font-semibold text-white/85">
                 {labels.library}
               </span>
-              <span className="rounded-sm bg-white/[0.06] px-1.5 py-0.5 text-[12px] tabular-nums text-white/50">
+              <span className="rounded-sm bg-white/[0.06] px-1.5 py-0.5 text-[12px] sm:text-[14px] tabular-nums text-white/50">
                 {labels.instances.length}
               </span>
             </div>
 
             <div className="flex h-7 items-center gap-1.5 rounded-[var(--radius-sm)] bg-white/[0.05] px-2.5">
               <span className="size-2 rounded-full bg-white/20" />
-              <span className="text-[12px] text-white/35">{labels.search}</span>
+              <span className="text-[12px] sm:text-[14px] text-white/35">
+                {labels.search}
+              </span>
             </div>
 
             <div className="flex min-h-0 flex-col gap-1 overflow-hidden">
@@ -191,10 +193,10 @@ export function ProductDemo({
                     )}
                   />
                   <span className="min-w-0 flex-1">
-                    <span className="block truncate text-[12px] font-medium">
+                    <span className="block truncate text-[12px] sm:text-[14px] font-medium">
                       {instance.name}
                     </span>
-                    <span className="block text-[11px] text-white/35">
+                    <span className="block text-[11px] sm:text-[13px] text-white/35">
                       {instance.meta}
                     </span>
                   </span>
@@ -212,17 +214,17 @@ export function ProductDemo({
           <div className="relative flex min-w-0 flex-1 flex-col p-3 sm:pl-3">
             <div className="flex items-start gap-2">
               <div className="min-w-0 flex-1">
-                <p className="truncate text-[14px] font-semibold text-white/90">
+                <p className="truncate text-[14px] sm:text-[16px] font-semibold text-white/90">
                   {activeInstance.name}
                 </p>
-                <p className="mt-0.5 text-[11px] text-white/40">
+                <p className="mt-0.5 text-[11px] sm:text-[13px] text-white/40">
                   {activeInstance.meta}
                 </p>
               </div>
-              <span className="hidden rounded-[var(--radius-sm)] bg-white/[0.06] px-2.5 py-1.5 text-[13px] text-white/50 sm:inline-flex">
+              <span className="hidden rounded-[var(--radius-sm)] bg-white/[0.06] px-2.5 py-1.5 text-[13px] sm:text-[15px] text-white/50 sm:inline-flex">
                 {labels.settings}
               </span>
-              <span className="rounded-[var(--radius-sm)] bg-[var(--pip-accent-signal)] px-3 py-1.5 text-[14px] font-semibold text-[var(--pip-ink-light)]">
+              <span className="rounded-[var(--radius-sm)] bg-[var(--pip-accent-signal)] px-3 py-1.5 text-[14px] sm:text-[16px] font-semibold text-[var(--pip-ink-light)]">
                 {labels.play}
               </span>
             </div>
@@ -234,7 +236,7 @@ export function ProductDemo({
                   <span
                     key={tab}
                     className={cn(
-                      "rounded-[var(--radius-sm)] px-2.5 py-1.5 text-[13px] transition-[background-color,color] duration-[520ms]",
+                      "rounded-[var(--radius-sm)] px-2.5 py-1.5 text-[13px] sm:text-[15px] transition-[background-color,color] duration-[520ms]",
                       index === current
                         ? "bg-white/[0.10] text-white/85"
                         : "text-white/40",
@@ -274,16 +276,28 @@ export function ProductDemo({
                       alt=""
                       width={64}
                       height={64}
-                      className="h-10 w-10 opacity-75 sm:h-14 sm:w-14"
+                      className="h-10 w-10 opacity-75 sm:h-16 sm:w-16"
                     />
-                    <span className="text-[12px] text-white/35">
+                    {/* Кнопка запуска внутри кадра: у премиальных лендингов
+                        герой-снимок тоже умеет «играть». */}
+                    <span className="inline-flex items-center gap-2 rounded-full bg-white/[0.07] px-4 py-2 text-[13px] sm:text-[15px] font-medium text-white/80">
+                      <svg
+                        viewBox="0 0 12 12"
+                        aria-hidden="true"
+                        className="size-2.5 fill-current"
+                      >
+                        <path d="M3 1.6 10 6l-7 4.4V1.6Z" />
+                      </svg>
+                      {labels.play}
+                    </span>
+                    <span className="text-[12px] sm:text-[14px] text-white/35">
                       {labels.ready}
                     </span>
                   </span>
-                  <span className="absolute top-2 left-2 rounded-[var(--radius-xs)] bg-black/40 px-2 py-1 text-[11px] text-white/60">
+                  <span className="absolute top-2 left-2 rounded-[var(--radius-xs)] bg-black/40 px-2 py-1 text-[11px] sm:text-[13px] text-white/60">
                     1.21.4 · Fabric
                   </span>
-                  <span className="absolute right-2 bottom-2 rounded-[var(--radius-xs)] bg-black/40 px-2 py-1 text-[11px] text-white/60">
+                  <span className="absolute right-2 bottom-2 rounded-[var(--radius-xs)] bg-black/40 px-2 py-1 text-[11px] sm:text-[13px] text-white/60">
                     82 мода
                   </span>
                 </div>
@@ -293,10 +307,10 @@ export function ProductDemo({
                       key={fact.label}
                       className="rounded-[var(--radius-sm)] bg-white/[0.05] px-2 py-1.5"
                     >
-                      <span className="block text-[10px] text-white/35">
+                      <span className="block text-[10px] sm:text-[12px] text-white/35">
                         {fact.label}
                       </span>
-                      <span className="block text-[12px] font-medium text-white/80">
+                      <span className="block text-[12px] sm:text-[14px] font-medium text-white/80">
                         {fact.value}
                       </span>
                     </div>
@@ -314,10 +328,10 @@ export function ProductDemo({
                 )}
               >
                 <div className="flex items-baseline justify-between px-0.5 pb-1">
-                  <span className="text-[12px] text-white/45">
+                  <span className="text-[12px] sm:text-[14px] text-white/45">
                     {labels.mods}
                   </span>
-                  <span className="text-[11px] tabular-nums text-white/30">
+                  <span className="text-[11px] sm:text-[13px] tabular-nums text-white/30">
                     {labels.modsList.length} / 82
                   </span>
                 </div>
@@ -328,10 +342,10 @@ export function ProductDemo({
                       className="flex items-center gap-2.5 px-2.5 py-3"
                     >
                       {/* Знак мода — первая буква названия, без стоковых иконок. */}
-                      <span className="grid size-5 shrink-0 place-items-center rounded-[var(--radius-xs)] bg-white/[0.08] text-[10px] font-semibold text-white/45">
+                      <span className="grid size-5 shrink-0 place-items-center rounded-[var(--radius-xs)] bg-white/[0.08] text-[10px] sm:text-[12px] font-semibold text-white/45">
                         {mod.slice(0, 1)}
                       </span>
-                      <span className="min-w-0 flex-1 truncate text-[12px] text-white/75">
+                      <span className="min-w-0 flex-1 truncate text-[12px] sm:text-[14px] text-white/75">
                         {mod}
                       </span>
                       <span
@@ -366,10 +380,10 @@ export function ProductDemo({
                 )}
               >
                 <div className="flex items-baseline justify-between px-0.5 pb-1">
-                  <span className="text-[12px] text-white/45">
+                  <span className="text-[12px] sm:text-[14px] text-white/45">
                     {labels.checking}
                   </span>
-                  <span className="text-[11px] tabular-nums text-white/30">
+                  <span className="text-[11px] sm:text-[13px] tabular-nums text-white/30">
                     {labels.files.length} / {labels.files.length}
                   </span>
                 </div>
@@ -402,7 +416,7 @@ export function ProductDemo({
                           />
                         </svg>
                       </span>
-                      <span className="min-w-0 flex-1 truncate text-[12px] text-white/60">
+                      <span className="min-w-0 flex-1 truncate text-[12px] sm:text-[14px] text-white/60">
                         {file}
                       </span>
                     </div>
@@ -418,7 +432,7 @@ export function ProductDemo({
                       }}
                     />
                   </div>
-                  <p className="mt-2 text-[12px] text-white/45">
+                  <p className="mt-2 text-[12px] sm:text-[14px] text-white/45">
                     {current === 2 ? labels.ready : labels.checking}
                   </p>
                 </div>
@@ -439,7 +453,7 @@ export function ProductDemo({
       </div>
 
       {/* Строка состояния: что происходит прямо сейчас. */}
-      <div className="flex h-6 shrink-0 items-center justify-between gap-2 bg-white/[0.03] px-3 text-[12px] text-white/40">
+      <div className="flex h-6 shrink-0 items-center justify-between gap-2 bg-white/[0.03] px-3 text-[12px] sm:text-[14px] text-white/40">
         <span>
           {current === 0
             ? labels.ready

@@ -70,28 +70,28 @@ export const Hero138 = ({
         className,
       )}
     >
+      {/*
+        Композиция как у Liner: утверждение по центру, действие под ним, и
+        сразу за ним — окно продукта. Центр держит внимание на слове и кадре,
+        поэтому текст не спорит с интерфейсом за левый край.
+      */}
       <div className="container relative z-10 pt-12 pb-10 md:pt-16 md:pb-12">
-        {eyebrow ? (
-          <p className="text-sm font-semibold text-signal">{eyebrow}</p>
-        ) : null}
+        <div className="mx-auto flex max-w-[54rem] flex-col items-center text-center">
+          {eyebrow ? (
+            <p className="text-sm font-semibold text-signal">{eyebrow}</p>
+          ) : null}
 
-        <h1
-          className={cn(
-            "type-display max-w-[18ch] text-balance",
-            eyebrow && "mt-3",
-          )}
-        >
-          {headingPrimary}
-        </h1>
+          <h1 className={cn("type-display text-balance", eyebrow && "mt-4")}>
+            {headingPrimary}
+          </h1>
 
-        <div className="mt-7 flex flex-col gap-7 md:mt-8 lg:flex-row lg:items-end lg:justify-between lg:gap-16">
           {lead ? (
-            <p className="type-body max-w-[46ch] text-[var(--md-sys-color-on-surface-variant)] md:text-lg">
+            <p className="type-body mt-6 max-w-[52ch] text-balance text-[var(--md-sys-color-on-surface-variant)] md:mt-7 md:text-lg">
               {lead}
             </p>
           ) : null}
 
-          <div className="flex flex-wrap items-center gap-3">
+          <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
             {primaryCta ? (
               <Button size="lg" asChild>
                 <Link href={primaryCta.href}>
@@ -110,27 +110,26 @@ export const Hero138 = ({
       </div>
 
       {/*
-        Продукт — главный герой экрана: окно лаунчера идёт сразу под
-        действиями, во всю ширину контейнера, и живёт собственной жизнью.
+        Продукт — главный герой экрана. Кадр выходит за сетку контейнера и
+        занимает почти всю ширину окна, как снимок приложения у Liner: на
+        таком масштабе интерфейс читается, а не угадывается.
       */}
       {product && demo ? (
-        <div className="container relative z-10 pb-12 md:pb-16">
-          <figure className="pip-frame m-0">
-            {/*
-              Высота кадра ограничена: на широком экране окно продукта — это
-              полоса, как на премиальных SaaS-лендингах, а не гигантский
-              прямоугольник на весь экран.
-            */}
-            <div className="nested-radius relative isolate aspect-[1/1] overflow-hidden bg-[#0B0A0B] sm:aspect-[16/9] lg:aspect-auto lg:h-[clamp(400px,48vh,560px)]">
+        <div className="relative z-10 px-4 pb-12 sm:px-6 md:pb-16">
+          <figure className="pip-frame mx-auto m-0 w-full max-w-[86rem]">
+            <div className="nested-radius relative isolate aspect-[3/4] overflow-hidden bg-[#0B0A0B] sm:aspect-[16/9] lg:aspect-auto lg:h-[clamp(480px,56vh,640px)]">
               <ProductDemo labels={demo} />
             </div>
             {/* Подпись — под кадром, а не поверх интерфейса. */}
-            <figcaption className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 px-1 pt-3 pb-1">
+            <figcaption className="flex flex-wrap items-baseline justify-center gap-x-4 gap-y-1 px-1 pt-3 pb-1">
               <span className="text-sm font-medium text-white/85">
                 {product.name}
               </span>
               {product.meta ? (
-                <span className="text-xs text-white/55">{product.meta}</span>
+                <>
+                  <span aria-hidden="true" className="h-3 w-px bg-white/15" />
+                  <span className="text-xs text-white/55">{product.meta}</span>
+                </>
               ) : null}
             </figcaption>
           </figure>
@@ -140,9 +139,9 @@ export const Hero138 = ({
       {facts.length ? (
         <div className="container relative z-10 pb-14 md:pb-20">
           <div aria-hidden="true" className="h-px w-full bg-white/[0.08]" />
-          <dl className="grid gap-x-10 gap-y-8 pt-8 sm:grid-cols-3">
+          <dl className="grid gap-x-10 gap-y-8 pt-8 text-center sm:grid-cols-3 sm:text-left">
             {facts.map((fact) => (
-              <div key={fact.label}>
+              <div key={fact.label} className="mx-auto max-w-[34ch] sm:mx-0">
                 <dt className="text-[13px] font-semibold text-white/55">
                   {fact.label}
                 </dt>
