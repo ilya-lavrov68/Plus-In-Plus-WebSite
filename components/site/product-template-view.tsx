@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { ArrowUpRight, ExternalLink } from "@/components/ui/icons";
 
-import { AuroraLayer } from "@/components/site/aurora-layer";
 import { ProductDownloads } from "@/components/site/product-downloads";
 import { ProductFrame } from "@/components/site/product-frame";
 import { Button } from "@/components/ui/button";
@@ -30,9 +29,7 @@ export async function ProductTemplateView({ product }: { product: StudioProduct 
   const recent = changelog?.entries.slice(0, 3) ?? [];
 
   return (
-    <div className="relative isolate bg-background">
-      {/* Свет тот же, что был у страницы продукта: тон даёт только шейдер. */}
-      <AuroraLayer preset="product" intensity={0.5} />
+    <div className="relative isolate bg-[var(--pip-canvas)]">
       <section className="relative pt-16 pb-16 md:pt-24 md:pb-20">
         <div className="container relative z-10">
           {/*

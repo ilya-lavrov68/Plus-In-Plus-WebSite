@@ -75,44 +75,28 @@ test("форма: капсул в интерфейсе нет, капсула о
   assert.doesNotMatch(components, /\.pip-badge \{[^}]*corner-full/, "метка — не таблетка");
 });
 
-test("поле снято: фон рисует только шейдер", () => {
-  // Итерация 21: круговые градиенты и CSS-свечения убраны, поэтому поле
-  // страниц удалено целиком — вместе с реестром пресетов и дрейфом.
-  assert.equal(
-    fs.existsSync(path.resolve(__dirname, "..", "lib/gradient-fields.ts")),
-    false,
-    "реестр пресетов поля удалён",
-  );
-  assert.equal(
-    fs.existsSync(path.resolve(__dirname, "..", "components/site/gradient-field.tsx")),
-    false,
-    "компонент поля удалён",
-  );
-  assert.doesNotMatch(globals, /pip-field-drift/, "дрейф поля удалён из темы");
-
-  // Зоны остались типом: по нему подписывается слой шейдера.
-  const palette = read("lib/glow-palette.ts");
-  const presets = [...palette.matchAll(/^  \| "([a-z]+)"/gm)].map((match) => match[1]).sort();
-  assert.deepEqual(
-    presets,
-    ["contact", "hero", "journal", "legal", "product", "quiet", "services", "studio", "work"],
-    "восемь страниц плюс тихий пресет",
-  );
-});
-
-test("свет собран из красок студии, без кислотного жёлтого и белого", () => {
-  const palette = read("lib/glow-palette.ts");
-  for (const paint of ["#F4E4B8", "#6B4A2F", "#A0B2CF", "#2B292A"]) {
-    assert.ok(palette.toUpperCase().includes(paint), `краска студии на месте: ${paint}`);
+test("поле и слой света сняты: фон — один плоский холст", () => {
+  // История: сначала убрали круговые градиенты и CSS-свечения, затем сняли
+  // шейдер, а последним — AuroraLayer с вуалью. Владелец запретил любые
+  // размытые пятна, поэтому реестров красок на сайте больше нет.
+  for (const retired of [
+    "lib/gradient-fields.ts",
+    "components/site/gradient-field.tsx",
+    "components/site/aurora-layer.tsx",
+    "lib/glow-palette.ts",
+  ]) {
+    assert.equal(
+      fs.existsSync(path.resolve(__dirname, "..", retired)),
+      false,
+      `${retired} удалён`,
+    );
   }
-  assert.doesNotMatch(palette, /#ffff01/i, "кислотного жёлтого нет");
-  assert.doesNotMatch(palette, /#fff\b|#ffffff|255, 255, 255/i, "белого в палитре нет");
-
-  // Краску рисует материал темы: линейные переливы и вуаль с размытием.
-  const aurora = read("components/site/aurora-layer.tsx");
-  assert.match(aurora, /pip-aurora/, "подложка — материал темы, а не локальный стиль");
-  assert.match(aurora, /pip-aurora-veil/, "поверх краски лежит вуаль с размытием");
-  assert.doesNotMatch(aurora, /radial-gradient|conic-gradient/, "круговых градиентов нет");
+  assert.doesNotMatch(globals, /pip-field-drift/, "дрейф поля удалён из темы");
+  assert.doesNotMatch(
+    read("packages/design-system/src/styles/glass.css"),
+    /pip-aurora/,
+    "слой света снят с материала системы",
+  );
 });
 
 test("мега-панель — силуэт стекла, а не набор объектов", () => {

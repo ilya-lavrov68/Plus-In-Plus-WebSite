@@ -39,7 +39,11 @@ test("страница продукта — шаблон, а не отдельн
   for (const section of ["contactCta", "whatsNew", "aboutTitle"]) {
     assert.ok(view.includes(section), `в шаблоне есть секция ${section}`);
   }
-  assert.match(view, /<AuroraLayer preset="product"/, "фон шаблона — тот же, что у Line Launcher");
+  assert.match(
+    view,
+    /bg-\[var\(--pip-canvas\)\]/,
+    "фон шаблона — плоский холст сайта",
+  );
 });
 
 test("история версий подтягивается из репозитория продукта", () => {
@@ -183,19 +187,21 @@ test("главная: первый экран с одной фразой и бл
   assert.match(read("messages/ru.json"), /heroLine/, "фраза переводится");
 });
 
-test("фон продукта — одна градиентная подложка, без редактора градиентов", () => {
-  // Решение владельца: и редактор ссылок, и CSS-поле отменены. Страница
-  // продукта получает тот же свет, что и первый экран: линейные переливы и
-  // вуаль с размытием.
+test("фон продукта — плоский холст, без слоя света и редактора фонов", () => {
+  /*
+   * Редактор ссылок на фон отменён, CSS-поле снято, а последний слой света
+   * (AuroraLayer с вуалью) удалён вместе с палитрой: продуктовые страницы
+   * стоят на том же тоне холста, что и остальной сайт.
+   */
   for (const file of [
     "components/site/product-template-view.tsx",
     "components/site/line-launcher-view.tsx",
   ]) {
     const source = read(file);
-    assert.match(source, /<AuroraLayer preset="product"/, `${file}: свет продукта`);
-    assert.equal((source.match(/<AuroraLayer/g) ?? []).length, 1, `${file}: фон один на страницу`);
+    assert.match(source, /bg-\[var\(--pip-canvas\)\]/, `${file}: холст сайта`);
+    assert.doesNotMatch(source, /AuroraLayer|GlowLayer|GradientField/, `${file}: света нет`);
     assert.doesNotMatch(source, /backgroundUrl|linkConfig/, `${file}: ссылки на редактор нет`);
-    assert.doesNotMatch(source, /GradientField|radial-gradient/, `${file}: CSS-поля нет`);
+    assert.doesNotMatch(source, /radial-gradient/, `${file}: круговых градиентов нет`);
   }
 
   const form = read("components/admin/studio-product-form.tsx");

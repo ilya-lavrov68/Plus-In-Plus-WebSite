@@ -7,14 +7,17 @@ import {
   type DownloadCopy,
 } from "@/components/site/line-launcher-download";
 import { InlineMarkdown } from "@/components/site/inline-markdown";
-import { AuroraLayer } from "@/components/site/aurora-layer";
 import { ProductDownloads } from "@/components/site/product-downloads";
 import { Button } from "@/components/ui/button";
 import { formatChangelogDate } from "@/lib/changelog-format";
 import { getChangelog } from "@/lib/changelog";
 import { getRequestLocale } from "@/lib/request-locale";
 import { getRequestTranslations } from "@/lib/server-i18n";
-import { ProductFrame } from "@/components/site/product-frame";
+import {
+  ProductDemo,
+  type ProductDemoLabels,
+} from "@/components/site/product-demo";
+import { productDemoLabels } from "@/components/site/product-demo-labels";
 import { hasPublicAsset } from "@/lib/asset-exists";
 import { getStudioProductBySlug } from "@/lib/studio-products";
 import { cn } from "@/lib/utils";
@@ -30,26 +33,25 @@ function Shot({
   src,
   alt,
   sizes,
-  label,
+  demo,
   className,
 }: {
   src: string;
   alt: string;
   sizes: string;
-  /** Имя продукта для строки окна, если снимка ещё нет. */
-  label?: string;
+  /** Подписи окна продукта для кадра из разметки, если снимка ещё нет. */
+  demo: ProductDemoLabels;
   className?: string;
 }) {
   if (!hasPublicAsset(src)) {
     /*
-     * Снимка нет — рисуем кадр приложения разметкой. Пустой тёмный
-     * прямоугольник на первом экране читался как сломанная картинка и
-     * оставлял половину полосы пустой; кадр занимает ту же площадь, но
-     * показывает интерфейс продукта.
+     * Снимка нет — показываем настоящий интерфейс продукта: тот же макет,
+     * что в первом экране, статичным кадром. Раньше здесь стояла серая
+     * заглушка, и страница превращалась в ряд одинаковых пустых рамок.
      */
     return (
-      <div className={cn("relative aspect-[16/9] w-full", className)}>
-        <ProductFrame label={label} />
+      <div className={cn("relative aspect-[16/10] w-full", className)}>
+        <ProductDemo labels={demo} still />
       </div>
     );
   }
@@ -90,15 +92,21 @@ interface Screenshot {
  * помечены как неопубликованные, а кнопка скачивания неактивна.
  */
 export async function LineLauncherView() {
-  const [locale, t] = await Promise.all([
+  const [locale, t, demoT] = await Promise.all([
     getRequestLocale(),
     getRequestTranslations("lineLauncher"),
+    getRequestTranslations("productDemo"),
   ]);
+  const demo = productDemoLabels(demoT);
 
   const facts = t.raw("facts") as Fact[];
   const download = t.raw("download") as DownloadCopy;
   const features = t.raw("features") as Feature[];
   const gallery = t.raw("gallery") as Screenshot[];
+  // Показываем только те кадры, файлы которых действительно лежат в `public/`.
+  const galleryShots = gallery.filter((shot) =>
+    hasPublicAsset(`${SCREENSHOT_DIR}/${shot.src}.webp`),
+  );
   const whatsNew = t.raw("whatsNew") as { title: string; link: string };
   const links = t.raw("links") as {
     repo: string;
@@ -112,20 +120,18 @@ export async function LineLauncherView() {
   // Загрузки приходят из админки: архив кода есть всегда, установщики появятся
   // после релиза. Если записи продукта нет (база только на чтение), остаётся
   // прежняя панель «версия × платформа × формат».
-  const product = await getStudioProductBySlug("line-launcher").catch(() => null);
+  const product = await getStudioProductBySlug("line-launcher").catch(
+    () => null,
+  );
 
   return (
-    <div className="relative isolate bg-background">
-      {/* Свет тот же, что был у страницы продукта: тон даёт только шейдер. */}
-      <AuroraLayer preset="product" intensity={0.5} />
+    <div className="relative isolate bg-[var(--pip-canvas)]">
       {/* Один фон на всю страницу: без швов между секциями и без повторов. */}
       <section className="relative border-0 pt-16 pb-20 md:pt-24 md:pb-28">
         <div className="container relative z-10">
           <div className="grid items-start gap-12 lg:grid-cols-[1.02fr_0.98fr] lg:gap-16">
             <div className="rounded-lg bg-card px-6 py-8 md:px-8 md:py-10">
-              <h1 className="type-headline">
-                {t("title")}
-              </h1>
+              <h1 className="type-headline">{t("title")}</h1>
               <p className="measure mt-6 text-base leading-relaxed text-muted-foreground sm:text-lg">
                 {t("lead")}
               </p>
@@ -161,7 +167,6 @@ export async function LineLauncherView() {
                   {t("releaseNote")}
                 </p>
               </div>
-
             </div>
 
             <div>
@@ -171,7 +176,7 @@ export async function LineLauncherView() {
                 <Shot
                   src={`${SCREENSHOT_DIR}/line-server.webp`}
                   alt={gallery[2]?.alt ?? ""}
-                  label={t("title")}
+                  demo={demo}
                   sizes="(min-width: 1280px) 600px, 100vw"
                   className="nested-radius h-auto w-full"
                 />
@@ -190,7 +195,9 @@ export async function LineLauncherView() {
                 key={fact.label}
                 className="rounded-lg bg-[var(--md-sys-color-surface-container-high)] p-5 transition-colors duration-[var(--md-sys-motion-duration-medium)] ease-[var(--md-sys-motion-easing-standard)] hover:bg-[var(--md-sys-color-surface-container-highest)] active:bg-[var(--md-sys-color-surface-container-highest)] md:p-6"
               >
-                <dt className="type-label text-[var(--md-sys-color-on-surface-variant)]">{fact.label}</dt>
+                <dt className="type-label text-[var(--md-sys-color-on-surface-variant)]">
+                  {fact.label}
+                </dt>
                 <dd className="mt-2.5 text-[0.9375rem] leading-[1.45] text-[var(--md-sys-color-on-surface)]">
                   {fact.value}
                 </dd>
@@ -276,6 +283,7 @@ export async function LineLauncherView() {
               <Shot
                 src={`${SCREENSHOT_DIR}/line-servers.webp`}
                 alt={gallery[1]?.alt ?? ""}
+                demo={demo}
                 sizes="(min-width: 1280px) 1200px, 100vw"
                 className="h-auto w-full"
               />
@@ -321,24 +329,43 @@ export async function LineLauncherView() {
             </p>
           </div>
           <div className="mt-10 space-y-14">
-            {gallery.map((shot) => (
-              <figure
-                key={shot.src}
-                className="grid gap-4 lg:grid-cols-[0.3fr_0.7fr] lg:items-end lg:gap-10"
-              >
+            {/*
+              Только реальные снимки. Пока их нет, вместо восьми одинаковых
+              рамок показываем один настоящий экран продукта — ряд заглушек
+              читался как поломка, а не как галерея.
+            */}
+            {galleryShots.length ? (
+              galleryShots.map((shot) => (
+                <figure
+                  key={shot.src}
+                  className="grid gap-4 lg:grid-cols-[0.3fr_0.7fr] lg:items-end lg:gap-10"
+                >
+                  <figcaption className="bg-card px-4 py-3 text-sm leading-relaxed text-muted-foreground lg:mb-4">
+                    {shot.caption}
+                  </figcaption>
+                  <div className="overflow-hidden bg-card">
+                    <Shot
+                      src={`${SCREENSHOT_DIR}/${shot.src}.webp`}
+                      alt={shot.alt}
+                      demo={demo}
+                      sizes="(min-width: 1024px) 900px, 100vw"
+                      className="nested-radius h-auto w-full"
+                    />
+                  </div>
+                </figure>
+              ))
+            ) : (
+              <figure className="grid gap-4 lg:grid-cols-[0.3fr_0.7fr] lg:items-end lg:gap-10">
                 <figcaption className="bg-card px-4 py-3 text-sm leading-relaxed text-muted-foreground lg:mb-4">
-                  {shot.caption}
+                  {t("galleryNote")}
                 </figcaption>
-                <div className="overflow-hidden bg-card">
-                  <Shot
-                    src={`${SCREENSHOT_DIR}/${shot.src}.webp`}
-                    alt={shot.alt}
-                    sizes="(min-width: 1024px) 900px, 100vw"
-                    className="nested-radius h-auto w-full"
-                  />
+                <div className="overflow-hidden bg-card p-2">
+                  <div className="nested-radius relative aspect-[4/3] w-full overflow-hidden bg-[var(--pip-canvas)]">
+                    <ProductDemo labels={demo} still />
+                  </div>
                 </div>
               </figure>
-            ))}
+            )}
           </div>
         </div>
       </section>
