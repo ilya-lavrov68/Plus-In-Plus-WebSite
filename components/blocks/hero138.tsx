@@ -118,7 +118,7 @@ export const Hero138 = ({
         <div className="relative z-10 px-4 pb-12 sm:px-6 md:pb-16">
           <figure className="pip-frame mx-auto m-0 w-full max-w-[86rem]">
             <div className="nested-radius relative isolate aspect-[3/4] overflow-hidden bg-[#0B0A0B] sm:aspect-[16/9] lg:aspect-auto lg:h-[clamp(480px,56vh,640px)]">
-              <ProductDemo labels={demo} />
+              <ProductDemo labels={demo} watermark />
             </div>
             {/* Подпись — под кадром, а не поверх интерфейса. */}
             <figcaption className="flex flex-wrap items-baseline justify-center gap-x-4 gap-y-1 px-1 pt-3 pb-1">

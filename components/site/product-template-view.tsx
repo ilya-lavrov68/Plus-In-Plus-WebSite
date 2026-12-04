@@ -4,7 +4,10 @@ import { ArrowUpRight, ExternalLink } from "@/components/ui/icons";
 import { ProductDownloads } from "@/components/site/product-downloads";
 import { ProductFrame } from "@/components/site/product-frame";
 import { Button } from "@/components/ui/button";
-import { formatChangelogDate, type ChangelogData } from "@/lib/changelog-format";
+import {
+  formatChangelogDate,
+  type ChangelogData,
+} from "@/lib/changelog-format";
 import { getRequestLocale } from "@/lib/request-locale";
 import { getRequestTranslations } from "@/lib/server-i18n";
 import type { StudioProduct } from "@/lib/studio-products";
@@ -17,14 +20,24 @@ import type { StudioProduct } from "@/lib/studio-products";
  * получает эту же страницу без единой строки кода: всё, что здесь есть, взято
  * из записи продукта и его синхронизированной истории версий.
  */
-export async function ProductTemplateView({ product }: { product: StudioProduct }) {
+export async function ProductTemplateView({
+  product,
+}: {
+  product: StudioProduct;
+}) {
   const [locale, t] = await Promise.all([
     getRequestLocale(),
     getRequestTranslations("productPage"),
   ]);
 
-  const tagline = locale === "en" ? product.taglineEn || product.taglineRu : product.taglineRu || product.taglineEn;
-  const summary = locale === "en" ? product.summaryEn || product.summaryRu : product.summaryRu || product.summaryEn;
+  const tagline =
+    locale === "en"
+      ? product.taglineEn || product.taglineRu
+      : product.taglineRu || product.taglineEn;
+  const summary =
+    locale === "en"
+      ? product.summaryEn || product.summaryRu
+      : product.summaryRu || product.summaryEn;
   const changelog = product.changelog as ChangelogData | null;
   const recent = changelog?.entries.slice(0, 3) ?? [];
 
@@ -39,51 +52,61 @@ export async function ProductTemplateView({ product }: { product: StudioProduct 
             снимков экран выглядел недоделанным.
           */}
           <div className="grid items-start gap-6 lg:grid-cols-[1.05fr_0.95fr] lg:gap-8">
-          <div className="rounded-lg bg-card px-6 py-8 md:px-10 md:py-12">
-            <h1 className="text-4xl font-medium tracking-tight sm:text-5xl lg:text-6xl">
-              {product.name}
-            </h1>
+            <div className="rounded-lg bg-card px-6 py-8 md:px-10 md:py-12">
+              <h1 className="text-4xl font-medium tracking-tight sm:text-5xl lg:text-6xl">
+                {product.name}
+              </h1>
 
-            {tagline ? (
-              <p className="measure mt-6 text-base leading-relaxed text-muted-foreground sm:text-lg">
-                {tagline}
-              </p>
-            ) : null}
-
-            <div className="mt-8 flex flex-wrap items-center gap-3">
-              <Button asChild size="lg" variant="primary">
-                <Link href="/contact">{t("contactCta")}</Link>
-              </Button>
-
-              {product.repoUrl ? (
-                <Button asChild size="lg" variant="neutral">
-                  <a href={product.repoUrl} target="_blank" rel="noreferrer noopener">
-                    <ExternalLink aria-hidden="true" />
-                    {t("repoCta")}
-                  </a>
-                </Button>
+              {tagline ? (
+                <p className="measure mt-6 text-base leading-relaxed text-muted-foreground sm:text-lg">
+                  {tagline}
+                </p>
               ) : null}
 
-            </div>
+              <div className="mt-8 flex flex-wrap items-center gap-3">
+                <Button asChild size="lg" variant="primary">
+                  <Link href="/contact">{t("contactCta")}</Link>
+                </Button>
 
-            {product.statusLabel || product.version || product.facts.length > 0 ? (
-              <div className="mt-8 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
-                {product.statusLabel ? (
-                  <span className="rounded-sm bg-secondary px-3 py-1 font-medium text-secondary-foreground">
-                    {product.statusLabel}
-                  </span>
+                {product.repoUrl ? (
+                  <Button asChild size="lg" variant="neutral">
+                    <a
+                      href={product.repoUrl}
+                      target="_blank"
+                      rel="noreferrer noopener"
+                    >
+                      <ExternalLink aria-hidden="true" />
+                      {t("repoCta")}
+                    </a>
+                  </Button>
                 ) : null}
-                {product.version ? (
-                  <span className="font-medium tabular-nums">{product.version}</span>
-                ) : null}
-                {product.facts.map((fact) => (
-                  <span key={fact.value} className="font-medium text-muted-foreground">
-                    {fact.value}
-                  </span>
-                ))}
               </div>
-            ) : null}
-          </div>
+
+              {product.statusLabel ||
+              product.version ||
+              product.facts.length > 0 ? (
+                <div className="mt-8 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
+                  {product.statusLabel ? (
+                    <span className="rounded-sm bg-secondary px-3 py-1 font-medium text-secondary-foreground">
+                      {product.statusLabel}
+                    </span>
+                  ) : null}
+                  {product.version ? (
+                    <span className="font-medium tabular-nums">
+                      {product.version}
+                    </span>
+                  ) : null}
+                  {product.facts.map((fact) => (
+                    <span
+                      key={fact.value}
+                      className="font-medium text-muted-foreground"
+                    >
+                      {fact.value}
+                    </span>
+                  ))}
+                </div>
+              ) : null}
+            </div>
 
             <div className="pip-frame relative overflow-hidden">
               <div className="nested-radius relative aspect-[16/10] w-full overflow-hidden">
@@ -103,6 +126,7 @@ export async function ProductTemplateView({ product }: { product: StudioProduct 
               version={product.version}
               locale={locale}
               repoUrl={product.repoUrl}
+              flat
             />
           </div>
         </section>
@@ -112,7 +136,9 @@ export async function ProductTemplateView({ product }: { product: StudioProduct 
         <section className="relative pb-16 md:pb-20">
           <div className="container relative z-10">
             <div className="flex flex-wrap items-end justify-between gap-4">
-              <h2 className="text-2xl font-medium tracking-tight md:text-3xl">{t("whatsNew")}</h2>
+              <h2 className="text-2xl font-medium tracking-tight md:text-3xl">
+                {t("whatsNew")}
+              </h2>
               {changelog?.releasesUrl ? (
                 <a
                   href={changelog.releasesUrl}
@@ -128,9 +154,14 @@ export async function ProductTemplateView({ product }: { product: StudioProduct 
 
             <ul className="mt-8 grid gap-4 md:grid-cols-3">
               {recent.map((entry) => (
-                <li key={entry.version} className="rounded-lg bg-card px-5 py-5">
+                <li
+                  key={entry.version}
+                  className="rounded-lg bg-card px-5 py-5"
+                >
                   <p className="flex items-baseline gap-3 text-sm">
-                    <span className="font-medium tabular-nums">{entry.version}</span>
+                    <span className="font-medium tabular-nums">
+                      {entry.version}
+                    </span>
                     <span className="text-muted-foreground">
                       {formatChangelogDate(entry.date, locale)}
                     </span>
@@ -150,7 +181,9 @@ export async function ProductTemplateView({ product }: { product: StudioProduct 
       {summary ? (
         <section className="relative pb-16 md:pb-20">
           <div className="container relative z-10 grid gap-8 lg:grid-cols-[0.8fr_1.2fr] lg:gap-16">
-            <h2 className="text-2xl font-medium tracking-tight md:text-3xl">{t("aboutTitle")}</h2>
+            <h2 className="text-2xl font-medium tracking-tight md:text-3xl">
+              {t("aboutTitle")}
+            </h2>
             <p className="measure text-base leading-[1.75] text-muted-foreground sm:text-lg">
               {summary}
             </p>

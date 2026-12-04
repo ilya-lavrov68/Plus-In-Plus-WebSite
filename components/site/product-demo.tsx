@@ -61,11 +61,17 @@ export function ProductDemo({
   labels,
   className,
   still = false,
+  watermark = false,
 }: {
   labels: ProductDemoLabels;
   className?: string;
   /** Статичный кадр для полос продукта ниже: тот же интерфейс без цикла. */
   still?: boolean;
+  /**
+   * Крупная версия водяным знаком. Только для высокого кадра первого экрана:
+   * в компактной рамке она наезжает на кнопку запуска.
+   */
+  watermark?: boolean;
 }) {
   const reduced = React.useSyncExternalStore(
     subscribeReducedMotion,
@@ -259,18 +265,16 @@ export function ProductDemo({
                 )}
               >
                 <div className="relative flex min-h-0 flex-1 items-center justify-center overflow-hidden rounded-[var(--radius-sm)] bg-white/[0.04]">
-                  {/*
-                    Крупная версия как водяной знак: кадр запуска не пустует и
-                    сразу читается — «вот эта сборка готова к старту».
-                  */}
-                  <span
-                    aria-hidden="true"
-                    className="pointer-events-none absolute inset-x-0 bottom-2 text-center text-[clamp(28px,4.6vw,58px)] leading-none font-semibold tracking-[-0.05em] text-white/[0.06]"
-                  >
-                    1.21.4
-                  </span>
+                  {watermark ? (
+                    <span
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-x-0 bottom-1 text-center text-[clamp(20px,9cqw,72px)] leading-none font-semibold tracking-[-0.05em] text-white/[0.06]"
+                    >
+                      1.21.4
+                    </span>
+                  ) : null}
                   {/* Знак продукта — настоящий файл студии, а не нарисованная заглушка. */}
-                  <span className="flex flex-col items-center gap-3">
+                  <span className="relative z-10 flex flex-col items-center gap-3">
                     <img
                       src="/assets/line-launcher/logo.svg"
                       alt=""
@@ -289,9 +293,6 @@ export function ProductDemo({
                         <path d="M3 1.6 10 6l-7 4.4V1.6Z" />
                       </svg>
                       {labels.play}
-                    </span>
-                    <span className="text-[12px] sm:text-[14px] text-white/35">
-                      {labels.ready}
                     </span>
                   </span>
                   <span className="absolute top-2 left-2 rounded-[var(--radius-xs)] bg-black/40 px-2 py-1 text-[11px] sm:text-[13px] text-white/60">

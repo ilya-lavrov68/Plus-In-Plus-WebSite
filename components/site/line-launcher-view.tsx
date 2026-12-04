@@ -50,7 +50,7 @@ function Shot({
      * заглушка, и страница превращалась в ряд одинаковых пустых рамок.
      */
     return (
-      <div className={cn("relative aspect-[16/10] w-full", className)}>
+      <div className={cn("relative aspect-[2/1] w-full", className)}>
         <ProductDemo labels={demo} still />
       </div>
     );
@@ -130,7 +130,7 @@ export async function LineLauncherView() {
       <section className="relative border-0 pt-16 pb-20 md:pt-24 md:pb-28">
         <div className="container relative z-10">
           <div className="grid items-start gap-12 lg:grid-cols-[1.02fr_0.98fr] lg:gap-16">
-            <div className="rounded-lg bg-card px-6 py-8 md:px-8 md:py-10">
+            <div>
               <h1 className="type-headline">{t("title")}</h1>
               <p className="measure mt-6 text-base leading-relaxed text-muted-foreground sm:text-lg">
                 {t("lead")}
@@ -173,32 +173,29 @@ export async function LineLauncherView() {
               {/* Первый экран показывает настоящий интерфейс, а не фоновую
                   графику: скриншот честнее и спокойнее любого паттерна. */}
               <div className="pip-frame relative overflow-hidden">
-                <Shot
-                  src={`${SCREENSHOT_DIR}/line-server.webp`}
-                  alt={gallery[2]?.alt ?? ""}
-                  demo={demo}
-                  sizes="(min-width: 1280px) 600px, 100vw"
-                  className="nested-radius h-auto w-full"
-                />
+                <div className="nested-radius relative aspect-[4/3] w-full overflow-hidden bg-[var(--pip-canvas)]">
+                  <ProductDemo labels={demo} still />
+                </div>
               </div>
-              <p className="mt-4 max-w-[26rem] rounded-lg bg-card px-4 py-3 text-sm leading-relaxed text-muted-foreground">
+              <p className="mt-4 max-w-[26rem] text-sm leading-relaxed text-white/50">
                 {t("buildBody")}
               </p>
             </div>
           </div>
 
-          {/* Факты продукта — карточки M3 (роль surface-container-high): подпись
-              ярлыком и значение. Тот же язык, что у остальных панелей сайта. */}
-          <dl className="mt-10 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          {/* Факты продукта — строки на волосяных линиях, как справка на
+              главной: подпись мелким тоном, значение крупнее. Карточек нет. */}
+          <dl className="mt-14 grid gap-x-10 gap-y-8 sm:grid-cols-2 lg:mt-16 lg:grid-cols-4">
             {facts.map((fact) => (
-              <div
-                key={fact.label}
-                className="rounded-lg bg-[var(--md-sys-color-surface-container-high)] p-5 transition-colors duration-[var(--md-sys-motion-duration-medium)] ease-[var(--md-sys-motion-easing-standard)] hover:bg-[var(--md-sys-color-surface-container-highest)] active:bg-[var(--md-sys-color-surface-container-highest)] md:p-6"
-              >
-                <dt className="type-label text-[var(--md-sys-color-on-surface-variant)]">
+              <div key={fact.label} className="pt-5">
+                <span
+                  aria-hidden="true"
+                  className="mb-4 block h-px w-full bg-white/[0.08]"
+                />
+                <dt className="text-[13px] font-semibold text-white/45">
                   {fact.label}
                 </dt>
-                <dd className="mt-2.5 text-[0.9375rem] leading-[1.45] text-[var(--md-sys-color-on-surface)]">
+                <dd className="mt-2 text-[15px] leading-[1.45] text-white/85">
                   {fact.value}
                 </dd>
               </div>
@@ -217,6 +214,7 @@ export async function LineLauncherView() {
               version={product.version}
               locale={locale}
               repoUrl={product.repoUrl}
+              flat
             />
           ) : (
             <LineLauncherDownload copy={download} />
@@ -227,7 +225,11 @@ export async function LineLauncherView() {
       {recent.length > 0 ? (
         <section className="relative pb-16 md:pb-20">
           <div className="container relative z-10">
-            <div className="bg-card px-6 py-8 md:px-8 md:py-10">
+            <div>
+              <span
+                aria-hidden="true"
+                className="mb-6 block h-px w-full bg-white/[0.08]"
+              />
               <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2">
                 <h2 className="text-2xl font-medium tracking-tight sm:text-3xl">
                   {whatsNew.title}
@@ -239,11 +241,11 @@ export async function LineLauncherView() {
                   {whatsNew.link}
                 </Link>
               </div>
-              <ul className="mt-6 grid gap-5">
+              <ul className="mt-6 grid">
                 {recent.map((entry) => (
                   <li
                     key={entry.version}
-                    className="grid gap-1 sm:grid-cols-[7rem_1fr] sm:gap-6"
+                    className="grid gap-1 pt-5 sm:grid-cols-[7rem_1fr] sm:gap-6"
                   >
                     <div className="flex items-baseline gap-2 sm:flex-col sm:gap-0.5">
                       <span className="font-mono text-sm text-foreground">
@@ -269,47 +271,40 @@ export async function LineLauncherView() {
 
       <section className="border-0 py-16 md:py-24">
         <div className="container grid gap-10 lg:grid-cols-[0.8fr_1.2fr] lg:gap-16">
-          <h2 className="type-title bg-card self-start rounded-lg px-6 py-6 text-2xl sm:text-3xl md:px-7">
+          <h2 className="type-title self-start text-2xl sm:text-3xl">
             {t("whatTitle")}
           </h2>
-          <div className="measure space-y-4 bg-card px-6 py-6 text-base leading-relaxed text-muted-foreground md:px-8 md:py-8">
+          <div className="measure space-y-4 text-base leading-relaxed text-white/60">
             <p>{t("whatLead")}</p>
             <p>{t("whatBody")}</p>
           </div>
         </div>
-        <div className="container mt-12">
-          <div className="overflow-hidden bg-card">
-            <div className="p-2">
-              <Shot
-                src={`${SCREENSHOT_DIR}/line-servers.webp`}
-                alt={gallery[1]?.alt ?? ""}
-                demo={demo}
-                sizes="(min-width: 1280px) 1200px, 100vw"
-                className="h-auto w-full"
-              />
-            </div>
-          </div>
-        </div>
+        {/*
+          Кадр здесь снят: первый экран уже показывает живое окно продукта,
+          а галерея ниже — экран целиком. Третий такой же кадр делал раздел
+          повтором, поэтому «Что это» остаётся текстом на холсте.
+        */}
       </section>
 
       <section className="relative py-16 md:py-24">
         <div className="container relative z-10">
-          <h2 className="bg-card px-6 py-6 text-2xl font-medium tracking-tight sm:text-3xl md:px-7">
+          <h2 className="text-2xl font-medium tracking-tight sm:text-3xl">
             {t("featuresTitle")}
           </h2>
-          <div className="mt-10 grid gap-4 sm:grid-cols-2">
+          <div className="mt-10 grid gap-x-12 gap-y-2 sm:grid-cols-2">
             {features.map((feature, index) => (
-              <article
-                key={feature.title}
-                className="bg-card px-6 py-6 md:px-7 md:py-7"
-              >
-                <span className="font-mono text-xs text-muted-foreground">
+              <article key={feature.title} className="pt-5 pb-7">
+                <span
+                  aria-hidden="true"
+                  className="mb-4 block h-px w-full bg-white/[0.08]"
+                />
+                <span className="font-mono text-xs text-white/35">
                   {String(index + 1).padStart(2, "0")}
                 </span>
                 <h3 className="mt-3 text-lg font-medium tracking-tight">
                   {feature.title}
                 </h3>
-                <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+                <p className="mt-2 max-w-[42ch] text-sm leading-relaxed text-white/60">
                   {feature.text}
                 </p>
               </article>
@@ -321,10 +316,10 @@ export async function LineLauncherView() {
       <section className="py-16 md:py-24">
         <div className="container">
           <div className="flex flex-wrap items-end justify-between gap-4">
-            <h2 className="bg-card px-6 py-6 text-2xl font-medium tracking-tight sm:text-3xl md:px-7">
+            <h2 className="text-2xl font-medium tracking-tight sm:text-3xl">
               {t("galleryTitle")}
             </h2>
-            <p className="bg-card px-4 py-3 text-xs text-muted-foreground">
+            <p className="max-w-[30ch] text-xs leading-relaxed text-white/45">
               {t("galleryNote")}
             </p>
           </div>
@@ -340,10 +335,10 @@ export async function LineLauncherView() {
                   key={shot.src}
                   className="grid gap-4 lg:grid-cols-[0.3fr_0.7fr] lg:items-end lg:gap-10"
                 >
-                  <figcaption className="bg-card px-4 py-3 text-sm leading-relaxed text-muted-foreground lg:mb-4">
+                  <figcaption className="max-w-[32ch] text-sm leading-relaxed text-white/55 lg:mb-4">
                     {shot.caption}
                   </figcaption>
-                  <div className="overflow-hidden bg-card">
+                  <div className="pip-frame overflow-hidden">
                     <Shot
                       src={`${SCREENSHOT_DIR}/${shot.src}.webp`}
                       alt={shot.alt}
@@ -356,10 +351,10 @@ export async function LineLauncherView() {
               ))
             ) : (
               <figure className="grid gap-4 lg:grid-cols-[0.3fr_0.7fr] lg:items-end lg:gap-10">
-                <figcaption className="bg-card px-4 py-3 text-sm leading-relaxed text-muted-foreground lg:mb-4">
+                <figcaption className="max-w-[32ch] text-sm leading-relaxed text-white/55 lg:mb-4">
                   {t("galleryNote")}
                 </figcaption>
-                <div className="overflow-hidden bg-card p-2">
+                <div className="pip-frame overflow-hidden p-2">
                   <div className="nested-radius relative aspect-[4/3] w-full overflow-hidden bg-[var(--pip-canvas)]">
                     <ProductDemo labels={demo} still />
                   </div>
@@ -373,13 +368,21 @@ export async function LineLauncherView() {
       <section className="py-16 md:py-24">
         {/* Две темы продукта — колонки с волосяной линией сверху, без карточек. */}
         <div className="container grid gap-4 sm:grid-cols-2">
-          <div className="flex flex-col gap-3 bg-card px-6 py-6 md:px-8 md:py-8">
+          <div className="flex flex-col gap-3 pt-5">
+            <span
+              aria-hidden="true"
+              className="mb-2 block h-px w-full bg-white/[0.08]"
+            />
             <h2 className="text-lg font-medium">{t("privacyTitle")}</h2>
             <p className="text-sm leading-relaxed text-muted-foreground">
               {t("privacyBody")}
             </p>
           </div>
-          <div className="flex flex-col gap-3 bg-card px-6 py-6 md:px-8 md:py-8">
+          <div className="flex flex-col gap-3 pt-5">
+            <span
+              aria-hidden="true"
+              className="mb-2 block h-px w-full bg-white/[0.08]"
+            />
             <h2 className="text-lg font-medium">{t("buildTitle")}</h2>
             <p className="text-sm leading-relaxed text-muted-foreground">
               {t("buildBody")}
@@ -392,10 +395,7 @@ export async function LineLauncherView() {
         <div className="container relative z-10">
           {/* Полоса ссылок вместо JetBrains-трио: документации и сообщества у
               проекта нет, поэтому остаются только существующие адреса. */}
-          <nav
-            aria-label={t("linksLabel")}
-            className="bg-card px-6 py-5 md:px-8"
-          >
+          <nav aria-label={t("linksLabel")} className="pt-5">
             <ul className="flex flex-wrap items-baseline gap-x-8 gap-y-2 text-sm">
               <li>
                 <a
@@ -443,7 +443,11 @@ export async function LineLauncherView() {
       <section className="relative pb-20 md:pb-28">
         {/* Финальный призыв — типографика на фоне, без коробки. */}
         <div className="container relative z-10 pt-12">
-          <div className="grid gap-8 bg-card px-6 py-8 md:px-10 md:py-10 lg:grid-cols-[1.1fr_0.9fr] lg:items-end">
+          <span
+            aria-hidden="true"
+            className="mb-8 block h-px w-full bg-white/[0.08]"
+          />
+          <div className="grid gap-8 lg:grid-cols-[1.1fr_0.9fr] lg:items-end">
             <div>
               <h2 className="max-w-2xl text-2xl font-medium tracking-tight text-balance sm:text-3xl">
                 {t("ctaTitle")}
