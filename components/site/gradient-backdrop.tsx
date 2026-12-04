@@ -1,15 +1,42 @@
 "use client";
 
 import { Hazeglow, type GradientConfig } from "hazeglow";
+import { useSyncExternalStore } from "react";
+
+/*
+ * Холст монтируем только там, где WebGL2 действительно даёт кадр. Условие
+ * совпадает с библиотечным (`failIfMajorPerformanceCaveat`): на машине без
+ * GPU, в песочнице и в экономичном режиме браузера честнее оставить
+ * CSS-слой, чем гонять пустые кадры. Ответ запоминаем на модуле — проверка
+ * создаёт контекст, повторять её на каждый рендер незачем.
+ */
+let webglSupport: boolean | null = null;
+
+function supportsWebgl2(): boolean {
+  if (webglSupport !== null) return webglSupport;
+  try {
+    const probe = document.createElement("canvas");
+    const context = probe.getContext("webgl2", {
+      failIfMajorPerformanceCaveat: true,
+    });
+    webglSupport = Boolean(context);
+    context?.getExtension("WEBGL_lose_context")?.loseContext();
+  } catch {
+    webglSupport = false;
+  }
+  return webglSupport;
+}
+
+/** Подписки нет: возможность холста не меняется на ходу. */
+const subscribe = () => () => {};
 
 /**
  * Фон продукта.
  *
  * Верхний слой — настоящий градиент hazeglow на WebGL2. Нижний — его
- * спокойный CSS-двойник из той же палитры: на машинах без WebGL2 (или когда
- * браузер экономит GPU) первый экран всё равно подсвечен, а не остаётся
- * чёрным. Когда WebGL готов, канвас закрывает собой двойника и дальше виден
- * только он.
+ * спокойный CSS-двойник из той же палитры: на машинах без WebGL2 первый
+ * экран всё равно подсвечен, а не остаётся чёрным. Когда WebGL готов, канвас
+ * закрывает собой двойника и дальше виден только он.
  */
 export function GradientBackdrop({
   config,
@@ -18,39 +45,35 @@ export function GradientBackdrop({
   config: GradientConfig;
   className?: string;
 }) {
+  const webgl = useSyncExternalStore(subscribe, supportsWebgl2, () => false);
+
   /*
-   * Маска живёт здесь, а не в разметке страниц: свет должен гаснуть к краям
-   * полосы, но страница не обязана знать, каким градиентом это делается.
+   * Двойник — один радиальный градиент из палитры владельца: он повторяет
+   * пятно, но без маски и без второй композиции. Маска остаётся одна, в
+   * `site-backdrop`, поэтому страница не тащит два тяжёлых слоя сразу.
    */
-  const fade = "radial-gradient(78% 72% at 76% 34%, black 6%, transparent 74%)";
   const palette = config.palette.length ? config.palette : [config.background];
   const stops = palette
     .map((color, index) => {
-      const offset = Math.round(
-        (index / Math.max(1, palette.length - 1)) * 100,
-      );
+      const offset = Math.round((index / Math.max(1, palette.length - 1)) * 78);
       return `${color} ${offset}%`;
     })
     .join(", ");
   const [width, height] = config.size;
   const [centerX, centerY] = config.center;
-  const edge = Math.round((1 - config.softness) * 55);
 
   return (
-    <div
-      aria-hidden="true"
-      className={className}
-      style={{ maskImage: fade, WebkitMaskImage: fade }}
-    >
+    <div aria-hidden="true" className={className}>
       <div
         className="absolute inset-0"
         style={{
           backgroundColor: config.background,
-          backgroundImage: `linear-gradient(${config.angle}deg, ${stops})`,
-          maskImage: `radial-gradient(${Math.round(width * 100)}% ${Math.round(height * 100)}% at ${Math.round(centerX * 100)}% ${Math.round(centerY * 100)}%, black ${edge}%, transparent 82%)`,
+          backgroundImage: `radial-gradient(${Math.round(width * 100)}% ${Math.round(height * 100)}% at ${Math.round(centerX * 100)}% ${Math.round(centerY * 100)}%, ${stops}, transparent 82%)`,
         }}
       />
-      <Hazeglow config={config} className="relative size-full" />
+      {webgl ? (
+        <Hazeglow config={config} className="relative size-full" />
+      ) : null}
     </div>
   );
 }
