@@ -1943,7 +1943,10 @@
     "emptyChangelog": "История версий появится здесь после первой синхронизации с репозиторием.",
     "releases": "Релизы",
     "status": "Статус",
-    "openProduct": "Смотреть продукт"
+    "openProduct": "Смотреть продукт",
+    "factPlatforms": "Платформы",
+    "factStack": "Стек",
+    "factState": "Состояние"
   },
   "productDemo": {
     "library": "Библиотека",

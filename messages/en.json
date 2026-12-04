@@ -1943,7 +1943,10 @@
     "emptyChangelog": "Version history appears here after the first sync with the repository.",
     "releases": "Releases",
     "status": "Status",
-    "openProduct": "View product"
+    "openProduct": "View product",
+    "factPlatforms": "Platforms",
+    "factStack": "Stack",
+    "factState": "Status"
   },
   "productDemo": {
     "library": "Library",
