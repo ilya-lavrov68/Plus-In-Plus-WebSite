@@ -150,7 +150,7 @@ const Blog11 = ({
   const CardHeading = asPageHeading ? "h2" : "h3";
 
   return (
-    <section id={id} className="motion-section section-y bg-background">
+    <section id={id} className="motion-section section-y">
       <div className="container">
         <div className="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:gap-16">
           <div className={compact ? "lg:col-span-12" : "lg:col-span-3"}>

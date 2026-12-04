@@ -677,7 +677,18 @@ test("фон страниц — плоский холст, без градиен
     /HeroHaze|Hazeglow|AuroraLayer|GradientField|GlowLayer/,
     "на первом экране нет слоя света",
   );
-  assert.match(hero, /bg-\[var\(--pip-canvas\)\]/, "тон первого экрана — плоский холст");
+  assert.doesNotMatch(
+    hero,
+    /bg-\[var\(--pip-canvas\)\]|bg-background/,
+    "первый экран не заливает собой свет из настроек",
+  );
+  const layout = read("app/(site)/layout.tsx");
+  assert.match(layout, /<SiteGlow/, "свет первого экрана живёт в оболочке сайта");
+  assert.match(
+    layout,
+    /isProductPage \? null : \(\s*<SiteGlow/,
+    "на продуктовых страницах свой фон, а не общий",
+  );
 
   // Продуктовые страницы стоят на холсте системы, а фон получают из админки:
   // ссылку выбирает владелец, код не рисует свет сам.
@@ -688,8 +699,8 @@ test("фон страниц — плоский холст, без градиен
     const source = read(file);
     assert.doesNotMatch(source, /AuroraLayer|GlowLayer|GradientField/, `${file}: света нет`);
     assert.match(source, /bg-\[var\(--pip-canvas\)\]/, `${file}: холст системы`);
-    assert.match(source, /GradientBackdrop/, `${file}: фон приходит из админки`);
-    assert.match(source, /gradientFromLink/, `${file}: ссылка hazeglow разбирается`);
+    assert.match(source, /SiteBackdrop/, `${file}: фон приходит из админки`);
+    assert.match(source, /backgroundUrl/, `${file}: источник фона — поле продукта`);
   }
 
   const cta = read("components/blocks/cta13.tsx");

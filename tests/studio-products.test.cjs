@@ -202,7 +202,7 @@ test("фон и превью продукта приходят из админк
     assert.match(source, /bg-\[var\(--pip-canvas\)\]/, `${file}: холст сайта`);
     assert.doesNotMatch(source, /AuroraLayer|GlowLayer|GradientField/, `${file}: света нет`);
     assert.doesNotMatch(source, /radial-gradient/, `${file}: градиент живёт в компоненте фона`);
-    assert.match(source, /GradientBackdrop/, `${file}: фон рисует компонент фона`);
+    assert.match(source, /SiteBackdrop/, `${file}: фон рисует общий компонент фона`);
     assert.match(source, /backgroundUrl/, `${file}: фон берётся у продукта`);
     assert.match(source, /previewUrl/, `${file}: кадр берётся у продукта`);
   }

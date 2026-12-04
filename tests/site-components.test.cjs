@@ -327,7 +327,11 @@ test("Hero138: утверждение на холсте, два действия
     /GradientField|radial-gradient|conic-gradient|AuroraLayer/,
     "пятен и круговых градиентов нет",
   );
-  assert.match(heroSource, /bg-\[var\(--pip-canvas\)\]/, "тон первого экрана — холст");
+  assert.doesNotMatch(
+    heroSource,
+    /bg-\[var\(--pip-canvas\)\]|bg-background/,
+    "первый экран не перекрывает свет из настроек",
+  );
   assert.equal(view.root.findAll((node) => node.props?.className?.includes?.("pip-glass")).length, 0, "стеклянных плашек нет");
   act(() => view.unmount());
 });

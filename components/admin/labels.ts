@@ -706,6 +706,7 @@ export function adminLabels(locale: RequestLocale) {
             "metaTitle",
             "metaDescription",
             "metaKeywords",
+            "heroBackground",
           ],
         },
         payment: {

@@ -9,6 +9,7 @@ export const SITE_SETTING_KEYS = [
   "metaTitle",
   "metaDescription",
   "metaKeywords",
+  "heroBackground",
   "robokassaLogin",
   "robokassaPassword1",
   "robokassaPassword2",
@@ -48,6 +49,7 @@ export const PUBLIC_SITE_SETTING_KEYS = [
   "metaTitle",
   "metaDescription",
   "metaKeywords",
+  "heroBackground",
 ] as const;
 
 export type PublicSiteSettingKey = (typeof PUBLIC_SITE_SETTING_KEYS)[number];
@@ -66,6 +68,7 @@ const textLimits: Record<PublicSiteSettingKey, number> = {
   metaTitle: 160,
   metaDescription: 500,
   metaKeywords: 500,
+  heroBackground: 2000,
 };
 
 function safeText(value: string, max: number): string | undefined {

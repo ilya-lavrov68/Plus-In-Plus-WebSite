@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { NextIntlClientProvider } from "next-intl";
 
 import { Navbar } from "@/components/site/navbar";
+import { SiteGlow } from "@/components/site/site-glow";
 import { ClosingBand } from "@/components/site/closing-band";
 import { requestPathname } from "@/lib/request-pathname";
 import { Footer } from "@/components/site/footer";
@@ -75,7 +76,12 @@ export default async function RootLayout({
     pathname.startsWith("/products/");
 
   return (
-    <html lang={locale} data-locale={locale} className="dark" data-scroll-behavior="smooth">
+    <html
+      lang={locale}
+      data-locale={locale}
+      className="dark"
+      data-scroll-behavior="smooth"
+    >
       <head>
         <link
           rel="preload"
@@ -107,18 +113,33 @@ export default async function RootLayout({
         id="top"
         className="flex min-h-screen flex-col bg-background pb-[var(--mobile-bottom-nav-clearance)] text-foreground antialiased lg:pb-0"
       >
-        <NextIntlClientProvider locale={locale} messages={getClientMessages(locale)}>
+        <NextIntlClientProvider
+          locale={locale}
+          messages={getClientMessages(locale)}
+        >
           <Providers>
             <ChunkRecovery />
             <Navbar />
-            <main className="flex-1 pt-20">{children}</main>
+            <main className="relative isolate flex-1 pt-20">
+              {/*
+                Свет первого экрана — один на весь сайт: ссылку владелец
+                задаёт в настройках, а страницы стоят на холсте и не
+                перекрывают его своей заливкой. У продуктов свой фон.
+              */}
+              {isProductPage ? null : (
+                <SiteGlow className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[46rem]" />
+              )}
+              {children}
+            </main>
             <div className="relative isolate">
               {/*
                 Подвал плоский и стоит на всех страницах, в том числе там, где
                 полосы «Расскажите о задаче» нет. Своего фона под ним больше
                 нет: подвал держит холст, а свет живёт в полосах выше.
               */}
-              {isProductPage ? null : <ClosingBand section={tHome("sectionContact")} />}
+              {isProductPage ? null : (
+                <ClosingBand section={tHome("sectionContact")} />
+              )}
               <Footer />
             </div>
             {/* Уведомление о cookie: один раз, пока посетитель не сделает выбор. */}

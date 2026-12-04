@@ -65,10 +65,7 @@ export const Hero138 = ({
 }: Hero138Props) => {
   return (
     <section
-      className={cn(
-        "relative isolate -mt-20 flex flex-col bg-[var(--pip-canvas)] pt-20",
-        className,
-      )}
+      className={cn("relative isolate -mt-20 flex flex-col pt-20", className)}
     >
       {/*
         Композиция как у Liner: утверждение по центру, действие под ним, и

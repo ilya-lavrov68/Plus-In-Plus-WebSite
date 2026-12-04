@@ -254,7 +254,7 @@ test("подвал стоит везде, а «Расскажите о зада�
   );
   assert.match(
     layout,
-    /isProductPage \? null : <ClosingBand/,
+    /isProductPage \? null : \(?\s*<ClosingBand/,
     "полоса «Расскажите о задаче» на продукте не рендерится",
   );
   assert.match(read("lib/request-pathname.ts"), /x-pip-pathname/, "адрес приходит из прокси");
