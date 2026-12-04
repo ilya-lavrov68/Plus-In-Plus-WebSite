@@ -268,7 +268,9 @@ export function ProductDemo({
                   {watermark ? (
                     <span
                       aria-hidden="true"
-                      className="pointer-events-none absolute inset-x-0 bottom-1 text-center text-[clamp(20px,9cqw,72px)] leading-none font-semibold tracking-[-0.05em] text-white/[0.06]"
+                      // В узкой рамке watermark не нужен: цифра перерастает
+                      // кнопку и обрезается краем кадра.
+                      className="pointer-events-none absolute inset-x-0 bottom-1 hidden text-center text-[clamp(20px,9cqw,72px)] leading-none font-semibold tracking-[-0.05em] text-white/[0.06] @[30rem]:block"
                     >
                       1.21.4
                     </span>
@@ -302,7 +304,12 @@ export function ProductDemo({
                     82 мода
                   </span>
                 </div>
-                <div className="grid shrink-0 grid-cols-3 gap-1.5">
+                {/*
+                  Три факта под кадром — украшение широкой версии. В портретной
+                  рамке телефона они не помещаются и обрезались снизу, поэтому
+                  в узком контейнере их нет.
+                */}
+                <div className="hidden shrink-0 grid-cols-3 gap-1.5 @[26rem]:grid">
                   {labels.facts.map((fact) => (
                     <div
                       key={fact.label}

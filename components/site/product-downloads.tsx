@@ -351,6 +351,7 @@ export function ProductDownloads({
                     key={`${item.format}-${item.url}`}
                     size="lg"
                     variant="neutral"
+                    className="flex-1 justify-center sm:flex-none"
                     asChild
                   >
                     <a href={item.url} download>
@@ -368,6 +369,7 @@ export function ProductDownloads({
                   type="button"
                   size="lg"
                   variant="ghost"
+                  className="shrink-0 justify-center bg-white/[0.06] px-3 hover:bg-white/[0.10] sm:w-auto sm:bg-transparent sm:px-4 sm:hover:bg-white/[0.06]"
                   onClick={() => copyLink(primary.url)}
                   aria-label={ru ? "Скопировать ссылку" : "Copy link"}
                 >

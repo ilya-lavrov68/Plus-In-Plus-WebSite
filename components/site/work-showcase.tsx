@@ -125,7 +125,11 @@ export function WorkShowcase({
         </Link>
 
         {items.length > 1 ? (
-          <ul className="mt-4 flex snap-x gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          /*
+           * Ряд миниатюр прокручивается вбок: справа тускнеет край, чтобы
+           * обрезанная подпись читалась как «дальше есть ещё», а не как брак.
+           */
+          <ul className="mt-4 flex snap-x gap-2 overflow-x-auto pb-1 [mask-image:linear-gradient(to_right,#000_calc(100%-2rem),transparent)] [scrollbar-width:none] md:[mask-image:none] [&::-webkit-scrollbar]:hidden">
             {items.map((item, index) => {
               const isActive = index === activeIndex;
               return (
