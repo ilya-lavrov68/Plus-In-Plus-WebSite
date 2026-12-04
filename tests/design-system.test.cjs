@@ -642,18 +642,33 @@ test("фон страниц — плоский холст, без градиен
     "вуали с размытием на сайте больше нет",
   );
 
-  // Ни круговых, ни линейных градиентов в разметке и теме не осталось.
+  /*
+   * Круговые градиенты — это и были «пятна»; линейные остаются только как
+   * волосяные линии и маски прокрутки. Исключение одно и оно осознанное:
+   * фон продукта приходит ссылкой из генератора hazeglow и рисуется
+   * компонентом `gradient-backdrop` — там радиальный градиент служит маской
+   * и запасным слоем, когда WebGL2 недоступен.
+   */
+  const gradientOwner = "components/site/gradient-backdrop.tsx";
   const sources = [
-    ...filesUnder("components").map((file) => read(file)),
-    ...filesUnder("app").map((file) => read(file)),
-    styles(),
-    glass,
-    read("packages/design-system/src/styles/components.css"),
+    ...filesUnder("components").map((file) => ({ file, source: read(file) })),
+    ...filesUnder("app").map((file) => ({ file, source: read(file) })),
+    { file: "styles", source: styles() },
+    { file: "glass", source: glass },
+    {
+      file: "components.css",
+      source: read("packages/design-system/src/styles/components.css"),
+    },
   ];
-  for (const source of sources) {
-    // Круговые градиенты — это и были «пятна». Линейные остаются только как
-    // волосяные линии и маски прокрутки, а не как краска фона.
-    assert.doesNotMatch(source, /radial-gradient|conic-gradient/, "круговых градиентов нет");
+  for (const { file, source } of sources) {
+    if (file.endsWith(gradientOwner.split("/").pop()) === file.endsWith("gradient-backdrop.tsx")) {
+      continue;
+    }
+    assert.doesNotMatch(
+      source,
+      /radial-gradient|conic-gradient/,
+      `круговых градиентов нет: ${file}`,
+    );
   }
 
   const hero = read("components/blocks/hero138.tsx");
@@ -664,7 +679,8 @@ test("фон страниц — плоский холст, без градиен
   );
   assert.match(hero, /bg-\[var\(--pip-canvas\)\]/, "тон первого экрана — плоский холст");
 
-  // Продуктовые страницы тоже стоят на плоском холсте, без своего света.
+  // Продуктовые страницы стоят на холсте системы, а фон получают из админки:
+  // ссылку выбирает владелец, код не рисует свет сам.
   for (const file of [
     "components/site/line-launcher-view.tsx",
     "components/site/product-template-view.tsx",
@@ -672,6 +688,8 @@ test("фон страниц — плоский холст, без градиен
     const source = read(file);
     assert.doesNotMatch(source, /AuroraLayer|GlowLayer|GradientField/, `${file}: света нет`);
     assert.match(source, /bg-\[var\(--pip-canvas\)\]/, `${file}: холст системы`);
+    assert.match(source, /GradientBackdrop/, `${file}: фон приходит из админки`);
+    assert.match(source, /gradientFromLink/, `${file}: ссылка hazeglow разбирается`);
   }
 
   const cta = read("components/blocks/cta13.tsx");
@@ -889,17 +907,17 @@ test("шапки полос главной: один компонент и бе�
   assert.match(read("components/site/closing-band.tsx"), /type-display-medium/);
 });
 
-test("свет: декоративных пятен нет, продуктовые страницы держат линейную подложку", () => {
+test("свет: фон продукта приходит из админки, пятен «от себя» нет", () => {
   /*
-   * Итерация 44: владелец попросил убрать «грязные круги» — размытые
-   * градиентные пятна на первом экране. Холст WebGL удалён вместе с
-   * библиотекой; свет в секциях появится только по присланным референсам.
+   * Сначала владелец убрал «грязные круги» и холст WebGL: свет рисовался
+   * кодом и спорил с контентом. Теперь решение другое — фон продукта задаёт
+   * владелец ссылкой из генератора hazeglow, у каждого продукта свой.
    *
-   * Что осталось: линейные переливы Aurora и вуаль на страницах продукта —
-   * это не круги, а ровный свет из угла, и он статичен в первом кадре.
+   * Правило осталось тем же по сути: сайт не выдумывает свет. Холст живёт
+   * ровно в одном компоненте, а старые самодельные слои удалены.
    */
   const pkg = JSON.parse(read("package.json"));
-  assert.equal(pkg.dependencies.hazeglow, undefined, "библиотека градиентных пятен удалена");
+  assert.ok(pkg.dependencies.hazeglow, "холст генератора подключён как зависимость");
   assert.equal(
     fs.existsSync(path.resolve(__dirname, "..", "components/site/hero-haze.tsx")),
     false,
@@ -912,7 +930,11 @@ test("свет: декоративных пятен нет, продуктовы
   );
 
   const withHaze = filesUnder("components").filter((file) => /from "hazeglow"/.test(read(file)));
-  assert.deepEqual(withHaze, [], "ни один компонент не тянет холст");
+  assert.deepEqual(
+    withHaze.map((file) => file.replaceAll("\\", "/")),
+    ["components/site/gradient-backdrop.tsx"],
+    "холст тянет только компонент фона продукта",
+  );
 
   // Слой света и его вуаль удалены: пятен и размытия на сайте нет вовсе.
   assert.equal(

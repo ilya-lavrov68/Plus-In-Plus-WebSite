@@ -1,4 +1,6 @@
 import Image from "next/image";
+import { gradientFromLink, isImageLink } from "@/lib/product-background";
+import { GradientBackdrop } from "@/components/site/gradient-backdrop";
 import Link from "next/link";
 import { ArrowUpRight, ExternalLink } from "@/components/ui/icons";
 
@@ -40,11 +42,32 @@ export async function ProductTemplateView({
       ? product.summaryEn || product.summaryRu
       : product.summaryRu || product.summaryEn;
   const changelog = product.changelog as ChangelogData | null;
+  // Фон задаётся в админке для каждого продукта отдельно.
+  const backgroundSource = product.backgroundUrl;
+  const backgroundGradient = gradientFromLink(backgroundSource);
+  const backgroundImage =
+    !backgroundGradient && isImageLink(backgroundSource)
+      ? backgroundSource
+      : null;
   const recent = changelog?.entries.slice(0, 3) ?? [];
 
   return (
     <div className="relative isolate bg-[var(--pip-canvas)]">
-      <section className="relative pt-16 pb-16 md:pt-24 md:pb-20">
+      <section className="relative isolate pt-16 pb-16 md:pt-24 md:pb-20">
+        {backgroundGradient ? (
+          <GradientBackdrop
+            config={backgroundGradient}
+            className="pointer-events-none absolute inset-0 -z-10 opacity-80"
+          />
+        ) : null}
+        {backgroundImage ? (
+          <img
+            src={backgroundImage}
+            alt=""
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 -z-10 size-full object-cover opacity-45"
+          />
+        ) : null}
         <div className="container relative z-10">
           {/*
             Первый экран продукта — две колонки: слева имя, фраза, действия и
@@ -115,9 +138,9 @@ export async function ProductTemplateView({
             */}
             <div className="pip-frame relative overflow-hidden">
               <div className="nested-radius relative aspect-[16/10] w-full overflow-hidden bg-[var(--pip-canvas)]">
-                {product.backgroundUrl ? (
+                {product.previewUrl ? (
                   <Image
-                    src={product.backgroundUrl}
+                    src={product.previewUrl}
                     alt=""
                     fill
                     sizes="(min-width: 1024px) 720px, 100vw"

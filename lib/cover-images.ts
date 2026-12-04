@@ -41,7 +41,7 @@ export const COVER_TABLES = {
   // обложки каталога, зато есть первый экран личной страницы.
   studioProducts: {
     table: "studio_products",
-    column: "background_url",
+    column: "preview_url",
     kind: "services",
     cleanup: cleanupProductCoverIfUnused,
   },

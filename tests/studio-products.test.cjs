@@ -187,12 +187,12 @@ test("главная: первый экран с одной фразой и бл
   assert.match(read("messages/ru.json"), /heroLine/, "фраза переводится");
 });
 
-test("фон продукта — плоский холст, а превью приходит из админки", () => {
+test("фон и превью продукта приходят из админки", () => {
   /*
-   * Слой света (AuroraLayer с вуалью) и градиенты удалены: продуктовые
-   * страницы стоят на том же тоне холста, что и остальной сайт. Зато кадр
-   * первого экрана выбирает владелец: он загружает превью в админке, а код
-   * не подставляет картинку за него.
+   * Владелец задаёт у каждого продукта свой фон ссылкой из генератора
+   * hazeglow и своё превью первого экрана. Код ничего не рисует от себя:
+   * самодельные слои света (AuroraLayer, GradientField) удалены, радиальный
+   * градиент живёт только внутри компонента фона как маска.
    */
   for (const file of [
     "components/site/product-template-view.tsx",
@@ -201,14 +201,23 @@ test("фон продукта — плоский холст, а превью п�
     const source = read(file);
     assert.match(source, /bg-\[var\(--pip-canvas\)\]/, `${file}: холст сайта`);
     assert.doesNotMatch(source, /AuroraLayer|GlowLayer|GradientField/, `${file}: света нет`);
-    assert.doesNotMatch(source, /radial-gradient/, `${file}: круговых градиентов нет`);
-    assert.match(source, /product\??\.backgroundUrl/, `${file}: кадр берётся у продукта`);
+    assert.doesNotMatch(source, /radial-gradient/, `${file}: градиент живёт в компоненте фона`);
+    assert.match(source, /GradientBackdrop/, `${file}: фон рисует компонент фона`);
+    assert.match(source, /backgroundUrl/, `${file}: фон берётся у продукта`);
+    assert.match(source, /previewUrl/, `${file}: кадр берётся у продукта`);
   }
 
-  // В админке и загрузка файла, и ссылка на кадр: файл важнее строки.
+  // Ссылка генератора разбирается в конфиг, битая ссылка — просто «фона нет».
+  const link = read("lib/product-background.ts");
+  assert.match(link, /decodeConfig/, "конфиг достаётся из ссылки hazeglow");
+  assert.match(link, /parseConfig/, "конфиг проверяется перед отрисовкой");
+  assert.match(link, /catch \{/, "битая ссылка не роняет страницу");
+
+  // В админке: файл превью, ссылка на превью и отдельная ссылка на фон.
   const form = read("components/admin/studio-product-form.tsx");
   assert.match(form, /name="cover"/, "превью загружается файлом");
-  assert.match(form, /name="backgroundUrl"/, "ссылку на кадр тоже можно вписать");
+  assert.match(form, /name="previewUrl"/, "ссылку на превью тоже можно вписать");
+  assert.match(form, /name="backgroundUrl"/, "фон задаётся отдельной ссылкой");
   assert.match(form, /accept=\{IMAGE_ACCEPT\}/, "типы файлов ограничены политикой загрузки");
 
   const actions = read("app/(admin)/admin/studio-products/actions.ts");

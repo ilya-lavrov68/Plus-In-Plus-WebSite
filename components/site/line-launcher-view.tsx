@@ -20,6 +20,8 @@ import {
 } from "@/components/site/product-demo";
 import { productDemoLabels } from "@/components/site/product-demo-labels";
 import { hasPublicAsset } from "@/lib/asset-exists";
+import { gradientFromLink, isImageLink } from "@/lib/product-background";
+import { GradientBackdrop } from "@/components/site/gradient-backdrop";
 import { getStudioProductBySlug } from "@/lib/studio-products";
 import { cn } from "@/lib/utils";
 
@@ -134,10 +136,33 @@ export async function LineLauncherView() {
     ? product.gallery
     : galleryShots.map((shot) => `${SCREENSHOT_DIR}/${shot.src}.webp`);
 
+  // Фон первого экрана задаёт владелец: ссылка из генератора hazeglow или
+  // адрес картинки. Он подсвечивает края кадра и гаснет к низу полосы.
+  const backgroundSource = product?.backgroundUrl ?? "";
+  const backgroundGradient = gradientFromLink(backgroundSource);
+  const backgroundImage =
+    !backgroundGradient && isImageLink(backgroundSource)
+      ? backgroundSource
+      : null;
+
   return (
     <div className="relative isolate bg-[var(--pip-canvas)]">
       {/* Один фон на всю страницу: без швов между секциями и без повторов. */}
-      <section className="relative border-0 pt-16 pb-20 md:pt-24 md:pb-28">
+      <section className="relative isolate border-0 pt-16 pb-20 md:pt-24 md:pb-28">
+        {backgroundGradient ? (
+          <GradientBackdrop
+            config={backgroundGradient}
+            className="pointer-events-none absolute inset-0 -z-10 opacity-80"
+          />
+        ) : null}
+        {backgroundImage ? (
+          <img
+            src={backgroundImage}
+            alt=""
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 -z-10 size-full object-cover opacity-45"
+          />
+        ) : null}
         <div className="container relative z-10">
           <div className="grid items-start gap-12 lg:grid-cols-[1.02fr_0.98fr] lg:gap-16">
             <div className="pip-card px-6 py-8 md:px-8 md:py-10">
@@ -183,13 +208,13 @@ export async function LineLauncherView() {
               {/* Первый экран показывает настоящий интерфейс, а не фоновую
                   графику: скриншот честнее и спокойнее любого паттерна. */}
               <div className="pip-frame relative aspect-[4/3] overflow-hidden">
-                {product?.backgroundUrl ? (
+                {product?.previewUrl ? (
                   /*
                    * Владелец загрузил превью в админке — оно и открывает
                    * страницу: код не выбирает кадр за него.
                    */
                   <Image
-                    src={product.backgroundUrl}
+                    src={product.previewUrl}
                     alt=""
                     fill
                     sizes="(min-width: 1280px) 640px, 100vw"

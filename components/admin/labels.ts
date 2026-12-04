@@ -814,6 +814,11 @@ export function adminLabels(locale: RequestLocale) {
         ? "Кадр для страницы продукта: PNG, JPEG, WebP или AVIF до 8 МБ. Пока файла нет, на первом экране живёт интерфейс продукта."
         : "Image for the product page: PNG, JPEG, WebP or AVIF up to 8 MB. Until a file is uploaded the first screen shows the product interface.",
       coverUrl: ru ? "Ссылка на кадр" : "Image URL",
+      pageBackground: ru ? "Фон страницы" : "Page background",
+      pageBackgroundUrl: ru ? "Ссылка на фон" : "Background link",
+      pageBackgroundHint: ru
+        ? "Ссылка из генератора hazeglow (…/generator#c=…) — градиент оживёт на первом экране и подсветит края кадра. Можно вставить и адрес готовой картинки. У каждого продукта свой фон."
+        : "A hazeglow generator link (…/generator#c=…) animates the first screen and lights the edges of the shot. A plain image URL works too. Every product has its own background.",
       removeCover: ru ? "Убрать превью" : "Remove preview",
       gallery: ru ? "Кадры интерфейса" : "Interface shots",
       galleryHint: ru

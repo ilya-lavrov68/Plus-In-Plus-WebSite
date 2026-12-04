@@ -92,9 +92,12 @@ function inputFrom(formData: FormData, gallery: string[]): StudioProductInput {
       }),
     ],
     pagePath: field(formData, "pagePath"),
+    // Фон страницы: ссылка из генератора hazeglow или адрес картинки.
+    // Он у каждого продукта свой и не связан с кадром первого экрана.
+    backgroundUrl: field(formData, "backgroundUrl"),
     // Кадр первого экрана: ссылка живёт в поле, файл кладёт `applyCoverChange`
     // после сохранения строки — так у продукта есть и загрузка, и ручная ссылка.
-    backgroundUrl: field(formData, "backgroundUrl"),
+    previewUrl: field(formData, "previewUrl"),
     gallery,
     facts: field(formData, "facts")
       .split("\n")

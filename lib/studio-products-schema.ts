@@ -32,6 +32,7 @@ const CREATE_TABLE = `CREATE TABLE IF NOT EXISTS \`studio_products\` (
     \`download_url\` text,
     \`page_path\` text,
     \`background_url\` text,
+    \`preview_url\` text,
     \`gallery_json\` text,
     \`downloads\` text,
     \`facts\` text,
@@ -54,6 +55,7 @@ const LATE_COLUMNS: Array<{ name: string; ddl: string }> = [
   { name: "downloads", ddl: "ALTER TABLE `studio_products` ADD COLUMN `downloads` text" },
   { name: "background_url", ddl: "ALTER TABLE `studio_products` ADD COLUMN `background_url` text" },
   { name: "gallery_json", ddl: "ALTER TABLE `studio_products` ADD COLUMN `gallery_json` text" },
+  { name: "preview_url", ddl: "ALTER TABLE `studio_products` ADD COLUMN `preview_url` text" },
 ];
 
 export class StudioSchemaError extends Error {}

@@ -159,10 +159,10 @@ export function StudioProductForm({
           {copy.cover}
         </legend>
 
-        {product?.backgroundUrl ? (
+        {product?.previewUrl ? (
           <div className="overflow-hidden rounded-lg bg-white/[0.04] p-2">
             <img
-              src={product.backgroundUrl}
+              src={product.previewUrl}
               alt=""
               className="aspect-[16/10] w-full rounded-md object-cover"
             />
@@ -183,19 +183,48 @@ export function StudioProductForm({
         <label className={adminLabelClass}>
           {copy.coverUrl}
           <input
-            name="backgroundUrl"
+            name="previewUrl"
             maxLength={400}
-            defaultValue={product?.backgroundUrl ?? ""}
+            defaultValue={product?.previewUrl ?? ""}
             placeholder="/uploads/media/..."
             className={adminInputClass}
           />
         </label>
 
-        {product?.backgroundUrl ? (
+        {product?.previewUrl ? (
           <label className="flex items-center gap-3 text-sm text-on-surface">
             <input type="checkbox" name="removeCover" className="size-4" />
             {copy.removeCover}
           </label>
+        ) : null}
+      </fieldset>
+
+      {/*
+        Фон страницы. Владелец собирает градиент в генераторе hazeglow и
+        вставляет ссылку целиком — конфиг приезжает в ней. Готовый адрес
+        картинки тоже подходит: у продукта может быть свой растровый фон.
+      */}
+      <fieldset className={adminFieldsetClass}>
+        <legend className="mb-4 text-sm font-medium text-on-surface">
+          {copy.pageBackground}
+        </legend>
+
+        <label className={adminLabelClass}>
+          {copy.pageBackgroundUrl}
+          <input
+            name="backgroundUrl"
+            maxLength={2000}
+            defaultValue={product?.backgroundUrl ?? ""}
+            placeholder="https://hazeglow.dev/generator#c=…"
+            className={adminInputClass}
+          />
+          <span className={adminLabelHintClass}>{copy.pageBackgroundHint}</span>
+        </label>
+
+        {product?.backgroundUrl ? (
+          <span className="text-xs break-all text-on-surface/60">
+            {product.backgroundUrl}
+          </span>
         ) : null}
       </fieldset>
 
