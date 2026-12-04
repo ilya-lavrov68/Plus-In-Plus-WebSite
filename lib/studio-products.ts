@@ -45,8 +45,10 @@ export interface StudioProduct {
   /** Старое одиночное поле: остаётся для совместимости, в вёрстке не используется. */
   downloadUrl: string;
   downloads: StudioProductDownload[];
-  /** Ссылка на фон, если он задан вручную; пусто — фирменный фон софта. */
+  /** Превью первого экрана: кадр, загруженный в админке. */
   backgroundUrl: string;
+  /** Кадры блока «Интерфейс»: ссылки в порядке, заданном владельцем. */
+  gallery: string[];
   /** Свой адрес страницы; пусто — шаблон `/products/[slug]`. */
   pagePath: string;
   facts: StudioProductFact[];
@@ -72,6 +74,7 @@ export interface StudioProductInput {
   downloads: StudioProductDownload[];
   pagePath: string;
   backgroundUrl: string;
+  gallery: string[];
   facts: string[];
   published: boolean;
   sortOrder: number;
@@ -79,7 +82,7 @@ export interface StudioProductInput {
 
 const SELECT_COLUMNS = `id, slug, name, tagline_ru, tagline_en, summary_ru, summary_en,
   version, status_label, repo_url, changelog_path, download_url, downloads, page_path,
-  background_url, facts,
+  background_url, gallery_json, facts,
   is_published, sort_order, changelog_json, changelog_synced_at`;
 
 function text(value: unknown): string {
@@ -148,12 +151,28 @@ function mapProduct(record: Record<string, unknown>): StudioProduct {
     downloads: parseDownloads(record.downloads),
     pagePath: text(record.page_path),
     backgroundUrl: text(record.background_url),
+    gallery: parseGallery(record.gallery_json),
     facts: parseFacts(record.facts),
     published: Number(record.is_published) === 1,
     sortOrder: Number(record.sort_order) || 0,
     changelogSyncedAt: record.changelog_synced_at ? text(record.changelog_synced_at) : null,
     changelog: record.changelog_json ? safeJson(record.changelog_json) : null,
   };
+}
+
+/** Кадры галереи: массив ссылок, пустые и нестроковые значения отбрасываются. */
+function parseGallery(value: unknown): string[] {
+  if (typeof value !== "string" || !value.trim()) return [];
+  try {
+    const parsed: unknown = JSON.parse(value);
+    if (!Array.isArray(parsed)) return [];
+    return parsed
+      .map((item) => (typeof item === "string" ? item : (item as { url?: unknown })?.url))
+      .filter((item): item is string => typeof item === "string" && item.trim().length > 0)
+      .map((item) => item.trim());
+  } catch {
+    return [];
+  }
 }
 
 function safeJson(value: unknown): unknown | null {
@@ -226,6 +245,7 @@ export function studioProductValues(input: StudioProductInput) {
     JSON.stringify(input.downloads.filter((row) => row.url && row.platform && row.format)),
     input.pagePath.trim(),
     input.backgroundUrl.trim(),
+    JSON.stringify(input.gallery.map((url) => url.trim()).filter(Boolean)),
     JSON.stringify(input.facts.filter(Boolean).map((value) => ({ value }))),
     input.published ? 1 : 0,
     Number.isFinite(input.sortOrder) ? Math.trunc(input.sortOrder) : 0,
@@ -239,7 +259,7 @@ export async function createStudioProduct(input: StudioProductInput): Promise<st
     `insert into studio_products
       (id, slug, name, tagline_ru, tagline_en, summary_ru, summary_en, version,
        status_label, repo_url, changelog_path, download_url, downloads, page_path,
-       background_url, facts, is_published, sort_order)
+       background_url, gallery_json, facts, is_published, sort_order)
      values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     [id, ...studioProductValues(input)],
   );
@@ -252,7 +272,7 @@ export async function updateStudioProduct(id: string, input: StudioProductInput)
     `update studio_products set
       slug = ?, name = ?, tagline_ru = ?, tagline_en = ?, summary_ru = ?, summary_en = ?,
       version = ?, status_label = ?, repo_url = ?, changelog_path = ?, download_url = ?,
-      downloads = ?, page_path = ?, background_url = ?, facts = ?, is_published = ?, sort_order = ?,
+      downloads = ?, page_path = ?, background_url = ?, gallery_json = ?, facts = ?, is_published = ?, sort_order = ?,
       updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now')
      where id = ?`,
     [...studioProductValues(input), id],

@@ -128,6 +128,11 @@ export async function LineLauncherView() {
   const product = await getStudioProductBySlug("line-launcher").catch(
     () => null,
   );
+  // Кадры берутся из админки: владелец сам решает, что показать и в каком
+  // порядке. Файлы в public/assets остаются запасным вариантом для витрины.
+  const shots = product?.gallery?.length
+    ? product.gallery
+    : galleryShots.map((shot) => `${SCREENSHOT_DIR}/${shot.src}.webp`);
 
   return (
     <div className="relative isolate bg-[var(--pip-canvas)]">
@@ -362,22 +367,25 @@ export async function LineLauncherView() {
             </p>
           </div>
           <div className="mt-10 space-y-14">
-            {galleryShots.length ? (
-              galleryShots.map((shot) => (
+            {shots.length ? (
+              shots.map((url, index) => (
                 <figure
-                  key={shot.src}
+                  key={url}
                   className="grid gap-4 lg:grid-cols-[0.3fr_0.7fr] lg:items-end lg:gap-10"
                 >
                   <figcaption className="pip-card px-5 py-4 text-sm leading-relaxed text-muted-foreground lg:mb-4">
-                    {shot.caption}
+                    {gallery[index]?.caption ?? ""}
                   </figcaption>
-                  <div className="overflow-hidden pip-card">
-                    <Shot
-                      src={`${SCREENSHOT_DIR}/${shot.src}.webp`}
-                      alt={shot.alt}
-                      sizes="(min-width: 1024px) 900px, 100vw"
-                      className="h-auto w-full"
-                    />
+                  <div className="pip-card pip-card--flush">
+                    <div className="pip-card__media relative aspect-[16/10] w-full">
+                      <Image
+                        src={url}
+                        alt={gallery[index]?.alt ?? ""}
+                        fill
+                        sizes="(min-width: 1024px) 900px, 100vw"
+                        className="object-cover object-center"
+                      />
+                    </div>
                   </div>
                 </figure>
               ))
@@ -386,8 +394,8 @@ export async function LineLauncherView() {
                 <figcaption className="pip-card px-5 py-4 text-sm leading-relaxed text-muted-foreground lg:mb-4">
                   {t("galleryNote")}
                 </figcaption>
-                <div className="overflow-hidden pip-card">
-                  <div className="nested-radius relative aspect-[2/1] w-full overflow-hidden bg-[var(--pip-canvas)]">
+                <div className="pip-card pip-card--flush">
+                  <div className="pip-card__media relative aspect-[2/1] w-full">
                     <ProductDemo labels={demo} still />
                   </div>
                 </div>

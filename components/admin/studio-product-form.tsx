@@ -199,6 +199,65 @@ export function StudioProductForm({
         ) : null}
       </fieldset>
 
+      {/*
+        Кадры блока «Интерфейс». Существующие показываются превью с галочкой
+        удаления, новые добавляются файлами или строками ссылок — порядок
+        остаётся тем, в котором владелец их видит на странице.
+      */}
+      <fieldset className={adminFieldsetClass}>
+        <legend className="mb-4 text-sm font-medium text-on-surface">
+          {copy.gallery}
+        </legend>
+        <span className={adminLabelHintClass}>{copy.galleryHint}</span>
+
+        {product?.gallery.length ? (
+          <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {product.gallery.map((url) => (
+              <li
+                key={url}
+                className="overflow-hidden rounded-lg bg-white/[0.04] p-2"
+              >
+                <img
+                  src={url}
+                  alt=""
+                  className="aspect-[16/10] w-full rounded-md object-cover"
+                />
+                <label className="mt-2 flex items-center gap-2 px-1 text-xs text-on-surface">
+                  <input
+                    type="checkbox"
+                    name="galleryRemove"
+                    value={url}
+                    className="size-3.5"
+                  />
+                  {copy.removeShot}
+                </label>
+              </li>
+            ))}
+          </ul>
+        ) : null}
+
+        <label className={adminLabelClass}>
+          {copy.galleryAdd}
+          <input
+            type="file"
+            name="gallery"
+            accept={IMAGE_ACCEPT}
+            multiple
+            className={adminInputClass}
+          />
+        </label>
+
+        <label className={adminLabelClass}>
+          {copy.galleryUrls}
+          <textarea
+            name="galleryUrls"
+            rows={3}
+            className={adminTextareaClass}
+            placeholder="/uploads/media/line-launcher-1.webp"
+          />
+        </label>
+      </fieldset>
+
       <fieldset className={adminFieldsetClass}>
         <legend className="mb-4 text-sm font-medium text-on-surface">
           {copy.repoUrl}

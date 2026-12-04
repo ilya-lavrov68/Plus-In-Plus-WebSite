@@ -815,6 +815,15 @@ export function adminLabels(locale: RequestLocale) {
         : "Image for the product page: PNG, JPEG, WebP or AVIF up to 8 MB. Until a file is uploaded the first screen shows the product interface.",
       coverUrl: ru ? "Ссылка на кадр" : "Image URL",
       removeCover: ru ? "Убрать превью" : "Remove preview",
+      gallery: ru ? "Кадры интерфейса" : "Interface shots",
+      galleryHint: ru
+        ? "Эти кадры показывает блок «Интерфейс» на странице продукта — в том же порядке. Пока кадров нет, там живёт интерфейс продукта."
+        : "The interface section of the product page shows these shots in the same order. Without shots it renders the product interface.",
+      galleryUrls: ru
+        ? "Ссылки на кадры, по одной в строке"
+        : "Shot URLs, one per line",
+      galleryAdd: ru ? "Добавить кадры файлами" : "Add shots as files",
+      removeShot: ru ? "Убрать" : "Remove",
       facts: ru ? "Факты (по одному в строке)" : "Facts (one per line)",
       published: ru ? "Опубликован" : "Published",
       sortOrder: ru ? "Порядок в меню" : "Menu order",

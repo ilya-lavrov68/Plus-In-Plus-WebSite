@@ -6,6 +6,7 @@ import { redirect } from "next/navigation";
 
 import { logAdminAction } from "@/lib/admin-queries";
 import { applyCoverChange, coverFileFrom } from "@/lib/cover-images";
+import { saveImageUpload } from "@/lib/uploads";
 import { requireAdmin } from "@/lib/admin-session";
 import {
   createStudioProduct,
@@ -38,7 +39,35 @@ function checkbox(formData: FormData, name: string): boolean {
  * `формат | ссылка` для архива кода и файлов, `платформа | формат | ссылка`
  * для установщиков. Лишние пробелы и пустые строки просто отбрасываются.
  */
-function inputFrom(formData: FormData): StudioProductInput {
+/**
+ * Кадры блока «Интерфейс».
+ *
+ * Порядок важен: владелец видит кадры в том же порядке, что и посетитель.
+ * Сначала сохраняются старые (кроме отмеченных на удаление), затем строки
+ * ссылок, затем загруженные файлы — новый кадр всегда оказывается последним.
+ */
+async function galleryFrom(
+  formData: FormData,
+  current: string[],
+): Promise<string[]> {
+  const removed = new Set(formData.getAll("galleryRemove").map(String));
+  const manual = field(formData, "galleryUrls")
+    .split("\n")
+    .map((line) => line.trim())
+    .filter(Boolean);
+  const urls = [...current.filter((url) => !removed.has(url)), ...manual];
+
+  const files = formData
+    .getAll("gallery")
+    .filter((value): value is File => value instanceof File && value.size > 0);
+  for (const file of files) {
+    urls.push(await saveImageUpload(file, "services"));
+  }
+
+  return [...new Set(urls)];
+}
+
+function inputFrom(formData: FormData, gallery: string[]): StudioProductInput {
   return {
     slug: normalizeSlug(field(formData, "slug") || field(formData, "name")),
     name: field(formData, "name"),
@@ -66,6 +95,7 @@ function inputFrom(formData: FormData): StudioProductInput {
     // Кадр первого экрана: ссылка живёт в поле, файл кладёт `applyCoverChange`
     // после сохранения строки — так у продукта есть и загрузка, и ручная ссылка.
     backgroundUrl: field(formData, "backgroundUrl"),
+    gallery,
     facts: field(formData, "facts")
       .split("\n")
       .map((line) => line.trim())
@@ -91,7 +121,7 @@ export async function createStudioProductAction(
   const admin = await requireAdmin();
   if (!admin) return;
 
-  const input = inputFrom(formData);
+  const input = inputFrom(formData, await galleryFrom(formData, []));
   if (input.name.length < 2)
     fail("/admin/studio-products/new", "Название: минимум 2 символа.");
   if (!input.slug)
@@ -128,16 +158,19 @@ export async function saveStudioProductAction(
   if (!id) return;
 
   const path = `/admin/studio-products/${id}`;
-  const input = inputFrom(formData);
+  const existing = await getStudioProductById(id);
+  const input = inputFrom(
+    formData,
+    await galleryFrom(formData, existing?.gallery ?? []),
+  );
   if (input.name.length < 2) fail(path, "Название: минимум 2 символа.");
   if (!input.slug) fail(path, "Slug: латиница, цифры и дефис.");
 
-  const current = await getStudioProductById(id);
   await updateStudioProduct(id, input);
   await applyCoverChange("studioProducts", id, {
     file: coverFileFrom(formData),
     remove: checkbox(formData, "removeCover"),
-    current: current?.backgroundUrl || null,
+    current: existing?.backgroundUrl || null,
   });
   await logAdminAction({
     action: "studioProduct.updated",

@@ -170,13 +170,11 @@ const Blog11 = ({
                 </p>
               ) : null}
 
-              {posts.length > 0 ? (
+              {posts.length > 0 && !compact ? (
                 <div
                   data-reveal=""
                   data-reveal-delay={100}
-                  className={`flex flex-wrap gap-x-5 gap-y-3 lg:flex-col lg:gap-3.5 ${
-                    compact ? "mt-8" : "mt-8"
-                  }`}
+                  className="mt-8 flex flex-wrap gap-2"
                 >
                   {categories.map((category) => {
                     const isActive = selectedCategory === category;
@@ -186,26 +184,18 @@ const Blog11 = ({
                         type="button"
                         onClick={() => setActiveCategory(category)}
                         aria-pressed={isActive}
-                        /* Строка фильтра — цель не меньше 36 px по высоте: */
-                        /* на телефоне по подписи в 12 px не попасть пальцем. */
-                        className={`relative inline-flex min-h-9 w-fit items-center pb-1 text-left text-xs font-medium tracking-wider uppercase transition-colors duration-[var(--pip-motion-hover)] ${
+                        /* Чипс — цель не меньше 36 px: на телефоне по подписи */
+                        /* в 12 px не попасть пальцем. Радиус по шкале, не */
+                        /* капсула: капсула осталась только аватару. */
+                        className={`inline-flex min-h-9 items-center rounded-md px-4 text-sm transition-colors duration-[var(--pip-motion-hover)] ${
                           isActive
-                            ? "text-foreground"
-                            : "text-muted-foreground hover:text-foreground"
+                            ? "bg-[var(--md-sys-color-surface-container-highest)] font-medium text-foreground"
+                            : "bg-white/[0.045] text-muted-foreground hover:bg-white/[0.08] hover:text-foreground"
                         }`}
                       >
                         {category === "All"
                           ? allCategoryLabel
                           : categoryLabel(category)}
-                        {/* Подчёркивание активной категории — CSS-переход вместо
-                            layout-анимации motion: та тянула ~130 КБ JS на каждую
-                            страницу с блогом ради одной линии. */}
-                        <span
-                          aria-hidden="true"
-                          className={`pointer-events-none absolute inset-x-0 bottom-0 h-px bg-foreground transition-opacity duration-[var(--pip-motion-hover)] ease-out ${
-                            isActive ? "opacity-100" : "opacity-0"
-                          }`}
-                        />
                       </button>
                     );
                   })}
@@ -285,7 +275,7 @@ const Blog11 = ({
                     <Link
                       href={`/blog/${leadPost.slug}`}
                       className={cn(
-                        "pip-card pip-card--flush group grid transition-colors duration-[var(--pip-motion-hover)] focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring",
+                        "pip-card pip-card--flush pip-card--link group grid transition-colors duration-[var(--pip-motion-hover)] focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring",
                         // Без загруженной обложки кадр не рисуется вовсе: заглушек
                         // вместо превью нет, текст занимает всю ширину.
                         hasCover(leadPost.image) && "md:grid-cols-[1.15fr_1fr]",
@@ -348,7 +338,7 @@ const Blog11 = ({
                     >
                       <Link
                         href={`/blog/${post.slug}`}
-                        className="pip-card pip-card--flush group h-full transition-colors duration-[var(--pip-motion-hover)] focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
+                        className="pip-card pip-card--flush pip-card--link group h-full transition-colors duration-[var(--pip-motion-hover)] focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
                       >
                         {hasCover(post.image) ? (
                           <div className="relative aspect-[4/3] overflow-hidden bg-[var(--pip-canvas)]">
