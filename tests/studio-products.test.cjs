@@ -187,11 +187,12 @@ test("главная: первый экран с одной фразой и бл
   assert.match(read("messages/ru.json"), /heroLine/, "фраза переводится");
 });
 
-test("фон продукта — плоский холст, без слоя света и редактора фонов", () => {
+test("фон продукта — плоский холст, а превью приходит из админки", () => {
   /*
-   * Редактор ссылок на фон отменён, CSS-поле снято, а последний слой света
-   * (AuroraLayer с вуалью) удалён вместе с палитрой: продуктовые страницы
-   * стоят на том же тоне холста, что и остальной сайт.
+   * Слой света (AuroraLayer с вуалью) и градиенты удалены: продуктовые
+   * страницы стоят на том же тоне холста, что и остальной сайт. Зато кадр
+   * первого экрана выбирает владелец: он загружает превью в админке, а код
+   * не подставляет картинку за него.
    */
   for (const file of [
     "components/site/product-template-view.tsx",
@@ -200,17 +201,23 @@ test("фон продукта — плоский холст, без слоя с�
     const source = read(file);
     assert.match(source, /bg-\[var\(--pip-canvas\)\]/, `${file}: холст сайта`);
     assert.doesNotMatch(source, /AuroraLayer|GlowLayer|GradientField/, `${file}: света нет`);
-    assert.doesNotMatch(source, /backgroundUrl|linkConfig/, `${file}: ссылки на редактор нет`);
     assert.doesNotMatch(source, /radial-gradient/, `${file}: круговых градиентов нет`);
+    assert.match(source, /product\??\.backgroundUrl/, `${file}: кадр берётся у продукта`);
   }
 
+  // В админке и загрузка файла, и ссылка на кадр: файл важнее строки.
   const form = read("components/admin/studio-product-form.tsx");
-  assert.doesNotMatch(form, /name="backgroundUrl"/, "в админке нет поля ссылки на фон");
-  assert.doesNotMatch(
-    read("app/(admin)/admin/studio-products/actions.ts"),
-    /linkConfig/,
-    "действия не разбирают ссылку редактора",
+  assert.match(form, /name="cover"/, "превью загружается файлом");
+  assert.match(form, /name="backgroundUrl"/, "ссылку на кадр тоже можно вписать");
+  assert.match(form, /accept=\{IMAGE_ACCEPT\}/, "типы файлов ограничены политикой загрузки");
+
+  const actions = read("app/(admin)/admin/studio-products/actions.ts");
+  assert.match(
+    actions,
+    /applyCoverChange\("studioProducts"/,
+    "загруженный файл проходит общий путь обложек",
   );
+  assert.doesNotMatch(actions, /linkConfig/, "ссылок редактора фонов больше нет");
 });
 
 test("меню шапки берёт продукты из админки, но не пустеет без базы", () => {

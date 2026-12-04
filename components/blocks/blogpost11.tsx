@@ -58,9 +58,7 @@ const Blogpost11 = ({
             <h1 className="mt-4 text-4xl font-semibold tracking-tight md:text-5xl">
               {post.title}
             </h1>
-            {/* Мера набора: на широком экране строка не должна тянуться
-                через весь контейнер — 68 знаков читаются, 120 нет. */}
-            <p className="mt-6 max-w-[68ch] text-lg leading-[1.75] text-muted-foreground">
+            <p className="mt-6 text-lg leading-[1.75] text-muted-foreground">
               {post.lead}
             </p>
 
@@ -87,15 +85,7 @@ const Blogpost11 = ({
             ) : null}
 
             {post.quote?.trim() ? (
-              /*
-               * Цитата — выноска на холсте: вертикальная волосяная линия
-               * вместо плашки, как строки справки на остальных страницах.
-               */
-              <figure className="relative pl-6 md:pl-8">
-                <span
-                  aria-hidden="true"
-                  className="absolute inset-y-0 left-0 w-px bg-white/[0.14]"
-                />
+              <figure className="pip-card p-6 md:p-8">
                 <blockquote className="text-lg leading-[1.7] font-medium text-foreground">
                   &ldquo;{post.quote}&rdquo;
                 </blockquote>
@@ -108,7 +98,7 @@ const Blogpost11 = ({
             ) : null}
 
             {!post.htmlContent && post.sections && post.sections.length > 0 ? (
-              <div className="mt-14 max-w-[68ch] space-y-12">
+              <div className="mt-14 space-y-12">
                 {post.sections.map((section, idx) => (
                   <section key={idx} className="space-y-5">
                     <h2 className="text-2xl font-semibold tracking-tight text-foreground md:text-3xl">
@@ -137,7 +127,7 @@ const Blogpost11 = ({
               </div>
             ) : post.htmlContent ? (
               <div
-                className="article-content mt-10 max-w-[68ch]"
+                className="article-content mt-10"
                 dangerouslySetInnerHTML={{ __html: post.htmlContent }}
               />
             ) : null}

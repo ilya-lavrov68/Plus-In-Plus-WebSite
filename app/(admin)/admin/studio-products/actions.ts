@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
 import { logAdminAction } from "@/lib/admin-queries";
+import { applyCoverChange, coverFileFrom } from "@/lib/cover-images";
 import { requireAdmin } from "@/lib/admin-session";
 import {
   createStudioProduct,
@@ -17,7 +18,10 @@ import {
   updateStudioProduct,
   type StudioProductInput,
 } from "@/lib/studio-products";
-import { fetchStudioChangelog, StudioSyncError } from "@/lib/studio-product-sync";
+import {
+  fetchStudioChangelog,
+  StudioSyncError,
+} from "@/lib/studio-product-sync";
 
 function field(formData: FormData, name: string): string {
   return String(formData.get(name) ?? "").trim();
@@ -59,9 +63,9 @@ function inputFrom(formData: FormData): StudioProductInput {
       }),
     ],
     pagePath: field(formData, "pagePath"),
-    // Поле ссылки на фон убрано вместе с растром: страница продукта берёт
-    // готовый пресет градиента, а не редактор.
-    backgroundUrl: "",
+    // Кадр первого экрана: ссылка живёт в поле, файл кладёт `applyCoverChange`
+    // после сохранения строки — так у продукта есть и загрузка, и ручная ссылка.
+    backgroundUrl: field(formData, "backgroundUrl"),
     facts: field(formData, "facts")
       .split("\n")
       .map((line) => line.trim())
@@ -81,15 +85,25 @@ function fail(path: string, message: string): never {
  * Публикация — это один флажок: пока он снят, страница продукта и строка в меню
  * шапки не появляются. Никакой отдельной сборки или деплоя не нужно.
  */
-export async function createStudioProductAction(formData: FormData): Promise<void> {
+export async function createStudioProductAction(
+  formData: FormData,
+): Promise<void> {
   const admin = await requireAdmin();
   if (!admin) return;
 
   const input = inputFrom(formData);
-  if (input.name.length < 2) fail("/admin/studio-products/new", "Название: минимум 2 символа.");
-  if (!input.slug) fail("/admin/studio-products/new", "Slug: латиница, цифры и дефис.");
+  if (input.name.length < 2)
+    fail("/admin/studio-products/new", "Название: минимум 2 символа.");
+  if (!input.slug)
+    fail("/admin/studio-products/new", "Slug: латиница, цифры и дефис.");
 
   const id = await createStudioProduct(input);
+  // Файл из формы важнее строки ссылки: он уже прошёл проверку и пережат в WebP.
+  await applyCoverChange("studioProducts", id, {
+    file: coverFileFrom(formData),
+    remove: checkbox(formData, "removeCover"),
+    current: null,
+  });
 
   await logAdminAction({
     action: "studioProduct.created",
@@ -104,7 +118,9 @@ export async function createStudioProductAction(formData: FormData): Promise<voi
 }
 
 /** Сохранение продукта: текст, ссылки, факты, публикация, порядок в меню. */
-export async function saveStudioProductAction(formData: FormData): Promise<void> {
+export async function saveStudioProductAction(
+  formData: FormData,
+): Promise<void> {
   const admin = await requireAdmin();
   if (!admin) return;
 
@@ -116,7 +132,13 @@ export async function saveStudioProductAction(formData: FormData): Promise<void>
   if (input.name.length < 2) fail(path, "Название: минимум 2 символа.");
   if (!input.slug) fail(path, "Slug: латиница, цифры и дефис.");
 
+  const current = await getStudioProductById(id);
   await updateStudioProduct(id, input);
+  await applyCoverChange("studioProducts", id, {
+    file: coverFileFrom(formData),
+    remove: checkbox(formData, "removeCover"),
+    current: current?.backgroundUrl || null,
+  });
   await logAdminAction({
     action: "studioProduct.updated",
     entityType: "studioProduct",
@@ -132,7 +154,9 @@ export async function saveStudioProductAction(formData: FormData): Promise<void>
 }
 
 /** Быстрая публикация из списка: снять или поставить продукт на витрину. */
-export async function toggleStudioProductPublishedAction(formData: FormData): Promise<void> {
+export async function toggleStudioProductPublishedAction(
+  formData: FormData,
+): Promise<void> {
   const admin = await requireAdmin();
   if (!admin) return;
 
@@ -154,7 +178,9 @@ export async function toggleStudioProductPublishedAction(formData: FormData): Pr
   revalidatePath("/products/" + product.slug);
 }
 
-export async function deleteStudioProductAction(formData: FormData): Promise<void> {
+export async function deleteStudioProductAction(
+  formData: FormData,
+): Promise<void> {
   const admin = await requireAdmin();
   if (!admin) return;
 
@@ -182,7 +208,9 @@ export async function deleteStudioProductAction(formData: FormData): Promise<voi
  * ровно те же данные и тем же парсером, что и `npm run changelog:sync` у Line
  * Launcher, — просто по кнопке и для любого продукта из списка.
  */
-export async function syncStudioProductChangelogAction(formData: FormData): Promise<void> {
+export async function syncStudioProductChangelogAction(
+  formData: FormData,
+): Promise<void> {
   const admin = await requireAdmin();
   if (!admin) return;
 

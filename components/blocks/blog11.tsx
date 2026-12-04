@@ -79,7 +79,7 @@ function PostMeta({
   const muted = tone === "inverted" ? "text-white/70" : "text-muted-foreground";
   return (
     <div
-      className={`flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-medium ${muted}`}
+      className={`flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-medium tracking-[0.12em] uppercase ${muted}`}
     >
       <span>{categoryLabel}</span>
       <time className="tracking-normal normal-case">{dateLabel}</time>
@@ -170,11 +170,7 @@ const Blog11 = ({
                 </p>
               ) : null}
 
-              {/*
-               * В компактном режиме блок стоит внизу статьи: фильтры рубрик
-               * там не нужны — они отвлекают от чтения и дублируют индекс.
-               */}
-              {posts.length > 0 && !compact ? (
+              {posts.length > 0 ? (
                 <div
                   data-reveal=""
                   data-reveal-delay={100}
@@ -192,7 +188,7 @@ const Blog11 = ({
                         aria-pressed={isActive}
                         /* Строка фильтра — цель не меньше 36 px по высоте: */
                         /* на телефоне по подписи в 12 px не попасть пальцем. */
-                        className={`relative inline-flex min-h-9 w-fit items-center pb-1 text-left text-xs font-medium transition-colors duration-[var(--pip-motion-hover)] ${
+                        className={`relative inline-flex min-h-9 w-fit items-center pb-1 text-left text-xs font-medium tracking-wider uppercase transition-colors duration-[var(--pip-motion-hover)] ${
                           isActive
                             ? "text-foreground"
                             : "text-muted-foreground hover:text-foreground"
@@ -220,12 +216,8 @@ const Blog11 = ({
                 <div
                   data-reveal=""
                   data-reveal-delay={140}
-                  className="mt-10 hidden pt-6 lg:block"
+                  className="pip-card mt-10 hidden p-6 lg:block"
                 >
-                  <span
-                    aria-hidden="true"
-                    className="mb-5 block h-px w-full bg-white/[0.08]"
-                  />
                   <p className="text-base font-medium text-foreground">
                     {ctaTitle}
                   </p>
@@ -289,34 +281,26 @@ const Blog11 = ({
             ) : (
               <div className="space-y-8">
                 {leadPost ? (
-                  <article data-reveal="" className="pt-2">
-                    {/* Главный материал — не карточка, а первая строка журнала:
-                        волосяная линия, кадр в рамке и текст на холсте. */}
-                    <span
-                      aria-hidden="true"
-                      className="mb-7 block h-px w-full bg-white/[0.08]"
-                    />
+                  <article data-reveal="">
                     <Link
                       href={`/blog/${leadPost.slug}`}
                       className={cn(
-                        "group grid gap-7 transition-colors duration-[var(--pip-motion-hover)] focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring md:gap-10",
+                        "pip-card pip-card--flush group grid transition-colors duration-[var(--pip-motion-hover)] focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring",
                         // Без загруженной обложки кадр не рисуется вовсе: заглушек
                         // вместо превью нет, текст занимает всю ширину.
                         hasCover(leadPost.image) && "md:grid-cols-[1.15fr_1fr]",
                       )}
                     >
                       {hasCover(leadPost.image) ? (
-                        <div className="pip-frame overflow-hidden">
-                          <div className="nested-radius relative aspect-[4/3] overflow-hidden bg-[var(--pip-canvas)] md:h-full">
-                            <img
-                              src={leadPost.image}
-                              alt=""
-                              className="size-full object-cover object-center"
-                            />
-                          </div>
+                        <div className="relative aspect-[4/3] overflow-hidden bg-[var(--pip-canvas)] md:aspect-auto md:min-h-[19rem]">
+                          <img
+                            src={leadPost.image}
+                            alt=""
+                            className="size-full object-cover object-center"
+                          />
                         </div>
                       ) : null}
-                      <div className="flex flex-col justify-between gap-8">
+                      <div className="flex flex-col justify-between gap-8 p-7 sm:p-10">
                         <div className="flex flex-col gap-5">
                           <span className="w-fit rounded-sm bg-signal/12 px-3 py-1 text-xs font-medium text-signal">
                             {featuredLabel}
@@ -325,7 +309,7 @@ const Blog11 = ({
                             {leadPost.title}
                           </CardHeading>
                           {leadPost.excerpt ? (
-                            <p className="line-clamp-3 max-w-[62ch] text-base leading-[1.75] text-muted-foreground">
+                            <p className="line-clamp-3 text-base leading-[1.75] text-muted-foreground">
                               {leadPost.excerpt}
                             </p>
                           ) : null}
@@ -364,24 +348,18 @@ const Blog11 = ({
                     >
                       <Link
                         href={`/blog/${post.slug}`}
-                        className="group flex h-full flex-col transition-colors duration-[var(--pip-motion-hover)] focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
+                        className="pip-card pip-card--flush group h-full transition-colors duration-[var(--pip-motion-hover)] focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
                       >
-                        <span
-                          aria-hidden="true"
-                          className="mb-5 block h-px w-full bg-white/[0.08]"
-                        />
                         {hasCover(post.image) ? (
-                          <div className="pip-frame overflow-hidden">
-                            <div className="nested-radius relative aspect-[4/3] overflow-hidden bg-[var(--pip-canvas)]">
-                              <img
-                                src={post.image}
-                                alt=""
-                                className="size-full object-cover object-center"
-                              />
-                            </div>
+                          <div className="relative aspect-[4/3] overflow-hidden bg-[var(--pip-canvas)]">
+                            <img
+                              src={post.image}
+                              alt=""
+                              className="size-full object-cover object-center"
+                            />
                           </div>
                         ) : null}
-                        <div className="flex flex-1 flex-col gap-3 pt-5">
+                        <div className="flex flex-1 flex-col gap-4 p-7">
                           <PostMeta
                             categoryLabel={categoryLabel(post.category)}
                             dateLabel={post.dateLabel}

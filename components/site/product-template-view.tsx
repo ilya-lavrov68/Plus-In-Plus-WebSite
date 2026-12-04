@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { ArrowUpRight, ExternalLink } from "@/components/ui/icons";
 
@@ -52,7 +53,7 @@ export async function ProductTemplateView({
             снимков экран выглядел недоделанным.
           */}
           <div className="grid items-start gap-6 lg:grid-cols-[1.05fr_0.95fr] lg:gap-8">
-            <div className="rounded-lg bg-card px-6 py-8 md:px-10 md:py-12">
+            <div className="pip-card px-6 py-8 md:px-10 md:py-12">
               <h1 className="text-4xl font-medium tracking-tight sm:text-5xl lg:text-6xl">
                 {product.name}
               </h1>
@@ -108,9 +109,25 @@ export async function ProductTemplateView({
               ) : null}
             </div>
 
+            {/*
+              Первый экран показывает загруженный владельцем кадр. Пока файла
+              нет — рисуем интерфейс продукта, а не пустую рамку.
+            */}
             <div className="pip-frame relative overflow-hidden">
-              <div className="nested-radius relative aspect-[16/10] w-full overflow-hidden">
-                <ProductFrame label={product.name} />
+              <div className="nested-radius relative aspect-[16/10] w-full overflow-hidden bg-[var(--pip-canvas)]">
+                {product.backgroundUrl ? (
+                  <Image
+                    src={product.backgroundUrl}
+                    alt=""
+                    fill
+                    sizes="(min-width: 1024px) 720px, 100vw"
+                    className="object-cover object-center"
+                  />
+                ) : (
+                  <div className="relative size-full bg-white/[0.03]">
+                    <ProductFrame label={product.name} />
+                  </div>
+                )}
               </div>
             </div>
           </div>
@@ -126,7 +143,6 @@ export async function ProductTemplateView({
               version={product.version}
               locale={locale}
               repoUrl={product.repoUrl}
-              flat
             />
           </div>
         </section>
@@ -154,10 +170,7 @@ export async function ProductTemplateView({
 
             <ul className="mt-8 grid gap-4 md:grid-cols-3">
               {recent.map((entry) => (
-                <li
-                  key={entry.version}
-                  className="rounded-lg bg-card px-5 py-5"
-                >
+                <li key={entry.version} className="pip-card px-5 py-5">
                   <p className="flex items-baseline gap-3 text-sm">
                     <span className="font-medium tabular-nums">
                       {entry.version}
@@ -195,7 +208,7 @@ export async function ProductTemplateView({
         <section className="relative pb-16 md:pb-20">
           <div className="container relative z-10">
             {/* Пустая история — не отдельная пустая полоса, а тихая плашка. */}
-            <p className="rounded-lg bg-card px-5 py-4 text-sm text-muted-foreground">
+            <p className="pip-card px-5 py-4 text-sm text-muted-foreground">
               {t("emptyChangelog")}
             </p>
           </div>
@@ -203,7 +216,7 @@ export async function ProductTemplateView({
       ) : null}
 
       <section className="relative pb-20 md:pb-28">
-        <div className="container relative z-10 flex flex-wrap items-center justify-between gap-6 rounded-lg bg-card px-6 py-8 md:px-10">
+        <div className="container relative z-10 flex flex-wrap items-center justify-between gap-6 pip-card px-6 py-8 md:px-10">
           <p className="max-w-lg text-lg leading-snug">
             {tagline || product.name}
           </p>
