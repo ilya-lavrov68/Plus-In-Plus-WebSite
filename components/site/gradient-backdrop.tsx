@@ -22,8 +22,7 @@ export function GradientBackdrop({
    * Маска живёт здесь, а не в разметке страниц: свет должен гаснуть к краям
    * полосы, но страница не обязана знать, каким градиентом это делается.
    */
-  const fade =
-    "radial-gradient(115% 85% at 72% 28%, black 10%, transparent 78%)";
+  const fade = "radial-gradient(78% 72% at 76% 34%, black 6%, transparent 74%)";
   const palette = config.palette.length ? config.palette : [config.background];
   const stops = palette
     .map((color, index) => {
