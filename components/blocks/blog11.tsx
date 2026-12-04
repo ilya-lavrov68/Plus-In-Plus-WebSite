@@ -43,7 +43,6 @@ export interface Blog11Props {
   emptyEyebrow?: string;
 }
 
-
 /**
  * Настоящая обложка: файл загружен владельцем. Заглушка-плейсхолдер сюда не
  * считается — владелец сам зальёт превью, а карточка пока живёт текстом.
@@ -52,7 +51,11 @@ function hasCover(image?: string) {
   return Boolean(image) && image !== POST_COVER_PLACEHOLDER;
 }
 
-const CATEGORY_ORDER: Array<BlogCardData["category"]> = ["Design", "Studio", "Outdoor"];
+const CATEGORY_ORDER: Array<BlogCardData["category"]> = [
+  "Design",
+  "Studio",
+  "Outdoor",
+];
 
 function readTime(template: string, minutes: number) {
   return template.replace("{count}", String(minutes));
@@ -75,10 +78,14 @@ function PostMeta({
 }: PostMetaProps) {
   const muted = tone === "inverted" ? "text-white/70" : "text-muted-foreground";
   return (
-    <div className={`flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-medium ${muted}`}>
+    <div
+      className={`flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-medium ${muted}`}
+    >
       <span>{categoryLabel}</span>
       <time className="tracking-normal normal-case">{dateLabel}</time>
-      <span className="tracking-normal normal-case">{readTime(readTimeTemplate, minutes)}</span>
+      <span className="tracking-normal normal-case">
+        {readTime(readTimeTemplate, minutes)}
+      </span>
     </div>
   );
 }
@@ -107,7 +114,9 @@ const Blog11 = ({
 
   const categories = useMemo<string[]>(() => {
     const present = new Set(posts.map((post) => post.category));
-    const ordered: string[] = CATEGORY_ORDER.filter((category) => present.has(category));
+    const ordered: string[] = CATEGORY_ORDER.filter((category) =>
+      present.has(category),
+    );
     // В CMS может появиться новая рубрика: она попадает в фильтр без правки кода.
     for (const post of posts) {
       if (!ordered.includes(post.category)) ordered.push(post.category);
@@ -116,14 +125,17 @@ const Blog11 = ({
   }, [posts]);
 
   const [activeCategory, setActiveCategory] = useState("All");
-  const selectedCategory = categories.includes(activeCategory) ? activeCategory : "All";
+  const selectedCategory = categories.includes(activeCategory)
+    ? activeCategory
+    : "All";
 
   const filteredPosts = useMemo(() => {
     if (selectedCategory === "All") return posts;
     return posts.filter((post) => post.category === selectedCategory);
   }, [selectedCategory, posts]);
 
-  const showLead = showFeatured && selectedCategory === "All" && filteredPosts.length > 1;
+  const showLead =
+    showFeatured && selectedCategory === "All" && filteredPosts.length > 1;
   const leadPost = showLead ? filteredPosts[0] : null;
   const gridPosts = showLead ? filteredPosts.slice(1) : filteredPosts;
   const categoryLabel = (category: string) =>
@@ -158,7 +170,11 @@ const Blog11 = ({
                 </p>
               ) : null}
 
-              {posts.length > 0 ? (
+              {/*
+               * В компактном режиме блок стоит внизу статьи: фильтры рубрик
+               * там не нужны — они отвлекают от чтения и дублируют индекс.
+               */}
+              {posts.length > 0 && !compact ? (
                 <div
                   data-reveal=""
                   data-reveal-delay={100}
@@ -177,10 +193,14 @@ const Blog11 = ({
                         /* Строка фильтра — цель не меньше 36 px по высоте: */
                         /* на телефоне по подписи в 12 px не попасть пальцем. */
                         className={`relative inline-flex min-h-9 w-fit items-center pb-1 text-left text-xs font-medium transition-colors duration-[var(--pip-motion-hover)] ${
-                          isActive ? "text-foreground" : "text-muted-foreground hover:text-foreground"
+                          isActive
+                            ? "text-foreground"
+                            : "text-muted-foreground hover:text-foreground"
                         }`}
                       >
-                        {category === "All" ? allCategoryLabel : categoryLabel(category)}
+                        {category === "All"
+                          ? allCategoryLabel
+                          : categoryLabel(category)}
                         {/* Подчёркивание активной категории — CSS-переход вместо
                             layout-анимации motion: та тянула ~130 КБ JS на каждую
                             страницу с блогом ради одной линии. */}
@@ -200,14 +220,27 @@ const Blog11 = ({
                 <div
                   data-reveal=""
                   data-reveal-delay={140}
-                  className="mt-10 hidden rounded-2xl bg-card p-6 lg:block"
+                  className="mt-10 hidden pt-6 lg:block"
                 >
-                  <p className="text-base font-medium text-foreground">{ctaTitle}</p>
+                  <span
+                    aria-hidden="true"
+                    className="mb-5 block h-px w-full bg-white/[0.08]"
+                  />
+                  <p className="text-base font-medium text-foreground">
+                    {ctaTitle}
+                  </p>
                   {ctaDescription ? (
-                    <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{ctaDescription}</p>
+                    <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+                      {ctaDescription}
+                    </p>
                   ) : null}
                   {ctaAction ? (
-                    <Button asChild variant="neutral" size="sm" className="mt-5">
+                    <Button
+                      asChild
+                      variant="neutral"
+                      size="sm"
+                      className="mt-5"
+                    >
                       <Link href={ctaHref}>{ctaAction}</Link>
                     </Button>
                   ) : null}
@@ -247,33 +280,43 @@ const Blog11 = ({
                     таксономия студии, а не придуманные темы. */}
                 <ul className="mt-2 flex flex-wrap gap-x-6 gap-y-2 text-sm text-muted-foreground">
                   {CATEGORY_ORDER.map((category) => (
-                    <li key={category}>{categoryLabels?.[category] ?? category}</li>
+                    <li key={category}>
+                      {categoryLabels?.[category] ?? category}
+                    </li>
                   ))}
                 </ul>
               </div>
             ) : (
               <div className="space-y-8">
                 {leadPost ? (
-                  <article data-reveal="">
+                  <article data-reveal="" className="pt-2">
+                    {/* Главный материал — не карточка, а первая строка журнала:
+                        волосяная линия, кадр в рамке и текст на холсте. */}
+                    <span
+                      aria-hidden="true"
+                      className="mb-7 block h-px w-full bg-white/[0.08]"
+                    />
                     <Link
                       href={`/blog/${leadPost.slug}`}
                       className={cn(
-                        "group grid overflow-hidden rounded-2xl bg-card transition-colors duration-[var(--pip-motion-hover)] focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring",
+                        "group grid gap-7 transition-colors duration-[var(--pip-motion-hover)] focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring md:gap-10",
                         // Без загруженной обложки кадр не рисуется вовсе: заглушек
                         // вместо превью нет, текст занимает всю ширину.
                         hasCover(leadPost.image) && "md:grid-cols-[1.15fr_1fr]",
                       )}
                     >
                       {hasCover(leadPost.image) ? (
-                        <div className="relative aspect-[4/3] overflow-hidden bg-[var(--pip-canvas)] md:aspect-auto md:min-h-[19rem]">
-                          <img
-                            src={leadPost.image}
-                            alt=""
-                            className="size-full object-cover object-center"
-                          />
+                        <div className="pip-frame overflow-hidden">
+                          <div className="nested-radius relative aspect-[4/3] overflow-hidden bg-[var(--pip-canvas)] md:h-full">
+                            <img
+                              src={leadPost.image}
+                              alt=""
+                              className="size-full object-cover object-center"
+                            />
+                          </div>
                         </div>
                       ) : null}
-                      <div className="flex flex-col justify-between gap-8 p-7 sm:p-10">
+                      <div className="flex flex-col justify-between gap-8">
                         <div className="flex flex-col gap-5">
                           <span className="w-fit rounded-sm bg-signal/12 px-3 py-1 text-xs font-medium text-signal">
                             {featuredLabel}
@@ -282,7 +325,7 @@ const Blog11 = ({
                             {leadPost.title}
                           </CardHeading>
                           {leadPost.excerpt ? (
-                            <p className="line-clamp-3 text-base leading-[1.75] text-muted-foreground">
+                            <p className="line-clamp-3 max-w-[62ch] text-base leading-[1.75] text-muted-foreground">
                               {leadPost.excerpt}
                             </p>
                           ) : null}
@@ -321,25 +364,33 @@ const Blog11 = ({
                     >
                       <Link
                         href={`/blog/${post.slug}`}
-                        className="group flex h-full flex-col overflow-hidden rounded-2xl bg-card transition-colors duration-[var(--pip-motion-hover)] focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
+                        className="group flex h-full flex-col transition-colors duration-[var(--pip-motion-hover)] focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
                       >
+                        <span
+                          aria-hidden="true"
+                          className="mb-5 block h-px w-full bg-white/[0.08]"
+                        />
                         {hasCover(post.image) ? (
-                          <div className="relative aspect-[4/3] overflow-hidden bg-[var(--pip-canvas)]">
-                            <img
-                              src={post.image}
-                              alt=""
-                              className="size-full object-cover object-center"
-                            />
+                          <div className="pip-frame overflow-hidden">
+                            <div className="nested-radius relative aspect-[4/3] overflow-hidden bg-[var(--pip-canvas)]">
+                              <img
+                                src={post.image}
+                                alt=""
+                                className="size-full object-cover object-center"
+                              />
+                            </div>
                           </div>
                         ) : null}
-                        <div className="flex flex-1 flex-col gap-4 p-7">
+                        <div className="flex flex-1 flex-col gap-3 pt-5">
                           <PostMeta
                             categoryLabel={categoryLabel(post.category)}
                             dateLabel={post.dateLabel}
                             minutes={post.readTime}
                             readTimeTemplate={readTimeTemplate}
                           />
-                          <CardHeading className="text-xl leading-snug font-semibold tracking-tight">{post.title}</CardHeading>
+                          <CardHeading className="text-xl leading-snug font-semibold tracking-tight">
+                            {post.title}
+                          </CardHeading>
                           {post.excerpt ? (
                             <p className="line-clamp-2 text-sm leading-[1.7] text-muted-foreground">
                               {post.excerpt}
