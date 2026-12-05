@@ -249,6 +249,7 @@ export function adminLabels(locale: RequestLocale) {
     nav: {
       overview: ru ? "Обзор" : "Overview",
       orders: ru ? "Заказы" : "Orders",
+      inquiries: ru ? "Обращения" : "Messages",
       services: ru ? "Услуги" : "Services",
       products: ru ? "Товары" : "Products",
       studioProducts: ru ? "Продукты студии" : "Studio products",
@@ -259,6 +260,35 @@ export function adminLabels(locale: RequestLocale) {
       story: ru ? "История" : "Story",
       media: ru ? "Медиатека" : "Media",
       tasks: ru ? "Задачи" : "Tasks",
+    },
+    /**
+     * Очередь обращений: свободные письма клиентов — отдельно от заказов,
+     * чтобы воронка и выручка не смешивались с вопросами.
+     */
+    inquiries: {
+      title: ru ? "Обращения" : "Messages",
+      description: ru
+        ? "Свободные обращения из формы на /contact: без услуг, заказа и оплаты."
+        : "Free-form messages from the /contact form: no services, order or payment.",
+      empty: ru
+        ? "Обращений пока нет. Форма на странице «Контакты» пишет сюда."
+        : "No messages yet. The form on the Contact page writes here.",
+      newBadge: ru ? "новое" : "new",
+      contact: ru ? "Связаться" : "Reply",
+      markInProgress: ru ? "В работу" : "In progress",
+      markAnswered: ru ? "Отвечено" : "Answered",
+      markClosed: ru ? "Закрыть" : "Close",
+      statuses: {
+        new: ru ? "Новое" : "New",
+        in_progress: ru ? "В работе" : "In progress",
+        answered: ru ? "Отвечено" : "Answered",
+        closed: ru ? "Закрыто" : "Closed",
+      },
+      name: ru ? "Имя" : "Name",
+      email: ru ? "Почта" : "Email",
+      phone: ru ? "Телефон" : "Phone",
+      message: ru ? "Обращение" : "Message",
+      received: ru ? "Получено" : "Received",
     },
     roles: {
       FOUNDER: ru ? "Основатель" : "Founder",
@@ -703,6 +733,9 @@ export function adminLabels(locale: RequestLocale) {
             "vkUrl",
             "telegramUrl",
             "youtubeUrl",
+            "discordUrl",
+            "githubUrl",
+            "instagramUrl",
             "metaTitle",
             "metaDescription",
             "metaKeywords",
@@ -741,6 +774,9 @@ export function adminLabels(locale: RequestLocale) {
         vkUrl: "VK",
         telegramUrl: "Telegram",
         youtubeUrl: "YouTube",
+        discordUrl: "Discord",
+        githubUrl: "GitHub",
+        instagramUrl: "Instagram",
         metaTitle: ru ? "SEO-заголовок" : "SEO title",
         metaDescription: ru ? "SEO-описание" : "SEO description",
         metaKeywords: ru ? "SEO-ключевые слова" : "SEO keywords",

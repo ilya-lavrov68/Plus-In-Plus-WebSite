@@ -32,7 +32,8 @@
     "screenshots": "node scripts/screenshots.mjs",
     "glow:check": "node scripts/glow-check.mjs",
     "build:next": "next build",
-    "build:ds": "npm run build -w @pip/design-system"
+    "build:ds": "npm run build -w @pip/design-system",
+    "social:icon": "node scripts/run-ts.cjs scripts/social-icon.ts"
   },
   "dependencies": {
     "@hookform/resolvers": "^6.0.0",

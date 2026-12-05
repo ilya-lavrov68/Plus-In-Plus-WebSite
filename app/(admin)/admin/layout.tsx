@@ -60,6 +60,13 @@ export default async function AdminLayout({ children }: { children: ReactNode })
       items: [],
     },
     {
+      key: "inquiries",
+      label: t.nav.inquiries,
+      href: "/admin/inquiries",
+      // Обращения — плоская очередь: фильтров нет, колонка подписей не нужна.
+      items: [],
+    },
+    {
       key: "tasks",
       label: t.nav.tasks,
       href: "/admin/tasks",
@@ -99,7 +106,7 @@ export default async function AdminLayout({ children }: { children: ReactNode })
         ...(staff.isFounder ? [{ href: "/admin/settings", label: t.nav.settings }] : []),
       ],
     },
-  ].filter((section) => section.items.length > 0 || section.key === "overview" || section.key === "orders");
+  ].filter((section) => section.items.length > 0 || section.key === "overview" || section.key === "orders" || section.key === "inquiries");
 
   /**
    * Записи командной палитры.

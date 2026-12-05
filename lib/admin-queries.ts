@@ -388,7 +388,8 @@ export async function logAdminAction(input: {
     | "user"
     | "setting"
     | "media"
-    | "task";
+    | "task"
+    | "inquiry";
   entityId: string;
   title: string;
   actorId: string | null;

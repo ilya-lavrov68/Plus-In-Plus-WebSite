@@ -1,4 +1,5 @@
 import { SiteFooter, type FooterColumn } from "@/components/site/site-footer";
+import { buildSocialEntries } from "@/lib/social-links";
 import { getRequestTranslations } from "@/lib/server-i18n";
 import { getPublicSiteSettings } from "@/lib/public-site-settings";
 
@@ -54,11 +55,16 @@ export async function Footer() {
     },
   ];
 
-  const social = [
-    { name: "VK", href: settings.vkUrl ?? "https://vk.com/plusinplus", brand: "vk" as const },
-    { name: "Telegram", href: settings.telegramUrl ?? "https://t.me/plusinplus", brand: "telegram" as const },
-    { name: "YouTube", href: settings.youtubeUrl ?? "https://www.youtube.com/@plusinplus", brand: "youtube" as const },
-  ].filter((item) => Boolean(item.href));
+  // Никаких фолбэков: ссылки живут в настройках сайта, бренд и иконка
+  // определяются по домену, пустое поле — просто нет иконки в подвале.
+  const social = buildSocialEntries([
+    settings.vkUrl,
+    settings.telegramUrl,
+    settings.youtubeUrl,
+    settings.discordUrl,
+    settings.githubUrl,
+    settings.instagramUrl,
+  ]);
 
   return (
     <SiteFooter

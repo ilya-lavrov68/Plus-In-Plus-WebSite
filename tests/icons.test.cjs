@@ -66,9 +66,17 @@ test("подвал показывает бренд соцсети, а не од�
   const footer = fs.readFileSync(path.join(root, "components/site/footer.tsx"), "utf8");
   const siteFooter = fs.readFileSync(path.join(root, "components/site/site-footer.tsx"), "utf8");
 
-  for (const brand of ["vk", "telegram", "youtube"]) {
-    assert.match(footer, new RegExp(`brand: "${brand}"`), `в подвале нет бренда ${brand}`);
+  // Подвал больше не перечисляет бренды руками: он передаёт ссылки из
+  // настроек, а бренд и иконка выводятся из домена (lib/social-links.ts).
+  assert.match(footer, /buildSocialEntries\(/, "бренд определяется по ссылке");
+  for (const key of ["settings.vkUrl", "settings.telegramUrl", "settings.youtubeUrl"]) {
+    assert.ok(footer.includes(key), `в подвале нет ${key}`);
   }
+  assert.doesNotMatch(
+    footer,
+    /https:\/\/(vk\.com|t\.me|www\.youtube\.com)/,
+    "фолбэк-ссылки в подвале не живут",
+  );
   assert.match(
     siteFooter,
     /<SocialIcon[\s\S]{0,120}brand=\{item\.brand\}/,

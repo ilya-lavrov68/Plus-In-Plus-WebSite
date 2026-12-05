@@ -122,8 +122,10 @@ test("invalid values are rejected before they reach the database", async () => {
     () => saveSiteSettings({ contactEmail: "not-an-email" }),
     (error) => error.code === "invalidEmail",
   );
+  // Ссылку на группу часто копируют без схемы: бренд узнаётся по домену,
+  // схема дописывается сама (см. lib/social-links.ts).
   await assert.rejects(
-    () => saveSiteSettings({ vkUrl: "vk.com/plusinplus" }),
+    () => saveSiteSettings({ vkUrl: "not-a-network.example/studio" }),
     (error) => error.code === "invalidUrl",
   );
   await assert.rejects(
@@ -144,12 +146,13 @@ test("invalid values are rejected before they reach the database", async () => {
 test("valid values are normalised and stored", async () => {
   const changed = await saveSiteSettings({
     contactEmail: "  hello@plusinplus.ru ",
-    vkUrl: "https://vk.com/plusinplus",
+    vkUrl: "vk.com/plusinplus",
     robokassaHashAlgo: "SHA256",
     telegramChatId: "-1001234567890",
   });
   assert.deepEqual(changed.sort(), ["contactEmail", "robokassaHashAlgo", "telegramChatId", "vkUrl"]);
   assert.equal(await value("contactEmail"), "hello@plusinplus.ru");
+  assert.equal(await value("vkUrl"), "https://vk.com/plusinplus");
   assert.equal(await value("robokassaHashAlgo"), "sha256");
   assert.equal(await value("telegramChatId"), "-1001234567890");
 });
