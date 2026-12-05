@@ -126,8 +126,13 @@ export default async function RootLayout({
                 задаёт в настройках, а страницы стоят на холсте и не
                 перекрывают его своей заливкой. У продуктов свой фон.
               */}
+              {/*
+                Свет начинается под шапкой, а не из-под неё: иначе полоса
+                шапки обрезает градиент по горизонтали, и на экране видна
+                ровная кромка там, где должна быть только темнота.
+              */}
               {isProductPage ? null : (
-                <SiteGlow className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[46rem]" />
+                <SiteGlow className="pointer-events-none absolute inset-x-0 top-16 -z-10 h-[42rem]" />
               )}
               {children}
             </main>

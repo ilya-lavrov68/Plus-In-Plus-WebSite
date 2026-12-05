@@ -30,7 +30,7 @@ export function ContactScreens({ initialMode = "inquiry", inquiry, order }: Cont
         <div
           role="tablist"
           aria-label={t("title")}
-          className="flex w-fit gap-1 rounded-md bg-black/55 p-1 backdrop-blur-sm"
+          className="flex w-fit gap-1 rounded-md bg-black/70 p-1"
         >
           {tabs.map((tab) => {
             const active = tab.id === mode;

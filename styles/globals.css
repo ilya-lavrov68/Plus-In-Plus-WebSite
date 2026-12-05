@@ -497,10 +497,15 @@
  * прозрачность. Значения берутся из токенов системы — рецепт остаётся один.
  */
 @utility glass-panel {
-  -webkit-backdrop-filter: blur(var(--pip-glass-blur))
-    saturate(var(--pip-glass-saturate));
-  backdrop-filter: blur(var(--pip-glass-blur))
-    saturate(var(--pip-glass-saturate));
+  /*
+   * Панель — плотная плоскость, без размытия подложки.
+   *
+   * Размытие над живым полем света давало на кромке видимый шов: под панелью
+   * свет становился мутным, и граница читалась как обрезанный градиент.
+   * Поэтому панели (диалог, корзина, плашка согласия) держат границу тоном:
+   * `--pip-surface-container-high` — одна ступень над холстом.
+   */
+  background-color: var(--pip-surface-container-high, #1c1a1b);
 }
 
 /*

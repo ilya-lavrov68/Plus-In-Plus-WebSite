@@ -62,7 +62,12 @@ export async function ServicesBand({ section }: { section: string }) {
                 />
                 <Link
                   href="/services"
-                  className="group grid grid-cols-[2.25rem_minmax(0,1fr)] items-start gap-x-4 gap-y-2 rounded-[var(--radius-md)] py-7 transition-colors duration-[var(--pip-motion-hover)] hover:bg-white/[0.035] focus-visible:outline-solid focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring sm:grid-cols-[2.25rem_minmax(0,1fr)_auto] sm:gap-x-6 md:py-9"
+                  /*
+                   * Подсветка строки выходит за текст на отступ: без него номер
+                   * прилипал к кромке плашки, а стрелка — к правому краю. Углы
+                   * прямые: строка списка — это полоса, а не карточка.
+                   */
+                  className="group -mx-4 grid grid-cols-[2.25rem_minmax(0,1fr)] items-start gap-x-4 gap-y-2 px-4 py-7 transition-colors duration-[var(--pip-motion-hover)] hover:bg-white/[0.035] focus-visible:outline-solid focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring sm:grid-cols-[2.25rem_minmax(0,1fr)_auto] sm:gap-x-6 md:-mx-6 md:px-6 md:py-9"
                 >
                   <span className="pt-1.5 text-[13px] font-semibold tabular-nums text-white/35 transition-colors group-hover:text-signal">
                     {item.index}

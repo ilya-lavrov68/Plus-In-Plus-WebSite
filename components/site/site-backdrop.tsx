@@ -1,7 +1,6 @@
 import { GradientBackdrop } from "@/components/site/gradient-backdrop";
 import {
-  BACKDROP_FADE,
-  BACKDROP_FADE_FRAME,
+  backdropMask,
   gradientFromLink,
   isImageLink,
 } from "@/lib/product-background";
@@ -36,9 +35,11 @@ export function SiteBackdrop({
       aria-hidden="true"
       className={className}
       style={{
-        maskImage: focus === "frame" ? BACKDROP_FADE_FRAME : BACKDROP_FADE,
-        WebkitMaskImage:
-          focus === "frame" ? BACKDROP_FADE_FRAME : BACKDROP_FADE,
+        maskImage: backdropMask(focus),
+        WebkitMaskImage: backdropMask(focus),
+        // Две маски пересекаются: форма света и мягкий верх.
+        maskComposite: "intersect",
+        WebkitMaskComposite: "source-in",
       }}
     >
       {gradient ? (

@@ -759,7 +759,9 @@ test("MobileBottomNav renders four touch targets and animates individual SVG ico
   const nav = view.root.findByProps({ "data-testid": "mobile-bottom-nav" });
   assert.equal(nav.props["aria-label"], "Mobile navigation");
   assert.match(nav.props.className, /fixed inset-x-0 bottom-0/);
-  assert.match(nav.props.className, /backdrop-blur-2xl/);
+  // Нижняя панель — плотная плоскость: blur над светом давал шов по кромке.
+  assert.doesNotMatch(nav.props.className, /backdrop-blur/);
+  assert.match(nav.props.className, /bg-background\b/);
   assert.match(nav.props.className, /pb-\[env\(safe-area-inset-bottom\)\]/);
   assert.match(nav.props.className, /lg:hidden/);
   assert.doesNotMatch(nav.props.className, /shadow-|border-|animate-mobile-nav-enter/);

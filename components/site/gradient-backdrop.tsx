@@ -53,12 +53,20 @@ export function GradientBackdrop({
    * `site-backdrop`, поэтому страница не тащит два тяжёлых слоя сразу.
    */
   const palette = config.palette.length ? config.palette : [config.background];
-  const stops = palette
-    .map((color, index) => {
-      const offset = Math.round((index / Math.max(1, palette.length - 1)) * 78);
+  /*
+   * Палитра занимает первые 68 % радиуса, остаток — длинный выход в ноль.
+   *
+   * Раньше цвета шли до 78 %, а прозрачность наступала на 82 %: у большого
+   * эллипса это сжатый в несколько десятков пикселей обрыв, и на экране
+   * читалась дуга с резкой кромкой. Теперь свет уходит в темноту плавно.
+   */
+  const stops = [
+    ...palette.map((color, index) => {
+      const offset = Math.round((index / Math.max(1, palette.length - 1)) * 68);
       return `${color} ${offset}%`;
-    })
-    .join(", ");
+    }),
+    "transparent 100%",
+  ].join(", ");
   const [width, height] = config.size;
   const [centerX, centerY] = config.center;
 
@@ -68,7 +76,7 @@ export function GradientBackdrop({
         className="absolute inset-0"
         style={{
           backgroundColor: config.background,
-          backgroundImage: `radial-gradient(${Math.round(width * 100)}% ${Math.round(height * 100)}% at ${Math.round(centerX * 100)}% ${Math.round(centerY * 100)}%, ${stops}, transparent 82%)`,
+          backgroundImage: `radial-gradient(${Math.round(width * 100)}% ${Math.round(height * 100)}% at ${Math.round(centerX * 100)}% ${Math.round(centerY * 100)}%, ${stops})`,
         }}
       />
       {webgl ? (

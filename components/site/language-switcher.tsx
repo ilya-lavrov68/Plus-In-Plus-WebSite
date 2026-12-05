@@ -126,8 +126,8 @@ export function LanguageSwitcher({
           aria-label={t("language")}
           className={
             placement === "up"
-              ? "absolute right-0 bottom-full z-50 mb-2 min-w-36 rounded-xl bg-popover/85 p-1.5 backdrop-blur-2xl"
-              : "absolute top-full right-0 z-50 mt-2 min-w-36 rounded-xl bg-popover/85 p-1.5 backdrop-blur-2xl"
+              ? "absolute right-0 bottom-full z-50 mb-2 min-w-36 rounded-xl bg-popover p-1.5"
+              : "absolute top-full right-0 z-50 mt-2 min-w-36 rounded-xl bg-popover p-1.5"
           }
         >
           {(Object.keys(labels) as Locale[]).map((option) => (

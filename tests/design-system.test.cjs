@@ -979,13 +979,13 @@ test("шапка: форма и порядок пунктов зафиксиро
     /className="container pointer-events-auto relative z-30 flex h-16 items-center/,
     "строка шапки — 4 rem и она же единственный слой, который ловит указатель",
   );
-  assert.match(navbar, /className="pip-header-body"/, "тело шапки — один стеклянный элемент");
-  assert.match(navbar, /data-lifted=\{megaOpen \? "true" : "false"\}/, "волосок гаснет вместе с панелью");
+  assert.match(navbar, /className="pip-header-body"/, "тело шапки — один элемент");
   assert.doesNotMatch(navbar, /data-mega-dismiss/, "полноэкранной зоны-перехватчика нет: она съедала клики");
-  assert.match(
+  // Волоска на кромке нет: над светом он читался как обрезанный градиент.
+  assert.doesNotMatch(
     navbar,
-    /top-\[var\(--pip-header-height\)\] h-px bg-white\/\[0\.08\]/,
-    "волосяная линия кромки на 4 rem",
+    /pip-header-hairline|top-\[var\(--pip-header-height\)\] h-px/,
+    "кромка шапки без волосяной линии",
   );
 
   // Расположение: логотип, затем меню, затем действия справа. Порядок в

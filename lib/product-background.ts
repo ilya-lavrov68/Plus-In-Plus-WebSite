@@ -61,6 +61,23 @@ export const BACKDROP_FADE_FRAME =
   "radial-gradient(72% 78% at 74% 42%, black 30%, rgba(0, 0, 0, 0.55) 62%, transparent 92%)";
 
 /**
+ * Верхняя кромка света гаснет всегда.
+ *
+ * Радиальная маска делает прозрачными края и низ, но верх полосы остаётся
+ * плотным: на экране это читалось ровной линией там, где свет упирается в
+ * шапку. Вторая маска — вертикальный градиент — гасит только верхние 22 %,
+ * поэтому свет выходит из темноты, а не начинается обрезом.
+ */
+export const BACKDROP_FADE_TOP =
+  "linear-gradient(to bottom, transparent 0%, black 22%)";
+
+/** Маска света: радиальная форма и мягкий верх, пересечённые. */
+export function backdropMask(focus: "top" | "frame"): string {
+  const shape = focus === "frame" ? BACKDROP_FADE_FRAME : BACKDROP_FADE;
+  return `${shape}, ${BACKDROP_FADE_TOP}`;
+}
+
+/**
  * Ссылка на картинку, которую можно показать как фон.
  * Абсолютные адреса и пути сайта — да, всё остальное — нет.
  */

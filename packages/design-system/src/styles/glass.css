@@ -108,9 +108,15 @@
    */
   min-height: var(--pip-header-height, 4rem);
   pointer-events: none;
-  background-color: rgb(var(--pip-glass-tint) / var(--pip-glass-alpha-strong));
-  -webkit-backdrop-filter: blur(var(--pip-glass-blur)) saturate(var(--pip-glass-saturate));
-  backdrop-filter: blur(var(--pip-glass-blur)) saturate(var(--pip-glass-saturate));
+  /*
+   * Размытия подложки здесь нет — и это осознанно.
+   *
+   * Под шапкой лежит живое поле света: `backdrop-filter` размывал его край и
+   * вытаскивал свечение под полосу шапки, из-за чего на градиенте появлялся
+   * видимый горизонтальный шов шириной ровно в шапку. Без размытия полоса
+   * остаётся ровной плоскостью: тон плотный, свет начинается ниже, стыка нет.
+   */
+  background-color: rgb(var(--pip-glass-tint) / 0.98);
   transition:
     height 200ms var(--pip-motion-jelly),
     clip-path 200ms var(--pip-motion-jelly);
@@ -141,6 +147,10 @@
  * псевдоэлемент: слой шапки стоит ровно по высоте, и линия живёт на её
  * границе. С открытым меню линия гаснет: шапка и лист — одна деталь, а линия
  * разрезала бы её пополам.
+ *
+ * В шапке сайта элемента нет: под ней живой свет, и линия на этой границе
+ * читалась как обрезанный градиент. Правило оставлено для эталона
+ * дизайн-системы.
  */
 .pip-header-hairline {
   position: absolute;

@@ -138,11 +138,17 @@ test("мега-панель — силуэт стекла, а не набор о
   assert.doesNotMatch(navbar, /maskSize|maskPosition|maskComposite/, "масок нет: силуэт — это clip-path");
   assert.doesNotMatch(glass, /999px/, "огромной тени, обрезанной квадратом, нет");
 
-  // Один backdrop-filter на всю шапку и лист.
+  // Размытия в шапке нет: под ней живой свет, и blur давал на кромке шов
+  // шириной ровно в шапку. Шапка — ровная плоскость, тон включается прокруткой.
+  assert.doesNotMatch(
+    glass.slice(glass.indexOf(".pip-header-glass {"), glass.indexOf(".pip-header-body {")),
+    /^\s*(-webkit-)?backdrop-filter:/m,
+    "в шапке нет размытия подложки",
+  );
   assert.match(
-    glass,
-    /\.pip-header-glass \{[\s\S]{0,900}backdrop-filter: blur\(var\(--pip-glass-blur\)\) saturate\(var\(--pip-glass-saturate\)\)/,
-    "стекло шапки — тот же рецепт системы",
+    glass.slice(glass.indexOf(".pip-header-glass {"), glass.indexOf(".pip-header-body {")),
+    /background-color: rgb\(var\(--pip-glass-tint\) \/ 0\.98\)/,
+    "шапка — плотный тон без просвета",
   );
   assert.match(
     glass,
@@ -183,8 +189,7 @@ test("мега-панель — силуэт стекла, а не набор о
     /id="header-mega-panel"[\s\S]{0,600}className="container"[\s\S]{0,200}className="pip-mega-sheet"/,
     "содержимое листа выровнено по сетке контента",
   );
-  assert.match(navbar, /data-lifted=\{megaOpen \? "true" : "false"\}/, "волосок гаснет вместе с листом");
-  assert.match(navbar, /top-\[var\(--pip-header-height\)\] h-px bg-white\/\[0\.08\]/, "волосок на границе шапки");
+  assert.doesNotMatch(navbar, /pip-header-hairline|h-px bg-white\/\[0\.08\]/, "волоска на границе шапки нет: кромку держит тон");
 
   // Геометрия — из раскладки, а не из констант.
   assert.match(navbar, /const sheetRef = useRef<HTMLDivElement \| null>\(null\)/, "лист измеряется ссылкой");
