@@ -133,10 +133,16 @@ test("стекло: один рецепт, четыре роли и резерв
   assert.doesNotMatch(surface, /data-lifted|--pip-elevated/, "тон шапки не зависит от меню: маски нет");
   assert.doesNotMatch(surface, /box-shadow|drop-shadow/, "шапка без тени");
   // Одно тело вместо сварки: у шапки и листа общий слой, поэтому стыка нет.
+  // Шапка сайта — плоскость без blur: живой свет под ней иначе давал шов.
+  assert.doesNotMatch(
+    css.slice(css.indexOf(".pip-header-glass {"), css.indexOf(".pip-header-body {")),
+    /^\s*(-webkit-)?backdrop-filter:/m,
+    "у шапки нет размытия подложки",
+  );
   assert.match(
-    css,
-    /\.pip-header-glass \{[\s\S]{0,900}backdrop-filter: blur\(var\(--pip-glass-blur\)\)/,
-    "шапка и лист — одно стекло",
+    css.slice(css.indexOf(".pip-header-glass {"), css.indexOf(".pip-header-body {")),
+    /background-color: rgb\(var\(--pip-glass-tint\) \/ 0\.98\)/,
+    "шапка — плотный тон без просвета",
   );
   assert.match(
     css,

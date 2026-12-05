@@ -1,25 +1,37 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1200" fill="none" role="img" aria-label="Plus In Plus">
   <defs>
-    <radialGradient id="mass" cx="0.68" cy="0.5" r="0.75">
-      <stop offset="0" stop-color="#6b6364" stop-opacity="0.85" />
-      <stop offset="0.42" stop-color="#4a4546" stop-opacity="0.55" />
-      <stop offset="0.78" stop-color="#242122" stop-opacity="0.25" />
-      <stop offset="1" stop-color="#110f10" stop-opacity="0" />
-    </radialGradient>
-    <radialGradient id="warm" cx="0.78" cy="0.72" r="0.45">
-      <stop offset="0" stop-color="#ff5f01" stop-opacity="0.3" />
-      <stop offset="1" stop-color="#ff5f01" stop-opacity="0" />
-    </radialGradient>
-    <pattern id="dither" width="6" height="6" patternUnits="userSpaceOnUse">
-      <path d="M3 1.1a1.9 1.9 0 1 1 0 3.8a1.9 1.9 0 1 1 0-3.8Z" fill="#eeeeee" fill-opacity="0.2" />
+    <!--
+      Обложка услуги: плоские тона, точечная сетка и знак студии. Никаких
+      размытых масс — только графика, которая принадлежит бренду.
+    -->
+    <pattern id="dither" width="24" height="24" patternUnits="userSpaceOnUse">
+      <path d="M12 10.6a1.4 1.4 0 1 1 0 2.8a1.4 1.4 0 1 1 0-2.8Z" fill="#eeeeee" fill-opacity="0.10" />
     </pattern>
   </defs>
-  <rect width="1600" height="1200" fill="#110f10" />
-  <rect width="1600" height="1200" fill="url(#mass)" />
-  <rect width="1600" height="1200" fill="url(#warm)" />
+  <rect width="1600" height="1200" fill="#121011" />
   <rect width="1600" height="1200" fill="url(#dither)" />
-  <g fill="#eeeeee" fill-opacity="0.26">
-    <rect x="754" y="480" width="92" height="240" rx="10" />
-    <rect x="680" y="554" width="240" height="92" rx="10" />
+
+  <!-- Плашка носителя: постер на плоскости, как на монтажном столе. -->
+  <rect x="880" y="160" width="624" height="880" fill="#1c1a1b" />
+  <rect x="880" y="160" width="624" height="88" fill="#ff5f01" />
+  <g fill="#f4e4b8">
+    <rect x="1096" y="404" width="72" height="248" />
+    <rect x="1008" y="492" width="248" height="72" />
+  </g>
+  <rect x="940" y="928" width="504" height="1" fill="#eeeeee" fill-opacity="0.16" />
+
+  <!-- Вторая плоскость: визитка с тем же знаком. -->
+  <rect x="96" y="672" width="640" height="368" fill="#191718" />
+  <g fill="#eeeeee" fill-opacity="0.75">
+    <rect x="160" y="760" width="44" height="88" />
+    <rect x="212" y="782" width="88" height="44" />
+  </g>
+  <rect x="160" y="912" width="320" height="1" fill="#eeeeee" fill-opacity="0.16" />
+  <rect x="160" y="944" width="200" height="1" fill="#eeeeee" fill-opacity="0.10" />
+
+  <g>
+    <rect x="96" y="160" width="72" height="72" fill="#eeeeee" />
+    <rect x="184" y="160" width="72" height="72" fill="#dcf4ca" />
+    <rect x="272" y="160" width="72" height="72" fill="#110f10" stroke="#eeeeee" stroke-opacity="0.18" />
   </g>
 </svg>

@@ -65,7 +65,7 @@ export function WorkCard({
       </div>
 
       <div className="relative flex flex-1 flex-col gap-3 overflow-hidden px-1 py-1">
-        <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-medium tracking-[0.12em] text-muted-foreground uppercase">
+        <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-medium text-muted-foreground ">
           <span>{item.discipline}</span>
           <span className="tracking-normal normal-case">{item.year}</span>
         </p>

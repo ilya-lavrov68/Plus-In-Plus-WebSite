@@ -31,7 +31,7 @@ function StoryMoment({ event, index }: { event: StoryEvent; index: number }) {
           isLeft ? "md:col-start-1" : "md:col-start-2",
         )}
       >
-        <p className="text-xs font-medium uppercase tracking-[0.16em] text-muted-foreground">
+        <p className="text-xs font-medium text-muted-foreground">
           {event.period}
         </p>
         <h3 id={`story-event-${event.id}`} className="mt-3 text-2xl font-medium tracking-tight">

@@ -118,7 +118,7 @@ export function CookieBanner() {
         столбик. Теперь он компактнее (p-4, кегль 12) и никогда не выше 78 %
         экрана — остальное прокручивается внутри.
       */}
-      <div className="glass-panel mx-auto max-h-[78svh] max-w-4xl overflow-y-auto rounded-xl bg-background/80 ">
+      <div className="glass-panel mx-auto max-h-[78svh] max-w-4xl overflow-y-auto rounded-xl bg-[var(--pip-elevated)] ">
         {/* Основная часть */}
         <div className="p-4 sm:p-6">
           <div className="flex items-start justify-between gap-4">

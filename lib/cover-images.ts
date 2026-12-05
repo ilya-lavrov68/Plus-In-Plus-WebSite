@@ -4,7 +4,11 @@ import {
   cleanupProductCoverIfUnused,
   cleanupServiceCoverIfUnused,
 } from "@/lib/media-cleanup";
-import { saveImageUpload, UploadValidationError, type UploadKind } from "@/lib/uploads";
+import {
+  saveImageUpload,
+  UploadValidationError,
+  type UploadKind,
+} from "@/lib/uploads";
 
 /**
  * Обложки услуг, товаров и материалов.
@@ -15,10 +19,41 @@ import { saveImageUpload, UploadValidationError, type UploadKind } from "@/lib/u
  */
 
 export const COVER_TABLES = {
-  services: { table: "services", kind: "services", cleanup: cleanupServiceCoverIfUnused },
-  posts: { table: "posts", kind: "blog", cleanup: cleanupPostCoverIfUnused },
-  products: { table: "products", kind: "services", cleanup: cleanupProductCoverIfUnused },
-} as const satisfies Record<string, { table: string; kind: UploadKind; cleanup: (path: string | null) => Promise<void> }>;
+  services: {
+    table: "services",
+    column: "cover_image",
+    kind: "services",
+    cleanup: cleanupServiceCoverIfUnused,
+  },
+  posts: {
+    table: "posts",
+    column: "cover_image",
+    kind: "blog",
+    cleanup: cleanupPostCoverIfUnused,
+  },
+  products: {
+    table: "products",
+    column: "cover_image",
+    kind: "services",
+    cleanup: cleanupProductCoverIfUnused,
+  },
+  // Продукт студии держит кадр в собственной колонке: у него нет витринной
+  // обложки каталога, зато есть первый экран личной страницы.
+  studioProducts: {
+    table: "studio_products",
+    column: "preview_url",
+    kind: "services",
+    cleanup: cleanupProductCoverIfUnused,
+  },
+} as const satisfies Record<
+  string,
+  {
+    table: string;
+    column: string;
+    kind: UploadKind;
+    cleanup: (path: string | null) => Promise<void>;
+  }
+>;
 
 export type CoverSurface = keyof typeof COVER_TABLES;
 
@@ -27,13 +62,20 @@ export function isCoverSurface(value: string): value is CoverSurface {
 }
 
 /** Пишет ссылку на обложку; строку `media` создаёт `saveImageUpload`. */
-export async function setCover(surface: CoverSurface, id: string, coverImage: string | null): Promise<void> {
-  const target = COVER_TABLES[surface].table;
-  await run(`update ${target} set cover_image = ?, cover_id = null, updated_at = ? where id = ?`, [
-    coverImage,
-    new Date().toISOString(),
-    id,
-  ]);
+export async function setCover(
+  surface: CoverSurface,
+  id: string,
+  coverImage: string | null,
+): Promise<void> {
+  const target = COVER_TABLES[surface];
+  const assignments =
+    target.column === "cover_image"
+      ? "cover_image = ?, cover_id = null"
+      : `${target.column} = ?`;
+  await run(
+    `update ${target.table} set ${assignments}, updated_at = ? where id = ?`,
+    [coverImage, new Date().toISOString(), id],
+  );
 }
 
 export interface CoverChange {

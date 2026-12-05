@@ -44,7 +44,7 @@ export function AdminNav({ groups, label }: { groups: AdminNavGroup[]; label: st
               {group.label ? (
                 <p
                   id={headingId}
-                  className="hidden px-3 pb-1.5 text-[11px] font-medium uppercase tracking-[0.14em] text-on-surface-variant/80 lg:block"
+                  className="hidden px-3 pb-1.5 text-[11px] font-medium text-on-surface-variant/80 lg:block"
                 >
                   {group.label}
                 </p>

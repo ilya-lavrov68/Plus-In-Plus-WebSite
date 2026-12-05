@@ -243,6 +243,29 @@ test("Hero138: утверждение на холсте, два действия
         lead: "Проектируем айдентику и сайты для брендов, которым нужно говорить ясно.",
         secondaryCta: { label: "Смотреть работы", href: "/work" },
         product: { name: "Line Launcher", meta: "В разработке | 0.15.4" },
+        demo: {
+          library: "Библиотека",
+          search: "Поиск сборки",
+          play: "Играть",
+          settings: "Настройки",
+          mods: "Моды",
+          checking: "Проверяем файлы",
+          ready: "Готово к запуску",
+          launching: "Запуск",
+          instances: [
+            { name: "1.21.4 · Fabric", meta: "82 мода" },
+            { name: "1.20.1 · Forge", meta: "Сборка студии" },
+            { name: "1.21.1 · NeoForge", meta: "Чистая" },
+          ],
+          modsList: ["Sodium", "Iris Shaders", "Mod Menu"],
+          caption: "Живой макет",
+          facts: [
+            { label: "Версия", value: "1.21.4" },
+            { label: "Моды", value: "82" },
+            { label: "Размер", value: "2,4 ГБ" },
+          ],
+          files: ["Проверка целостности", "Загрузка библиотек", "Сборка профиля"],
+        },
         facts: [
           { label: "Услуги", value: "Айдентика и сайты" },
           { label: "Продукт", value: "Line Launcher" },
@@ -255,10 +278,16 @@ test("Hero138: утверждение на холсте, два действия
   assert.equal(view.root.findAllByType("h1").length, 1, "на первом экране один заголовок");
   assert.match(text, /Plus In Plus/, "заголовок читается как текст, без скрэмбла");
 
-  // Под заголовком — ровно один лид.
+  // Под заголовком — ровно один лид; остальные абзацы живут в макете продукта.
   const paragraphs = view.root.findAllByType("p");
-  assert.equal(paragraphs.length, 1, "под заголовком один лид");
-  assert.match(textOf(paragraphs[0]), /Проектируем айдентику/);
+  assert.ok(paragraphs.length >= 1, "под заголовком есть лид");
+  assert.match(textOf(paragraphs[0]), /Проектируем айдентику/, "первый абзац — лид студии");
+  const figureIndex = view.root
+    .findAllByType("p")
+    .findIndex((node) => textOf(node).includes("Библиотека"));
+  if (figureIndex !== -1) {
+    assert.ok(figureIndex > 0, "абзацы макета идут после лида");
+  }
 
   // Два действия: бриф и работы. Второе не спорит с главным.
   const links = view.root
@@ -278,16 +307,31 @@ test("Hero138: утверждение на холсте, два действия
   const facts = view.root.findAllByType("dt");
   assert.deepEqual(facts.map((node) => textOf(node)), ["Услуги", "Продукт", "Процесс"]);
   assert.equal(view.root.findAllByType("figure").length, 1, "под первым экраном кадр продукта");
+  // Внутри кадра — живой макет лаунчера, а не серая заглушка.
+  const demo = view.root.findAll(
+    (node) => node.props?.className?.includes?.("select-none flex-col overflow-hidden") ?? false,
+  );
+  assert.equal(demo.length, 1, "в кадре один макет продукта");
+  assert.match(text, /Библиотека/, "в макете видна библиотека сборок");
+  assert.match(text, /Играть/, "у сборки есть действие запуска");
   assert.match(text, /Line Launcher/, "кадр подписан продуктом");
 
-  // Фон — один слой света и ничего поверх него: пресет hazeglow без CSS-полей.
+  // Фон — плоский холст: декоративные пятна и градиенты сняты владельцем.
   const heroSource = fs.readFileSync(
     path.resolve(__dirname, "../components/blocks/hero138.tsx"),
     "utf8",
   );
-  assert.match(heroSource, /<HeroHaze\b/, "у экрана пресет hazeglow из генератора");
-  assert.equal((heroSource.match(/<HeroHaze\b/g) ?? []).length, 1, "фон первого экрана — один слой");
-  assert.doesNotMatch(heroSource, /GradientField|radial-gradient|AuroraLayer/, "CSS-поля и кругов нет");
+  assert.doesNotMatch(heroSource, /HeroHaze|Hazeglow|<canvas|<Image/i, "на первом экране нет слоя света");
+  assert.doesNotMatch(
+    heroSource,
+    /GradientField|radial-gradient|conic-gradient|AuroraLayer/,
+    "пятен и круговых градиентов нет",
+  );
+  assert.doesNotMatch(
+    heroSource,
+    /bg-\[var\(--pip-canvas\)\]|bg-background/,
+    "первый экран не перекрывает свет из настроек",
+  );
   assert.equal(view.root.findAll((node) => node.props?.className?.includes?.("pip-glass")).length, 0, "стеклянных плашек нет");
   act(() => view.unmount());
 });
@@ -359,8 +403,8 @@ test("ServicesBand: три практики списком строк и одн�
     assert.equal(link.props.href, "/services", "строка ведёт в каталог услуг");
     assert.doesNotMatch(
       `${row.props.className ?? ""} ${link.props.className}`,
-      /rounded|shadow|col-span-3 lg:mt-24/,
-      "строки не карточки: ни радиусов, ни теней, ни лестницы",
+      /shadow|border|col-span-3 lg:mt-24/,
+      "строки не карточки: ни теней, ни рамок, ни лестницы",
     );
   }
   // Строки разделены волосяными линиями на холсте.
@@ -715,7 +759,9 @@ test("MobileBottomNav renders four touch targets and animates individual SVG ico
   const nav = view.root.findByProps({ "data-testid": "mobile-bottom-nav" });
   assert.equal(nav.props["aria-label"], "Mobile navigation");
   assert.match(nav.props.className, /fixed inset-x-0 bottom-0/);
-  assert.match(nav.props.className, /backdrop-blur-2xl/);
+  // Нижняя панель — плотная плоскость: blur над светом давал шов по кромке.
+  assert.doesNotMatch(nav.props.className, /backdrop-blur/);
+  assert.match(nav.props.className, /bg-background\b/);
   assert.match(nav.props.className, /pb-\[env\(safe-area-inset-bottom\)\]/);
   assert.match(nav.props.className, /lg:hidden/);
   assert.doesNotMatch(nav.props.className, /shadow-|border-|animate-mobile-nav-enter/);
@@ -1042,7 +1088,7 @@ test("public UI uses neutral media slots instead of retired stock mockups", () =
     path.resolve(__dirname, "../components/blocks/hero138.tsx"),
     "utf8",
   );
-  assert.match(heroSource, /ProductFrame/);
+  assert.match(heroSource, /ProductDemo/);
   assert.doesNotMatch(heroSource, /\/assets\/shop\//);
 
   // Тени запрещены во всём интерфейсе.
@@ -1852,10 +1898,17 @@ test("DecryptText keeps readable stable glyphs and resolves a single scramble", 
 
 test("ScrollExperience smooths desktop anchors and reveals below-fold content", async () => {
   class FakeHTMLElement {
-    constructor(top) {
+    constructor(top, { hydrated = true } = {}) {
       this.top = top;
       this.dataset = { reveal: "" };
       this.style = { setProperty() {} };
+      /*
+       * React помечает узлы, которые ведёт, внутренним ключом. Скрипт
+       * раскрытия смотрит на него: до гидрации менять атрибуты нельзя, иначе
+       * React сообщает о рассинхроне разметки. Тест изображает гидрированный
+       * узел, а второй фикстур — ещё не гидрированный.
+       */
+      if (hydrated) this["__reactFiber$test"] = {};
     }
     hasAttribute(name) {
       return name === "data-reveal";
@@ -1869,6 +1922,7 @@ test("ScrollExperience smooths desktop anchors and reveals below-fold content", 
   }
 
   const belowFold = new FakeHTMLElement(1200);
+  const notHydrated = new FakeHTMLElement(1200, { hydrated: false });
   global.HTMLElement = FakeHTMLElement;
   global.window.innerHeight = 800;
   global.window.matchMedia = (query) => ({
@@ -1881,7 +1935,8 @@ test("ScrollExperience smooths desktop anchors and reveals below-fold content", 
   global.window.removeEventListener = (type) => windowListeners.delete(type);
   global.document = {
     body: {},
-    querySelectorAll: (selector) => (selector === "[data-reveal]" ? [belowFold] : []),
+    querySelectorAll: (selector) =>
+      selector === "[data-reveal]" ? [belowFold, notHydrated] : [],
   };
 
   let intersectionObserver;
@@ -1917,6 +1972,8 @@ test("ScrollExperience smooths desktop anchors and reveals below-fold content", 
 
   assert.equal(belowFold.dataset.reveal, "pending");
   assert.equal(intersectionObserver.element, belowFold);
+  // Негидрированный узел остаётся нетронутым: его атрибуты принадлежат React.
+  assert.equal(notHydrated.dataset.reveal, "", "до гидрации узел не трогаем");
   assert.equal(lenisInstances.length, 1);
   assert.equal(lenisInstances[0].options.anchors, true);
   assert.equal(lenisInstances[0].options.autoRaf, true);

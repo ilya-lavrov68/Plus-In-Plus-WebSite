@@ -1,7 +1,10 @@
 import Link from "next/link";
 import { ArrowUpRight } from "@/components/ui/icons";
 
-import { ProcessSteps, type ProcessStep } from "@/components/site/process-steps";
+import {
+  ProcessSteps,
+  type ProcessStep,
+} from "@/components/site/process-steps";
 import { Story } from "@/components/site/story";
 import { Button } from "@/components/ui/button";
 import { getRequestTranslations } from "@/lib/server-i18n";
@@ -31,7 +34,7 @@ export async function StudioView() {
   const process = t.raw("process") as ProcessStep[];
 
   return (
-    <div className="bg-background">
+    <div>
       <section className="container section-y">
         <h1 className="max-w-4xl text-4xl font-medium tracking-tight sm:text-5xl lg:text-6xl">
           {t("title")}
@@ -43,14 +46,21 @@ export async function StudioView() {
         {/* Факты — строка определений с волосяной линией сверху, а не
             четыре одинаковые плашки: так читается как справка о студии. */}
         <dl className="mt-12 grid grid-cols-1 gap-x-10 gap-y-6 sm:grid-cols-2 lg:grid-cols-4">
-          {(t.raw("facts") as Array<{ label: string; value: string }>).map((fact) => (
-            <div key={fact.label} className="flex flex-col gap-2 pt-4 [background-image:linear-gradient(to_right,rgba(255,255,255,0.14),rgba(255,255,255,0))] [background-position:top] [background-repeat:no-repeat] [background-size:100%_1px]">
-              <dt className="text-xs font-medium tracking-[0.14em] text-muted-foreground uppercase">
-                {fact.label}
-              </dt>
-              <dd className="text-sm leading-relaxed text-foreground">{fact.value}</dd>
-            </div>
-          ))}
+          {(t.raw("facts") as Array<{ label: string; value: string }>).map(
+            (fact) => (
+              <div
+                key={fact.label}
+                className="flex flex-col gap-2 pt-4 [background-image:linear-gradient(to_right,rgba(255,255,255,0.14),rgba(255,255,255,0))] [background-position:top] [background-repeat:no-repeat] [background-size:100%_1px]"
+              >
+                <dt className="text-xs font-medium text-muted-foreground ">
+                  {fact.label}
+                </dt>
+                <dd className="text-sm leading-relaxed text-foreground">
+                  {fact.value}
+                </dd>
+              </div>
+            ),
+          )}
         </dl>
       </section>
 
@@ -60,10 +70,18 @@ export async function StudioView() {
         </h2>
         <div className="mt-8 grid grid-cols-1 gap-6 md:grid-cols-3">
           {principles.map((principle) => (
-            <div key={principle.title} data-reveal="" className="flex flex-col gap-3 pt-5 lg:pr-6">
+            <div
+              key={principle.title}
+              data-reveal=""
+              className="flex flex-col gap-3 pt-5 lg:pr-6"
+            >
               <span aria-hidden="true" className="h-px w-full bg-white/12" />
-              <h3 className="text-lg font-medium tracking-tight">{principle.title}</h3>
-              <p className="text-sm leading-relaxed text-muted-foreground">{principle.body}</p>
+              <h3 className="text-lg font-medium tracking-tight">
+                {principle.title}
+              </h3>
+              <p className="text-sm leading-relaxed text-muted-foreground">
+                {principle.body}
+              </p>
             </div>
           ))}
         </div>
@@ -86,7 +104,7 @@ export async function StudioView() {
       <section id="partners" className="container section-y-tight">
         <div className="grid gap-10 lg:grid-cols-2 lg:gap-0 lg:divide-x lg:divide-white/[0.1]">
           <div className="flex flex-col gap-4 lg:pr-16">
-            <p className="text-xs font-medium tracking-[0.2em] text-muted-foreground uppercase">
+            <p className="text-xs font-medium tracking-[0.2em] text-muted-foreground ">
               {t("partnersEyebrow")}
             </p>
             <h2 className="text-2xl font-medium tracking-tight md:text-3xl">
@@ -98,7 +116,7 @@ export async function StudioView() {
           </div>
 
           <div className="flex flex-col gap-4 lg:pl-16">
-            <p className="text-xs font-medium tracking-[0.2em] text-muted-foreground uppercase">
+            <p className="text-xs font-medium tracking-[0.2em] text-muted-foreground ">
               {t("productEyebrow")}
             </p>
             <h2 className="text-2xl font-medium tracking-tight md:text-3xl">
@@ -118,7 +136,6 @@ export async function StudioView() {
           </div>
         </div>
       </section>
-
     </div>
   );
 }

@@ -291,7 +291,7 @@ const Contact29 = ({
                   </p>
 
                   <div className="mt-8 rounded-xl bg-card p-5">
-                    <div className="text-xs font-medium tracking-wider text-muted-foreground uppercase">
+                    <div className="text-xs font-medium text-muted-foreground ">
                       {t("selectedService")}
                     </div>
                     <div className="mt-1.5 text-base font-semibold text-foreground">

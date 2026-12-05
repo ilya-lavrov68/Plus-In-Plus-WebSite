@@ -88,12 +88,12 @@ const Services11Catalog = ({
               <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/90 via-black/40 to-black/25 transition-opacity duration-[var(--pip-motion-hover)] group-hover:opacity-80" />
 
               <div className="pointer-events-none relative z-20 flex items-start justify-between gap-2">
-                <span className="rounded-md bg-black/55 px-2.5 py-1 text-xs font-medium text-white/85 backdrop-blur-2xl">
+                <span className="rounded-md bg-black/70 px-2.5 py-1 text-xs font-medium text-white/85">
                   {service.category === "large"
                     ? largeCategoryLabel
                     : smallCategoryLabel}
                 </span>
-                <span className="flex size-9 items-center justify-center rounded-md bg-black/45 text-white backdrop-blur-2xl transition-colors duration-[var(--pip-motion-hover)]">
+                <span className="flex size-9 items-center justify-center rounded-md bg-black/65 text-white transition-colors duration-[var(--pip-motion-hover)]">
                   <ArrowUpRight className="size-4 transition-transform duration-[var(--pip-motion-hover)] ease-out group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                 </span>
               </div>

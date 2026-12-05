@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 
+import { ContactInquiryForm } from "@/components/site/contact-inquiry-form";
 import { ContactOrderForm } from "@/components/site/contact-order-form";
+import { ContactScreens, type ContactMode } from "@/components/site/contact-screens";
 import { getActiveServices } from "@/lib/data";
 import { getRequestLocale } from "@/lib/request-locale";
 import { createPageMetadata } from "@/lib/seo";
@@ -23,7 +25,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 interface ContactPageProps {
-  searchParams?: Promise<{ service?: string; services?: string }>;
+  searchParams?: Promise<{ service?: string; services?: string; mode?: string }>;
 }
 
 const SLUG_ALIAS: Record<string, string> = {
@@ -64,10 +66,23 @@ export default async function ContactPage({ searchParams }: ContactPageProps) {
     )
   );
 
+  // Явный режим важнее: ссылки «Обсудить проект» ведут на обращение, а
+  // подобранная услуга (?service=…) сразу открывает заказ.
+  const mode: ContactMode =
+    params?.mode === "order" || (params?.mode !== "inquiry" && initialSelectedIds.length > 0)
+      ? "order"
+      : "inquiry";
+
   return (
-    <ContactOrderForm
-      initialServices={activeServices}
-      initialSelectedIds={initialSelectedIds}
+    <ContactScreens
+      initialMode={mode}
+      inquiry={<ContactInquiryForm />}
+      order={
+        <ContactOrderForm
+          initialServices={activeServices}
+          initialSelectedIds={initialSelectedIds}
+        />
+      }
     />
   );
 }

@@ -44,7 +44,7 @@ test("форма: капсул в интерфейсе нет, капсула о
   // и дорожек прогресса. Чипы, ярлыки, кнопки и фильтры — по шкале радиусов.
   // `h-[2px]` — такая же дорожка-показатель, как `h-[2.2px]`: шкала свежести
   // в виджете журнала. Пилюлей её делает только радиус, а не высота.
-  const allowCircle = /size-1\b|size-1\.5|size-2\.5|size-25|user-avatar|ui\/avatar|ui\/switch|cookie-banner|cart-icon|mobile-bottom-nav|h-\[2\.2px\]|h-\[2px\]|admin-meter|story-timeline|rounded-full bg-destructive|animate-pulse|size-7 shrink-0 place-items-center|grid size-7|product-frame\.tsx|site-frame\.tsx/;
+  const allowCircle = /size-1\b|size-1\.5|size-2\.5|size-25|user-avatar|ui\/avatar|ui\/switch|cookie-banner|cart-icon|mobile-bottom-nav|h-\[2\.2px\]|h-\[2px\]|admin-meter|story-timeline|rounded-full bg-destructive|animate-pulse|size-7 shrink-0 place-items-center|grid size-7|product-frame\.tsx|product-demo\.tsx|site-frame\.tsx/;
   const walk = (dir) =>
     fs.readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
       const full = path.join(dir, entry.name);
@@ -75,44 +75,28 @@ test("форма: капсул в интерфейсе нет, капсула о
   assert.doesNotMatch(components, /\.pip-badge \{[^}]*corner-full/, "метка — не таблетка");
 });
 
-test("поле снято: фон рисует только шейдер", () => {
-  // Итерация 21: круговые градиенты и CSS-свечения убраны, поэтому поле
-  // страниц удалено целиком — вместе с реестром пресетов и дрейфом.
-  assert.equal(
-    fs.existsSync(path.resolve(__dirname, "..", "lib/gradient-fields.ts")),
-    false,
-    "реестр пресетов поля удалён",
-  );
-  assert.equal(
-    fs.existsSync(path.resolve(__dirname, "..", "components/site/gradient-field.tsx")),
-    false,
-    "компонент поля удалён",
-  );
-  assert.doesNotMatch(globals, /pip-field-drift/, "дрейф поля удалён из темы");
-
-  // Зоны остались типом: по нему подписывается слой шейдера.
-  const palette = read("lib/glow-palette.ts");
-  const presets = [...palette.matchAll(/^  \| "([a-z]+)"/gm)].map((match) => match[1]).sort();
-  assert.deepEqual(
-    presets,
-    ["contact", "hero", "journal", "legal", "product", "quiet", "services", "studio", "work"],
-    "восемь страниц плюс тихий пресет",
-  );
-});
-
-test("свет собран из красок студии, без кислотного жёлтого и белого", () => {
-  const palette = read("lib/glow-palette.ts");
-  for (const paint of ["#F4E4B8", "#6B4A2F", "#A0B2CF", "#2B292A"]) {
-    assert.ok(palette.toUpperCase().includes(paint), `краска студии на месте: ${paint}`);
+test("поле и слой света сняты: фон — один плоский холст", () => {
+  // История: сначала убрали круговые градиенты и CSS-свечения, затем сняли
+  // шейдер, а последним — AuroraLayer с вуалью. Владелец запретил любые
+  // размытые пятна, поэтому реестров красок на сайте больше нет.
+  for (const retired of [
+    "lib/gradient-fields.ts",
+    "components/site/gradient-field.tsx",
+    "components/site/aurora-layer.tsx",
+    "lib/glow-palette.ts",
+  ]) {
+    assert.equal(
+      fs.existsSync(path.resolve(__dirname, "..", retired)),
+      false,
+      `${retired} удалён`,
+    );
   }
-  assert.doesNotMatch(palette, /#ffff01/i, "кислотного жёлтого нет");
-  assert.doesNotMatch(palette, /#fff\b|#ffffff|255, 255, 255/i, "белого в палитре нет");
-
-  // Краску рисует материал темы: линейные переливы и вуаль с размытием.
-  const aurora = read("components/site/aurora-layer.tsx");
-  assert.match(aurora, /pip-aurora/, "подложка — материал темы, а не локальный стиль");
-  assert.match(aurora, /pip-aurora-veil/, "поверх краски лежит вуаль с размытием");
-  assert.doesNotMatch(aurora, /radial-gradient|conic-gradient/, "круговых градиентов нет");
+  assert.doesNotMatch(globals, /pip-field-drift/, "дрейф поля удалён из темы");
+  assert.doesNotMatch(
+    read("packages/design-system/src/styles/glass.css"),
+    /pip-aurora/,
+    "слой света снят с материала системы",
+  );
 });
 
 test("мега-панель — силуэт стекла, а не набор объектов", () => {
@@ -154,11 +138,17 @@ test("мега-панель — силуэт стекла, а не набор о
   assert.doesNotMatch(navbar, /maskSize|maskPosition|maskComposite/, "масок нет: силуэт — это clip-path");
   assert.doesNotMatch(glass, /999px/, "огромной тени, обрезанной квадратом, нет");
 
-  // Один backdrop-filter на всю шапку и лист.
+  // Размытия в шапке нет: под ней живой свет, и blur давал на кромке шов
+  // шириной ровно в шапку. Шапка — ровная плоскость, тон включается прокруткой.
+  assert.doesNotMatch(
+    glass.slice(glass.indexOf(".pip-header-glass {"), glass.indexOf(".pip-header-body {")),
+    /^\s*(-webkit-)?backdrop-filter:/m,
+    "в шапке нет размытия подложки",
+  );
   assert.match(
-    glass,
-    /\.pip-header-glass \{[\s\S]{0,900}backdrop-filter: blur\(var\(--pip-glass-blur\)\) saturate\(var\(--pip-glass-saturate\)\)/,
-    "стекло шапки — тот же рецепт системы",
+    glass.slice(glass.indexOf(".pip-header-glass {"), glass.indexOf(".pip-header-body {")),
+    /background-color: rgb\(var\(--pip-glass-tint\) \/ 0\.98\)/,
+    "шапка — плотный тон без просвета",
   );
   assert.match(
     glass,
@@ -199,8 +189,7 @@ test("мега-панель — силуэт стекла, а не набор о
     /id="header-mega-panel"[\s\S]{0,600}className="container"[\s\S]{0,200}className="pip-mega-sheet"/,
     "содержимое листа выровнено по сетке контента",
   );
-  assert.match(navbar, /data-lifted=\{megaOpen \? "true" : "false"\}/, "волосок гаснет вместе с листом");
-  assert.match(navbar, /top-\[var\(--pip-header-height\)\] h-px bg-white\/\[0\.08\]/, "волосок на границе шапки");
+  assert.doesNotMatch(navbar, /pip-header-hairline|h-px bg-white\/\[0\.08\]/, "волоска на границе шапки нет: кромку держит тон");
 
   // Геометрия — из раскладки, а не из констант.
   assert.match(navbar, /const sheetRef = useRef<HTMLDivElement \| null>\(null\)/, "лист измеряется ссылкой");
@@ -270,7 +259,7 @@ test("подвал стоит везде, а «Расскажите о зада�
   );
   assert.match(
     layout,
-    /isProductPage \? null : <ClosingBand/,
+    /isProductPage \? null : \(?\s*<ClosingBand/,
     "полоса «Расскажите о задаче» на продукте не рендерится",
   );
   assert.match(read("lib/request-pathname.ts"), /x-pip-pathname/, "адрес приходит из прокси");

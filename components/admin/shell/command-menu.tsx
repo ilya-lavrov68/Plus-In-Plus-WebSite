@@ -223,11 +223,11 @@ export function AdminCommandMenu({
               const showGroup = index === 0 || results[index - 1].group !== entry.group;
               const isActive = index === safeIndex;
               return (
-                <React.Fragment key={`${entry.group}:${entry.href}`}>
+                <React.Fragment key={`${index}:${entry.href}`}>
                   {showGroup ? (
                     <li
                       role="presentation"
-                      className="px-2 pt-2 pb-1 text-[10px] font-medium tracking-[0.12em] text-on-surface-variant uppercase"
+                      className="px-2 pt-2 pb-1 text-[10px] font-medium text-on-surface-variant "
                     >
                       {entry.group}
                     </li>

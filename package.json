@@ -22,6 +22,9 @@
     "lint": "eslint .",
     "security:audit": "node scripts/security-audit.cjs",
     "security:dependencies": "npm audit",
+    "security:secrets": "node scripts/secrets-scan.cjs --tracked",
+    "security:secrets:history": "node scripts/secrets-scan.cjs --history",
+    "hooks:install": "git config core.hooksPath .githooks && chmod +x .githooks/pre-commit",
     "start": "next start",
     "test": "node --test tests/*.test.cjs",
     "typecheck": "tsc --noEmit",
@@ -29,7 +32,8 @@
     "screenshots": "node scripts/screenshots.mjs",
     "glow:check": "node scripts/glow-check.mjs",
     "build:next": "next build",
-    "build:ds": "npm run build -w @pip/design-system"
+    "build:ds": "npm run build -w @pip/design-system",
+    "social:icon": "node scripts/run-ts.cjs scripts/social-icon.ts"
   },
   "dependencies": {
     "@hookform/resolvers": "^6.0.0",

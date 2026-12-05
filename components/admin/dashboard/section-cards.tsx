@@ -45,7 +45,7 @@ export function SectionCards({ cards }: { cards: SectionCardMetric[] }) {
             className="admin-card flex flex-col gap-3 p-4"
           >
             <div className="flex items-start justify-between gap-3">
-              <p className="font-mono text-[11px] leading-tight tracking-[0.12em] uppercase text-white/50">
+              <p className="font-mono text-[11px] leading-tight text-white/50">
                 {card.label}
               </p>
               <span

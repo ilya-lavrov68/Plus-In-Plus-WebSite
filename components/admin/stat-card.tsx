@@ -29,7 +29,7 @@ export function StatCard({
       <div className="flex items-start justify-between gap-3">
         <p
           className={cn(
-            "font-mono text-[10px] font-medium tracking-[0.18em] uppercase",
+            "font-mono text-[10px] font-medium ",
             accent ? "text-on-surface" : "text-on-surface-variant",
           )}
         >
@@ -70,7 +70,7 @@ export function SectionCard({
     <section className={cn("admin-card p-5 sm:p-6", className)}>
       <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
-          <h2 className="font-mono text-[11px] font-medium tracking-[0.16em] text-on-surface-variant uppercase">{title}</h2>
+          <h2 className="font-mono text-[11px] font-medium text-on-surface-variant ">{title}</h2>
           {description ? (
             <p className="mt-1.5 text-sm leading-relaxed text-on-surface-variant">{description}</p>
           ) : null}

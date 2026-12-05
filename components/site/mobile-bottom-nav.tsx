@@ -220,7 +220,7 @@ export function MobileBottomNav({
     <nav
       aria-label={t("label")}
       data-testid="mobile-bottom-nav"
-      className="fixed inset-x-0 bottom-0 z-50 bg-background/90 pr-[env(safe-area-inset-right)] pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)] backdrop-blur-2xl lg:hidden"
+      className="fixed inset-x-0 bottom-0 z-50 bg-background pr-[env(safe-area-inset-right)] pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)] lg:hidden"
     >
       <NavWaveFilter />
       <div className="mx-auto grid h-[var(--mobile-bottom-nav-height)] max-w-xl grid-cols-4 items-stretch gap-1 px-2">

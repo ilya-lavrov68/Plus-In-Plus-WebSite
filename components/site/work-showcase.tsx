@@ -5,6 +5,12 @@ import { ArrowUpRight } from "@/components/ui/icons";
 import { useState } from "react";
 
 import { MediaPlaceholder } from "@/components/site/media-placeholder";
+import type { ProductDemoLabels } from "@/components/site/product-demo";
+import {
+  WorkCover,
+  WorkCoverMini,
+  type WorkCoverScene,
+} from "@/components/site/work-cover";
 import { cn } from "@/lib/utils";
 
 export interface WorkShowcaseItem {
@@ -17,6 +23,11 @@ export interface WorkShowcaseItem {
   coverAlt?: string;
   /** Кадр есть в `public/`: считается на сервере, клиент только рисует. */
   hasCover: boolean;
+  /**
+   * Макет вместо картинки: окно продукта, окно сайта или доска айдентики.
+   * Пока фотографий кейсов нет, обложка — настоящий макет студии.
+   */
+  scene?: WorkCoverScene;
 }
 
 /**
@@ -36,10 +47,13 @@ export interface WorkShowcaseItem {
 export function WorkShowcase({
   items,
   openLabel,
+  demoLabels,
   className,
 }: {
   items: WorkShowcaseItem[];
   openLabel: string;
+  /** Подписи окна продукта, если у кейса сцена «app». */
+  demoLabels?: ProductDemoLabels;
   className?: string;
 }) {
   /*
@@ -49,7 +63,10 @@ export function WorkShowcase({
    */
   const [activeIndex, setActiveIndex] = useState(() => {
     const withCover = items.findIndex((item) => item.hasCover);
-    return withCover >= 0 ? withCover : 0;
+    if (withCover >= 0) return withCover;
+    // Кадров в `public/` ещё нет — открываем кейс с макетом: он тоже кадр.
+    const withScene = items.findIndex((item) => Boolean(item.scene));
+    return withScene >= 0 ? withScene : 0;
   });
   if (items.length === 0) return null;
 
@@ -63,7 +80,12 @@ export function WorkShowcase({
           className="group block overflow-hidden rounded-[var(--radius-xl)] bg-[var(--md-sys-color-surface-container-high)] transition-colors duration-[var(--pip-motion-hover)] hover:bg-[var(--md-sys-color-surface-container-highest)] focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
         >
           <div className="relative overflow-hidden">
-            {active.hasCover ? (
+            {active.scene ? (
+              // Макет держит собственные пропорции кадра: 16:10, без обрезки.
+              <div className="relative aspect-[2/1] w-full">
+                <WorkCover scene={active.scene} labels={demoLabels} />
+              </div>
+            ) : active.hasCover ? (
               <img
                 src={active.cover}
                 alt={active.coverAlt ?? ""}
@@ -80,7 +102,9 @@ export function WorkShowcase({
             <div className="min-w-0">
               <p className="type-label flex flex-wrap items-center gap-x-3 text-[var(--md-sys-color-on-surface-variant)]">
                 <span>{active.discipline}</span>
-                <span className="normal-case tracking-normal">{active.year}</span>
+                <span className="normal-case tracking-normal">
+                  {active.year}
+                </span>
               </p>
               <h3 className="type-title mt-2 text-balance underline-offset-4 group-hover:underline">
                 {active.title}
@@ -101,7 +125,11 @@ export function WorkShowcase({
         </Link>
 
         {items.length > 1 ? (
-          <ul className="mt-4 flex snap-x gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          /*
+           * Ряд миниатюр прокручивается вбок: справа тускнеет край, чтобы
+           * обрезанная подпись читалась как «дальше есть ещё», а не как брак.
+           */
+          <ul className="mt-4 flex snap-x gap-2 overflow-x-auto pb-1 [mask-image:linear-gradient(to_right,#000_calc(100%-2rem),transparent)] [scrollbar-width:none] md:[mask-image:none] [&::-webkit-scrollbar]:hidden">
             {items.map((item, index) => {
               const isActive = index === activeIndex;
               return (
@@ -116,14 +144,14 @@ export function WorkShowcase({
                       "focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
                       // Выбранная миниатюра отличается тоном, а не обводкой:
                       // состояние читается заливкой, как во всей системе.
-                      isActive
-                        ? "bg-white/[0.09]"
-                        : "hover:bg-white/[0.05]",
+                      isActive ? "bg-white/[0.09]" : "hover:bg-white/[0.05]",
                     )}
                   >
                     <span className="relative block aspect-[4/3] w-full overflow-hidden rounded-[var(--radius-sm)] bg-white/[0.04]">
-                      {item.hasCover ? (
-                                  <img
+                      {item.scene ? (
+                        <WorkCoverMini scene={item.scene} />
+                      ) : item.hasCover ? (
+                        <img
                           src={item.cover}
                           alt=""
                           loading="lazy"
@@ -137,7 +165,9 @@ export function WorkShowcase({
                     <span
                       className={cn(
                         "line-clamp-2 text-[12px] leading-snug transition-colors",
-                        isActive ? "text-foreground" : "text-muted-foreground group-hover/thumb:text-foreground/90",
+                        isActive
+                          ? "text-foreground"
+                          : "text-muted-foreground group-hover/thumb:text-foreground/90",
                       )}
                     >
                       {item.title}

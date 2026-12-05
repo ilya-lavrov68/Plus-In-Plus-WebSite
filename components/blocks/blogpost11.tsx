@@ -27,7 +27,9 @@ const Blogpost11 = ({
   // Заглушка вместо обложки не рисуется: превью загружает владелец, а пока его
   // нет — статья живёт текстом на всю ширину, без пустого кадра.
   const cover =
-    post.image && post.image !== POST_COVER_PLACEHOLDER ? post.image : undefined;
+    post.image && post.image !== POST_COVER_PLACEHOLDER
+      ? post.image
+      : undefined;
 
   return (
     <article className="section-y">
@@ -78,10 +80,12 @@ const Blogpost11 = ({
               </div>
             ) : null}
 
-            {post.author || post.quote?.trim() ? <Separator className="my-8" /> : null}
+            {post.author || post.quote?.trim() ? (
+              <Separator className="my-8" />
+            ) : null}
 
             {post.quote?.trim() ? (
-              <figure className="rounded-xl bg-card p-6 md:p-8">
+              <figure className="pip-card p-6 md:p-8">
                 <blockquote className="text-lg leading-[1.7] font-medium text-foreground">
                   &ldquo;{post.quote}&rdquo;
                 </blockquote>
@@ -136,7 +140,7 @@ const Blogpost11 = ({
                   className="flex flex-wrap items-center justify-between gap-4"
                 >
                   {previousPost ? (
-                    <Button variant="outline"asChild>
+                    <Button variant="outline" asChild>
                       <Link
                         href={`/blog/${previousPost.slug}`}
                         className="group"
@@ -150,7 +154,7 @@ const Blogpost11 = ({
                   )}
 
                   {nextPost ? (
-                    <Button variant="outline"asChild>
+                    <Button variant="outline" asChild>
                       <Link href={`/blog/${nextPost.slug}`} className="group">
                         {nextLabel}
                         <ArrowRight className="size-4 transition-transform duration-[var(--pip-motion-hover)] ease-out group-hover:translate-x-1" />

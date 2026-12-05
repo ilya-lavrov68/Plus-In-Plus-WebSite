@@ -22,7 +22,10 @@ jobs:
       DATABASE_AUTH_TOKEN: ""
       AUTH_SECRET: "ci-only-secret-used-by-the-test-suite-32ch"
     steps:
+      # Полная история: скан секретов по коммитам не увидит старое без неё.
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - uses: actions/setup-node@v4
         with:
@@ -45,6 +48,12 @@ jobs:
 
       - name: Repository security policy audit
         run: npm run security:audit
+
+      - name: Secret and personal-data scan
+        run: npm run security:secrets
+
+      - name: Secret scan across the whole history
+        run: npm run security:secrets:history
 
       - name: Dependency vulnerability audit
         run: npm run security:dependencies

@@ -56,12 +56,12 @@ export function ServiceConfigurator({
   const [addedToCart, setAddedToCart] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
   const [submittedNumber, setSubmittedNumber] = React.useState<string | null>(
-    null
+    null,
   );
 
   const selectedIds = React.useMemo(
     () => Object.values(selected).filter(Boolean),
-    [selected]
+    [selected],
   );
 
   const estimate = React.useMemo(
@@ -72,9 +72,9 @@ export function ServiceConfigurator({
           priceType: pricing.priceType,
           groups: pricing.groups,
         },
-        selectedIds
+        selectedIds,
       ),
-    [pricing, selectedIds]
+    [pricing, selectedIds],
   );
 
   const publicPrice = showPublicPrice(pricing.priceType);
@@ -131,10 +131,7 @@ export function ServiceConfigurator({
     return (
       <section
         aria-live="polite"
-        className={cn(
-          "rounded-lg bg-[var(--pip-elevated)] p-6 sm:p-8",
-          className
-        )}
+        className={cn("rounded-lg bg-white/[0.04] p-6 sm:p-8", className)}
       >
         <div className="flex items-start gap-3">
           <span className="mt-0.5 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-foreground text-background">
@@ -157,8 +154,12 @@ export function ServiceConfigurator({
     <form
       onSubmit={handleSubmit}
       className={cn(
-        "rounded-lg bg-[var(--pip-elevated)] p-6 sm:p-8",
-        className
+        /*
+         * Блок заказа — форма, а не карточка-витрина: тон поверхности ниже,
+         * чем у прежней панели, чтобы он не спорил со строками на холсте.
+         */
+        "rounded-lg bg-white/[0.04] p-6 sm:p-8",
+        className,
       )}
     >
       <h3 className="text-xl font-semibold text-foreground sm:text-2xl">
@@ -192,7 +193,7 @@ export function ServiceConfigurator({
                         "focus-within:outline-solid focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-ring",
                         active
                           ? "bg-[var(--pip-accent-signal)] text-[#10140D] hover:bg-[var(--pip-accent-signal-strong)]"
-                          : "bg-white/[0.06] text-foreground hover:bg-white/[0.12]"
+                          : "bg-white/[0.06] text-foreground hover:bg-white/[0.12]",
                       )}
                     >
                       <input
@@ -215,14 +216,14 @@ export function ServiceConfigurator({
                             "ml-1.5 text-xs",
                             active
                               ? "text-primary-foreground/75"
-                              : "text-muted-foreground"
+                              : "text-muted-foreground",
                           )}
                         >
                           {option.priceDelta > 0 ? "+" : "−"}
                           {formatKopecks(
                             Math.abs(option.priceDelta),
                             pricing.currency,
-                            locale
+                            locale,
                           )}
                         </span>
                       )}
@@ -232,7 +233,7 @@ export function ServiceConfigurator({
                             "ml-1.5 text-xs",
                             active
                               ? "text-primary-foreground/75"
-                              : "text-muted-foreground"
+                              : "text-muted-foreground",
                           )}
                         >
                           ×{option.priceFactor}
@@ -255,13 +256,15 @@ export function ServiceConfigurator({
             </span>
             <span className="text-3xl font-semibold tracking-tight text-foreground">
               {pricing.priceType === "from" ? `${t("from")} ` : ""}
-              {formatKopecks(estimate.estimatedAmount, pricing.currency, locale)}
+              {formatKopecks(
+                estimate.estimatedAmount,
+                pricing.currency,
+                locale,
+              )}
             </span>
           </div>
         ) : (
-          <p className="text-sm text-muted-foreground">
-            {t("priceOnRequest")}
-          </p>
+          <p className="text-sm text-muted-foreground">{t("priceOnRequest")}</p>
         )}
 
         <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
@@ -340,7 +343,7 @@ export function ServiceConfigurator({
           </div>
         ) : (
           <div className="space-y-2">
-            <Button type="button"size="lg"variant="outline"disabled>
+            <Button type="button" size="lg" variant="outline" disabled>
               {t("signInToOrder")}
             </Button>
             <p className="text-xs text-muted-foreground">{t("signInHint")}</p>

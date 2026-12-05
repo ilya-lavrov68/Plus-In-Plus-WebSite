@@ -457,12 +457,6 @@ const Navbar10 = ({
             className="pip-header-glass"
             style={geometry.width > 0 ? { clipPath: headerClip } : undefined}
           />
-          {/* Волосок гаснет при открытом меню: шапка и лист читаются как одна деталь. */}
-          <div
-            aria-hidden="true"
-            data-lifted={megaOpen ? "true" : "false"}
-            className="pip-header-hairline pointer-events-none absolute inset-x-0 top-[var(--pip-header-height)] h-px bg-white/[0.08]"
-          />
           <div
             ref={rowRef}
             className="container pointer-events-auto relative z-30 flex h-16 items-center gap-4 lg:gap-6 2xl:gap-10"
@@ -677,7 +671,7 @@ const MegaMenuColumn = ({ title, links }: { title: string; links?: MenuLink[] })
 
   return (
     <div className="flex flex-col gap-4">
-      <p className="font-mono text-[11px] tracking-[0.14em] text-muted-foreground uppercase">
+      <p className="font-mono text-[11px] text-muted-foreground ">
         {title}
       </p>
       <ul className="flex flex-col gap-0.5">

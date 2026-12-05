@@ -244,13 +244,13 @@ export const WORK_CASES: WorkCase[] = [
         title: "Сайт студии",
         discipline: "Структура и дизайн-система",
         summary:
-          "Сайт, который вы читаете: карта разделов, графический язык на Hazeglow и реализация на Next.js.",
+          "Сайт, который вы читаете: карта разделов, графический язык и реализация на Next.js.",
         lead:
           "Этот сайт — тоже кейс: мы перестроили его вокруг работ, убрали разделы-метафоры из меню и собрали графический язык на одном примитиве. Здесь видно и результат, и инженерную часть.",
         facts: [
           { label: "Роль", value: "Структура, дизайн, фронтенд" },
           { label: "Стек", value: "Next.js 16.4, React 19.3, Tailwind 4.3" },
-          { label: "Графика", value: "Hazeglow 0.6.1, WebGL2" },
+          { label: "Графика", value: "Вектор и CSS, без WebGL" },
           { label: "Проверки", value: "tsc, ESLint, 485 тестов" },
         ],
         sections: [
@@ -262,7 +262,7 @@ export const WORK_CASES: WorkCase[] = [
           {
             title: "Графический язык",
             body:
-              "Все визуальные сцены собраны на одном примитиве Hazeglow в двух режимах — dither и ascii. Пиксельные спрайты и сторонние макеты удалены: язык студии один.",
+              "Сцены собраны из векторных фигур и плоских заливок: пиксельные спрайты, сторонние макеты и декоративные градиентные пятна убраны — язык студии один.",
             bullets: [
               "Dither — фон первого экрана и карточки направлений",
               "Ascii — панель продукта",
@@ -280,13 +280,13 @@ export const WORK_CASES: WorkCase[] = [
         title: "Studio website",
         discipline: "Structure and design system",
         summary:
-          "The site you are reading: a section map, a graphic language built on Hazeglow and a Next.js implementation.",
+          "The site you are reading: a section map, a graphic language and a Next.js implementation.",
         lead:
           "This site is a case too: we rebuilt it around the work, removed metaphor-driven menu items and built one graphic primitive. Both the result and the engineering are visible here.",
         facts: [
           { label: "Role", value: "Structure, design, frontend" },
           { label: "Stack", value: "Next.js 16.4, React 19.3, Tailwind 4.3" },
-          { label: "Graphics", value: "Hazeglow 0.6.1, WebGL2" },
+          { label: "Graphics", value: "Vector and CSS, no WebGL" },
           { label: "Checks", value: "tsc, ESLint, 485 tests" },
         ],
         sections: [
@@ -298,7 +298,7 @@ export const WORK_CASES: WorkCase[] = [
           {
             title: "Graphic language",
             body:
-              "Every visual scene is built on one Hazeglow primitive in two modes — dither and ascii. Pixel sprites and third-party mockups were removed: the studio has a single language.",
+              "Scenes are built from vector shapes and flat fills: pixel sprites, third-party mockups and decorative gradient blobs are gone — the studio has a single language.",
             bullets: [
               "Dither — hero background and direction cards",
               "Ascii — the product panel",

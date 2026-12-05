@@ -18,7 +18,7 @@ interface InlineMarkdownProps {
 const TOKEN = /(\*\*[^*]+\*\*|`[^`]+`|\[[^\]]+\]\([^)\s]+\))/g;
 
 const CODE_CLASS =
-  "rounded-sm bg-white/[0.08] px-1.5 py-0.5 font-mono text-[0.85em] text-foreground";
+  "rounded-sm bg-white/[0.08] px-1.5 py-0.5 font-mono text-[0.85em] text-foreground [overflow-wrap:anywhere]";
 
 function renderLink(label: string, href: string, repositoryUrl?: string, branch?: string, key?: number): ReactNode {
   const isAbsolute = /^https?:\/\//.test(href) || href.startsWith("mailto:");

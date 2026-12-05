@@ -3,6 +3,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { Loader2, PanelRight, X } from "@/components/ui/icons";
+import { cn } from "@/lib/utils";
 
 const DESKTOP_QUERY = "(min-width: 1024px)";
 
@@ -88,7 +89,7 @@ export function AdminSheet({
         <button
           type="button"
           onClick={() => setRequested(true)}
-          className="absolute right-4 bottom-4 z-20 flex items-center gap-2 rounded-md bg-primary px-3.5 py-2 text-xs font-medium text-primary-foreground transition-transform duration-[var(--pip-motion-hover)] hover:-translate-y-0.5 focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary max-lg:fixed max-lg:right-3 max-lg:bottom-24"
+          className="absolute right-4 bottom-4 z-20 flex items-center gap-2 rounded-md bg-primary px-3.5 py-2 text-xs font-medium text-primary-foreground transition-colors duration-[var(--pip-motion-hover)] hover:bg-brand-signal-strong focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary max-lg:fixed max-lg:right-3 max-lg:bottom-24"
         >
           <PanelRight className="size-3.5" aria-hidden="true" />
           {title}
@@ -100,7 +101,16 @@ export function AdminSheet({
         aria-hidden={!open}
         inert={!open}
         data-open={open}
-        className="admin-sheet z-20 flex w-[20.5rem] shrink-0 flex-col bg-[var(--admin-sheet)] max-xl:absolute max-xl:inset-y-2.5 max-xl:right-2.5 max-xl:left-2.5 max-xl:w-auto max-xl:max-w-none xl:my-2.5 xl:mr-2.5"
+        className={cn(
+          "admin-sheet z-20 w-[20.5rem] shrink-0 flex-col bg-[var(--admin-sheet)] max-xl:absolute max-xl:inset-y-2.5 max-xl:right-2.5 max-xl:left-2.5 max-xl:w-auto max-xl:max-w-none xl:my-2.5 xl:mr-2.5",
+          /*
+            Закрытая шторка исчезает из потока: раньше она только гасла и
+            продолжала занимать 20.5rem, поэтому рабочая область не
+            расширялась. `hidden` — утилита слоя utilities, правило слоя
+            компонентов её не перебивает.
+          */
+          open ? "flex" : "hidden",
+        )}
       >
         {/* Шапка: заголовок, номер записи, квадратное закрытие. */}
         <div className="flex items-start gap-2 px-4 pt-4">

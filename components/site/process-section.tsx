@@ -1,9 +1,11 @@
 import Link from "next/link";
 import { ArrowRight } from "@/components/ui/icons";
 
-import { ProcessBand, type ProcessBandStep } from "@/components/site/process-band";
+import {
+  ProcessBand,
+  type ProcessBandStep,
+} from "@/components/site/process-band";
 import { SectionHead } from "@/components/site/section-head";
-import { processRigArt } from "@/components/figures/process-rig/art";
 import { getRequestTranslations } from "@/lib/server-i18n";
 
 /**
@@ -11,9 +13,9 @@ import { getRequestTranslations } from "@/lib/server-i18n";
  *
  * Источник текстов — словарь `studio`, чтобы описание процесса не расходилось
  * со страницей студии. Шапка полосы повторяет ритм остальных секций главной:
- * утверждение слева, лид и тихая ссылка справа. Ниже — разворот: этапы
- * строками слева, поверочный станок справа; станок показывает выбранный этап,
- * а не украшает полосу.
+ * утверждение слева, лид и тихая ссылка справа. Ниже — sticky-разворот:
+ * этапы строками слева, справа артефакт текущего этапа — бриф, концепт, макет
+ * или исходники.
  */
 export async function ProcessSection({ section }: { section: string }) {
   const t = await getRequestTranslations("studio");
@@ -40,11 +42,11 @@ export async function ProcessSection({ section }: { section: string }) {
           }
         />
 
-        <ProcessBand
-          steps={steps}
-          art={processRigArt(t("processFigure"))}
-          hint={t("processHint")}
-        />
+        {/*
+          Сцена справа — артефакт выбранного этапа, поэтому иллюстрация больше
+          не передаётся: рисунок студии убран, липнет работа, а не украшение.
+        */}
+        <ProcessBand steps={steps} hint={t("processHint")} />
       </div>
     </section>
   );

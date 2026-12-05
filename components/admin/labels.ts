@@ -31,6 +31,8 @@ export function adminLabels(locale: RequestLocale) {
       viewSite: ru ? "Открыть сайт" : "Open site",
       role: ru ? "Роль" : "Role",
       skip: ru ? "К основному содержимому" : "Skip to content",
+      collapseList: ru ? "Свернуть список" : "Collapse list",
+      expandList: ru ? "Развернуть список" : "Expand list",
       menu: ru ? "Меню" : "Menu",
       groups: {
         main: ru ? "Основное" : "Overview",
@@ -42,7 +44,9 @@ export function adminLabels(locale: RequestLocale) {
       // Командная палитра: поиск, переход и создание с клавиатуры.
       search: ru ? "Поиск или переход" : "Search or jump to",
       searchLabel: ru ? "Команды кабинета" : "Admin commands",
-      searchPlaceholder: ru ? "Раздел, запись или адрес…" : "Section, record or path…",
+      searchPlaceholder: ru
+        ? "Раздел, запись или адрес…"
+        : "Section, record or path…",
       searchEmpty: ru ? "Ничего не найдено" : "Nothing found",
       searchJump: ru ? "Перейти" : "Go to",
       searchCreate: ru ? "Создать" : "Create",
@@ -68,7 +72,9 @@ export function adminLabels(locale: RequestLocale) {
         tabsAll: ru ? "Все" : "All",
         tabsQueued: ru ? "В очереди" : "In queue",
         tabsDone: ru ? "Закрытые" : "Closed",
-        search: ru ? "Поиск по номеру или клиенту" : "Search by number or customer",
+        search: ru
+          ? "Поиск по номеру или клиенту"
+          : "Search by number or customer",
         columns: ru ? "Столбцы" : "Columns",
         selected: ru ? "выбрано" : "selected",
         empty: ru ? "Ничего не найдено" : "Nothing found",
@@ -103,14 +109,14 @@ export function adminLabels(locale: RequestLocale) {
         visitors: ru ? "Посетители" : "Visitors",
         period: ru ? "Период" : "Period",
         empty: ru ? "Пока нет данных" : "No data yet",
-      /*
-       * Пустая шторка объясняет, что произойдёт дальше, вместо трёх подряд
-       * «Пока нет данных» под заголовками «Заказы по статусам», «Источники»
-       * и «Устройства».
-       */
-      statusEmptyHint: ru
-        ? "Заказов пока нет. Как только клиент отправит заявку, она появится здесь: разбивка по статусам, источники переходов и устройства."
-        : "No orders yet. As soon as a customer sends a request it appears here: status breakdown, traffic sources and devices.",
+        /*
+         * Пустая шторка объясняет, что произойдёт дальше, вместо трёх подряд
+         * «Пока нет данных» под заголовками «Заказы по статусам», «Источники»
+         * и «Устройства».
+         */
+        statusEmptyHint: ru
+          ? "Заказов пока нет. Как только клиент отправит заявку, она появится здесь: разбивка по статусам, источники переходов и устройства."
+          : "No orders yet. As soon as a customer sends a request it appears here: status breakdown, traffic sources and devices.",
       },
       trend: {
         up: ru ? "рост" : "up",
@@ -132,20 +138,30 @@ export function adminLabels(locale: RequestLocale) {
         { value: "1y", label: ru ? "1 год" : "1Y" },
       ],
       loading: ru ? "Загружаем данные за период…" : "Loading period data…",
-      error: ru ? "Не удалось загрузить период. Попробуйте ещё раз." : "The period could not be loaded. Try again.",
+      error: ru
+        ? "Не удалось загрузить период. Попробуйте ещё раз."
+        : "The period could not be loaded. Try again.",
       summaryTitle: ru ? "Финансовая сводка" : "Finance summary",
       summaryHint: ru
         ? "Портфель в работе, выручка и средний чек — по данным заказов, без ручных правок."
         : "Work in progress, revenue and average order value — straight from the orders table.",
       summary: {
         backlog: ru ? "Портфель в работе" : "Work in progress",
-        backlogHint: ru ? "Заказы, которые ещё не закрыты" : "Orders that are not closed yet",
+        backlogHint: ru
+          ? "Заказы, которые ещё не закрыты"
+          : "Orders that are not closed yet",
         revenue: ru ? "Выручка за 30 дней" : "Revenue, 30 days",
-        revenueHint: ru ? "Оплаченные и завершённые заказы" : "Paid and completed orders",
+        revenueHint: ru
+          ? "Оплаченные и завершённые заказы"
+          : "Paid and completed orders",
         average: ru ? "Средний чек" : "Average order",
-        averageHint: ru ? "Выручка, делённая на заказы" : "Revenue divided by orders",
+        averageHint: ru
+          ? "Выручка, делённая на заказы"
+          : "Revenue divided by orders",
         today: ru ? "Сегодня" : "Today",
-        todayHint: ru ? "Выручка за текущий день" : "Revenue for the current day",
+        todayHint: ru
+          ? "Выручка за текущий день"
+          : "Revenue for the current day",
         paidShare: ru ? "Доля оплаченных" : "Paid share",
       },
       candles: {
@@ -171,11 +187,15 @@ export function adminLabels(locale: RequestLocale) {
           : "Hover a candle, or focus the chart and move with ← →.",
       },
       portfolio: {
-        title: ru ? "Портфель: стоимость против базы" : "Portfolio: value vs basis",
+        title: ru
+          ? "Портфель: стоимость против базы"
+          : "Portfolio: value vs basis",
         description: ru
           ? "Стоимость — выручка за скользящую неделю, база — средний темп с начала периода. Штриховка под линией — просадка от лучшей точки."
           : "Value is revenue over a rolling week, basis is the average pace since the period start. Hatching under the line is drawdown from the peak.",
-        empty: ru ? "Пока нет выручки за выбранный период." : "No revenue for the selected period yet.",
+        empty: ru
+          ? "Пока нет выручки за выбранный период."
+          : "No revenue for the selected period yet.",
         value: ru ? "Стоимость" : "Value",
         basis: ru ? "База" : "Basis",
         drawdown: ru ? "Просадка" : "Drawdown",
@@ -196,7 +216,9 @@ export function adminLabels(locale: RequestLocale) {
         description: ru
           ? "Суммы оплаченных заказов по корзинам: видно, где основная масса и насколько тяжёлый хвост крупных сделок."
           : "Paid order totals binned: see where the bulk sits and how heavy the large-deal tail is.",
-        empty: ru ? "Нет заказов для распределения." : "No orders to distribute.",
+        empty: ru
+          ? "Нет заказов для распределения."
+          : "No orders to distribute.",
         samples: ru ? "Заказов" : "Orders",
         mean: ru ? "Средний" : "Mean",
         p50: ru ? "Медиана" : "Median",
@@ -212,7 +234,9 @@ export function adminLabels(locale: RequestLocale) {
         description: ru
           ? "Категории услуг и товаров по дням: топ-4 по сумме, остальное — в «Другое»."
           : "Service and product categories by day: top 4 by total, the rest folded into Other.",
-        empty: ru ? "В позициях заказов пока нет данных." : "Order items have no data yet.",
+        empty: ru
+          ? "В позициях заказов пока нет данных."
+          : "Order items have no data yet.",
         other: ru ? "Другое" : "Other",
         total: ru ? "Итого" : "Total",
         share: ru ? "доля" : "share",
@@ -225,6 +249,7 @@ export function adminLabels(locale: RequestLocale) {
     nav: {
       overview: ru ? "Обзор" : "Overview",
       orders: ru ? "Заказы" : "Orders",
+      inquiries: ru ? "Обращения" : "Messages",
       services: ru ? "Услуги" : "Services",
       products: ru ? "Товары" : "Products",
       studioProducts: ru ? "Продукты студии" : "Studio products",
@@ -235,6 +260,35 @@ export function adminLabels(locale: RequestLocale) {
       story: ru ? "История" : "Story",
       media: ru ? "Медиатека" : "Media",
       tasks: ru ? "Задачи" : "Tasks",
+    },
+    /**
+     * Очередь обращений: свободные письма клиентов — отдельно от заказов,
+     * чтобы воронка и выручка не смешивались с вопросами.
+     */
+    inquiries: {
+      title: ru ? "Обращения" : "Messages",
+      description: ru
+        ? "Свободные обращения из формы на /contact: без услуг, заказа и оплаты."
+        : "Free-form messages from the /contact form: no services, order or payment.",
+      empty: ru
+        ? "Обращений пока нет. Форма на странице «Контакты» пишет сюда."
+        : "No messages yet. The form on the Contact page writes here.",
+      newBadge: ru ? "новое" : "new",
+      contact: ru ? "Связаться" : "Reply",
+      markInProgress: ru ? "В работу" : "In progress",
+      markAnswered: ru ? "Отвечено" : "Answered",
+      markClosed: ru ? "Закрыть" : "Close",
+      statuses: {
+        new: ru ? "Новое" : "New",
+        in_progress: ru ? "В работе" : "In progress",
+        answered: ru ? "Отвечено" : "Answered",
+        closed: ru ? "Закрыто" : "Closed",
+      },
+      name: ru ? "Имя" : "Name",
+      email: ru ? "Почта" : "Email",
+      phone: ru ? "Телефон" : "Phone",
+      message: ru ? "Обращение" : "Message",
+      received: ru ? "Получено" : "Received",
     },
     roles: {
       FOUNDER: ru ? "Основатель" : "Founder",
@@ -265,8 +319,12 @@ export function adminLabels(locale: RequestLocale) {
         ? "Заказы, выручка и трафик за последние 30 дней."
         : "Orders, revenue and traffic over the last 30 days.",
       queue: ru ? "В очереди" : "In queue",
-      queueHint: ru ? "Заявки и заказы без финального статуса" : "Requests and orders not yet finished",
-      paidHint: ru ? "Оплаченные заказы за 30 дней" : "Paid orders in the last 30 days",
+      queueHint: ru
+        ? "Заявки и заказы без финального статуса"
+        : "Requests and orders not yet finished",
+      paidHint: ru
+        ? "Оплаченные заказы за 30 дней"
+        : "Paid orders in the last 30 days",
       revenue: ru ? "Выручка" : "Revenue",
       revenueHint: ru ? "Оплачено и в работе" : "Paid and in progress",
       paidOrders: ru ? "Оплаченных заказов" : "Paid orders",
@@ -275,7 +333,9 @@ export function adminLabels(locale: RequestLocale) {
       visitors: ru ? "Посетители" : "Visitors",
       avgTime: ru ? "Среднее время" : "Avg. time",
       trafficTitle: ru ? "Трафик" : "Traffic",
-      trafficHint: ru ? "Просмотры и уникальные посетители по дням" : "Views and unique visitors per day",
+      trafficHint: ru
+        ? "Просмотры и уникальные посетители по дням"
+        : "Views and unique visitors per day",
       revenueTitle: ru ? "Выручка по дням" : "Revenue per day",
       revenueEmpty: ru ? "Оплаченных заказов пока нет" : "No paid orders yet",
       sourcesTitle: ru ? "Источники" : "Sources",
@@ -330,7 +390,9 @@ export function adminLabels(locale: RequestLocale) {
       emptyHint: ru
         ? "Измените запрос или фильтр — либо создайте первую запись."
         : "Change the query or filter — or create the first record.",
-      notFound: ru ? "Ничего не найдено — измените запрос или фильтр." : "Nothing found — change the query or the filter.",
+      notFound: ru
+        ? "Ничего не найдено — измените запрос или фильтр."
+        : "Nothing found — change the query or the filter.",
       draft: ru ? "Черновики" : "Drafts",
       all: ru ? "Все" : "All",
       filter: ru ? "Фильтр" : "Filter",
@@ -359,7 +421,9 @@ export function adminLabels(locale: RequestLocale) {
       newTask: ru ? "Новая задача" : "New task",
       sheetCreate: ru ? "Новая задача" : "New task",
       sheetEdit: ru ? "Задача" : "Task",
-      hintCreate: ru ? "Поставьте срок и исполнителя" : "Set a due date and an assignee",
+      hintCreate: ru
+        ? "Поставьте срок и исполнителя"
+        : "Set a due date and an assignee",
       hintEdit: ru ? "Измените поля и сохраните" : "Change the fields and save",
       form: {
         title: ru ? "Название" : "Title",
@@ -399,11 +463,15 @@ export function adminLabels(locale: RequestLocale) {
     },
     orders: {
       title: ru ? "Заказы" : "Orders",
-      subtitle: ru ? "Все заявки и заказы, кроме корзин." : "All requests and orders, excluding carts.",
+      subtitle: ru
+        ? "Все заявки и заказы, кроме корзин."
+        : "All requests and orders, excluding carts.",
       all: ru ? "Все статусы" : "All statuses",
       filter: ru ? "Фильтр по статусу" : "Filter by status",
       updated: ru ? "Статус обновлён" : "Status updated",
-      updateFailed: ru ? "Не удалось обновить статус" : "Could not update the status",
+      updateFailed: ru
+        ? "Не удалось обновить статус"
+        : "Could not update the status",
       statusOf: ru ? "Статус заказа" : "Order status",
       nextStep: ru ? "Что дальше" : "Next step",
       finalStatus: ru ? "Заказ закрыт" : "Order closed",
@@ -411,7 +479,9 @@ export function adminLabels(locale: RequestLocale) {
       write: ru ? "Письмо" : "Email",
       number: ru ? "Номер" : "Number",
       copied: ru ? "Скопировано" : "Copied",
-      quickHint: ru ? "Быстрые действия с заявкой" : "Quick actions for this order",
+      quickHint: ru
+        ? "Быстрые действия с заявкой"
+        : "Quick actions for this order",
       replyTitle: ru ? "Письмо клиенту" : "Email the customer",
       replySubject: ru ? "Тема" : "Subject",
       replySubjectPrefix: ru ? "Заказ" : "Order",
@@ -438,11 +508,15 @@ export function adminLabels(locale: RequestLocale) {
       timelineCreated: ru ? "Заявка создана" : "Request created",
       timelineStatus: ru ? "Статус" : "Status",
       timelineReply: ru ? "Ответ клиенту сохранён" : "Reply saved to history",
-      timelineEmpty: ru ? "Пока только создание заявки." : "So far only the request itself.",
+      timelineEmpty: ru
+        ? "Пока только создание заявки."
+        : "So far only the request itself.",
       request: ru ? "Запрос клиента" : "Client request",
       deadline: ru ? "Срок" : "Due date",
       noDeadline: ru ? "срок не указан" : "no due date",
-      noDescription: ru ? "Клиент не описал задачу." : "The client left no description.",
+      noDescription: ru
+        ? "Клиент не описал задачу."
+        : "The client left no description.",
       // Массовые действия в очереди заказов.
       bulkTake: ru ? "В работу" : "Take on",
       bulkCancel: ru ? "Отменить" : "Cancel",
@@ -453,7 +527,10 @@ export function adminLabels(locale: RequestLocale) {
         ? "Недопустимые переходы пропускаются: правила статусов главнее."
         : "Invalid transitions are skipped: status rules win.",
     },
-    services: { title: ru ? "Услуги" : "Services", subtitle: ru ? "Каталог услуг и цены." : "Service catalog and pricing." },
+    services: {
+      title: ru ? "Услуги" : "Services",
+      subtitle: ru ? "Каталог услуг и цены." : "Service catalog and pricing.",
+    },
     service: {
       title: ru ? "Название" : "Title",
       shortDesc: ru ? "Краткое описание" : "Short description",
@@ -470,13 +547,23 @@ export function adminLabels(locale: RequestLocale) {
       isActive: ru ? "Показывать в каталоге" : "Visible in the catalog",
       saved: ru ? "Услуга сохранена." : "Service saved.",
       cancel: ru ? "Назад" : "Back",
-      readOnly: ru ? "Редактировать услуги может только администратор." : "Only an admin can edit services.",
-      activeOrders: ru ? "По услуге идут активные заказы: {count}. Цена и тип цены заблокированы." : "Active orders on this service: {count}. Price and price type are locked.",
-      pricingLocked: ru ? "Снимите блокировку цены может только основатель — либо дождитесь закрытия активных заказов." : "Only the founder can override the price lock, or wait until the active orders are closed.",
+      readOnly: ru
+        ? "Редактировать услуги может только администратор."
+        : "Only an admin can edit services.",
+      activeOrders: ru
+        ? "По услуге идут активные заказы: {count}. Цена и тип цены заблокированы."
+        : "Active orders on this service: {count}. Price and price type are locked.",
+      pricingLocked: ru
+        ? "Снимите блокировку цены может только основатель — либо дождитесь закрытия активных заказов."
+        : "Only the founder can override the price lock, or wait until the active orders are closed.",
       edit: ru ? "Изменить" : "Edit",
       create: ru ? "Новая услуга" : "New service",
-      createHint: ru ? "Название и цена: описание можно дополнить позже." : "Title and price: the description can follow.",
-      notFound: ru ? "Услуга не найдена — возможно, её удалили." : "Service not found — it may have been deleted.",
+      createHint: ru
+        ? "Название и цена: описание можно дополнить позже."
+        : "Title and price: the description can follow.",
+      notFound: ru
+        ? "Услуга не найдена — возможно, её удалили."
+        : "Service not found — it may have been deleted.",
     },
     post: {
       title: ru ? "Заголовок" : "Title",
@@ -491,10 +578,16 @@ export function adminLabels(locale: RequestLocale) {
         ? "Избранный материал на главной может быть только один; в избранное попадает лишь опубликованный текст."
         : "Only one featured post is allowed on the home page, and only a published post can be featured.",
       saved: ru ? "Материал сохранён." : "Post saved.",
-      readOnly: ru ? "Редактировать материалы может только администратор." : "Only an admin can edit posts.",
+      readOnly: ru
+        ? "Редактировать материалы может только администратор."
+        : "Only an admin can edit posts.",
       create: ru ? "Новый материал" : "New post",
-      createHint: ru ? "Заголовок и текст: slug и дата подставятся." : "Title and text: slug and date fill in by themselves.",
-      notFound: ru ? "Материал не найден — возможно, его удалили." : "Post not found — it may have been deleted.",
+      createHint: ru
+        ? "Заголовок и текст: slug и дата подставятся."
+        : "Title and text: slug and date fill in by themselves.",
+      notFound: ru
+        ? "Материал не найден — возможно, его удалили."
+        : "Post not found — it may have been deleted.",
     },
     media: {
       title: ru ? "Медиатека" : "Media library",
@@ -516,7 +609,9 @@ export function adminLabels(locale: RequestLocale) {
       deleted: ru ? "Файл удалён." : "File deleted.",
       open: ru ? "Открыть файл" : "Open file",
       searchPlaceholder: ru ? "Поиск по описанию" : "Search by alt text",
-      notFound: ru ? "Ничего не найдено — измените запрос." : "Nothing found — change the query.",
+      notFound: ru
+        ? "Ничего не найдено — измените запрос."
+        : "Nothing found — change the query.",
       lockedHint: ru
         ? "Занятый файл удалить нельзя: сначала уберите ссылку в карточке."
         : "A file in use cannot be deleted: remove the reference first.",
@@ -572,29 +667,45 @@ export function adminLabels(locale: RequestLocale) {
         ? "Изменений нет — значения совпадают с сохранёнными."
         : "Nothing changed — the values match what is already stored.",
       errorPrefix: ru ? "Не сохранено:" : "Not saved:",
-      secretSet: ru ? "уже задан — оставьте пустым, чтобы не менять" : "already set — leave empty to keep it",
+      secretSet: ru
+        ? "уже задан — оставьте пустым, чтобы не менять"
+        : "already set — leave empty to keep it",
       secretEmpty: ru ? "не задан" : "not set",
       secretHint: ru
         ? "Значение хранится в базе и никогда не показывается обратно."
         : "The value is stored in the database and never shown again.",
       secretStatusSet: ru ? "задан" : "set",
       secretStatusEmpty: ru ? "не задан" : "not set",
-      clearSecret: ru ? "Очистить сохранённое значение" : "Clear the stored value",
+      clearSecret: ru
+        ? "Очистить сохранённое значение"
+        : "Clear the stored value",
       saveHint: ru
         ? "Изменения применяются сразу: публичные поля — на сайте, ключи — в оплате и уведомлениях."
         : "Changes apply immediately: public fields on the site, keys in payments and notifications.",
       errors: {
         required: ru ? "Заполните поле." : "This field is required.",
         tooLong: ru ? "Значение слишком длинное." : "The value is too long.",
-        invalidEmail: ru ? "Нужен корректный e-mail, например name@studio.ru." : "Enter a valid e-mail, e.g. name@studio.ru.",
-        invalidUrl: ru ? "Нужен полный адрес http:// или https://." : "Enter a full http:// or https:// address.",
-        invalidPhone: ru ? "Телефон может содержать цифры, пробелы, +, -, точки и скобки." : "A phone may contain digits, spaces, +, -, dots and brackets.",
-        invalidValue: ru ? "Недопустимое значение для этого поля." : "This value is not allowed for the field.",
-        controlCharacters: ru ? "Уберите служебные символы из значения." : "Remove control characters from the value.",
+        invalidEmail: ru
+          ? "Нужен корректный e-mail, например name@studio.ru."
+          : "Enter a valid e-mail, e.g. name@studio.ru.",
+        invalidUrl: ru
+          ? "Нужен полный адрес http:// или https://."
+          : "Enter a full http:// or https:// address.",
+        invalidPhone: ru
+          ? "Телефон может содержать цифры, пробелы, +, -, точки и скобки."
+          : "A phone may contain digits, spaces, +, -, dots and brackets.",
+        invalidValue: ru
+          ? "Недопустимое значение для этого поля."
+          : "This value is not allowed for the field.",
+        controlCharacters: ru
+          ? "Уберите служебные символы из значения."
+          : "Remove control characters from the value.",
       } as Record<string, string>,
       test: {
         button: ru ? "Проверить отправку" : "Send a test",
-        ok: ru ? "Проверка прошла: тестовое сообщение отправлено в Telegram." : "Test passed: the message was delivered to Telegram.",
+        ok: ru
+          ? "Проверка прошла: тестовое сообщение отправлено в Telegram."
+          : "Test passed: the message was delivered to Telegram.",
         not_configured: ru
           ? "Проверка не запущена: заполните токен бота и chat ID."
           : "Nothing to test yet: fill in the bot token and chat ID.",
@@ -604,7 +715,9 @@ export function adminLabels(locale: RequestLocale) {
         network: ru
           ? "Не удалось связаться с Telegram из этого окружения. Попробуйте позже."
           : "Telegram is unreachable from this environment. Try again later.",
-        api: ru ? "Telegram вернул ошибку. Подробности — в журнале сервера." : "Telegram returned an error. See the server log.",
+        api: ru
+          ? "Telegram вернул ошибку. Подробности — в журнале сервера."
+          : "Telegram returned an error. See the server log.",
       },
       groups: {
         public: {
@@ -620,9 +733,13 @@ export function adminLabels(locale: RequestLocale) {
             "vkUrl",
             "telegramUrl",
             "youtubeUrl",
+            "discordUrl",
+            "githubUrl",
+            "instagramUrl",
             "metaTitle",
             "metaDescription",
             "metaKeywords",
+            "heroBackground",
           ],
         },
         payment: {
@@ -630,7 +747,13 @@ export function adminLabels(locale: RequestLocale) {
           hint: ru
             ? "Пустые значения означают: взять из .env, затем демо-магазин."
             : "Empty values mean: fall back to .env, then the demo merchant.",
-          keys: ["robokassaLogin", "robokassaPassword1", "robokassaPassword2", "robokassaTestMode", "robokassaHashAlgo"],
+          keys: [
+            "robokassaLogin",
+            "robokassaPassword1",
+            "robokassaPassword2",
+            "robokassaTestMode",
+            "robokassaHashAlgo",
+          ],
         },
         notification: {
           title: ru ? "Уведомления" : "Notifications",
@@ -651,6 +774,9 @@ export function adminLabels(locale: RequestLocale) {
         vkUrl: "VK",
         telegramUrl: "Telegram",
         youtubeUrl: "YouTube",
+        discordUrl: "Discord",
+        githubUrl: "GitHub",
+        instagramUrl: "Instagram",
         metaTitle: ru ? "SEO-заголовок" : "SEO title",
         metaDescription: ru ? "SEO-описание" : "SEO description",
         metaKeywords: ru ? "SEO-ключевые слова" : "SEO keywords",
@@ -668,13 +794,26 @@ export function adminLabels(locale: RequestLocale) {
       priceRubles: ru ? "Цена, ₽" : "Price, RUB",
       isActive: ru ? "Активен" : "Active",
       saved: ru ? "Товар сохранён." : "Product saved.",
-      readOnly: ru ? "Редактировать товары может только администратор." : "Only an admin can edit products.",
+      readOnly: ru
+        ? "Редактировать товары может только администратор."
+        : "Only an admin can edit products.",
       create: ru ? "Новый товар" : "New product",
-      createHint: ru ? "Название, цена и остаток: остальное подставится." : "Name, price and stock: the rest fills in by itself.",
-      editHint: ru ? "Правка поверх списка: после сохранения вы останетесь здесь." : "Editing over the list: you stay here after saving.",
-      notFound: ru ? "Товар не найден — возможно, его удалили." : "Product not found — it may have been deleted.",
+      createHint: ru
+        ? "Название, цена и остаток: остальное подставится."
+        : "Name, price and stock: the rest fills in by itself.",
+      editHint: ru
+        ? "Правка поверх списка: после сохранения вы останетесь здесь."
+        : "Editing over the list: you stay here after saving.",
+      notFound: ru
+        ? "Товар не найден — возможно, его удалили."
+        : "Product not found — it may have been deleted.",
     },
-    products: { title: ru ? "Товары" : "Products", subtitle: ru ? "Складской учёт: публичного магазина больше нет." : "Stock records: there is no public store anymore." },
+    products: {
+      title: ru ? "Товары" : "Products",
+      subtitle: ru
+        ? "Складской учёт: публичного магазина больше нет."
+        : "Stock records: there is no public store anymore.",
+    },
     studioProduct: {
       title: ru ? "Название" : "Name",
       slug: "Slug",
@@ -697,7 +836,9 @@ export function adminLabels(locale: RequestLocale) {
       downloadsSource: ru
         ? "Архив с кодом: формат | ссылка | размер"
         : "Source archive: format | link | size",
-      downloadsFiles: ru ? "Файлы: формат | ссылка | размер" : "Files: format | link | size",
+      downloadsFiles: ru
+        ? "Файлы: формат | ссылка | размер"
+        : "Files: format | link | size",
       downloadsInstallers: ru
         ? "Приложение: платформа | формат | ссылка | размер"
         : "Application: platform | format | link | size",
@@ -705,6 +846,26 @@ export function adminLabels(locale: RequestLocale) {
       pagePathHint: ru
         ? "Пусто — продукт живёт по шаблону /products/<slug>. Если у продукта уже есть своя страница (например /line-launcher), укажите её."
         : "Empty — the product uses the /products/<slug> template. If the product already has a page (e.g. /line-launcher), put it here.",
+      cover: ru ? "Превью продукта" : "Product preview",
+      coverHint: ru
+        ? "Кадр для страницы продукта: PNG, JPEG, WebP или AVIF до 8 МБ. Пока файла нет, на первом экране живёт интерфейс продукта."
+        : "Image for the product page: PNG, JPEG, WebP or AVIF up to 8 MB. Until a file is uploaded the first screen shows the product interface.",
+      coverUrl: ru ? "Ссылка на кадр" : "Image URL",
+      pageBackground: ru ? "Фон страницы" : "Page background",
+      pageBackgroundUrl: ru ? "Ссылка на фон" : "Background link",
+      pageBackgroundHint: ru
+        ? "Ссылка из генератора hazeglow (…/generator#c=…) — градиент оживёт на первом экране и подсветит края кадра. Можно вставить и адрес готовой картинки. У каждого продукта свой фон."
+        : "A hazeglow generator link (…/generator#c=…) animates the first screen and lights the edges of the shot. A plain image URL works too. Every product has its own background.",
+      removeCover: ru ? "Убрать превью" : "Remove preview",
+      gallery: ru ? "Кадры интерфейса" : "Interface shots",
+      galleryHint: ru
+        ? "Эти кадры показывает блок «Интерфейс» на странице продукта — в том же порядке. Пока кадров нет, там живёт интерфейс продукта."
+        : "The interface section of the product page shows these shots in the same order. Without shots it renders the product interface.",
+      galleryUrls: ru
+        ? "Ссылки на кадры, по одной в строке"
+        : "Shot URLs, one per line",
+      galleryAdd: ru ? "Добавить кадры файлами" : "Add shots as files",
+      removeShot: ru ? "Убрать" : "Remove",
       facts: ru ? "Факты (по одному в строке)" : "Facts (one per line)",
       published: ru ? "Опубликован" : "Published",
       sortOrder: ru ? "Порядок в меню" : "Menu order",
@@ -714,31 +875,48 @@ export function adminLabels(locale: RequestLocale) {
         ? "Продукт студии — это отдельная страница с описанием, версией и журналом изменений."
         : "A studio product is its own page with a description, version and changelog.",
       saved: ru ? "Продукт сохранён." : "Product saved.",
-      readOnly: ru ? "Публиковать продукты может только администратор." : "Only an admin can publish products.",
+      readOnly: ru
+        ? "Публиковать продукты может только администратор."
+        : "Only an admin can publish products.",
       delete: ru ? "Удалить продукт" : "Delete product",
       sync: ru ? "Синхронизировать историю версий" : "Sync version history",
       syncHint: ru
         ? "Тянем CHANGELOG.md, теги и релизы из репозитория продукта на GitHub."
         : "Pulls CHANGELOG.md, tags and releases from the product repository on GitHub.",
       syncedAt: ru ? "Синхронизировано" : "Synced",
-      notSynced: ru ? "История версий ещё не синхронизирована." : "Version history is not synced yet.",
+      notSynced: ru
+        ? "История версий ещё не синхронизирована."
+        : "Version history is not synced yet.",
       synced: ru ? "История версий обновлена." : "Version history updated.",
       entries: ru ? "версий" : "versions",
-      deleteConfirm: ru ? "Удалить продукт вместе с историей версий?" : "Delete the product and its version history?",
+      deleteConfirm: ru
+        ? "Удалить продукт вместе с историей версий?"
+        : "Delete the product and its version history?",
     },
-    studioProducts: { title: ru ? "Продукты студии" : "Studio products", subtitle: ru ? "Витрина продуктов: страница-шаблон, репозиторий и история версий." : "Product showcase: template page, repository and version history." },
+    studioProducts: {
+      title: ru ? "Продукты студии" : "Studio products",
+      subtitle: ru
+        ? "Витрина продуктов: страница-шаблон, репозиторий и история версий."
+        : "Product showcase: template page, repository and version history.",
+    },
     posts: {
       title: ru ? "Материалы" : "Posts",
       subtitle: ru ? "Блог и публикации." : "Blog and publications.",
       drafts: ru ? "Черновики" : "Drafts",
-      createHint: ru ? "Заголовок и текст: slug и дата подставятся." : "Title and text: slug and date fill in by themselves.",
-      notFound: ru ? "Материал не найден — возможно, его удалили." : "Post not found — it may have been deleted.",
+      createHint: ru
+        ? "Заголовок и текст: slug и дата подставятся."
+        : "Title and text: slug and date fill in by themselves.",
+      notFound: ru
+        ? "Материал не найден — возможно, его удалили."
+        : "Post not found — it may have been deleted.",
     },
     accounts: {
       title: ru ? "Аккаунты" : "Accounts",
       subtitle: ru ? "Пользователи и роли." : "Users and roles.",
       empty: ru ? "Аккаунтов пока нет." : "No accounts yet.",
-      emptyHint: ru ? "Новые аккаунты появляются после регистрации на сайте." : "Accounts appear here after sign-up on the site.",
+      emptyHint: ru
+        ? "Новые аккаунты появляются после регистрации на сайте."
+        : "Accounts appear here after sign-up on the site.",
     },
     activity: {
       title: ru ? "Активность" : "Activity",

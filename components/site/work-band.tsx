@@ -3,7 +3,9 @@ import { ArrowRight } from "@/components/ui/icons";
 
 import { hasPublicAsset } from "@/lib/asset-exists";
 import { SectionHead } from "@/components/site/section-head";
+import { productDemoLabels } from "@/components/site/product-demo-labels";
 import { WorkShowcase } from "@/components/site/work-showcase";
+import type { WorkCoverScene } from "@/components/site/work-cover";
 import { getRequestLocale } from "@/lib/request-locale";
 import { getRequestTranslations } from "@/lib/server-i18n";
 import { localizeWorkCases, WORK_CASES } from "@/lib/work-cases";
@@ -38,12 +40,16 @@ export async function WorkBand({
   section = "Работы",
   className,
 }: WorkBandProps) {
-  const [locale, t] = await Promise.all([
+  const [locale, t, demoT] = await Promise.all([
     getRequestLocale(),
     getRequestTranslations("work"),
+    getRequestTranslations("productDemo"),
   ]);
   const workLocale = locale === "ru" ? "ru" : "en";
-  const items = localizeWorkCases(WORK_CASES, workLocale).slice(0, limit ?? WORK_CASES.length);
+  const items = localizeWorkCases(WORK_CASES, workLocale).slice(
+    0,
+    limit ?? WORK_CASES.length,
+  );
 
   return (
     <section id="work" className={cn("section-y", className)}>
@@ -78,10 +84,33 @@ export async function WorkBand({
             cover: item.cover ?? "",
             coverAlt: item.coverAlt,
             hasCover: hasPublicAsset(item.cover),
+            /*
+             * Обложка кейса — макет студии: у «Line Launcher» окно продукта, у
+             * «Сайта студии» окно сайта, у айдентики доска бренда. Пока нет
+             * съёмки кейсов, показываем то, что действительно сделано.
+             */
+            scene: workCoverScene(item.slug, item.frame),
           }))}
           openLabel={t("open")}
+          demoLabels={productDemoLabels(demoT)}
         />
       </div>
     </section>
   );
+}
+
+/**
+ * Какая сцена рисует обложку кейса.
+ *
+ * Кадр приложения и кадр сайта уже есть в данных кейса (`frame`), айдентика
+ * узнаётся по слагу: это единственный кейс, у которого обложка — знак студии.
+ */
+function workCoverScene(
+  slug: string,
+  frame?: "app" | "site",
+): WorkCoverScene | undefined {
+  if (frame === "app") return "app";
+  if (frame === "site") return "site";
+  if (slug === "plus-in-plus-brand") return "brand";
+  return undefined;
 }

@@ -63,7 +63,7 @@ export function TaskBoard({
             className="flex min-w-0 flex-col gap-2 rounded-2xl bg-on-surface/4 p-2.5"
           >
             <header className="flex items-baseline justify-between gap-2 px-1">
-              <h2 className="text-[12px] font-medium tracking-[0.04em] text-white uppercase">
+              <h2 className="text-[12px] font-medium tracking-[0.04em] text-white ">
                 {t.statuses[status]}
               </h2>
               <span className="text-[11px] tabular-nums text-on-surface-variant">

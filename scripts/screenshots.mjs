@@ -67,6 +67,19 @@ const ROUTES = [
   { name: "design-system-ru", path: "/ru/design-system" },
 ];
 
+/**
+ * Первые экраны для README.
+ *
+ * Полностраничный кадр честен как доказательство вёрстки, но в README он
+ * превращается в нечитаемую узкую полоску: страница выше 6000 px. Поэтому для
+ * витрины снимаем ровно один экран — то, что видит посетитель, открыв адрес.
+ */
+const FIRST_SCREENS = [
+  { name: "home-ru-first", path: "/ru", viewports: [DESKTOP, MOBILE] },
+  { name: "services-ru-first", path: "/ru/services", viewports: [DESKTOP] },
+  { name: "blog-ru-first", path: "/ru/blog", viewports: [DESKTOP] },
+];
+
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 function parseArgs(argv) {
@@ -77,6 +90,7 @@ function parseArgs(argv) {
     else if (arg === "--base-url") parsed.baseUrl = argv[(index += 1)];
     else if (arg === "--only") parsed.only = argv[(index += 1)];
     else if (arg === "--port") parsed.port = Number(argv[(index += 1)]);
+    else if (arg === "--first-screens") parsed.firstScreens = true;
   }
   return parsed;
 }
@@ -373,6 +387,41 @@ async function captureReducedMotion(browser) {
   return file;
 }
 
+/** Кадр первого экрана: без fullPage, размеры = вьюпорт. */
+async function captureFirstScreen(browser, route, viewport) {
+  const page = await browser.newPage();
+  const label = `${route.name}/${viewport.name}`;
+  const errors = [];
+  page.on("pageerror", (error) => errors.push(String(error)));
+  page.on("response", (response) => {
+    if (response.status() >= 500) {
+      errors.push(`HTTP ${response.status()} ${response.url()}`);
+    }
+  });
+
+  await prepare(page, target);
+  await page.setViewport(viewport);
+  await page.goto(`${target}${route.path}`, {
+    waitUntil: "domcontentloaded",
+    timeout: 90_000,
+  });
+  await waitForHydration(page, label);
+  await waitForStage(page, label);
+  await settle(page);
+  // Курсор уводим с контента: hover-состояния на витрине не нужны.
+  await page.mouse.move(0, 0);
+
+  const file = path.join(outputDir, `${route.name}-${viewport.name}.webp`);
+  await page.screenshot({ path: file, type: "webp", quality: 92 });
+  const title = await page.title();
+  await page.close();
+
+  if (errors.length) {
+    throw new Error(`${label}: ошибки на странице\n${errors.join("\n")}`);
+  }
+  return { file, title };
+}
+
 const browser = await resolveBrowser();
 console.log(
   `[screenshots] Chromium: ${browser.path} (${browser.version}; ${browser.source})`,
@@ -411,7 +460,24 @@ const instance = await puppeteer.launch({
 
 const manifest = [];
 try {
-  for (const route of routes) {
+  if (cli.firstScreens) {
+    for (const route of FIRST_SCREENS) {
+      for (const viewport of route.viewports) {
+        const shot = await captureFirstScreen(instance, route, viewport);
+        manifest.push({
+          route: route.path,
+          viewport: viewport.name,
+          width: viewport.width,
+          title: shot.title,
+          file: path.relative(root, shot.file).split(path.sep).join("/"),
+        });
+        console.log(
+          `[screenshots] ${route.name}/${viewport.name} → ${path.relative(root, shot.file)}`,
+        );
+      }
+    }
+  }
+  for (const route of cli.firstScreens ? [] : routes) {
     for (const viewport of [DESKTOP, MOBILE]) {
       const shot = await capture(instance, route, viewport);
       manifest.push({
@@ -427,7 +493,7 @@ try {
     }
   }
 
-  if (!cli.only) {
+  if (!cli.only && !cli.firstScreens) {
     const reduced = await captureReducedMotion(instance);
     manifest.push({
       route: "/ru",
@@ -448,8 +514,11 @@ try {
 const previous = existsSync(path.join(outputDir, "manifest.json"))
   ? JSON.parse(readFileSync(path.join(outputDir, "manifest.json"), "utf8"))
   : null;
-const shots =
-  cli.only && previous ? mergeShots(previous.shots, manifest) : manifest;
+// Манифест всегда собирается слиянием: полный прогон не должен выкидывать
+// кадры первого экрана, а частичный (`--only`, `--first-screens`) — маршруты.
+const shots = pruneShots(
+  previous ? mergeShots(previous.shots, manifest) : manifest,
+);
 
 writeFileSync(
   path.join(outputDir, "manifest.json"),
@@ -469,9 +538,25 @@ console.log(
   `[screenshots] готово: ${manifest.length} снимков в docs/redesign/screens/`,
 );
 
+/**
+ * Манифест — индекс существующих файлов, а не архив. После чистки устаревших
+ * кадров записи о них не должны переживать сами снимки.
+ */
+function pruneShots(shots) {
+  const alive = shots.filter((shot) => existsSync(path.join(root, shot.file)));
+  if (alive.length !== shots.length) {
+    console.log(
+      `[screenshots] манифест: убрано ${shots.length - alive.length} записей об удалённых файлах`,
+    );
+  }
+  return alive;
+}
+
 /** Частичная съёмка (`--only`) не должна терять записи о прежних кадрах. */
 function mergeShots(previousShots, fresh) {
-  const key = (shot) => `${shot.route}|${shot.viewport}|${shot.title}`;
+  // Ключ — путь к файлу: у первого экрана и полного кадра один маршрут,
+  // вьюпорт и заголовок страницы, и по ним записи склеивались в одну.
+  const key = (shot) => shot.file;
   const freshKeys = new Set(fresh.map(key));
   return [
     ...previousShots.filter((shot) => !freshKeys.has(key(shot))),

@@ -13,41 +13,80 @@ async function referenced(path: string): Promise<boolean> {
           + (select count(*) from posts_rels r join media m on m.id = r.media_id where m.url = ?) total`,
     [path, path, path, path],
   );
-  return Number(found[0]?.total ?? 0) > 0;
-}
+  if (Number(found[0]?.total ?? 0) > 0) return true;
 
-export async function cleanupServiceCoverIfUnused(publicPath: string | null): Promise<void> {
-  if (!publicPath) return;
+  /*
+   * Витрина продуктов поднимается сама и на старой базе может отсутствовать:
+   * тогда ссылки в ней просто нет, а общий запрос падать не должен.
+   */
   try {
-    if (!(await referenced(publicPath))) await cleanupUpload(publicPath, "services");
-  } catch (error) {
-    console.error("Service cover reference check failed; preserving the upload:", error);
+    const gallery = await rows<{ total: number }>(
+      `select (select count(*) from studio_products where preview_url = ?)
+            + (select count(*) from studio_products where gallery_json like ?) total`,
+      [path, `%${path}%`],
+    );
+    return Number(gallery[0]?.total ?? 0) > 0;
+  } catch {
+    return false;
   }
 }
 
-export async function cleanupPostCoverIfUnused(publicPath: string | null): Promise<void> {
+export async function cleanupServiceCoverIfUnused(
+  publicPath: string | null,
+): Promise<void> {
   if (!publicPath) return;
   try {
-    if (!(await referenced(publicPath))) await cleanupUpload(publicPath, "blog");
+    if (!(await referenced(publicPath)))
+      await cleanupUpload(publicPath, "services");
   } catch (error) {
-    console.error("Post cover reference check failed; preserving the upload:", error);
+    console.error(
+      "Service cover reference check failed; preserving the upload:",
+      error,
+    );
   }
 }
 
-export async function cleanupProductCoverIfUnused(publicPath: string | null): Promise<void> {
+export async function cleanupPostCoverIfUnused(
+  publicPath: string | null,
+): Promise<void> {
   if (!publicPath) return;
   try {
-    if (!(await referenced(publicPath))) await cleanupUpload(publicPath, "services");
+    if (!(await referenced(publicPath)))
+      await cleanupUpload(publicPath, "blog");
   } catch (error) {
-    console.error("Product cover reference check failed; preserving the upload:", error);
+    console.error(
+      "Post cover reference check failed; preserving the upload:",
+      error,
+    );
   }
 }
 
-export async function cleanupGalleryImageIfUnused(publicPath: string | null): Promise<void> {
+export async function cleanupProductCoverIfUnused(
+  publicPath: string | null,
+): Promise<void> {
   if (!publicPath) return;
   try {
-    if (!(await referenced(publicPath))) await cleanupUpload(publicPath, "blog");
+    if (!(await referenced(publicPath)))
+      await cleanupUpload(publicPath, "services");
   } catch (error) {
-    console.error("Gallery reference check failed; preserving the upload:", error);
+    console.error(
+      "Product cover reference check failed; preserving the upload:",
+      error,
+    );
+  }
+}
+
+export async function cleanupGalleryImageIfUnused(
+  publicPath: string | null,
+): Promise<void> {
+  if (!publicPath) return;
+  try {
+    if (!(await referenced(publicPath)))
+      await cleanupUpload(publicPath, "blog");
+  } catch (error) {
+    console.error(
+      "Gallery reference check failed; preserving the upload:",
+      error,
+    );
   }
 }

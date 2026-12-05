@@ -1,25 +1,35 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1200" fill="none" role="img" aria-label="Plus In Plus">
   <defs>
-    <radialGradient id="mass" cx="0.72" cy="0.46" r="0.75">
-      <stop offset="0" stop-color="#6b6364" stop-opacity="0.85" />
-      <stop offset="0.42" stop-color="#4a4546" stop-opacity="0.55" />
-      <stop offset="0.78" stop-color="#242122" stop-opacity="0.25" />
-      <stop offset="1" stop-color="#110f10" stop-opacity="0" />
-    </radialGradient>
-    <radialGradient id="warm" cx="0.78" cy="0.72" r="0.45">
-      <stop offset="0" stop-color="#ff5f01" stop-opacity="0.3" />
-      <stop offset="1" stop-color="#ff5f01" stop-opacity="0" />
-    </radialGradient>
-    <pattern id="dither" width="6" height="6" patternUnits="userSpaceOnUse">
-      <path d="M3 1.1a1.9 1.9 0 1 1 0 3.8a1.9 1.9 0 1 1 0-3.8Z" fill="#eeeeee" fill-opacity="0.2" />
+    <!--
+      Обложка без световых пятен: плоский тон, точечная сетка бренда и знак.
+      Раньше здесь лежала размытая радиальная масса — она читалась как сток,
+      поэтому градиентов в заглушке больше нет.
+    -->
+    <pattern id="dither" width="24" height="24" patternUnits="userSpaceOnUse">
+      <path d="M12 10.6a1.4 1.4 0 1 1 0 2.8a1.4 1.4 0 1 1 0-2.8Z" fill="#eeeeee" fill-opacity="0.14" />
     </pattern>
   </defs>
-  <rect width="1600" height="1200" fill="#110f10" />
-  <rect width="1600" height="1200" fill="url(#mass)" />
-  <rect width="1600" height="1200" fill="url(#warm)" />
+  <rect width="1600" height="1200" fill="#141213" />
   <rect width="1600" height="1200" fill="url(#dither)" />
-  <g fill="#eeeeee" fill-opacity="0.26">
-    <rect x="754" y="480" width="92" height="240" rx="10" />
-    <rect x="680" y="554" width="240" height="92" rx="10" />
+
+  <!-- Знак: тот же пиксельный плюс, что в логотипе студии. -->
+  <g fill="#f4e4b8">
+    <rect x="754" y="440" width="92" height="320" />
+    <rect x="640" y="554" width="320" height="92" />
   </g>
+  <g fill="#eeeeee" fill-opacity="0.6">
+    <rect x="640" y="440" width="92" height="92" />
+    <rect x="868" y="440" width="92" height="92" />
+    <rect x="640" y="668" width="92" height="92" />
+    <rect x="868" y="668" width="92" height="92" />
+  </g>
+
+  <!-- Палитра студии: четыре плоских тона, как в айдентике. -->
+  <g>
+    <rect x="96" y="1024" width="72" height="72" fill="#110f10" stroke="#eeeeee" stroke-opacity="0.18" />
+    <rect x="184" y="1024" width="72" height="72" fill="#eeeeee" />
+    <rect x="272" y="1024" width="72" height="72" fill="#ff5f01" />
+    <rect x="360" y="1024" width="72" height="72" fill="#dcf4ca" />
+  </g>
+  <rect x="96" y="972" width="1408" height="1" fill="#eeeeee" fill-opacity="0.14" />
 </svg>

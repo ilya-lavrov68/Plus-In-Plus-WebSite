@@ -9,6 +9,7 @@
 // production.
 const fs = require("node:fs");
 const path = require("node:path");
+const { spawnSync } = require("node:child_process");
 
 const { checkDependencies, formatReport } = require("./lib/dependency-check.cjs");
 const { loadDatabaseModule } = require("./lib/database-module.cjs");
@@ -69,6 +70,25 @@ function collectFindings({ env = process.env, versions = process.versions.node }
   } else {
     for (const line of formatReport(dependencies, { prefix: "[doctor]" })) {
       add("error", "install", line.replace("[doctor] ", ""));
+    }
+  }
+
+  // Защита от утечек живёт в git-хуке, а core.hooksPath — локальная настройка:
+  // `npm install` не должен менять чужой git config молча, поэтому проверяем.
+  // В CI коммитов нет — предупреждение там было бы шумом.
+  if (!env.CI) {
+    // exit 1 — настройки нет, а не ошибка git: это разные сообщения.
+    const hooks = spawnSync("git", ["config", "--get", "core.hooksPath"], {
+      cwd: rootDir,
+      encoding: "utf8",
+      stdio: ["ignore", "pipe", "ignore"],
+    });
+    if (hooks.error) {
+      add("warn", "hooks", "Не удалось прочитать core.hooksPath: git недоступен в этом окружении.");
+    } else if ((hooks.stdout ?? "").trim() === ".githooks") {
+      add("ok", "hooks", "pre-commit проверяет индекс на секреты (core.hooksPath = .githooks).");
+    } else {
+      add("warn", "hooks", "Git-хуки не подключены: запустите npm run hooks:install — иначе коммит с секретом не будет остановлен.");
     }
   }
 

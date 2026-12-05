@@ -1,7 +1,9 @@
 import Link from "next/link";
 import { ArrowRight, ArrowUpRight } from "@/components/ui/icons";
 
+import { PostCover, postCoverVariant } from "@/components/site/post-cover";
 import { SectionHead } from "@/components/site/section-head";
+import { POST_COVER_PLACEHOLDER } from "@/lib/content-placeholders";
 import type { CatalogBlogPost } from "@/lib/studio-catalog";
 import { cn } from "@/lib/utils";
 
@@ -54,10 +56,7 @@ export function JournalBand({
   return (
     <section
       id="journal"
-      className={[
-        "section-y relative",
-        className ?? "",
-      ]
+      className={["section-y relative", className ?? ""]
         .filter(Boolean)
         .join(" ")}
     >
@@ -81,7 +80,7 @@ export function JournalBand({
         />
 
         {posts.length ? (
-          <div className="mt-12 grid gap-4 sm:grid-cols-2 md:mt-16 lg:grid-cols-12 lg:items-start">
+          <div className="mt-12 grid gap-4 sm:grid-cols-2 md:mt-16 lg:grid-cols-12 lg:items-stretch">
             {posts.map((post, index) => (
               <Link
                 key={post.id}
@@ -89,15 +88,19 @@ export function JournalBand({
                 data-reveal=""
                 data-reveal-delay={120 + index * 70}
                 className={cn(
-                  "group flex flex-col overflow-hidden rounded-lg bg-[var(--md-sys-color-surface-container-high)] transition-colors duration-[var(--md-sys-motion-duration-medium)] ease-[var(--md-sys-motion-easing-standard)] hover:bg-[var(--md-sys-color-surface-container-highest)] active:bg-[var(--md-sys-color-surface-container-highest)] focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring",
+                  "group flex h-full flex-col overflow-hidden rounded-lg bg-[var(--md-sys-color-surface-container-high)] transition-colors duration-[var(--md-sys-motion-duration-medium)] ease-[var(--md-sys-motion-easing-standard)] hover:bg-[var(--md-sys-color-surface-container-highest)] active:bg-[var(--md-sys-color-surface-container-highest)] focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring",
                   // Первый материал — крупный, остальные идут узкой колонкой.
                   index === 0
                     ? "sm:col-span-2 lg:col-span-6"
                     : "sm:col-span-1 lg:col-span-3",
                 )}
               >
-                {/* Обложка — целиком, в собственных пропорциях. */}
-                {post.image ? (
+                {/*
+                  Обложка — либо настоящий кадр, либо графика студии. Заглушку
+                  с размытой массой больше не показываем: она выглядела как
+                  сток и нарушала правило «никаких пятен».
+                */}
+                {post.image && post.image !== POST_COVER_PLACEHOLDER ? (
                   <img
                     src={post.image}
                     alt=""
@@ -105,7 +108,12 @@ export function JournalBand({
                     decoding="async"
                     className="h-auto w-full"
                   />
-                ) : null}
+                ) : (
+                  <PostCover
+                    indexLabel={`0${index + 1}`}
+                    variant={postCoverVariant(post.category)}
+                  />
+                )}
 
                 <div className="flex flex-1 flex-col p-5 md:p-6">
                   <p className="type-label text-[var(--md-sys-color-on-surface-variant)]">
@@ -130,7 +138,10 @@ export function JournalBand({
                   <div className="type-label mt-auto flex items-center justify-between gap-3 pt-6 text-[var(--md-sys-color-on-surface-variant)]">
                     <time className="tabular-nums">{post.dateLabel}</time>
                     <span className="normal-case tracking-normal">
-                      {readTimeTemplate.replace("{count}", String(post.readTime))}
+                      {readTimeTemplate.replace(
+                        "{count}",
+                        String(post.readTime),
+                      )}
                     </span>
                   </div>
 

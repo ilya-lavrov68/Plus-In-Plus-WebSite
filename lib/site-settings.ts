@@ -1,3 +1,5 @@
+import { detectSocialBrand } from "@/lib/social-links";
+
 export const SITE_SETTING_KEYS = [
   "studioName",
   "studioDescription",
@@ -6,9 +8,13 @@ export const SITE_SETTING_KEYS = [
   "vkUrl",
   "telegramUrl",
   "youtubeUrl",
+  "discordUrl",
+  "githubUrl",
+  "instagramUrl",
   "metaTitle",
   "metaDescription",
   "metaKeywords",
+  "heroBackground",
   "robokassaLogin",
   "robokassaPassword1",
   "robokassaPassword2",
@@ -45,16 +51,27 @@ export const PUBLIC_SITE_SETTING_KEYS = [
   "vkUrl",
   "telegramUrl",
   "youtubeUrl",
+  "discordUrl",
+  "githubUrl",
+  "instagramUrl",
   "metaTitle",
   "metaDescription",
   "metaKeywords",
+  "heroBackground",
 ] as const;
 
 export type PublicSiteSettingKey = (typeof PUBLIC_SITE_SETTING_KEYS)[number];
 export type PublicSiteSettings = Partial<Record<PublicSiteSettingKey, string>>;
 
 const publicKeys = new Set<string>(PUBLIC_SITE_SETTING_KEYS);
-const socialKeys = new Set<string>(["vkUrl", "telegramUrl", "youtubeUrl"]);
+const socialKeys = new Set<string>([
+  "vkUrl",
+  "telegramUrl",
+  "youtubeUrl",
+  "discordUrl",
+  "githubUrl",
+  "instagramUrl",
+]);
 const textLimits: Record<PublicSiteSettingKey, number> = {
   studioName: 160,
   studioDescription: 1000,
@@ -63,9 +80,13 @@ const textLimits: Record<PublicSiteSettingKey, number> = {
   vkUrl: 2048,
   telegramUrl: 2048,
   youtubeUrl: 2048,
+  discordUrl: 2048,
+  githubUrl: 2048,
+  instagramUrl: 2048,
   metaTitle: 160,
   metaDescription: 500,
   metaKeywords: 500,
+  heroBackground: 2000,
 };
 
 function safeText(value: string, max: number): string | undefined {
@@ -196,8 +217,15 @@ export function validateSiteSettingValue(key: SiteSettingKey, rawValue: string):
       return PHONE_PATTERN.test(raw) ? { ok: true, value: raw } : raw === "" ? { ok: true, value: "" } : { ok: false, code: "invalidPhone" };
     case "vkUrl":
     case "telegramUrl":
-    case "youtubeUrl": {
+    case "youtubeUrl":
+    case "discordUrl":
+    case "githubUrl":
+    case "instagramUrl": {
       if (raw === "") return { ok: true, value: "" };
+      // Ссылку на группу или чат часто копируют без схемы: `t.me/studio`.
+      // Бренд по домену известен — дописываем схему сами.
+      const detected = detectSocialBrand(raw);
+      if (detected) return { ok: true, value: detected.url };
       try {
         const url = new URL(raw);
         if ((url.protocol !== "https:" && url.protocol !== "http:") || url.username || url.password) {

@@ -510,7 +510,7 @@ export default async function PrivacyPage() {
   return (
     <section className="section-y">
       <div className="container max-w-3xl">
-        <p className="text-xs font-medium tracking-wider text-muted-foreground uppercase">
+        <p className="text-xs font-medium text-muted-foreground ">
           {isRu ? "Правовая информация" : "Legal"}
         </p>
         {/*

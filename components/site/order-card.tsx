@@ -159,7 +159,7 @@ export function OrderCard({ order }: OrderCardProps) {
   const clientDescription = order.description || order.customerNote;
 
   return (
-    <Card className="glass-panel bg-background/65">
+    <Card className="glass-panel bg-[var(--pip-elevated)]">
       <CardHeader className="flex-row flex-wrap items-center justify-between gap-3 space-y-0">
         <div className="flex flex-wrap items-center gap-2.5">
           <CardTitle className="text-lg">{displayOrderNumber}</CardTitle>
@@ -216,7 +216,7 @@ export function OrderCard({ order }: OrderCardProps) {
 
         {displayLines.length > 0 ? (
           <div className="pt-3">
-            <div className="mb-2 text-xs font-medium tracking-wider text-muted-foreground uppercase">
+            <div className="mb-2 text-xs font-medium text-muted-foreground ">
               {t("selectedItems")}
             </div>
             <ul className="space-y-2 text-sm">

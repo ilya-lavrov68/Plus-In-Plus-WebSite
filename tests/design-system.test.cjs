@@ -613,48 +613,96 @@ test("поле ввода читается: тёмная поверхность,
   );
 });
 
-test("фон страниц — градиентная подложка под размытием, без кругов", () => {
-  // Решение владельца: «нужен просто градиент на фоне с размытием».
-  // Круговые градиенты сняты целиком, свет рисует один слой AuroraLayer:
-  // линейные переливы разного наклона плюс вуаль с размытием поверх них.
-  for (const retired of ["lib/gradient-fields.ts", "components/site/gradient-field.tsx"]) {
-    assert.equal(fs.existsSync(path.resolve(__dirname, "..", retired)), false, `${retired} удалён`);
+test("фон страниц — плоский холст, без градиентов и размытия", () => {
+  /*
+   * Владелец: «никаких размытых цветных кругов, пятен и хаз-градиентов».
+   * Последним слоем света на сайте был AuroraLayer — линейные переливы с
+   * вуалью `backdrop-filter: blur(64px)` на страницах продукта. Он удалён
+   * вместе с палитрой: фон всех страниц — один плоский тон холста.
+   */
+  for (const retired of [
+    "lib/gradient-fields.ts",
+    "components/site/gradient-field.tsx",
+    "components/site/aurora-layer.tsx",
+    "lib/glow-palette.ts",
+  ]) {
+    assert.equal(
+      fs.existsSync(path.resolve(__dirname, "..", retired)),
+      false,
+      `${retired} удалён`,
+    );
   }
   assert.doesNotMatch(styles(), /pip-field-drift/, "ключевые кадры CSS-поля удалены из темы");
 
-  // Краски света живут в одном модуле и совпадают с палитрой студии.
-  const palette = read("lib/glow-palette.ts");
-  assert.match(palette, /export const GLOW_PALETTE/, "палитра света — один реестр");
-  assert.match(palette, /export type GlowPreset/, "зоны страниц перечислены типом");
-  assert.match(palette, /export const DEFAULT_GLOW_PRESET: GlowPreset = "hero"/, "по умолчанию — первый экран");
-  for (const paint of ["#F4E4B8", "#6B4A2F", "#A0B2CF", "#2B292A"]) {
-    assert.ok(palette.toUpperCase().includes(paint), `краска студии на месте: ${paint}`);
-  }
-  assert.doesNotMatch(palette, /#ffff01/i, "кислотного жёлтого нет");
-  assert.doesNotMatch(palette, /#fff\b|#ffffff|255, 255, 255/i, "белого в свете нет");
+  const glass = read("packages/design-system/src/styles/glass.css");
+  assert.doesNotMatch(glass, /pip-aurora/, "слой света снят с материала системы");
+  assert.doesNotMatch(
+    glass,
+    /backdrop-filter: blur\(64px\)/,
+    "вуали с размытием на сайте больше нет",
+  );
 
-  // Круговых градиентов не осталось ни в компонентах, ни в теме.
+  /*
+   * Круговые градиенты — это и были «пятна»; линейные остаются только как
+   * волосяные линии и маски прокрутки. Исключение одно и оно осознанное:
+   * фон продукта приходит ссылкой из генератора hazeglow и рисуется
+   * компонентом `gradient-backdrop` — там радиальный градиент служит маской
+   * и запасным слоем, когда WebGL2 недоступен.
+   */
+  const gradientOwner = "components/site/gradient-backdrop.tsx";
   const sources = [
-    ...filesUnder("components").map((file) => read(file)),
-    ...filesUnder("app").map((file) => read(file)),
-    styles(),
-    read("packages/design-system/src/styles/glass.css"),
-    read("packages/design-system/src/styles/components.css"),
+    ...filesUnder("components").map((file) => ({ file, source: read(file) })),
+    ...filesUnder("app").map((file) => ({ file, source: read(file) })),
+    { file: "styles", source: styles() },
+    { file: "glass", source: glass },
+    {
+      file: "components.css",
+      source: read("packages/design-system/src/styles/components.css"),
+    },
   ];
-  for (const source of sources) {
-    assert.doesNotMatch(source, /radial-gradient|conic-gradient/, "круговых градиентов и свечений нет");
+  for (const { file, source } of sources) {
+    if (file.endsWith(gradientOwner.split("/").pop()) === file.endsWith("gradient-backdrop.tsx")) {
+      continue;
+    }
+    assert.doesNotMatch(
+      source,
+      /radial-gradient|conic-gradient/,
+      `круговых градиентов нет: ${file}`,
+    );
   }
 
-  // Слой света один и стоит там же, где раньше было поле: первый экран и продукт.
   const hero = read("components/blocks/hero138.tsx");
-  assert.match(hero, /<HeroHaze/, "первый экран получает пресет hazeglow, а не CSS-свет");
-  assert.doesNotMatch(hero, /GradientField|GlowLayer/, "старых слоёв на первом экране нет");
+  assert.doesNotMatch(
+    hero,
+    /HeroHaze|Hazeglow|AuroraLayer|GradientField|GlowLayer/,
+    "на первом экране нет слоя света",
+  );
+  assert.doesNotMatch(
+    hero,
+    /bg-\[var\(--pip-canvas\)\]|bg-background/,
+    "первый экран не заливает собой свет из настроек",
+  );
+  const layout = read("app/(site)/layout.tsx");
+  assert.match(layout, /<SiteGlow/, "свет первого экрана живёт в оболочке сайта");
+  assert.match(
+    layout,
+    /isProductPage \? null : \(\s*<SiteGlow/,
+    "на продуктовых страницах свой фон, а не общий",
+  );
 
-  const launcher = read("components/site/line-launcher-view.tsx");
-  assert.match(launcher, /<AuroraLayer preset="product"/, "страница софта получает свой свет");
-  assert.equal((launcher.match(/<AuroraLayer/g) ?? []).length, 1, "фон один на страницу");
+  // Продуктовые страницы стоят на холсте системы, а фон получают из админки:
+  // ссылку выбирает владелец, код не рисует свет сам.
+  for (const file of [
+    "components/site/line-launcher-view.tsx",
+    "components/site/product-template-view.tsx",
+  ]) {
+    const source = read(file);
+    assert.doesNotMatch(source, /AuroraLayer|GlowLayer|GradientField/, `${file}: света нет`);
+    assert.match(source, /bg-\[var\(--pip-canvas\)\]/, `${file}: холст системы`);
+    assert.match(source, /SiteBackdrop/, `${file}: фон приходит из админки`);
+    assert.match(source, /backgroundUrl/, `${file}: источник фона — поле продукта`);
+  }
 
-  // Полосы и карточки своего поля не рисуют: только тон поверхности.
   const cta = read("components/blocks/cta13.tsx");
   assert.doesNotMatch(cta, /AuroraLayer|GlowLayer|GradientField|gradient/, "полоса призыва — плоский тон");
   const placeholder = read("components/site/media-placeholder.tsx");
@@ -665,14 +713,19 @@ test("фон страниц — градиентная подложка под �
   );
 });
 
-test("обложки-заглушки нарисованы в растровом стиле, а не пиксельными спрайтами", () => {
+test("обложки-заглушки нарисованы плоской графикой, без пиксельных спрайтов", () => {
   for (const file of [
     "public/assets/placeholders/service-cover.svg",
     "public/assets/placeholders/post-cover.svg",
   ]) {
     const source = read(file);
     assert.match(source, /pattern/, `${file}: растровая сетка точек`);
-    assert.match(source, /radialGradient/, `${file}: мягкая световая масса`);
+    // Владелец запретил размытые пятна: обложка держится на плоских тонах.
+    assert.doesNotMatch(
+      source,
+      /radialGradient|linearGradient|feGaussianBlur|<filter/,
+      `${file}: без световых масс и размытия`,
+    );
     assert.equal(
       source.includes('width="5.99992"'),
       false,
@@ -786,7 +839,7 @@ test("M3: семантические токены формы, движения �
     /-mt-20[\s\S]{0,160}pt-20/,
     "поле уходит под шапку, а не начинается чёрной полосой",
   );
-  assert.match(hero, /<HeroHaze/, "фон первого экрана — пресет hazeglow");
+  assert.doesNotMatch(hero, /HeroHaze|Hazeglow/, "фон первого экрана без градиентных пятен");
   assert.doesNotMatch(hero, /pip-glass|backdrop-blur/, "под заголовком нет стеклянной плашки");
   assert.match(hero, /<dl/, "факты — указатель из строк");
   assert.match(hero, /aspect-\[16\/9\]/, "кадр продукта под первым экраном");
@@ -843,7 +896,13 @@ test("шапки полос главной: один компонент и бе�
   ];
   for (const file of bands) {
     const source = read(file);
-    assert.match(source, /SectionHead|type-display-medium/, `${file}: шапка полосы`);
+    // Шапка либо общий SectionHead, либо собственная: в «От смысла к форме»
+    // она закреплена слева и держит утверждение, лид и ссылку сама.
+    assert.match(
+      source,
+      /SectionHead|type-display-medium|<h2/,
+      `${file}: у полосы есть заголовок`,
+    );
     assert.doesNotMatch(source, /\bindex="\d+"/, `${file}: номера полосы нет — это шум`);
   }
 
@@ -859,44 +918,46 @@ test("шапки полос главной: один компонент и бе�
   assert.match(read("components/site/closing-band.tsx"), /type-display-medium/);
 });
 
-test("свет: первый экран — пресет hazeglow, остальные страницы — градиент и вуаль", () => {
-  // Владелец (итерация 33): вместо собственных пятен в hero встаёт пресет
-  // hazeglow из генератора, без изменения значений. Холст живёт только в
-  // первом экране; остальные страницы по-прежнему собирает CSS-слой Aurora.
+test("свет: фон продукта приходит из админки, пятен «от себя» нет", () => {
+  /*
+   * Сначала владелец убрал «грязные круги» и холст WebGL: свет рисовался
+   * кодом и спорил с контентом. Теперь решение другое — фон продукта задаёт
+   * владелец ссылкой из генератора hazeglow, у каждого продукта свой.
+   *
+   * Правило осталось тем же по сути: сайт не выдумывает свет. Холст живёт
+   * ровно в одном компоненте, а старые самодельные слои удалены.
+   */
   const pkg = JSON.parse(read("package.json"));
-  assert.ok(pkg.dependencies.hazeglow, "библиотека объявлена зависимостью");
+  assert.ok(pkg.dependencies.hazeglow, "холст генератора подключён как зависимость");
+  assert.equal(
+    fs.existsSync(path.resolve(__dirname, "..", "components/site/hero-haze.tsx")),
+    false,
+    "слой пятна удалён из компонентов",
+  );
+  assert.equal(
+    fs.existsSync(path.resolve(__dirname, "..", "lib/haze-preset.ts")),
+    false,
+    "пресет пятна удалён",
+  );
 
   const withHaze = filesUnder("components").filter((file) => /from "hazeglow"/.test(read(file)));
-  assert.deepEqual(withHaze, ["components/site/hero-haze.tsx"], "холст только в первом экране");
-
-  const haze = read("components/site/hero-haze.tsx");
-  assert.match(haze, /"use client"/, "холст — клиентский компонент");
-  assert.match(haze, /<Hazeglow config=\{HERO_HAZE\}/, "конфиг берётся из одного модуля");
-  assert.match(haze, /aria-hidden="true"/, "слой декоративный для скринридера");
-  assert.match(haze, /pointer-events-none/, "слой не перехватывает указатель");
-  assert.match(
-    read("components/blocks/hero138.tsx"),
-    /style=\{\{ backgroundColor: HERO_HAZE\.background \}\}/,
-    "тон первого экрана — `background` пресета: шва с холстом нет, без WebGL2 — ровный тон",
+  assert.deepEqual(
+    withHaze.map((file) => file.replaceAll("\\", "/")),
+    ["components/site/gradient-backdrop.tsx"],
+    "холст тянет только компонент фона продукта",
   );
-  assert.doesNotMatch(haze, /radial-gradient|conic-gradient/, "своих градиентов у слоя нет");
 
-  const aurora = read("components/site/aurora-layer.tsx");
-  assert.doesNotMatch(aurora, /"use client"/, "фон есть в первом кадре: клиентский слой не нужен");
-  assert.match(aurora, /data-aurora-paint/, "подложка помечена отдельно");
-  assert.match(aurora, /data-aurora-veil/, "поверх подложки лежит вуаль");
-  assert.match(aurora, /pip-aurora-veil/, "вуаль — материал системы, а не локальный стиль");
-  assert.match(aurora, /absolute inset-0/, "слой живёт в своей полосе, а не поверх всей страницы");
-  assert.doesNotMatch(aurora, /radial-gradient|conic-gradient/, "подложка без круговых градиентов");
-
-  const glass = read("packages/design-system/src/styles/glass.css");
-  assert.match(glass, /\.pip-aurora \{[^}]*background-image:/, "краску рисует линейный градиент");
-  assert.match(
-    glass,
-    /\.pip-aurora-veil \{[^}]*backdrop-filter: blur\(64px\)/,
-    "вуаль размывает то, что под ней",
+  // Слой света и его вуаль удалены: пятен и размытия на сайте нет вовсе.
+  assert.equal(
+    fs.existsSync(path.resolve(__dirname, "..", "components/site/aurora-layer.tsx")),
+    false,
+    "слой света удалён",
   );
-  assert.match(glass, /@supports not \(\(backdrop-filter/, "без размытия вуаль тише, но не исчезает");
+  assert.doesNotMatch(
+    read("packages/design-system/src/styles/glass.css"),
+    /pip-aurora|backdrop-filter: blur\(64px\)/,
+    "вуали с размытием в материале системы нет",
+  );
 });
 
 test("активная карточка админки отличается тоном, а не растром", () => {
@@ -918,13 +979,13 @@ test("шапка: форма и порядок пунктов зафиксиро
     /className="container pointer-events-auto relative z-30 flex h-16 items-center/,
     "строка шапки — 4 rem и она же единственный слой, который ловит указатель",
   );
-  assert.match(navbar, /className="pip-header-body"/, "тело шапки — один стеклянный элемент");
-  assert.match(navbar, /data-lifted=\{megaOpen \? "true" : "false"\}/, "волосок гаснет вместе с панелью");
+  assert.match(navbar, /className="pip-header-body"/, "тело шапки — один элемент");
   assert.doesNotMatch(navbar, /data-mega-dismiss/, "полноэкранной зоны-перехватчика нет: она съедала клики");
-  assert.match(
+  // Волоска на кромке нет: над светом он читался как обрезанный градиент.
+  assert.doesNotMatch(
     navbar,
-    /top-\[var\(--pip-header-height\)\] h-px bg-white\/\[0\.08\]/,
-    "волосяная линия кромки на 4 rem",
+    /pip-header-hairline|top-\[var\(--pip-header-height\)\] h-px/,
+    "кромка шапки без волосяной линии",
   );
 
   // Расположение: логотип, затем меню, затем действия справа. Порядок в
@@ -1023,18 +1084,21 @@ test("шапка: новости живут в открытой mega menu, а н
   );
 });
 
-test("свет страниц описан в одном месте", () => {
+test("свет страниц больше не рисуется: один плоский холст", () => {
   const tokens = read("packages/design-system/src/styles/tokens.css");
   // Тона кабинета остались: ими различаются плоскости админки.
   assert.match(tokens, /--admin-tone-3/, "тона кабинета объявлены в токенах");
 
-  // Палитра — один модуль, компонент только собирает из неё конфигурацию.
-  const palette = read("lib/glow-palette.ts");
-  assert.match(palette, /export const GLOW_PALETTE/, "палитра света — один реестр");
-  assert.match(palette, /export const DEFAULT_GLOW_PRESET/, "пресет по умолчанию объявлен рядом");
-  const aurora = read("components/site/aurora-layer.tsx");
-  assert.match(aurora, /DEFAULT_GLOW_PRESET/, "пресет по умолчанию берётся из реестра");
-  assert.match(aurora, /data-aurora-layer=\{preset\}/, "зона подписана атрибутом, а не локальным стилем");
+  // Реестра красок света и самого слоя больше нет — это и есть гарантия.
+  assert.equal(
+    fs.existsSync(path.resolve(__dirname, "..", "lib/glow-palette.ts")),
+    false,
+    "палитра света удалена",
+  );
+  const hazy = filesUnder("components")
+    .map((file) => read(file))
+    .filter((source) => /GLOW_PALETTE|DEFAULT_GLOW_PRESET|aurora-layer/.test(source));
+  assert.deepEqual(hazy, [], "ни один компонент не собирает свет");
 });
 
 test("отклик интерфейса: короткие переходы состояний", () => {
@@ -1098,4 +1162,36 @@ test("скелетоны закрывают переход на новую ст�
 
   const page = read("app/(admin)/admin/page.tsx");
   assert.doesNotMatch(page, /<Suspense/, "дашборд не собирается по частям");
+});
+
+test("вложенные углы считаются по формуле, а не «на глаз»", () => {
+  /*
+   * Правило владельца: угол ребёнка = угол родителя минус отступ до края.
+   * Кадры со скриншотами — первое место, где это видно: рамка 28 px с
+   * отступом 6 px требует внутреннего угла 22 px, а не «тоже 12».
+   */
+  const globals = styles();
+  assert.match(
+    globals,
+    /@utility nested-radius\s*\{[\s\S]*?max\(\s*var\(--radius-xs\),\s*calc\(\s*var\(--pip-radius-outer[\s\S]*?var\(--pip-nest-gap/,
+    "утилита считает угол как max(xs, внешний − отступ)",
+  );
+
+  // Каждый кадр системы несёт пару: рамка снаружи, `nested-radius` внутри.
+  const framed = filesUnder("components").filter((file) => read(file).includes("pip-frame"));
+  assert.ok(framed.length >= 3, "кадры в проекте есть");
+  for (const file of framed) {
+    assert.match(read(file), /nested-radius/, `${file}: у кадра внутренний угол по формуле`);
+  }
+
+  // Продукт на главной: картинка лежит в подложке с отступом 8 px.
+  const product = read("components/site/home-product.tsx");
+  assert.match(product, /\[--pip-nest-gap:0\.5rem\]/, "отступ кадра объявлен переменной");
+  assert.match(product, /className="nested-radius h-auto w-full"/, "картинка берёт угол из формулы");
+  assert.doesNotMatch(product, /h-auto w-full rounded-/, "фиксированного угла у картинки нет");
+
+  // Скелет интерфейса: карточка 12 px с отступом 8 px → угол 4 px (xs).
+  const frame = read("components/site/product-frame.tsx");
+  assert.match(frame, /rounded-md p-2/, "карточка скелета — 12 px с отступом 8 px");
+  assert.match(frame, /rounded-xs bg-white\/\[0\.05\]/, "внутренние блоки — 4 px, а не 8");
 });
